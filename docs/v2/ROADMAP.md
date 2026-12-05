@@ -407,7 +407,7 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
-| D1.1 | `JobId`, `JobType` (PIPELINE, ALGORITHM, EXAMPLE, SCENARIO, SCENARIO_REGRESSION, DATA_IMPORT, POST_PROCESS, PEGASUS_QUERY, PEGASUS_SCENARIO, PEGASUS_INDEXING, MODELFORGE_TRAIN, PREDICT, TEST_ECHO) y `JobStatus.canTransitionTo` (tabla CL §4.1). | `domain` | unit test de toda la tabla |
+| D1.1 | `JobId`, `JobType` con los mismos nombres que `contract.job.JobTypes` (DA-005: ML_ALGORITHM, ML_EXAMPLE, ML_PIPELINE, ML_SCENARIO, MODELFORGE_TRAIN, ML_PREDICT, RAG_QUERY, RAG_SCENARIO, RAG_INDEXING, DATA_IMPORT, SCENARIO_REGRESSION, POST_PROCESS, TEST_ECHO) y `JobStatus.canTransitionTo` (tabla CL §4.1). | `domain` | unit test de toda la tabla |
 | D1.2 | `Job`, `JobEvent`, `JobResult`, `JobQuery`, `JobContext` (interfaz). | `domain` | unit tests |
 
 ### D2 · Persistencia
@@ -756,7 +756,7 @@ Todo lo de CL §3.6, §3.9, §3.10, §4.2–4.6 y §5.1/§5.6 sigue válido con 
 | J4.1 | **Spike:** inventario `useCaseId` → Runner (lectura del miniserver, sin tocarlo). | Umsetzungsplan | tabla |
 | J4.2 | Executors por familia (document, exegesis, music, diagnostics, technical scenarios) + concurrencia. | `adapter-pegasus` | unit + IT |
 | J4.3 | Conversaciones (MemoryPort; listado por Redis SCAN, 👤 confirmar prefijo) y run-logs completos. | `adapter-pegasus` | IT |
-| J4.4 | **Spike** + implementación del indexado (`PEGASUS_INDEXING`). | `adapter-pegasus` | IT |
+| J4.4 | **Spike** + implementación del indexado (`RAG_INDEXING`). | `adapter-pegasus` | IT |
 
 ### J5 · Exportar resultados al stack (puente S5)
 **Objetivo:** resultado de Pegasus → dataset/archivo → `LOAD` en un pipeline. **Depende de:** J3, F2. **Diseño:** R2 §9

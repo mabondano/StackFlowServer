@@ -31,7 +31,7 @@ import org.junit.jupiter.api.Test;
 class ScheduleDTOTest {
 
     private static ScheduleDTO nightlyRetrain() {
-        return new ScheduleDTO(2L, "nightly retrain", "30 2 * * *", JobTypes.ML_TRAIN, Map.of("modelId", 5), true,
+        return new ScheduleDTO(2L, "nightly retrain", "30 2 * * *", JobTypes.MODELFORGE_TRAIN, Map.of("modelId", 5), true,
                 null, "2026-12-06T02:30:00Z");
     }
 
@@ -41,7 +41,7 @@ class ScheduleDTOTest {
 
     @Test
     void readsTheDocumentedJsonShape() {
-        String json = "{\"id\":2,\"name\":\"nightly retrain\",\"cron\":\"30 2 * * *\",\"jobType\":\"ML_TRAIN\","
+        String json = "{\"id\":2,\"name\":\"nightly retrain\",\"cron\":\"30 2 * * *\",\"jobType\":\"MODELFORGE_TRAIN\","
                 + "\"payload\":{\"modelId\":5},\"enabled\":true,\"nextFireAt\":\"2026-12-06T02:30:00Z\"}";
         assertEquals(nightlyRetrain(), fromJson(json, ScheduleDTO.class));
         assertEquals(json, toJson(nightlyRetrain()));

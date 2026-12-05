@@ -8,6 +8,7 @@ Cada decisión se registra solo cuando el usuario la confirma con **ROGER**. Las
 | DA-002 | 15.10.2026 | **Reglas R1–R8** de código que mantienen barato un futuro host Spring | Aprobada (ROGER) |
 | DA-003 | 15.10.2026 | **Cada ROGER cierra el paso del todo, incluido el push de `v2`**; sin pendientes entre pasos | Indicada por el usuario |
 | DA-004 | 16.10.2026 | WildFly con **`standalone-microprofile.xml`**, HTTP 8090 | Aprobada ("haz esto último") |
+| DA-005 | 05.12.2026 | **Mismos nombres de tipo de job** en el dominio (`JobType`) y en el REST (`JobTypes`), sin mapper | Aprobada ("haz esto") |
 
 ---
 
@@ -86,3 +87,13 @@ Los EJB crean los objetos del motor con `new`. **No hay** una clase central de "
 **Decisión.** `standalone-microprofile.xml`, con HTTP en **8090** mediante `scripts/wildfly/http-port-8090.cli` (offline, idempotente). Copia previa del archivo: `standalone-microprofile.xml.before-stackflow-v2`.
 
 **Verificado (16.10.2026).** WildFly 36 arranca con esta configuración: Undertow escucha en `127.0.0.1:8090` y `/metrics` (gestión, 9990) responde 200. El único error es el despliegue antiguo `stackflow.war` (v1) en `deployments/`, que necesita `StackflowDS` (paso 0.3.3) y será sustituido por el WAR nuevo en 0.3.4.
+
+## DA-005 · Mismos nombres de tipo de job en el dominio y en el REST
+
+**Contexto.** El contrato (`contract.job.JobTypes`, A3.1) usa los nombres del diseño REST (RU §5.5 y Anexo A.4: `ML_ALGORITHM`, `RAG_QUERY`…). El roadmap D1.1 proponía otros para el enum del dominio (`ALGORITHM`, `PEGASUS_QUERY`…), lo que habría obligado a un mapper de traducción.
+
+**Decisión.** El enum `JobType` del dominio usa **exactamente los mismos nombres** que `JobTypes`; no hay traducción. Para el entrenamiento vale DISENO_REVISION_2 §11, que prevalece sobre RU: `MODELFORGE_TRAIN` (remoto) en lugar de `ML_TRAIN`.
+
+**Lista (13).** `ML_ALGORITHM`, `ML_EXAMPLE`, `ML_PIPELINE`, `ML_SCENARIO`, `MODELFORGE_TRAIN`, `ML_PREDICT`, `RAG_QUERY`, `RAG_SCENARIO`, `RAG_INDEXING`, `DATA_IMPORT`, `SCENARIO_REGRESSION`, `POST_PROCESS`, `TEST_ECHO`. `SCRIPT` llega con Merlynix (grupo N).
+
+**Consecuencias.** Corregidos `JobTypes` (`ML_TRAIN` → `MODELFORGE_TRAIN`) y sus tests, ROADMAP/TRACKING D1.1 y J4.4 (`RAG_INDEXING`) y el diagrama de secuencia de DISENO_REVISION_2 (`ML_PIPELINE`). D1.1 añadirá un test que compruebe que `JobType.values()` y `JobTypes.ALL` coinciden.

@@ -361,7 +361,7 @@ Total: 69 milestones, 272 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| D1.1 | JobId, JobType (PIPELINE, ALGORITHM, EXAMPLE, SCENARIO, SCENARIO_REGRESSION, DATA_IMPORT, POST_PROCESS, PEG… |  | Pendiente |  |  |  |
+| D1.1 | JobId, JobType con los mismos nombres que contract.job.JobTypes (DA-005) y JobStatus.canTransitionTo… |  | Pendiente |  |  |  |
 | D1.2 | Job, JobEvent, JobResult, JobQuery, JobContext (interfaz). |  | Pendiente |  |  |  |
 
 ### D2 · Persistencia
@@ -649,7 +649,7 @@ Total: 69 milestones, 272 micropasos.
 | J4.1 | Spike: inventario useCaseId → Runner (lectura del miniserver, sin tocarlo). | Spike | Pendiente |  |  |  |
 | J4.2 | Executors por familia (document, exegesis, music, diagnostics, technical scenarios) + concurrencia. |  | Pendiente |  |  |  |
 | J4.3 | Conversaciones (MemoryPort; listado por Redis SCAN,  confirmar prefijo) y run-logs completos. | 👤 | Pendiente |  |  |  |
-| J4.4 | Spike + implementación del indexado (PEGASUS_INDEXING). | Spike | Pendiente |  |  |  |
+| J4.4 | Spike + implementación del indexado (RAG_INDEXING). | Spike | Pendiente |  |  |  |
 
 ### J5 · Exportar resultados al stack (puente S5)
 

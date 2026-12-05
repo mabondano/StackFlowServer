@@ -75,12 +75,12 @@ class JobResultDTOTest {
     @Test
     void failedJobCarriesAValidatedError() {
         ErrorDTO timeout = new ErrorDTO("UPSTREAM_TIMEOUT", 504, "ModelForge did not answer in 300 s", "c0ffee", null);
-        JobResultDTO failed = new JobResultDTO("10", JobTypes.ML_TRAIN, JobStatuses.FAILED, null, timeout, DONE);
+        JobResultDTO failed = new JobResultDTO("10", JobTypes.MODELFORGE_TRAIN, JobStatuses.FAILED, null, timeout, DONE);
         assertEquals(failed, roundTrip(failed, JobResultDTO.class));
         assertValid(failed);
         assertFalse(failed.succeeded());
 
-        JobResultDTO broken = new JobResultDTO("10", JobTypes.ML_TRAIN, JobStatuses.FAILED, null,
+        JobResultDTO broken = new JobResultDTO("10", JobTypes.MODELFORGE_TRAIN, JobStatuses.FAILED, null,
                 new ErrorDTO("", 504, "m", null, null), DONE);
         assertEquals(Set.of("error.code"), violatedFields(broken));
     }

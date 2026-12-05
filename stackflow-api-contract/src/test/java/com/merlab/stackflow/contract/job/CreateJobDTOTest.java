@@ -83,7 +83,7 @@ class CreateJobDTOTest {
         assertEquals(new HashSet<>(JobTypes.ALL), fromPattern);
         assertEquals(JobTypes.ALL.size(), fromPattern.size());
         assertTrue(JobTypes.ALL.containsAll(List.of("ML_ALGORITHM", "ML_EXAMPLE", "ML_PIPELINE", "ML_SCENARIO",
-                "RAG_QUERY", "RAG_SCENARIO", "RAG_INDEXING", "DATA_IMPORT", "ML_TRAIN", "ML_PREDICT",
+                "RAG_QUERY", "RAG_SCENARIO", "RAG_INDEXING", "DATA_IMPORT", "MODELFORGE_TRAIN", "ML_PREDICT",
                 "SCENARIO_REGRESSION", "POST_PROCESS", "TEST_ECHO")), "types of section 5.5 and Annex A.4");
     }
 }

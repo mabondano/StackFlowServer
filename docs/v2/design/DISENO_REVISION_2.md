@@ -1019,7 +1019,7 @@ sequenceDiagram
     FR->>DM: importFile(fileId, WAV)
     DM-->>C: 201 signalId
     C->>PR: POST /pipelines/{id}/execute
-    PR->>O: scheduleJob(PIPELINE, def)
+    PR->>O: scheduleJob(ML_PIPELINE, def)
     O-->>C: 202 jobId
     O-)W: execute(jobId)
     W->>PE: execute(def, ctx)
@@ -1051,7 +1051,7 @@ C -> FR : POST /signals/import (fileId, WAV)
 FR -> DM : importFile(fileId, WAV)
 DM --> C : 201 signalId
 C -> PR : POST /pipelines/{id}/execute
-PR -> O : scheduleJob(PIPELINE, def)
+PR -> O : scheduleJob(ML_PIPELINE, def)
 O --> C : 202 jobId
 O ->> W : execute(jobId) <<@Asynchronous>>
 W -> PE : execute(def, ctx)

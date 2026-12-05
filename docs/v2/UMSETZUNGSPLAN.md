@@ -554,3 +554,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Punto abierto (necesita ROGER):** los nombres de tipo de job del roadmap D1.1 (`PIPELINE`, `ALGORITHM`, `PEGASUS_QUERY`, `MODELFORGE_TRAIN`, `PREDICT`…) no coinciden con los del diseño REST (RU §5.5 y A.4: `ML_PIPELINE`, `ML_ALGORITHM`, `RAG_QUERY`, `ML_TRAIN`, `ML_PREDICT`…), que son los que usa `JobTypes` desde A3.1. Hay que decidir antes de D1.1 si el enum del dominio usa los mismos nombres o si un mapper traduce.
 - **Commit:** `[A3.6]`, con push de `v2`. Cierra el milestone A3.
 - **Siguiente:** A4.1 `OperationDTO` → esperando ROGER
+
+### [DA-005] Mismos nombres de tipo de job en el dominio y en el REST · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** la usuaria decidió («haz esto») el punto abierto de A3.6: el enum `JobType` del dominio usará los mismos nombres que `contract.job.JobTypes`, sin mapper. Registrado como DA-005 en `design/DECISIONES.md`.
+- **Corrección incluida:** DISENO_REVISION_2 §11 (que prevalece) sustituye `ML_TRAIN` por `MODELFORGE_TRAIN` (entrenamiento remoto); A3.1 había usado `ML_TRAIN`. Cambiado en `JobTypes`, en el ejemplo de `ScheduleDTO` y en tres tests.
+- **Clases / archivos:** `JobTypes.java`, `ScheduleDTO.java`, `CreateJobDTOTest.java`, `JobResultDTOTest.java`, `ScheduleDTOTest.java`, `ROADMAP.md` (D1.1, J4.4), `TRACKING.md` (D1.1, J4.4), `DISENO_REVISION_2.md` (diagrama `scheduleJob(ML_PIPELINE, …)`), `DECISIONES.md`
+- **Verificación:** build completo en verde (155 tests); ya no queda `ML_TRAIN`, `PEGASUS_QUERY` ni `PEGASUS_INDEXING` en el código ni en el roadmap.
+- **Commit:** `[DA-005]`, con push de `v2`
+- **Siguiente:** A4.1 `OperationDTO` → esperando ROGER (sin cambios)

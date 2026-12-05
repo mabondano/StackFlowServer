@@ -34,7 +34,7 @@ import java.util.Map;
  * characters); the server checks the values and answers 400 if they are wrong. Times are in the server
  * time zone.</p>
  *
- * <p>Example: {@code {"id":2,"name":"nightly retrain","cron":"30 2 * * *","jobType":"ML_TRAIN",
+ * <p>Example: {@code {"id":2,"name":"nightly retrain","cron":"30 2 * * *","jobType":"MODELFORGE_TRAIN",
  * "payload":{"modelId":5},"enabled":true,"nextFireAt":"2026-12-06T02:30:00Z"}}</p>
  *
  * @param id         schedule id; {@code null} in a request
