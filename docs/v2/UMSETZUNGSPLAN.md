@@ -525,3 +525,19 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - sin anotaciones de Jackson en el contrato (Jackson solo está en los tests): el polimorfismo se resuelve con `type` y no con un id de tipo dentro de `result`.
 - **Commit:** `[A3.4]`, con push de `v2`
 - **Siguiente:** A3.5 `ScheduleDTO(name, cron, jobType, payload, enabled, nextFireAt)` → esperando ROGER
+
+### [A3.5] ScheduleDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** `ScheduleDTO(id, name, cron, jobType, payload, enabled, lastFireAt, nextFireAt)` en `contract.job`, para `/schedules`:
+  - sirve para petición y respuesta; en la petición bastan `name` (≤ 150), `cron` y `jobType`; `ScheduleDTO.request(...)` crea ese cuerpo;
+  - `cron` con los cinco campos Unix (`minuto hora día-del-mes mes día-de-la-semana`, p. ej. `0 6 * * 1-5`); el contrato comprueba la forma (`CRON_PATTERN`) y el servidor los valores (400 si no valen);
+  - `enabled` sin valor = activo (`active()`); pausa y reanudación por `/schedules/{id}/pause` y `/resume`;
+  - `lastFireAt` y `nextFireAt` solo en respuestas (`nextFireAt` es `null` en pausa).
+- **Clases / archivos:** `ScheduleDTO.java`, `ScheduleDTOTest.java`
+- **Verificación:** `ScheduleDTOTest` 6/6 (JSON documentado en ambos sentidos, ida y vuelta de un schedule en pausa, petición mínima activa, expresiones cron habituales aceptadas, formas incorrectas rechazadas —4 o 6 campos, espacios dobles, `;`, `@daily`—, obligatorios y tipo de job); los 150 tests en verde.
+- **Decisiones:**
+  - cron de 5 campos Unix, no la sintaxis de `ScheduleExpression` de EJB: el servidor la traduce (grupo D);
+  - `id` y `lastFireAt` añadidos a los campos del roadmap (`last_run_at` ya existe en v1);
+  - las horas son las de la zona del servidor.
+- **Commit:** `[A3.5]`, con push de `v2`
+- **Siguiente:** A3.6 `PostProcessTaskDTO(jobType, payload, onStatus)` → esperando ROGER
