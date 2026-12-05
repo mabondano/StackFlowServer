@@ -488,3 +488,14 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - el enum `JobType` del dominio (grupo D) tendrá que listar los mismos nombres.
 - **Commit:** `[A3.1]`, con push de `v2`
 - **Siguiente:** A3.2 `JobDTO` y `PageDTO<JobDTO>` → esperando ROGER
+
+### [A3.2] JobDTO y PageDTO<JobDTO> · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `contract.job`:
+  - `JobStatuses`: los seis estados del ciclo de vida (CL §4.1) `PENDING`, `RUNNING`, `CANCELLING`, `COMPLETED`, `FAILED`, `CANCELLED`, con `ALL`, `FINAL` (los tres finales), `PATTERN` e `isFinal(status)`;
+  - `JobDTO(jobId, type, status, createdAt, startedAt, finishedAt, correlationId)` con los campos de `JobResponse` del diseño, para `GET /jobs/{jobId}` y como elemento de `PageDTO<JobDTO>` en `GET /jobs`; `finished()` dice si está en un estado final.
+- **Clases / archivos:** `JobStatuses.java`, `JobDTO.java`, `JobDTOTest.java`
+- **Verificación:** `JobDTOTest` 7/7 (JSON documentado en ambos sentidos, ida y vuelta, página de jobs, job `PENDING` mínimo, obligatorios y valores conocidos, `finished()` para los seis estados, `PATTERN`/`ALL`/`FINAL` coinciden); los 130 tests en verde. El test encontró que `isFinal(null)` lanzaba `NullPointerException` (`List.of` no admite `contains(null)`); corregido.
+- **Decisiones:** `jobId` como texto (como en el diseño y en la ruta `/jobs/{jobId}`), aunque en la BD sea numérico.
+- **Commit:** `[A3.2]`, con push de `v2`
+- **Siguiente:** A3.3 `JobEventsDTO` y `JobEventDTO` → esperando ROGER
