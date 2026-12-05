@@ -817,3 +817,19 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - cada ventana ejecuta el pipeline entero; su primer paso `LOAD` carga la ventana (lo concreta I1.3).
 - **Commit:** `[A7.2]`, con push de `v2`
 - **Siguiente:** A7.3 `StreamEventBatchDTO` y `StreamResultDTO` → esperando ROGER
+
+### [A7.3] StreamEventBatchDTO y StreamResultDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `contract.stream`:
+  - `StreamPointDTO(timestamp, values)`: un punto; `timestamp` en epoch ms (opcional en ventanas `COUNT`, obligatorio en `MILLISECONDS`, lo comprueba el servidor); `values` de 1 a 64 canales; fábricas `of` y `untimed`;
+  - `StreamEventBatchDTO(points)`: cuerpo de `POST /streams/{id}/events` y mensaje de `/ws/streams/{id}/ingest`; de 1 a 10 000 puntos, validados en cascada;
+  - `StreamResultDTO(streamId, windowIndex, windowStart, windowEnd, pointCount, outputs, metrics, error, producedAt)`: resultado de una ventana (`/ws/streams/{id}/results` y `GET /streams/{id}/results`); `succeeded()`.
+- **Clases / archivos:** los tres DTOs y `StreamEventBatchDTOTest.java`
+- **Verificación:** `StreamEventBatchDTOTest` 6/6 (JSON documentado del lote en ambos sentidos; puntos de audio sin timestamp; **límite de lote**: 10 000 sí, 10 001 no, vacío y nulo no; puntos inválidos con su índice y límite de canales; JSON documentado del resultado; ventana por cantidad y ventana fallida); los 267 tests en verde.
+- **Decisiones:**
+  - **`timestamp` como epoch ms (número)**, excepción a la regla de fechas ISO del contrato: los puntos llegan a mucha frecuencia y las ventanas calculan con él;
+  - un lote se acepta entero o nada (400 si un punto es inválido, 409 si el stream no está `RUNNING`); la respuesta es `202` y las ventanas se procesan después; si el buffer está lleno se aplica su política de descarte (I1.2);
+  - `windowStart`/`windowEnd` (exclusivo) en la unidad de la ventana: posición de punto en `COUNT`, epoch ms en `MILLISECONDS`;
+  - el resultado de una ventana es como el de un escenario (`outputs` + `metrics`, o `error`); una ventana fallida no para el stream.
+- **Commit:** `[A7.3]`, con push de `v2`
+- **Siguiente:** A7.4 `AlertRuleDTO`, `AlertDTO` → esperando ROGER
