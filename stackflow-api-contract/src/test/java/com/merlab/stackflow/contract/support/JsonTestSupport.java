@@ -17,6 +17,7 @@ package com.merlab.stackflow.contract.support;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -60,6 +61,20 @@ public final class JsonTestSupport {
 
     /** Serializes {@code value} and reads it back as {@code type}: the result should equal {@code value}. */
     public static <T> T roundTrip(T value, Class<T> type) {
+        return fromJson(toJson(value), type);
+    }
+
+    /** Reads {@code json} as a generic type, e.g. {@code new TypeReference<PageDTO<ErrorDTO>>() {}}. */
+    public static <T> T fromJson(String json, TypeReference<T> type) {
+        try {
+            return MAPPER.readValue(json, type);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("cannot read " + type.getType() + " from " + json, e);
+        }
+    }
+
+    /** Like {@link #roundTrip(Object, Class)} for generic types such as {@code PageDTO<T>}. */
+    public static <T> T roundTrip(T value, TypeReference<T> type) {
         return fromJson(toJson(value), type);
     }
 }

@@ -360,3 +360,16 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Decisiones:** mapas en lugar de campos fijos por motor, para que añadir un motor (por ejemplo Merlynix) no cambie el contrato.
 - **Commit:** `[A1.3]`, con push de `v2`
 - **Siguiente:** A1.4 `PageDTO<T>` y límites de paginación → esperando ROGER
+
+### [A1.4] PageDTO y PageRequestParams · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `contract.common`:
+  - `PageDTO<T>(items, total, offset, limit)`: página genérica de cualquier lista; `items` obligatorio y validado en cascada; `total` y `offset` ≥ 0; `limit` entre 1 y 500.
+  - `PageRequestParams(offset, limit)` con las constantes `DEFAULT_OFFSET=0`, `DEFAULT_LIMIT=50` y `MAX_LIMIT=500` (límite de memoria del diseño v1).
+
+  `JsonTestSupport` amplía su soporte con `fromJson`/`roundTrip` para tipos genéricos (`TypeReference`).
+- **Clases / archivos:** `PageDTO.java`, `PageRequestParams.java`, `PageDTOTest.java`, `JsonTestSupport.java`
+- **Verificación:** `PageDTOTest` 7/7 (ida y vuelta con tipo genérico, JSON documentado, página y página vacía válidas, elementos validados, `items` obligatorio, límites 1…500 y offset ≥ 0, mismo máximo en la respuesta); los 41 tests en verde.
+- **Decisiones:** `PageRequestParams` no lleva `@QueryParam` (sería JAX-RS en el contrato, prohibido por R1): los resources leerán `?offset=&limit=`, aplicarán los valores por defecto y validarán.
+- **Commit:** `[A1.4]`, con push de `v2`
+- **Siguiente:** A1.5 `ApiPaths` (constantes de todas las rutas) → esperando ROGER
