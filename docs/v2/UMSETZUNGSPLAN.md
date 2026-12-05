@@ -212,3 +212,15 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Incidencia:** el primer commit `4bf8974` salió incompleto (un script de edición falló a mitad); este segundo commit lo completa. No se reescribió historia.
 - **Commit:** `4bf8974` + `[0.3.2] (completion)`, con push de `v2`
 - **Siguiente:** 0.3.3 👤 DataSources `StackflowDS` y `StackflowTestDS` → esperando ROGER
+
+### [0.3.3] DataSources StackflowDS y StackflowTestDS · 05.12.2026
+- **Agente:** Claude + usuario (👤)
+- **Qué se hizo:** el usuario hizo un dump de la base v1 y, en DBeaver (MariaDB 11.7, puerto 3307, como root), creó `stackflowdb_test` (la `stackflowdb` de v1 ya existía, con 28 tablas, y no se tocó) y el usuario `stackflow` para `localhost`, `127.0.0.1` y `::1` con permisos en las dos bases. Rellenó `scripts/wildfly/datasources.local.properties` (ignorado por git). Claude aplicó `scripts/wildfly/datasources.cli` a `standalone-microprofile.xml` (copia previa `standalone-microprofile.xml.before-0.3.3`): driver `mariadb` (módulo `org.mariadb`, conector 3.3.2) y los DataSources `java:/jdbc/StackflowDS` y `java:/jdbc/StackflowTestDS`.
+- **Clases / archivos:** `scripts/wildfly/datasources.cli`, `scripts/db/create-databases.sql`, `scripts/wildfly/datasources.local.properties.example`
+- **Verificación:** WildFly arranca (WFLYSRV0025) y enlaza los dos DataSources (WFLYJCA0001); `test-connection-in-pool` → `true` en `StackflowDS` y `StackflowTestDS`. Servidor apagado al terminar.
+- **Decisiones:**
+  - La contraseña queda en `standalone-microprofile.xml` (configuración local de WildFly, fuera del repo). Para un servidor que no sea de desarrollo, usar un credential store de Elytron (anotado para M2.3, revisión de seguridad).
+  - Con el DataSource disponible, el `stackflow.war` **v1** antiguo de `deployments/` ya despliega en `/stackflow`. Lo sustituye el WAR nuevo en 0.3.4.
+  - Pendiente de decidir **en C1** (no ahora): evolucionar la `stackflowdb` de v1 o renombrarla y empezar v2 con una base vacía.
+- **Commit:** `[0.3.3]`, con push de `v2`
+- **Siguiente:** 0.3.4 👤 Registrar WildFly en NetBeans y desplegar el WAR nuevo → esperando ROGER

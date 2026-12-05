@@ -8,9 +8,9 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo | Valor |
 |---|---|
-| Siguiente micropaso | **0.3.3** |
-| Último terminado | 0.3.2 |
-| Última actualización | 16.10.2026 |
+| Siguiente micropaso | **0.3.4** |
+| Último terminado | 0.3.3 |
+| Última actualización | 05.12.2026 |
 
 ## Resumen por milestone
 
@@ -18,7 +18,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 |---|---|---|---|---|
 | 0 | 0.1 | Rama v2 y retirada del código v1 | 5/5 | Terminado |
 | 0 | 0.2 | Proyecto Maven multi-módulo | 6/6 | Terminado |
-| 0 | 0.3 | NetBeans y WildFly | 2/5 | En proceso |
+| 0 | 0.3 | NetBeans y WildFly | 3/5 | En proceso |
 | 0 | 0.4 | Guardarraíles | 0/4 | Pendiente |
 | 0 | 0.5 | Documentación de trabajo | 4/4 | Terminado |
 | A | A0 | Soporte de pruebas | 0/2 | Pendiente |
@@ -118,7 +118,7 @@ Total: 68 milestones, 265 micropasos.
 |---|---|---|---|---|---|---|
 | 0.3.1 | Abrir stackflow (rama v2) en NetBeans como proyecto padre; nb-configuration.xml en host-wildfly con el hint… | 👤 | Terminado | 16.10.2026 | [0.3.1] | NetBeans: 5 módulos, Clean and Build OK |
 | 0.3.2 | Decidir la configuración del servidor (decidido: standalone-microprofile.xml, DA-004) y dejarla en HTTP 8090 con un script CLI. | 👤 | Terminado | 16.10.2026 | [0.3.2] | microprofile, HTTP 8090 (DA-004) |
-| 0.3.3 | DataSources StackflowDS y StackflowTestDS con un script CLI versionado. | 👤 | En proceso | 16.10.2026 |  | scripts listos; esperando credenciales del usuario |
+| 0.3.3 | DataSources StackflowDS y StackflowTestDS con un script CLI versionado. | 👤 | Terminado | 05.12.2026 | [0.3.3] | StackflowDS y StackflowTestDS: test-connection OK |
 | 0.3.4 | Registrar WildFly 36 en NetBeans (standalone-microprofile.xml) y desplegar el WAR vacío desde NetBeans. | 👤 | Pendiente |  |  |  |
 | 0.3.5 | wildfly-maven-plugin + scripts/build.ps1 y scripts/deploy.ps1. |  | Pendiente |  |  |  |
 
