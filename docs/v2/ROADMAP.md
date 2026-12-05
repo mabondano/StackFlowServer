@@ -112,7 +112,7 @@ Formato de cada milestone: **Objetivo**, **Depende de**, **Diseño**, tabla de m
 | 0.3.2 | 👤 Decidir la configuración del servidor (decidido: `standalone-microprofile.xml`, DA-004) y dejarla en HTTP 8090 con un script CLI versionado. | `scripts/wildfly/http-port-8090.cli` | WildFly arranca con microprofile en 8090 |
 | 0.3.3 | 👤 DataSources `StackflowDS` y `StackflowTestDS` con un script CLI versionado. | `scripts/wildfly/datasources.cli` | `test-connection-in-pool` OK |
 | 0.3.4 | 👤 Registrar WildFly 36 en NetBeans (*Services → Servers → Add Server → WildFly*, ruta `C:\merLab\projects\StackFlowServer\wildfly-36.0.1.Final`, configuración `standalone-microprofile.xml`) y desplegar el WAR vacío desde NetBeans. El WAR nuevo sustituye al `stackflow.war` v1 que sigue en `deployments/`. | NetBeans | `GET /stackflow/` → 200 |
-| 0.3.5 | `wildfly-maven-plugin` + `scripts/build.ps1` y `scripts/deploy.ps1`. | POM, `scripts/` | despliegue por script |
+| 0.3.5 | Scripts `scripts/build.ps1` (build de todos los módulos) y `scripts/deploy.ps1` (build + despliegue). El despliegue usa el **mismo mecanismo que NetBeans** (WAR descomprimido en `deployments/` + marcador `.dodeploy`), no `wildfly-maven-plugin`, para no crear dos despliegues con el mismo nombre y la misma ruta. | `scripts/` | `scripts\deploy.ps1` → `DEPLOY OK … 200` |
 
 **DoD:** despliegue desde NetBeans y desde Maven.
 

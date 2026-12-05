@@ -233,3 +233,14 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Decisiones:** para abrir las *Properties* de un módulo en NetBeans hay que abrirlo antes como proyecto (doble clic en *Modules*).
 - **Commit:** `[0.3.4]`, con push de `v2`
 - **Siguiente:** 0.3.5 Despliegue por Maven (`wildfly-maven-plugin`) y scripts `build.ps1`/`deploy.ps1` → esperando ROGER
+
+### [0.3.5] Scripts build.ps1 y deploy.ps1 · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** `scripts/build.ps1` (Maven 3.9.16 si existe, si no `mvn` del PATH o `STACKFLOW_MVN`; `-P!pegasus,!modelforge` por defecto, `-Profiles`, `-SkipTests`; toma `MAVEN_OPTS` del usuario si la consola es antigua) y `scripts/deploy.ps1` (build + copia espejo del WAR descomprimido a `deployments/stackflow.war` con robocopy + marcador `.dodeploy` + espera + comprobación de `http://localhost:8090/stackflow/`; si WildFly está parado, despliega al arrancar).
+- **Clases / archivos:** `scripts/build.ps1`, `scripts/deploy.ps1`, `ROADMAP.md` (texto de 0.3.5)
+- **Verificación:** con WildFly arrancado desde NetBeans: `scripts\deploy.ps1` → BUILD SUCCESS + `DEPLOY OK … 200`; el log de WildFly muestra `WFLYSRV0016: Replaced deployment "stackflow.war"`.
+- **Decisiones:**
+  - **No se usa `wildfly-maven-plugin`** (cambio respecto al texto original del roadmap): NetBeans despliega con el escáner de `deployments/`, y el plugin lo haría por la API de administración, creando un segundo despliegue con el mismo nombre y la misma ruta `/stackflow`. NetBeans y los scripts usan ahora el mismo mecanismo.
+  - Primer intento: el script esperaba un `.deployed` con fecha nueva, pero WildFly conserva el marcador al sustituir un despliegue. Ahora espera a que desaparezca `.dodeploy`.
+- **Commit:** `[0.3.5]`, con push de `v2`
+- **Siguiente:** 0.4.1 Módulo `stackflow-architecture-tests` con las reglas ArchUnit → esperando ROGER (milestone 0.3 terminado)
