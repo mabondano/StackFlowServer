@@ -933,3 +933,19 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - las listas `artifacts` y `errors` siempre presentes (vacías si no hay nada), para que el cliente no tenga que distinguir `null`.
 - **Commit:** `[A9.2]`, con push de `v2`
 - **Siguiente:** A9.3 `UseCaseDTO`, `FlowListDTO` → esperando ROGER
+
+### [A9.3] UseCaseDTO, FlowListDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `contract.rag`:
+  - `UseCaseDTO(id, title, description, type, defaultFlow, tags)`: un caso de uso de PegasusRAG, con la forma de `UseCaseItem` de referencia;
+  - `UseCaseListDTO(useCases)`: respuesta de `GET /rag/usecases`, envuelta como `UseCaseResponse` de referencia (`{"useCases":[…]}`); `find(id)`;
+  - `FlowListDTO(flows)`: respuesta de `GET /rag/flows`, nombres de los flows del motor ordenados; `contains(flow)`.
+- **Clases / archivos:** los tres DTOs y `UseCaseDTOTest.java`
+- **Verificación:** `UseCaseDTOTest` 4/4 (forma de referencia del caso de uso en ambos sentidos; lista envuelta y `find`; campos y validación en cascada con `useCases[0].tags[0]`; lista de flows y `contains`, también con `null`); los 303 tests en verde.
+- **Decisiones:**
+  - `UseCaseListDTO` añadido al roadmap: el cliente de referencia espera la lista envuelta en `useCases`; sin paginar, el registro es pequeño;
+  - los casos de uso se leen del registro del motor; StackFlow no los crea. `type` y `tags` vienen de Pegasus y no se fijan;
+  - `tags` siempre presente (vacía si no hay);
+  - `find` y `contains` toleran `null` (un `List.of(...).contains(null)` lanzaría NPE).
+- **Commit:** `[A9.3]`, con push de `v2`
+- **Siguiente:** A9.4 `ConversationDTO`, `ConversationMessageDTO` → esperando ROGER
