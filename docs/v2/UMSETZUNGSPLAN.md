@@ -283,3 +283,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Decisiones:** **sin Arquillian** (cambio respecto al texto original del roadmap): Arquillian *managed* arranca su propio WildFly en los mismos puertos (8090/9990) y chocaría con el que se usa desde NetBeans; además R5 (aprobada) ya pide ITs HTTP de caja negra con URL configurable, que sirven igual para un futuro host Spring. Antes de `-Pit` la app debe estar desplegada.
 - **Commit:** `[0.4.3]`, con push de `v2`
 - **Siguiente:** 0.4.4 `.editorconfig` y cabecera de licencia → esperando ROGER
+
+### [0.4.4] Estilo de código y cabecera de licencia · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** `.editorconfig` (UTF-8, LF, 4 espacios, límite 120 en Java/XML; 2 espacios en YAML/JSON; CRLF en scripts de Windows; Markdown sin recortar espacios finales). Propiedades de NetBeans en el POM padre, heredadas por todos los módulos: cabecera de licencia `apache20` para archivos nuevos, 4 espacios, sin tabuladores, límite 120. Plantilla `docs/v2/LICENSE_HEADER.txt` (Apache 2.0, "Copyright 2026 Merly Abondano").
+- **Clases / archivos:** `.editorconfig`, `pom.xml`, `docs/v2/LICENSE_HEADER.txt`
+- **Verificación:** todos los `.java` versionados llevan la cabecera Apache; `help:evaluate netbeans.hint.license` → `apache20`; `mvn clean verify` en verde.
+- **Decisiones:** los ajustes de NetBeans van como propiedades del POM padre (y no en un `nb-configuration.xml` por módulo) para que los hereden todos los módulos, también los futuros.
+- **Commit:** `[0.4.4]`, con push de `v2`
+- **Siguiente:** A0.1 Dependencias de test del contrato (grupo A, DTOs) → esperando ROGER (milestone 0.4 y **grupo 0** terminados)

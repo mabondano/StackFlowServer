@@ -79,6 +79,18 @@
 
         <!-- Integration tests (profile "it"): the deployed application they call -->
         <stackflow.baseUrl>http://localhost:8090/stackflow</stackflow.baseUrl>
+
+        <!--
+          NetBeans hints, inherited by every module (same values as .editorconfig):
+          Apache 2.0 header for new files, 4 spaces, no tabs, line limit 120.
+        -->
+        <netbeans.hint.license>apache20</netbeans.hint.license>
+        <org-netbeans-modules-editor-indent.CodeStyle.usedProfile>project</org-netbeans-modules-editor-indent.CodeStyle.usedProfile>
+        <org-netbeans-modules-editor-indent.CodeStyle.project.spaces-per-indent>4</org-netbeans-modules-editor-indent.CodeStyle.project.spaces-per-indent>
+        <org-netbeans-modules-editor-indent.CodeStyle.project.tab-size>4</org-netbeans-modules-editor-indent.CodeStyle.project.tab-size>
+        <org-netbeans-modules-editor-indent.CodeStyle.project.indent-shift-width>4</org-netbeans-modules-editor-indent.CodeStyle.project.indent-shift-width>
+        <org-netbeans-modules-editor-indent.CodeStyle.project.expand-tabs>true</org-netbeans-modules-editor-indent.CodeStyle.project.expand-tabs>
+        <org-netbeans-modules-editor-indent.CodeStyle.project.text-limit-width>120</org-netbeans-modules-editor-indent.CodeStyle.project.text-limit-width>
     </properties>
 
     <dependencyManagement>
