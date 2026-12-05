@@ -877,3 +877,17 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - un `file:` como datos de entrenamiento tiene sentido sobre todo para ModelForge (p. ej. un archivo con audios); el servidor rechaza lo que el algoritmo no admita (400).
 - **Commit:** `[A8.2]`, con push de `v2`
 - **Siguiente:** A8.3 `PredictRequestDTO` y `PredictResultDTO` → esperando ROGER
+
+### [A8.3] PredictRequestDTO y PredictResultDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `contract.model`:
+  - `PredictRequestDTO(inputs, version)`: cuerpo de `POST /models/{id}/predict`; de 1 a 64 `StackElementDTO` (valores o refs), validados en cascada; `version` opcional (la última si falta); `of(...)`;
+  - `PredictResultDTO(modelId, modelVersion, outputs, latencyMs)`: respuesta inmediata; `top()`.
+- **Clases / archivos:** los dos DTOs y `PredictDTOTest.java`
+- **Verificación:** `PredictDTOTest` 5/5 (JSON documentado de petición y resultado en ambos sentidos; petición con ref y versión; límites de entradas, versión y ref inválida con su índice; resultado vacío y campos); los 288 tests en verde. Un primer intento falló solo por formato: Jackson escribe `0.0007` como `7.0E-4` (JSON válido); el ejemplo usa ahora `0.012`.
+- **Decisiones:**
+  - la predicción es **síncrona** (sin job): para datos grandes se pasan refs; `MERLABCORE` predice aquí, `MODELFORGE` por su API remota (503 `ENGINE_NOT_INSTALLED` sin el perfil `modelforge`); un modelo nunca entrenado da 409;
+  - `version` opcional en la petición (añadido al roadmap), para repetir una predicción con una versión concreta (escenarios, regresión);
+  - `modelId` añadido a la respuesta; `latencyMs` incluye la llamada remota en ModelForge.
+- **Commit:** `[A8.3]`, con push de `v2`
+- **Siguiente:** A8.4 `ModelForgeStatusDTO(installed, reachable, version, queue)` → esperando ROGER
