@@ -309,3 +309,15 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Decisiones:** las fechas de los DTOs viajan como `String` ISO-8601 (ROADMAP grupo A), así que no hace falta el módulo JSR-310 de Jackson.
 - **Commit:** `[A0.1]`, con push de `v2`
 - **Siguiente:** A0.2 Utilidades `JsonTestSupport` y `ValidationTestSupport` → esperando ROGER
+
+### [A0.2] Utilidades de test para DTOs · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `stackflow-api-contract/src/test/.../contract/support`:
+  - `JsonTestSupport`: `toJson`, `fromJson`, `roundTrip` y `mapper()`. Configuración igual a la que tendrá el REST (B1.2): omite `null` y **rechaza propiedades desconocidas**, así que una errata en un DTO se detecta en el test.
+  - `ValidationTestSupport`: `violations`, `violatedFields` (rutas ordenadas) y `assertValid` (falla mostrando las violaciones).
+  - `SupportExampleTest`, con un `SampleDTO` de prueba: es el **patrón que seguirán todos los tests del grupo A**.
+- **Clases / archivos:** `JsonTestSupport.java`, `ValidationTestSupport.java`, `SupportExampleTest.java`
+- **Verificación:** `mvn clean verify` → `SupportExampleTest` 5/5 (round-trip, `null` omitido, propiedad desconocida rechazada, DTO válido, campos inválidos detectados) + ArchitectureTest 8/8.
+- **Decisiones:** —
+- **Commit:** `[A0.2]`, con push de `v2`
+- **Siguiente:** A1.1 `ErrorDTO` y `ErrorDetailDTO` → esperando ROGER (milestone A0 terminado)
