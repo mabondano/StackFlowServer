@@ -850,3 +850,17 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - `PUT /alerts/{id}/ack` sin cuerpo e idempotente; devuelve la alerta reconocida.
 - **Commit:** `[A7.4]`, con push de `v2`. Cierra el milestone A7.
 - **Siguiente:** A8.1 `ModelDTO` y `ModelFileDTO` → esperando ROGER
+
+### [A8.1] ModelDTO y ModelFileDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** paquete nuevo `contract.model` (grupo H; R2 §8; tablas `models` y `model_files` de v1):
+  - `ModelDTO(id, name, description, origin, algorithm, status, version, metrics, createdAt)`: `origin` `MERLABCORE` (algoritmo clásico, se entrena y usa aquí) o `MODELFORGE` (se entrena en el Mac mini y se usa por su API remota); `status` `CREATED`, `TRAINING`, `READY` o `FAILED`; `version` = número del último entrenamiento correcto; `request(...)`, `usable()` y `remote()`;
+  - `ModelFileDTO(id, modelId, version, format, fileId, sizeBytes, createdAt)`: enlaza un archivo guardado (`/files`) con una versión del modelo; `format` en minúsculas (`json`, `onnx`, `safetensors`, `gguf`…); `attach(fileId, format)`.
+- **Clases / archivos:** los dos DTOs y `ModelDTOTest.java`
+- **Verificación:** `ModelDTOTest` 6/6 (JSON documentado del modelo en ambos sentidos; petición y modelo remoto en entrenamiento; los cuatro estados; campos y límites; JSON documentado del archivo, `attach` y formatos válidos; campos y formatos inválidos); los 279 tests en verde.
+- **Decisiones:**
+  - `status` y `version` añadidos al roadmap: `status` es el ciclo de vida y `version` lo que devolverá `PredictResultDTO.modelVersion` (A8.3); un modelo sirve para predecir desde el primer entrenamiento correcto, aunque el siguiente falle;
+  - `origin` no se puede cambiar después de crear el modelo (409);
+  - **los binarios no van en la BD** (v1 tenía `LONGBLOB`): el archivo es un `StoredFileDTO` en disco y `ModelFileDTO` solo lo enlaza; se descarga con `GET /files/{fileId}/content`. G/H adaptarán la tabla `model_files`.
+- **Commit:** `[A8.1]`, con push de `v2`
+- **Siguiente:** A8.2 `TrainRequestDTO(datasetRef, algorithm, params)` → esperando ROGER

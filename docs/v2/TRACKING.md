@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo | Valor |
 |---|---|
-| Siguiente micropaso | **A8.1** |
-| Último terminado | A7.4 |
+| Siguiente micropaso | **A8.2** |
+| Último terminado | A8.1 |
 | Última actualización | 05.12.2026 |
 
 ## Resumen por milestone
@@ -29,7 +29,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | A | A5 | Archivos y datos | 5/5 | Terminado |
 | A | A6 | Pipelines, escenarios y archivo | 5/5 | Terminado |
 | A | A7 | Streaming y alertas | 4/4 | Terminado |
-| A | A8 | Modelos y ModelForge | 0/4 | Pendiente |
+| A | A8 | Modelos y ModelForge | 1/4 | En proceso |
 | A | A9 | PegasusRAG | 0/6 | Pendiente |
 | A | A10 | Administración y plugins | 0/2 | Pendiente |
 | Q | Q0 | PoC Quarkus frente a WildFly | 0/7 | Pendiente |
@@ -226,7 +226,7 @@ Total: 69 milestones, 272 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| A8.1 | ModelDTO(id, name, origin: MERLABCORE/MODELFORGE, algorithm, status, metrics) y ModelFileDTO. |  | Pendiente |  |  |  |
+| A8.1 | ModelDTO(id, name, origin: MERLABCORE/MODELFORGE, algorithm, status, metrics) y ModelFileDTO. |  | Terminado | 05.12.2026 | [A8.1] | ModelDTO y ModelFileDTO; 6 tests |
 | A8.2 | TrainRequestDTO(datasetRef, algorithm, params). |  | Pendiente |  |  |  |
 | A8.3 | PredictRequestDTO(inputs) y PredictResultDTO(outputs, modelVersion, latencyMs). |  | Pendiente |  |  |  |
 | A8.4 | ModelForgeStatusDTO(installed, reachable, version, queue). |  | Pendiente |  |  |  |
