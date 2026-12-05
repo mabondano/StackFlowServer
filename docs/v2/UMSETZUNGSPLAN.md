@@ -432,3 +432,18 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - el servidor asignará `VIEWER` si `UserCreateDTO.roles` falta (se implementa en C3).
 - **Commit:** `[A2.3]`, con push de `v2`
 - **Siguiente:** A2.4 `UserSettingDTO` → esperando ROGER
+
+### [A2.4] UserSettingDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** `UserSettingDTO(key, value, type, updatedAt)` en `contract.user`, sobre la tabla `user_settings` de v1, para `GET/PUT /users/me/settings`:
+  - `key` obligatoria, ≤ 100, solo letras, dígitos, `.`, `_` y `-`;
+  - `value` texto libre, puede ser `null`;
+  - `type` opcional: `STRING`, `NUMBER`, `BOOLEAN` o `JSON` (sin tipo = `STRING`);
+  - `updatedAt` lo pone el servidor; en la petición se ignora.
+
+  `GET` devuelve una lista; `PUT` recibe una lista y crea o sustituye cada clave.
+- **Clases / archivos:** `UserSettingDTO.java`, `UserSettingDTOTest.java`
+- **Verificación:** `UserSettingDTOTest` 5/5 (ida y vuelta, lista con los cuatro tipos, petición sin tipo ni fecha, clave obligatoria y restringida, tipo desconocido rechazado); los 98 tests en verde.
+- **Decisiones:** la columna `type` de v1 era texto libre (50); en v2 se limita a los cuatro tipos para que FlowScope sepa interpretar el valor.
+- **Commit:** `[A2.4]`, con push de `v2`
+- **Siguiente:** A2.5 `ProjectDTO`, `ProjectMemberDTO` → esperando ROGER
