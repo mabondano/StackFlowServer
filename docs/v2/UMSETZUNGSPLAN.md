@@ -729,3 +729,19 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - el contrato comprueba solo la forma; que existan los tokens, ids y refs lo comprueba el servidor al guardar (400).
 - **Commit:** `[A6.1]`, con push de `v2`
 - **Siguiente:** A6.2 `PipelineVersionDTO`, `CurrentVersionDTO`, `BatchConfigDTO` → esperando ROGER
+
+### [A6.2] PipelineVersionDTO, CurrentVersionDTO, BatchConfigDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `contract.pipeline`:
+  - `PipelineVersionDTO(pipelineId, version, steps, current, createdAt)`: una versión guardada de los pasos (`GET /pipelines/{id}/versions`), solo respuesta; los pasos se validan en cascada;
+  - `CurrentVersionDTO(pipelineId, version)`: cuerpo y respuesta de `PUT /pipelines/{id}/current-version` (tabla `pipeline_current_version` de v1); en la petición solo se lee `version` (≥ 1); `of(version)` para los clientes;
+  - `BatchConfigDTO(chunkSize, parallelism)`: cuerpo opcional de `POST /pipelines/{id}/execute` para `runBatch` (R2 §7); ambos campos opcionales, con `chunkSizeOrDefault()` y `parallelismOrDefault()`.
+- **Clases / archivos:** los tres DTOs y `PipelineVersionDTOTest.java`
+- **Verificación:** `PipelineVersionDTOTest` 5/5 (JSON documentado de la versión en ambos sentidos; campos de la versión y error de un paso con su índice; petición y respuesta de la versión actual; configuración por lotes con y sin valores, y sus valores por defecto; límites); los 234 tests en verde.
+- **Decisiones:**
+  - en v2 una versión es una **copia inmutable de los pasos**, creada en cada guardado y numerada desde 1. La tabla `pipeline_versions` de v1 guardaba otra cosa (operación, entradas y salida de una ejecución); G1.2 la adaptará a esto;
+  - volver a una versión anterior está permitido y no borra las nuevas; una versión inexistente es 404;
+  - `PipelineVersionDTO` lleva `current` para que el cliente no tenga que pedir la versión actual aparte;
+  - lotes: 10 000 muestras o filas por chunk por defecto (máximo 10 000 000); paralelismo 1 por defecto y 16 como máximo (el servidor puede usar menos si tiene menos hilos). Sin cuerpo, el pipeline se ejecuta de una sola vez.
+- **Commit:** `[A6.2]`, con push de `v2`
+- **Siguiente:** A6.3 `ScenarioDTO`, `ScenarioEntityDTO`, `ScenarioRunDTO` → esperando ROGER
