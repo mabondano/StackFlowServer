@@ -789,3 +789,17 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - la retención borra los archivos antiguos; `expiresAt` dice cuándo (`null` = nunca). El periodo se configura en G5.2.
 - **Commit:** `[A6.5]`, con push de `v2`. Cierra el milestone A6.
 - **Siguiente:** A7.1 `WindowSpecDTO(type, unit, size, slide)` → esperando ROGER
+
+### [A7.1] WindowSpecDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** paquete nuevo `contract.stream` (grupo I; StreamProcessor y ventanas):
+  - `WindowSpecDTO(type, unit, size, slide)`: `type` `TUMBLING` o `SLIDING`; `unit` `COUNT` (puntos) o `MILLISECONDS` (tiempo según el timestamp de los puntos); fábricas `tumblingCount` y `slidingTime`; `slideOrSize()`;
+  - `@ConsistentWindow`: reglas entre campos, a nivel de clase, cada una informada sobre su campo: `size` ≤ 1 000 000 puntos o ≤ 7 días en ms (`size`); `SLIDING` necesita `slide` ≤ `size`, `TUMBLING` no lleva `slide` o lo lleva igual a `size` (`slide`).
+- **Clases / archivos:** `WindowSpecDTO`, `ConsistentWindow` y `WindowSpecDTOTest.java`
+- **Verificación:** `WindowSpecDTOTest` 5/5 (los dos ejemplos documentados; casos límite permitidos; `slide` según el tipo, con su mensaje; límite de `size` por unidad, con dos errores a la vez; campos sueltos); los 256 tests en verde.
+- **Decisiones:**
+  - dos unidades bastan: `COUNT` para audio (bloques de muestras) y `MILLISECONDS` para trading (velas, últimas N horas); el tiempo se mide con los timestamps de los puntos, no con el reloj del servidor;
+  - una ventana `SLIDING` con `slide = size` es válida (equivale a `TUMBLING`); `slide > size` no se permite, porque dejaría puntos sin ventana;
+  - límites: 1 000 000 puntos y 7 días por ventana (el `Buffer` de I1.2 es acotado).
+- **Commit:** `[A7.1]`, con push de `v2`
+- **Siguiente:** A7.2 `StreamDTO(name, sourceType, window, pipelineId, retention, state)` → esperando ROGER
