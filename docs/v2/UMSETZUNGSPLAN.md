@@ -685,3 +685,17 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - `values` son reales; las señales complejas (p. ej. tras `fft`) se tratarán cuando el grupo F defina su almacenamiento.
 - **Commit:** `[A5.3]`, con push de `v2`
 - **Siguiente:** A5.4 `SignalGroupDTO` y `DatasetDTO` → esperando ROGER
+
+### [A5.4] SignalGroupDTO y DatasetDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `contract.data`:
+  - `SignalGroupDTO(id, name, description, signalIds, createdAt)` (tablas `signal_groups` y `signal_group_signals` de v1): en `POST`/`PUT` cuentan `name` (≤ 150) y `description`; los miembros se añaden y quitan con `PUT`/`DELETE /signal-groups/{id}/signals/{signalId}`; `SignalGroupDTO.request(...)` crea el cuerpo;
+  - `DatasetDTO(id, name, columns, rows, format, origin, createdAt)`: respuesta de `GET /datasets…`; `format` (`CSV`, `OHLCV_CSV`, `JSON`, `HDF5`) solo si vino de un archivo; `origin` `IMPORT`, `DB` o `JOB`.
+- **Clases / archivos:** `SignalGroupDTO.java`, `DatasetDTO.java`, `DatasetDTOTest.java`
+- **Verificación:** `DatasetDTOTest` 5/5 (JSON documentado del grupo, petición y comprobaciones del grupo con ids positivos, JSON documentado del dataset OHLCV, página con los tres orígenes, campos del dataset); los 214 tests en verde.
+- **Decisiones:**
+  - `columns` es una lista de nombres (los tipos de columna, si hacen falta, irán en F);
+  - `origin` del dataset con tres valores propios (`IMPORT`, `DB`, `JOB`), paralelos a los de `StoredFileDTO`;
+  - `createdAt` añadido (v1 ya lo tiene).
+- **Commit:** `[A5.4]`, con push de `v2`
+- **Siguiente:** A5.5 `DbConnectionDTO`, `DbConnectionTestDTO`, `DataImportQueryDTO` → esperando ROGER
