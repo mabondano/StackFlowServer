@@ -918,3 +918,18 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - límite de 20 000 caracteres por pregunta.
 - **Commit:** `[A9.1]`, con push de `v2`
 - **Siguiente:** A9.2 `RagResponseDTO` + `RagArtifactDTO`, `RagErrorDTO`, `RagTraceDTO`, `RagTraceEventDTO`, `RagAuditDTO` → esperando ROGER
+
+### [A9.2] RagResponseDTO y sus partes · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `contract.rag`, con la misma forma y los mismos nombres JSON que `QueryResponse` de CL §3.2 (código propio):
+  - `RagResponseDTO(success, valid, useCaseId, outputFormat, finalOutput, artifacts, errors, trace, auditResponse)`: respuesta de `POST /rag/query` y resultado de un job `RAG_QUERY`; `hasErrors()`;
+  - `RagArtifactDTO(type, id, score, text)`, `RagErrorDTO(code, message, severity)`, `RagTraceDTO(traceId, flowName, orchestrationMode, events)` con `totalDurationMs()`, `RagTraceEventDTO(operator, type, durationMs)` y `RagAuditDTO(validation, security, quality)`.
+- **Clases / archivos:** los seis DTOs y `RagResponseDTOTest.java`
+- **Verificación:** `RagResponseDTOTest` 4/4 (forma de referencia en ambos sentidos, con `auditResponse`; ejecución fallida con errores del motor; como resultado de un job `RAG_QUERY` vía `convertValue`; validación en cascada con rutas `artifacts[0].id`, `trace.events[0].durationMs`…); los 299 tests en verde.
+- **Decisiones:**
+  - el campo JSON se llama **`auditResponse`**, como en la forma de referencia, aunque la clase sea `RagAuditDTO`: compatibilidad de forma por encima de la coherencia de nombres;
+  - los valores que vienen de Pegasus (tipos de artefacto, `severity`, `validation`, `security`, tipos de evento) **no se fijan** en el contrato: el adaptador del grupo J los mapea a texto;
+  - `RagErrorDTO` son mensajes del motor dentro de una respuesta 200, no el `ErrorDTO` de la API;
+  - las listas `artifacts` y `errors` siempre presentes (vacías si no hay nada), para que el cliente no tenga que distinguir `null`.
+- **Commit:** `[A9.2]`, con push de `v2`
+- **Siguiente:** A9.3 `UseCaseDTO`, `FlowListDTO` → esperando ROGER
