@@ -460,3 +460,16 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - los miembros no tienen rol dentro del proyecto (`project_users` de v1 no lo tiene); solo el propietario o un ADMIN cambian los miembros.
 - **Commit:** `[A2.5]`, con push de `v2`
 - **Siguiente:** A2.6 `ConfigEntryDTO`, `HistoryDTO` → esperando ROGER
+
+### [A2.6] ConfigEntryDTO, HistoryDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:**
+  - `ValueTypes` en `contract.common`: los tipos `STRING`, `NUMBER`, `BOOLEAN`, `JSON` y su `PATTERN`, compartidos; `UserSettingDTO` (A2.4) pasa a usarlos;
+  - paquete nuevo `contract.admin`:
+    - `ConfigEntryDTO(key, value, type, updatedAt)` sobre la tabla `config` de v1, para `/admin/config`: clave obligatoria (≤ 150, letras, dígitos, `.`, `_`, `-`); en `PUT /admin/config/{key}` la clave del cuerpo debe ser la de la ruta (si no, 400);
+    - `HistoryDTO(id, userId, username, entityType, entityId, action, description, date)` sobre la tabla `history` de v1, solo de respuesta para `GET /history` (normalmente dentro de `PageDTO`); `username` lo añade el servidor para mostrarlo; `entityId` puede faltar (p. ej. `LOGIN`).
+- **Clases / archivos:** `ValueTypes.java`, `UserSettingDTO.java` (cambio), `ConfigEntryDTO.java`, `HistoryDTO.java`, `ConfigEntryDTOTest.java` (5), `HistoryDTOTest.java` (5)
+- **Verificación:** 10 tests nuevos (ida y vuelta, JSON documentado, petición mínima, clave restringida y acotada, tipos compartidos, entrada sin entidad, obligatorios y límites, historial dentro de una página); los 116 tests en verde.
+- **Decisiones:** los secretos (contraseñas, claves) no van en `config`: siguen en WildFly o en `*.local.properties`.
+- **Commit:** `[A2.6]`, con push de `v2`. Cierra el milestone A2.
+- **Siguiente:** A3.1 `CreateJobDTO(type, payload)` → esperando ROGER
