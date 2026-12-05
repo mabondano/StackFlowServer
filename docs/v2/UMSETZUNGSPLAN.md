@@ -321,3 +321,14 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Decisiones:** —
 - **Commit:** `[A0.2]`, con push de `v2`
 - **Siguiente:** A1.1 `ErrorDTO` y `ErrorDetailDTO` → esperando ROGER (milestone A0 terminado)
+
+### [A1.1] ErrorDTO y ErrorDetailDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** primeros DTOs reales, en `com.merlab.stackflow.contract.common`:
+  - `ErrorDTO(code, status, message, correlationId, details)`: `code` y `message` obligatorios, `status` entre 400 y 599, `correlationId` y `details` opcionales; los detalles se validan en cascada (`List<@Valid ErrorDetailDTO>`).
+  - `ErrorDetailDTO(field, message)`: `field` puede ser `null` en errores que no son de un campo concreto.
+- **Clases / archivos:** `ErrorDTO.java`, `ErrorDetailDTO.java`, `ErrorDTOTest.java`
+- **Verificación:** `ErrorDTOTest` 7/7 (ida y vuelta, lectura del JSON documentado, opcionales omitidos, DTO completo válido, obligatorios, rango de status, validación en cascada) + SupportExampleTest 5/5 + ArchitectureTest 8/8.
+- **Decisiones:** el DTO no normaliza `details` `null` a una lista vacía (los DTOs no llevan lógica): con `null` el campo no aparece en el JSON. Primer intento: el test esperaba la ruta `details[0].<list element>.message`, pero Hibernate Validator da `details[0].message`; se corrigió el test.
+- **Commit:** `[A1.1]`, con push de `v2`
+- **Siguiente:** A1.2 `HealthDTO` y `ComponentHealthDTO` → esperando ROGER

@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo | Valor |
 |---|---|
-| Siguiente micropaso | **A1.1** |
-| Último terminado | A0.2 |
+| Siguiente micropaso | **A1.2** |
+| Último terminado | A1.1 |
 | Última actualización | 05.12.2026 |
 
 ## Resumen por milestone
@@ -22,7 +22,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | 0 | 0.4 | Guardarraíles | 4/4 | Terminado |
 | 0 | 0.5 | Documentación de trabajo | 4/4 | Terminado |
 | A | A0 | Soporte de pruebas | 2/2 | Terminado |
-| A | A1 | Comunes | 0/5 | Pendiente |
+| A | A1 | Comunes | 1/5 | En proceso |
 | A | A2 | Seguridad y administración | 0/6 | Pendiente |
 | A | A3 | Jobs | 0/6 | Pendiente |
 | A | A4 | Operaciones, stack RPN y ML | 0/6 | Pendiente |
@@ -154,7 +154,7 @@ Total: 69 milestones, 272 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| A1.1 | ErrorDTO(code, status, message, correlationId, details) y ErrorDetailDTO. |  | Pendiente |  |  |  |
+| A1.1 | ErrorDTO(code, status, message, correlationId, details) y ErrorDetailDTO. |  | Terminado | 05.12.2026 | [A1.1] | ErrorDTOTest 7/7 |
 | A1.2 | HealthDTO(status, components) y ComponentHealthDTO (estados UP, DEGRADED, DOWN, NOT_INSTALLED). |  | Pendiente |  |  |  |
 | A1.3 | InfoDTO(version, buildTime, engines, counts). |  | Pendiente |  |  |  |
 | A1.4 | PageDTO<T>(items, total, offset, limit) + límites (1–500). |  | Pendiente |  |  |  |
