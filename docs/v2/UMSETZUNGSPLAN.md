@@ -300,3 +300,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Decisiones:** de momento sigue WildFly (DA-004). El motor de trading va en un proyecto aparte, `merlab-trading` (repo privado propio, sesión propia), independiente del servidor elegido.
 - **Commit:** `[Q0]`, con push de `v2`
 - **Siguiente:** A0.1 Dependencias de test del contrato → en curso
+
+### [A0.1] Dependencias de test del contrato · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `stackflow-api-contract`, dependencias **solo de test** para probar los DTOs sin servidor: JUnit 5, Jackson `jackson-databind` 2.18.2 (la misma familia que usa RESTEasy en WildFly 36; serializa records sin módulo extra), Hibernate Validator 8.0.2.Final (implementación de Bean Validation 3.0, la de Jakarta EE 10) y Expressly 5.0.0 (Expression Language para los mensajes de validación). Versiones centralizadas en el POM padre.
+- **Clases / archivos:** `pom.xml` (propiedades y `dependencyManagement`), `stackflow-api-contract/pom.xml`
+- **Verificación:** `dependency:tree` → las cuatro en scope `test`; `mvn clean verify` en verde; ninguna aparece en el jar del contrato ni en `WEB-INF/lib` del WAR.
+- **Decisiones:** las fechas de los DTOs viajan como `String` ISO-8601 (ROADMAP grupo A), así que no hace falta el módulo JSR-310 de Jackson.
+- **Commit:** `[A0.1]`, con push de `v2`
+- **Siguiente:** A0.2 Utilidades `JsonTestSupport` y `ValidationTestSupport` → esperando ROGER

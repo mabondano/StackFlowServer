@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo | Valor |
 |---|---|
-| Siguiente micropaso | **A0.1** |
-| Último terminado | 0.4.4 |
+| Siguiente micropaso | **A0.2** |
+| Último terminado | A0.1 |
 | Última actualización | 05.12.2026 |
 
 ## Resumen por milestone
@@ -21,7 +21,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | 0 | 0.3 | NetBeans y WildFly | 5/5 | Terminado |
 | 0 | 0.4 | Guardarraíles | 4/4 | Terminado |
 | 0 | 0.5 | Documentación de trabajo | 4/4 | Terminado |
-| A | A0 | Soporte de pruebas | 0/2 | Pendiente |
+| A | A0 | Soporte de pruebas | 1/2 | En proceso |
 | A | A1 | Comunes | 0/5 | Pendiente |
 | A | A2 | Seguridad y administración | 0/6 | Pendiente |
 | A | A3 | Jobs | 0/6 | Pendiente |
@@ -147,7 +147,7 @@ Total: 69 milestones, 272 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| A0.1 | Dependencias de test: jackson-databind (+ records), hibernate-validator + expressly. |  | Pendiente |  |  |  |
+| A0.1 | Dependencias de test: jackson-databind (+ records), hibernate-validator + expressly. |  | Terminado | 05.12.2026 | [A0.1] | Jackson 2.18.2, HV 8.0.2, Expressly 5.0.0 (test) |
 | A0.2 | JsonTestSupport y ValidationTestSupport. |  | Pendiente |  |  |  |
 
 ### A1 · Comunes
