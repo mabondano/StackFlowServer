@@ -385,3 +385,19 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Decisiones:** `/stack/operations` se sustituye por `/operations` (registro único); las rutas de miniserver y `/scripts` no entran: pasan a Merlynix (grupo N).
 - **Commit:** `[A1.5]`, con push de `v2`. Cierra el milestone A1.
 - **Siguiente:** A2.1 `LoginDTO`, `TokenDTO`, `MeDTO` → esperando ROGER
+
+### [A2.1] LoginDTO, TokenDTO, MeDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** paquete nuevo `contract.auth`:
+  - `Roles`: constantes `VIEWER`, `ANALYST`, `AUDITOR`, `ADMIN` (Anexo A.5) y `PATTERN` para validar roles como texto;
+  - `LoginDTO(username, password)`: obligatorios, máximos 100/200; `toString()` oculta la contraseña;
+  - `TokenDTO(token, expiresAt, roles)`: JWT, caducidad ISO-8601 y al menos un rol válido; `toString()` solo muestra el inicio del token;
+  - `MeDTO(id, username, email, roles)`: id > 0, email válido (≤ 150, como `users.email` de v1), al menos un rol válido.
+- **Clases / archivos:** `Roles.java`, `LoginDTO.java`, `TokenDTO.java`, `MeDTO.java`, `LoginDTOTest.java`, `TokenDTOTest.java`, `MeDTOTest.java`
+- **Verificación:** 6/6 en cada test (JSON documentado, ida y vuelta, obligatorios, límites, roles desconocidos o provisionales como `USER` rechazados, secretos fuera de `toString`); los 64 tests en verde.
+- **Decisiones:**
+  - la regla «contraseña ≥ 10» es de `UserCreateDTO` (A2.3), no del login: una contraseña incorrecta en el login es un 401, no un error de validación;
+  - los records con secretos sobrescriben `toString()` para que nunca acaben en un log;
+  - `Roles` se reutilizará en `UserDTO` y `RoleAssignmentDTO` (A2.3).
+- **Commit:** `[A2.1]`, con push de `v2`
+- **Siguiente:** A2.2 `ApiKeyDTO`, `ApiKeyCreateDTO`, `ApiKeyCreatedDTO` → esperando ROGER
