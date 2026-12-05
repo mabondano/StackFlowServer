@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo | Valor |
 |---|---|
-| Siguiente micropaso | **A2.2** |
-| Último terminado | A2.1 |
+| Siguiente micropaso | **A2.3** |
+| Último terminado | A2.2 |
 | Última actualización | 05.12.2026 |
 
 ## Resumen por milestone
@@ -23,7 +23,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | 0 | 0.5 | Documentación de trabajo | 4/4 | Terminado |
 | A | A0 | Soporte de pruebas | 2/2 | Terminado |
 | A | A1 | Comunes | 5/5 | Terminado |
-| A | A2 | Seguridad y administración | 1/6 | En proceso |
+| A | A2 | Seguridad y administración | 2/6 | En proceso |
 | A | A3 | Jobs | 0/6 | Pendiente |
 | A | A4 | Operaciones, stack RPN y ML | 0/6 | Pendiente |
 | A | A5 | Archivos y datos | 0/5 | Pendiente |
@@ -165,7 +165,7 @@ Total: 69 milestones, 272 micropasos.
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | A2.1 | LoginDTO, TokenDTO(token, expiresAt, roles), MeDTO. |  | Terminado | 05.12.2026 | [A2.1] | LoginDTO, TokenDTO, MeDTO y Roles; 18 tests nuevos |
-| A2.2 | ApiKeyDTO, ApiKeyCreateDTO, ApiKeyCreatedDTO(+secret). |  | Pendiente |  |  |  |
+| A2.2 | ApiKeyDTO, ApiKeyCreateDTO, ApiKeyCreatedDTO(+secret). |  | Terminado | 05.12.2026 | [A2.2] | DTOs de API keys; secreto solo en ApiKeyCreatedDTO; 12 tests nuevos |
 | A2.3 | UserDTO (sin contraseña), UserCreateDTO (contraseña ≥ 10), UserUpdateDTO, RoleAssignmentDTO. |  | Pendiente |  |  |  |
 | A2.4 | UserSettingDTO. |  | Pendiente |  |  |  |
 | A2.5 | ProjectDTO, ProjectMemberDTO. |  | Pendiente |  |  |  |

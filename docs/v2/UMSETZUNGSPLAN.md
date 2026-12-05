@@ -401,3 +401,18 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - `Roles` se reutilizará en `UserDTO` y `RoleAssignmentDTO` (A2.3).
 - **Commit:** `[A2.1]`, con push de `v2`
 - **Siguiente:** A2.2 `ApiKeyDTO`, `ApiKeyCreateDTO`, `ApiKeyCreatedDTO` → esperando ROGER
+
+### [A2.2] ApiKeyDTO, ApiKeyCreateDTO, ApiKeyCreatedDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `contract.auth`:
+  - `ApiKeyCreateDTO(name, expiresAt)`: cuerpo de `POST /api-keys`; nombre obligatorio (≤ 100), caducidad ISO-8601 opcional (sin caducidad si falta);
+  - `ApiKeyDTO(id, name, prefix, createdAt, expiresAt, lastUsedAt)`: lo que lista `GET /api-keys`; **sin secreto**; `prefix` (≤ 16) son los primeros caracteres del secreto, para distinguir las claves;
+  - `ApiKeyCreatedDTO(key, secret)`: respuesta de `POST /api-keys`, con la clave anidada (validada en cascada) y el secreto, que solo se devuelve esta vez; `toString()` lo oculta.
+- **Clases / archivos:** `ApiKeyCreateDTO.java`, `ApiKeyDTO.java`, `ApiKeyCreatedDTO.java` y sus tres tests
+- **Verificación:** `ApiKeyCreateDTOTest` 3/3, `ApiKeyDTOTest` 4/4, `ApiKeyCreatedDTOTest` 5/5 (ida y vuelta, JSON documentado, sin campo `secret` en el listado, obligatorios y límites, cascada, secreto fuera de `toString`); los 76 tests en verde.
+- **Decisiones:**
+  - el servidor guarda solo el hash SHA-256 (C3.5); por eso el secreto aparece una sola vez;
+  - `ApiKeyCreatedDTO` anida `ApiKeyDTO` en vez de repetir sus campos;
+  - `prefix` y `lastUsedAt` son campos nuevos respecto al diseño: la tabla `api_keys` (C1.4) los tendrá en cuenta.
+- **Commit:** `[A2.2]`, con push de `v2`
+- **Siguiente:** A2.3 `UserDTO`, `UserCreateDTO`, `UserUpdateDTO`, `RoleAssignmentDTO` → esperando ROGER
