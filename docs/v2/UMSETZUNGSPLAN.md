@@ -774,3 +774,18 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - se listan como máximo 100 diferencias, en orden de ruta; `differenceCount` (campo añadido al roadmap) da el total, para saber si la lista está truncada; `equal` equivale a `differenceCount == 0`.
 - **Commit:** `[A6.4]`, con push de `v2`
 - **Siguiente:** A6.5 `ArchiveDTO`, `RollbackDTO` → esperando ROGER
+
+### [A6.5] ArchiveDTO, RollbackDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** paquete nuevo `contract.archive` (Archiving; tabla nueva `archives`, G5):
+  - `ArchiveDTO(id, entityType, entityId, version, description, content, sizeBytes, createdBy, createdAt, expiresAt)`: una versión archivada; `entityType` `PIPELINE`, `SCENARIO` o `JOB_RESULT`; `content` es el JSON de la entidad (un `PipelineDTO`, `ScenarioDTO` o `JobResultDTO` según el tipo) y solo va en `GET /archives/{id}`; la lista usa `withoutContent()`; `restorable()`;
+  - `RollbackDTO(reason, archiveId, entityType, entityId, backupArchiveId, newVersion, rolledBackAt)`: cuerpo opcional (solo `reason`) y respuesta de `POST /archives/{id}/rollback`.
+- **Clases / archivos:** los dos DTOs y `ArchiveDTOTest.java`
+- **Verificación:** `ArchiveDTOTest` 6/6 (JSON documentado de la lista; `content` convertido de vuelta a `PipelineDTO`; solo pipelines y escenarios se restauran; campos del archivo; petición y respuesta del rollback; campos del rollback); los 251 tests en verde.
+- **Decisiones:**
+  - archivar lo hace solo el servidor (antes de cada cambio y tras cada resultado): no hay `POST /archives`;
+  - `content` como `Object` con el tipo en `entityType`, igual que `JobResultDTO.result`: sin anotaciones de Jackson;
+  - un rollback **nunca borra**: primero archiva el estado actual (`backupArchiveId`, así el rollback se puede deshacer) y después guarda el contenido archivado como estado nuevo (en un pipeline, una versión nueva que pasa a ser la actual); un resultado de job no se restaura (409);
+  - la retención borra los archivos antiguos; `expiresAt` dice cuándo (`null` = nunca). El periodo se configura en G5.2.
+- **Commit:** `[A6.5]`, con push de `v2`. Cierra el milestone A6.
+- **Siguiente:** A7.1 `WindowSpecDTO(type, unit, size, slide)` → esperando ROGER
