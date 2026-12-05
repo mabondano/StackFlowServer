@@ -966,3 +966,21 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - mensajes: los últimos `limit`, del más antiguo al más nuevo; `total` dice cuántos hay.
 - **Commit:** `[A9.4]`, con push de `v2`
 - **Siguiente:** A9.5 `RunLogDTO`, `RunLogEntryDTO`, `RunLogAnalysisDTO` → esperando ROGER
+
+### [A9.5] RunLogDTO, RunLogEntryDTO, RunLogAnalysisDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `contract.rag` (CL §3.9; análisis según `RunLogSummary` del miniserver de Pegasus, solo leído):
+  - `RunLogDTO(id, flowName, useCaseId, status, startedAt, durationMs, entries)`: `GET /rag/run-logs/{id}` con entradas; `withoutEntries()` para la lista;
+  - `RunLogEntryDTO(seq, timestamp, level, operator, message)`;
+  - `RunLogListDTO(items)`: `GET /rag/run-logs?limit=` (por defecto 20, máximo 200), del más reciente al más antiguo;
+  - `RunLogAnalysisDTO(id, runId, timestamp, useCaseId, sessionId, command, status, valid, durationMs, model, guardrailStatus, sources, errors)`: `GET /rag/run-logs/{id}/analysis`; `hasErrors()`.
+- **Clases / archivos:** los cuatro DTOs y `RunLogDTOTest.java`
+- **Verificación:** `RunLogDTOTest` 6/6 (JSON documentado del log en ambos sentidos; lista sin entradas; `id` nunca es una ruta: `../secret`, `logs/run.md`, `C:\logs\run.md` rechazados; validación en cascada de entradas; JSON documentado del análisis; análisis fallido y campos); los 314 tests en verde.
+- **Decisiones:**
+  - `RunLogListDTO` añadido al roadmap (forma de referencia `RunLogListResponse`, envuelta en `items`);
+  - **`id` es un nombre, nunca una ruta** (sin `/` ni `\`), y el análisis no devuelve la ruta del archivo (el `RunLogSummary` de Pegasus sí la tiene): evita recorrer directorios;
+  - el análisis por REST **solo lee**; el miniserver además lo guardaba en un archivo, eso no se hace;
+  - los textos del motor (`status`, `level`, `guardrailStatus`, `model`) no se fijan.
+- **Nota para el grupo J:** `RunLogAnalyzerService` y `RunLogSummary` son **package-private** en `pegasus.devapp.miniserver`: el adaptador no puede usarlos y necesitará su propio lector de logs (sin modificar MerLabRAG).
+- **Commit:** `[A9.5]`, con push de `v2`
+- **Siguiente:** A9.6 `RagIndexingDTO`, `RagExportDTO(format: JSON|CSV, target)` → esperando ROGER
