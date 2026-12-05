@@ -803,3 +803,17 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - límites: 1 000 000 puntos y 7 días por ventana (el `Buffer` de I1.2 es acotado).
 - **Commit:** `[A7.1]`, con push de `v2`
 - **Siguiente:** A7.2 `StreamDTO(name, sourceType, window, pipelineId, retention, state)` → esperando ROGER
+
+### [A7.2] StreamDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `contract.stream`:
+  - `StreamDTO(id, name, description, sourceType, window, pipelineId, retentionDays, state, createdAt)`: un stream (`/streams`, tabla nueva `streams`); `sourceType` `REST` (`POST /streams/{id}/events`), `WEBSOCKET` (`/ws/streams/{id}/ingest`) o `JMS`; `window` validada en cascada (`@ConsistentWindow` incluida); `pipelineId` obligatorio; `state` `CREATED`, `RUNNING`, `STOPPED` o `FAILED`, solo en respuestas; `request(...)`, `retentionDaysOrDefault()` y `running()`.
+- **Clases / archivos:** `StreamDTO` y `StreamDTOTest.java`
+- **Verificación:** `StreamDTOTest` 5/5 (JSON documentado en ambos sentidos; petición con cada fuente; los cuatro estados y uno inválido; campos y límites; errores de la ventana con su ruta, `window.slide`); los 261 tests en verde.
+- **Decisiones:**
+  - `retention` del roadmap pasa a ser **`retentionDays`**: días que se guardan los resultados de las ventanas (1–3650, por defecto 7); los puntos de entrada no se guardan, solo viven en el `Buffer`;
+  - fuentes de v1 (REST, WebSocket, JMS); las fuentes de mercado en vivo y Kafka/RabbitMQ se añadirán al patrón en I4;
+  - `state` solo cambia con `start`/`stop` o por fallo; un stream en marcha hay que pararlo antes de modificarlo (409);
+  - cada ventana ejecuta el pipeline entero; su primer paso `LOAD` carga la ventana (lo concreta I1.3).
+- **Commit:** `[A7.2]`, con push de `v2`
+- **Siguiente:** A7.3 `StreamEventBatchDTO` y `StreamResultDTO` → esperando ROGER
