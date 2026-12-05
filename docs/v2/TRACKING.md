@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo | Valor |
 |---|---|
-| Siguiente micropaso | **0.4.1** |
-| Último terminado | 0.3.5 |
+| Siguiente micropaso | **0.4.2** |
+| Último terminado | 0.4.1 |
 | Última actualización | 05.12.2026 |
 
 ## Resumen por milestone
@@ -19,7 +19,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | 0 | 0.1 | Rama v2 y retirada del código v1 | 5/5 | Terminado |
 | 0 | 0.2 | Proyecto Maven multi-módulo | 6/6 | Terminado |
 | 0 | 0.3 | NetBeans y WildFly | 5/5 | Terminado |
-| 0 | 0.4 | Guardarraíles | 0/4 | Pendiente |
+| 0 | 0.4 | Guardarraíles | 1/4 | En proceso |
 | 0 | 0.5 | Documentación de trabajo | 4/4 | Terminado |
 | A | A0 | Soporte de pruebas | 0/2 | Pendiente |
 | A | A1 | Comunes | 0/5 | Pendiente |
@@ -126,7 +126,7 @@ Total: 68 milestones, 265 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| 0.4.1 | Módulo de test stackflow-architecture-tests con ArchUnit: domain/ports sin jakarta.* (R1); solo adapter-mer… |  | Pendiente |  |  |  |
+| 0.4.1 | Módulo de test stackflow-architecture-tests con ArchUnit: domain/ports sin jakarta.* (R1); solo adapter-mer… |  | Terminado | 05.12.2026 | [0.4.1] | 8 reglas ArchUnit; violación de prueba detectada |
 | 0.4.2 | Convención *Test (surefire) / *IT (failsafe, perfil it). |  | Pendiente |  |  |  |
 | 0.4.3 | Base Arquillian (WildFly managed, jbossHome por propiedad) + AbstractStackflowIT con cliente HTTP de caja n… |  | Pendiente |  |  |  |
 | 0.4.4 | .editorconfig y cabecera de licencia Apache 2.0. |  | Pendiente |  |  |  |

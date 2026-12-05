@@ -244,3 +244,24 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - Primer intento: el script esperaba un `.deployed` con fecha nueva, pero WildFly conserva el marcador al sustituir un despliegue. Ahora espera a que desaparezca `.dodeploy`.
 - **Commit:** `[0.3.5]`, con push de `v2`
 - **Siguiente:** 0.4.1 Módulo `stackflow-architecture-tests` con las reglas ArchUnit → esperando ROGER (milestone 0.3 terminado)
+
+### [0.4.1] Reglas de arquitectura con ArchUnit · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** módulo `stackflow-architecture-tests` (solo tests; depende en scope test de todos los módulos; el WAR publica sus clases como jar `classes` con `attachClasses`). `ArchitectureTest` con 8 reglas, cada una un `@Test` que llama a `rule.check(...)`:
+  1. `domain`/`ports` sin `jakarta.*` ni `javax.*` (R1);
+  2. `contract` solo usa `jakarta.validation` (R1);
+  3. solo `adapter.merlabcore` usa `com.merlab.signals..`;
+  4. solo `adapter.pegasus` usa `pegasus..`;
+  5. solo `host` usa `adapter.jakarta`;
+  6. adaptadores de motores sin `jakarta.ejb` (R3);
+  7. solo `*DaoBean` usa `EntityManager` (R4);
+  8. código puro sin JBoss Logging (R7).
+
+  Las reglas sobre paquetes que aún no existen usan `allowEmptyShould(true)` y empiezan a vigilar en cuanto se crea el módulo.
+- **Clases / archivos:** `stackflow-architecture-tests/pom.xml`, `ArchitectureTest.java`, `stackflow-host-wildfly/pom.xml` (`attachClasses`), `pom.xml` (módulo + dependencia `archunit`)
+- **Verificación:** `mvn clean verify` → 8 tests, 0 fallos. Prueba negativa: una clase temporal con `EntityManager` en `adapter.jakarta` hizo fallar la regla 7 señalando la clase; se borró y el build volvió a verde.
+- **Decisiones:**
+  - Primer intento con `@AnalyzeClasses`/`@ArchTest`: Surefire no ejecutaba el motor de ArchUnit ("Tests run: 0", un falso verde). Se cambió a tests JUnit normales y a la dependencia `archunit` (núcleo) en lugar de `archunit-junit5`.
+  - **Regla para agentes:** cada módulo nuevo se añade también como dependencia de test en `stackflow-architecture-tests` (comentado en su POM).
+- **Commit:** `[0.4.1]`, con push de `v2`
+- **Siguiente:** 0.4.2 Convención `*Test` / `*IT` → esperando ROGER

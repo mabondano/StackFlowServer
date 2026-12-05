@@ -38,6 +38,8 @@
                 <artifactId>maven-war-plugin</artifactId>
                 <configuration>
                     <failOnMissingWebXml>false</failOnMissingWebXml>
+                    <!-- Also publish WEB-INF/classes as a jar (classifier "classes") for the ArchUnit module -->
+                    <attachClasses>true</attachClasses>
                 </configuration>
             </plugin>
         </plugins>

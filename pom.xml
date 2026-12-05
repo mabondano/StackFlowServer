@@ -12,7 +12,7 @@
   stackflow-api-contract          0.2.2  (done)     DTO records + jakarta.validation
   stackflow-adapter-jakarta       0.2.3  (done)     Jakarta (resources, mappers, filters)
   stackflow-host-wildfly          0.2.4  (done)     WAR
-  stackflow-architecture-tests    0.4.1             ArchUnit tests only
+  stackflow-architecture-tests    0.4.1  (done)     ArchUnit tests only
   stackflow-runtime               B4.1              EJB (MonitorServiceBean, ResourceManagerBean)
   stackflow-storage               C1.1              EJB + JPA (entities, *DaoBean)
   stackflow-security              C2.2              EJB
@@ -46,6 +46,7 @@
         <module>stackflow-api-contract</module>
         <module>stackflow-adapter-jakarta</module>
         <module>stackflow-host-wildfly</module>
+        <module>stackflow-architecture-tests</module>
     </modules>
 
     <licenses>
@@ -113,7 +114,7 @@
             </dependency>
             <dependency>
                 <groupId>com.tngtech.archunit</groupId>
-                <artifactId>archunit-junit5</artifactId>
+                <artifactId>archunit</artifactId>
                 <version>${archunit.version}</version>
                 <scope>test</scope>
             </dependency>
