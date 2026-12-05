@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo | Valor |
 |---|---|
-| Siguiente micropaso | **A9.6** |
-| Último terminado | A9.5 |
+| Siguiente micropaso | **A10.1** |
+| Último terminado | A9.6 |
 | Última actualización | 05.12.2026 |
 
 ## Resumen por milestone
@@ -30,7 +30,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | A | A6 | Pipelines, escenarios y archivo | 5/5 | Terminado |
 | A | A7 | Streaming y alertas | 4/4 | Terminado |
 | A | A8 | Modelos y ModelForge | 4/4 | Terminado |
-| A | A9 | PegasusRAG | 5/6 | En proceso |
+| A | A9 | PegasusRAG | 6/6 | Terminado |
 | A | A10 | Administración y plugins | 0/2 | Pendiente |
 | Q | Q0 | PoC Quarkus frente a WildFly | 0/7 | Pendiente |
 | B | B1 | Aplicación JAX-RS | 0/2 | Pendiente |
@@ -240,7 +240,7 @@ Total: 69 milestones, 272 micropasos.
 | A9.3 | UseCaseDTO, FlowListDTO. |  | Terminado | 05.12.2026 | [A9.3] | UseCaseDTO, UseCaseListDTO, FlowListDTO; 4 tests |
 | A9.4 | ConversationDTO, ConversationMessageDTO (lista y mensajes). |  | Terminado | 05.12.2026 | [A9.4] | ConversationDTO, ConversationListDTO, ConversationMessageDTO, ConversationMessagesDTO; 5 tests |
 | A9.5 | RunLogDTO, RunLogEntryDTO, RunLogAnalysisDTO. |  | Terminado | 05.12.2026 | [A9.5] | RunLogDTO, RunLogEntryDTO, RunLogListDTO, RunLogAnalysisDTO; 6 tests |
-| A9.6 | RagIndexingDTO, RagExportDTO(format: JSON/CSV, target). |  | Pendiente |  |  |  |
+| A9.6 | RagIndexingDTO, RagExportDTO(format: JSON/CSV, target). |  | Terminado | 05.12.2026 | [A9.6] | RagIndexingDTO y RagExportDTO; 4 tests. Cierra A9 |
 
 ### A10 · Administración y plugins
 

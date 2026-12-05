@@ -984,3 +984,16 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Nota para el grupo J:** `RunLogAnalyzerService` y `RunLogSummary` son **package-private** en `pegasus.devapp.miniserver`: el adaptador no puede usarlos y necesitará su propio lector de logs (sin modificar MerLabRAG).
 - **Commit:** `[A9.5]`, con push de `v2`
 - **Siguiente:** A9.6 `RagIndexingDTO`, `RagExportDTO(format: JSON|CSV, target)` → esperando ROGER
+
+### [A9.6] RagIndexingDTO, RagExportDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `contract.rag`:
+  - `RagIndexingDTO(collection, fileIds, rebuild, options)`: cuerpo de `POST /rag/indexing` (ADMIN; respuesta `202` con un job `RAG_INDEXING`); `collection` en minúsculas, cifras, `-` y `_` (≤ 100); de 1 a 1000 archivos guardados; `add(...)` y `rebuildOrDefault()`;
+  - `RagExportDTO(format, target, name, ref)`: cuerpo y respuesta de `POST /rag/runs/{jobId}/export`; `format` `JSON` o `CSV`; `target` `DATASET` o `FILE`; `ref` (`dataset:<id>` o `file:<id>`) solo en la respuesta; `request(...)` y `created(ref)`.
+- **Clases / archivos:** los dos DTOs y `RagIndexingExportDTOTest.java`
+- **Verificación:** `RagIndexingExportDTOTest` 4/4 (JSON documentado del indexado y valor por defecto de `rebuild`; seis nombres de colección inválidos, límites de archivos y archivo vacío con su índice; petición y respuesta de la exportación; formato, destino, nombre y refs inválidos); los 318 tests en verde.
+- **Decisiones:**
+  - indexado: los archivos se suben antes (`/files`) y aquí se nombran por id; `rebuild=true` vacía la colección antes; las `options` van tal cual al motor. **Cómo indexa Pegasus se decide en el spike J4.4**: el contrato solo fija la forma;
+  - exportación: es el **único puente** entre PegasusRAG y MerLabCore (R2 §9). Solo jobs `RAG_QUERY` o `RAG_SCENARIO` `COMPLETED` (409 si no); respuesta `201` con `ref` listo para un paso `LOAD`; `JSON` = la `RagResponseDTO` entera, `CSV` = una fila por artefacto (`type`, `id`, `score`, `text`).
+- **Commit:** `[A9.6]`, con push de `v2`. Cierra el milestone A9.
+- **Siguiente:** A10.1 `ComponentDTO` y `MetricsDTO` → esperando ROGER
