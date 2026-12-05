@@ -373,3 +373,15 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Decisiones:** `PageRequestParams` no lleva `@QueryParam` (sería JAX-RS en el contrato, prohibido por R1): los resources leerán `?offset=&limit=`, aplicarán los valores por defecto y validarán.
 - **Commit:** `[A1.4]`, con push de `v2`
 - **Siguiente:** A1.5 `ApiPaths` (constantes de todas las rutas) → esperando ROGER
+
+### [A1.5] ApiPaths · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** `ApiPaths` en `contract.common` reúne todas las rutas del diseño (DISENO_REST_UNIFICADO §5 y Anexo A.3, DISENO_REVISION_2 §12, DISENO_CLASES_REST §3.9):
+  - `CONTEXT_ROOT="/stackflow"` y `API_BASE="/api/v1"`;
+  - una clase anidada por área (Health, Info, Auth, ApiKeys, Users, Projects, Admin, History, Jobs, Schedules, Operations, Stack, Ml, Files, Signals, SignalGroups, Datasets, DbConnections, Pipelines, Scenarios, Archives, Models, ModelForge, Streams, AlertRules, Alerts, Rag); en cada una, `RESOURCE` es la ruta del resource y las demás constantes son subrutas de sus métodos;
+  - `Params` con los nombres de los parámetros de ruta y `WebSockets` (relativos a la raíz de contexto).
+- **Clases / archivos:** `ApiPaths.java`, `ApiPathsTest.java`
+- **Verificación:** `ApiPathsTest` 5/5 (todas las rutas bien formadas, cada `{param}` declarado en `Params`, ninguna colisión de rutas sin contar nombres de parámetros, bases `/stackflow` y `/api/v1`, rutas clave del diseño presentes); los 46 tests en verde.
+- **Decisiones:** `/stack/operations` se sustituye por `/operations` (registro único); las rutas de miniserver y `/scripts` no entran: pasan a Merlynix (grupo N).
+- **Commit:** `[A1.5]`, con push de `v2`. Cierra el milestone A1.
+- **Siguiente:** A2.1 `LoginDTO`, `TokenDTO`, `MeDTO` → esperando ROGER
