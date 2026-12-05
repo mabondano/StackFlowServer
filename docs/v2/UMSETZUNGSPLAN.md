@@ -577,3 +577,18 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Nota para el grupo E:** tokens como `/` deben ir codificados en `/operations/{token}` (`%2F`), y WildFly rechaza `%2F` por defecto; habrá que probarlo en E (o usar un alias por nombre).
 - **Commit:** `[A4.1]`, con push de `v2`
 - **Siguiente:** A4.2 `OperationExecuteDTO` y `OperationResultDTO` → esperando ROGER
+
+### [A4.3] StackElementDTO (adelantado a A4.2) · 05.12.2026
+- **Agente:** Claude
+- **Orden:** A4.2 (`OperationExecuteDTO`) necesita `StackElementDTO`; por eso A4.3 se hace antes. A4.2 sigue igual y es el siguiente paso.
+- **Qué se hizo:** paquete nuevo `contract.stack`:
+  - `StackElementDTO(type, ref, value, meta)` (R2 §5): `type` uno de `SCALAR`, `VECTOR`, `COMPLEX_VECTOR`, `SIGNAL`, `DATASET`, `IMAGE`, `TEXT`, `MODEL_REF`; `ref` con forma `signal|dataset|file|model:<id>` (id > 0); `value` en línea (número, lista de números, lista de pares `[re, im]` o texto); `meta` opcional; fábricas `ofRef` y `ofValue`;
+  - `RefXorValue`: restricción de Bean Validation a nivel de clase: **exactamente uno** de `ref` y `value`, y como mucho `MAX_INLINE_VALUES = 10 000` elementos en una lista en línea; el error se reporta en `value`.
+- **Clases / archivos:** `StackElementDTO.java`, `RefXorValue.java`, `StackElementDTOTest.java`
+- **Verificación:** `StackElementDTOTest` 8/8 (ejemplos documentados, JSON sin propiedades extra, valores en línea de todas las formas, los cuatro tipos de ref, ref y valor a la vez o ninguno, refs malformadas —id 0, negativo, texto, mayúsculas, tipo desconocido, `..`, demasiado largo—, límite de 10 000, tipo obligatorio y conocido); los 168 tests en verde.
+- **Decisiones:**
+  - restricción propia en vez de un método `@AssertTrue`, para que Jackson/JSON-B no vean una propiedad extra en el JSON;
+  - límite en línea de 10 000 valores ("vectores pequeños" del roadmap); lo más grande va por `ref`;
+  - el contrato no cruza `type` con la clase de `ref` (p. ej. `SIGNAL` con `dataset:3`): lo comprueba el servidor al cargar (grupo F).
+- **Commit:** `[A4.3]`, con push de `v2`
+- **Siguiente:** A4.2 `OperationExecuteDTO` y `OperationResultDTO` → esperando ROGER
