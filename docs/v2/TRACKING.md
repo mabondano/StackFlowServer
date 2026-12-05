@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo | Valor |
 |---|---|
-| Siguiente micropaso | **A5.3** |
-| Último terminado | A5.2 |
+| Siguiente micropaso | **A5.4** |
+| Último terminado | A5.3 |
 | Última actualización | 05.12.2026 |
 
 ## Resumen por milestone
@@ -26,7 +26,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | A | A2 | Seguridad y administración | 6/6 | Terminado |
 | A | A3 | Jobs | 6/6 | Terminado |
 | A | A4 | Operaciones, stack RPN y ML | 6/6 | Terminado |
-| A | A5 | Archivos y datos | 2/5 | En proceso |
+| A | A5 | Archivos y datos | 3/5 | En proceso |
 | A | A6 | Pipelines, escenarios y archivo | 0/5 | Pendiente |
 | A | A7 | Streaming y alertas | 0/4 | Pendiente |
 | A | A8 | Modelos y ModelForge | 0/4 | Pendiente |
@@ -199,7 +199,7 @@ Total: 69 milestones, 272 micropasos.
 |---|---|---|---|---|---|---|
 | A5.1 | StoredFileDTO(id, fileName, mediaType, sizeBytes, sha256, createdAt, origin). |  | Terminado | 05.12.2026 | [A5.1] | StoredFileDTO; 5 tests nuevos |
 | A5.2 | ImportDTO(fileId, format, options) con formatos WAV, CSV, OHLCV_CSV, JSON, HDF5 e IMAGE. |  | Terminado | 05.12.2026 | [A5.2] | ImportDTO con formatos por destino; 5 tests nuevos |
-| A5.3 | SignalDTO(id, name, projectId, unit, sampleRate, length, meta) y SignalDataPageDTO. |  | Pendiente |  |  |  |
+| A5.3 | SignalDTO(id, name, projectId, unit, sampleRate, length, meta) y SignalDataPageDTO. |  | Terminado | 05.12.2026 | [A5.3] | SignalDTO y SignalDataPageDTO; 6 tests nuevos |
 | A5.4 | SignalGroupDTO, DatasetDTO(id, name, columns, rows, format, origin). |  | Pendiente |  |  |  |
 | A5.5 | DbConnectionDTO (password solo de escritura), DbConnectionTestDTO, DataImportQueryDTO. |  | Pendiente |  |  |  |
 

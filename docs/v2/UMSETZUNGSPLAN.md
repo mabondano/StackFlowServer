@@ -671,3 +671,17 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Decisiones:** un solo DTO para los dos destinos (el roadmap pide uno); la compatibilidad formato/destino la decide el resource con `SIGNAL_FORMATS` / `DATASET_FORMATS`.
 - **Commit:** `[A5.2]`, con push de `v2`
 - **Siguiente:** A5.3 `SignalDTO` y `SignalDataPageDTO` → esperando ROGER
+
+### [A5.3] SignalDTO y SignalDataPageDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `contract.data`:
+  - `SignalDTO(id, name, description, projectId, unit, sampleRate, length, meta, createdAt)`: una señal sin muestras (tabla `signals` de v1), para petición y respuesta; en la petición bastan `name` (≤ 150) y lo que se quiera de `projectId`, `unit` (≤ 50), `sampleRate` (> 0) y `meta`; `SignalDTO.request(...)` crea ese cuerpo;
+  - `SignalDataPageDTO(signalId, offset, limit, total, values, timestamps)`: una página de muestras de `GET /signals/{id}/data?offset=&limit=`; límites propios: `DEFAULT_LIMIT = 10 000`, `MAX_LIMIT = 100 000`; `timestamps` solo para señales sin `sampleRate` fijo (p. ej. ticks de trading); `hasMore()` dice si quedan muestras.
+- **Clases / archivos:** `SignalDTO.java`, `SignalDataPageDTO.java`, `SignalDTOTest.java`
+- **Verificación:** `SignalDTOTest` 6/6 (JSON documentado de la señal, petición mínima, campos de la señal, JSON documentado de la página, última página con timestamps, límites de página); los 209 tests en verde.
+- **Decisiones:**
+  - `description` y `createdAt` añadidos a la fila del roadmap (`description` ya existe en v1);
+  - las muestras tienen límites de página propios (no los 500 de `PageRequestParams`, pensados para listas de objetos);
+  - `values` son reales; las señales complejas (p. ej. tras `fft`) se tratarán cuando el grupo F defina su almacenamiento.
+- **Commit:** `[A5.3]`, con push de `v2`
+- **Siguiente:** A5.4 `SignalGroupDTO` y `DatasetDTO` → esperando ROGER
