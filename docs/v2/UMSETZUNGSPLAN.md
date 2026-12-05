@@ -646,3 +646,16 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - `mode` en minúsculas, igual que el parámetro `?mode=sync`.
 - **Commit:** `[A4.6]`, con push de `v2`. Cierra el milestone A4.
 - **Siguiente:** A5.1 `StoredFileDTO` → esperando ROGER
+
+### [A5.1] StoredFileDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** paquete nuevo `contract.file` con `StoredFileDTO(id, fileName, mediaType, sizeBytes, sha256, createdAt, origin)` (`StoredFile` de R2 §6), respuesta de `POST /files` (multipart) y de `GET /files`, `/files/{id}`; los bytes nunca van en el DTO (se descargan de `/files/{id}/content`):
+  - `fileName` ≤ 255 y **sin directorios** (ni `/` ni `\`), contra rutas tipo `../etc/passwd`;
+  - `mediaType` con forma `tipo/subtipo`;
+  - `sha256` de 64 dígitos hexadecimales en minúsculas;
+  - `origin`: `UPLOAD`, `EXPORT` o `JOB`.
+- **Clases / archivos:** `StoredFileDTO.java`, `StoredFileDTOTest.java`
+- **Verificación:** `StoredFileDTOTest` 5/5 (JSON documentado en ambos sentidos, página con WAV, PNG, CSV y un HDF5 de 5 GB, nombre sin directorio, tipo y hash, obligatorios, tamaño y origen); los 198 tests en verde.
+- **Decisiones:** `origin` limitado a tres valores (el diseño lo deja como texto libre): `UPLOAD` (lo subió un cliente), `EXPORT` (exportación de dataset o señal) y `JOB` (lo escribió un job, p. ej. exportación RAG o archivo de modelo).
+- **Commit:** `[A5.1]`, con push de `v2`
+- **Siguiente:** A5.2 `ImportDTO(fileId, format, options)` → esperando ROGER
