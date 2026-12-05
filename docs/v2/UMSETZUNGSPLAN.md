@@ -416,3 +416,19 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - `prefix` y `lastUsedAt` son campos nuevos respecto al diseño: la tabla `api_keys` (C1.4) los tendrá en cuenta.
 - **Commit:** `[A2.2]`, con push de `v2`
 - **Siguiente:** A2.3 `UserDTO`, `UserCreateDTO`, `UserUpdateDTO`, `RoleAssignmentDTO` → esperando ROGER
+
+### [A2.3] UserDTO, UserCreateDTO, UserUpdateDTO, RoleAssignmentDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** paquete nuevo `contract.user` (campos y límites de la tabla `users` de v1: `username` ≤ 100, `email` ≤ 150):
+  - `UserDTO(id, username, email, roles, createdAt)`: **sin contraseña ni hash**;
+  - `UserCreateDTO(username, email, password, roles)`: contraseña de 10 a 200 caracteres (`MIN_PASSWORD_LENGTH = 10`); `roles` opcional (sin roles → `VIEWER`); `toString()` oculta la contraseña;
+  - `UserUpdateDTO(email, password)`: cambio parcial (lo que falta no cambia), con las mismas reglas que al crear; `toString()` oculta la contraseña;
+  - `RoleAssignmentDTO(roles)`: conjunto completo de roles nuevo para `PUT /users/{id}/roles`; al menos uno, sin duplicados.
+- **Clases / archivos:** los cuatro DTOs y `UserDTOTest` (4), `UserCreateDTOTest` (5), `UserUpdateDTOTest` (4), `RoleAssignmentDTOTest` (4)
+- **Verificación:** 17 tests nuevos (ida y vuelta, JSON documentado, sin campo de contraseña en `UserDTO`, contraseña ≥ 10, roles desconocidos rechazados, campos parciales, duplicados, secretos fuera de `toString`); los 93 tests en verde.
+- **Decisiones:**
+  - el nombre de usuario no se puede cambiar; los roles solo cambian por `/users/{id}/roles`;
+  - `RoleAssignmentDTO` usa `Set` (sustituye todos los roles), los demás DTOs `List` en orden;
+  - el servidor asignará `VIEWER` si `UserCreateDTO.roles` falta (se implementa en C3).
+- **Commit:** `[A2.3]`, con push de `v2`
+- **Siguiente:** A2.4 `UserSettingDTO` → esperando ROGER
