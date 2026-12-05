@@ -541,3 +541,16 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - las horas son las de la zona del servidor.
 - **Commit:** `[A3.5]`, con push de `v2`
 - **Siguiente:** A3.6 `PostProcessTaskDTO(jobType, payload, onStatus)` → esperando ROGER
+
+### [A3.6] PostProcessTaskDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** `PostProcessTaskDTO(id, jobType, payload, onStatus, status, startedJobId, createdAt)` en `contract.job`, para `GET/POST /jobs/{jobId}/post-process-tasks` (tabla `post_process_tasks` de v1):
+  - cuando el job padre termina en `onStatus` (`COMPLETED`, `FAILED` o `CANCELLED`; sin valor = `COMPLETED`, ver `triggerStatus()`), el servidor lanza un job de `jobType` con `payload`;
+  - `status` de la tarea: `WAITING`, `STARTED` (con `startedJobId`) o `SKIPPED`;
+  - en la petición bastan `jobType`, `payload` y `onStatus`; `PostProcessTaskDTO.request(...)` crea ese cuerpo.
+- **Clases / archivos:** `PostProcessTaskDTO.java`, `PostProcessTaskDTOTest.java`
+- **Verificación:** `PostProcessTaskDTOTest` 5/5 (JSON documentado en ambos sentidos, lista de tareas, petición mínima que se dispara en `COMPLETED`, solo estados finales como disparador, valores desconocidos rechazados); los 155 tests en verde.
+- **Decisiones:** `status`, `startedJobId` e `id`/`createdAt` añadidos a los campos del roadmap, para que el cliente vea qué pasó con cada tarea.
+- **Punto abierto (necesita ROGER):** los nombres de tipo de job del roadmap D1.1 (`PIPELINE`, `ALGORITHM`, `PEGASUS_QUERY`, `MODELFORGE_TRAIN`, `PREDICT`…) no coinciden con los del diseño REST (RU §5.5 y A.4: `ML_PIPELINE`, `ML_ALGORITHM`, `RAG_QUERY`, `ML_TRAIN`, `ML_PREDICT`…), que son los que usa `JobTypes` desde A3.1. Hay que decidir antes de D1.1 si el enum del dominio usa los mismos nombres o si un mapper traduce.
+- **Commit:** `[A3.6]`, con push de `v2`. Cierra el milestone A3.
+- **Siguiente:** A4.1 `OperationDTO` → esperando ROGER
