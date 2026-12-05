@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo | Valor |
 |---|---|
-| Siguiente micropaso | **A2.5** |
-| Último terminado | A2.4 |
+| Siguiente micropaso | **A2.6** |
+| Último terminado | A2.5 |
 | Última actualización | 05.12.2026 |
 
 ## Resumen por milestone
@@ -23,7 +23,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | 0 | 0.5 | Documentación de trabajo | 4/4 | Terminado |
 | A | A0 | Soporte de pruebas | 2/2 | Terminado |
 | A | A1 | Comunes | 5/5 | Terminado |
-| A | A2 | Seguridad y administración | 4/6 | En proceso |
+| A | A2 | Seguridad y administración | 5/6 | En proceso |
 | A | A3 | Jobs | 0/6 | Pendiente |
 | A | A4 | Operaciones, stack RPN y ML | 0/6 | Pendiente |
 | A | A5 | Archivos y datos | 0/5 | Pendiente |
@@ -168,7 +168,7 @@ Total: 69 milestones, 272 micropasos.
 | A2.2 | ApiKeyDTO, ApiKeyCreateDTO, ApiKeyCreatedDTO(+secret). |  | Terminado | 05.12.2026 | [A2.2] | DTOs de API keys; secreto solo en ApiKeyCreatedDTO; 12 tests nuevos |
 | A2.3 | UserDTO (sin contraseña), UserCreateDTO (contraseña ≥ 10), UserUpdateDTO, RoleAssignmentDTO. |  | Terminado | 05.12.2026 | [A2.3] | DTOs de usuarios en contract.user; 17 tests nuevos |
 | A2.4 | UserSettingDTO. |  | Terminado | 05.12.2026 | [A2.4] | UserSettingDTO; 5 tests nuevos |
-| A2.5 | ProjectDTO, ProjectMemberDTO. |  | Pendiente |  |  |  |
+| A2.5 | ProjectDTO, ProjectMemberDTO. |  | Terminado | 05.12.2026 | [A2.5] | ProjectDTO y ProjectMemberDTO; 8 tests nuevos |
 | A2.6 | ConfigEntryDTO, HistoryDTO. |  | Pendiente |  |  |  |
 
 ### A3 · Jobs

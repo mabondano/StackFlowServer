@@ -447,3 +447,16 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Decisiones:** la columna `type` de v1 era texto libre (50); en v2 se limita a los cuatro tipos para que FlowScope sepa interpretar el valor.
 - **Commit:** `[A2.4]`, con push de `v2`
 - **Siguiente:** A2.5 `ProjectDTO`, `ProjectMemberDTO` → esperando ROGER
+
+### [A2.5] ProjectDTO, ProjectMemberDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** paquete nuevo `contract.project`, sobre las tablas `projects` y `project_users` de v1:
+  - `ProjectDTO(id, name, description, ownerId, createdAt)`: sirve para petición y respuesta; en la petición solo cuentan `name` (obligatorio, ≤ 150) y `description`; el servidor pone `id`, `ownerId` (usuario actual) y `createdAt`; `ProjectDTO.request(name, description)` crea el cuerpo de una petición;
+  - `ProjectMemberDTO(userId, username)`: miembro de un proyecto; en `POST /projects/{id}/members` basta `userId`; `username` lo rellena el servidor en las respuestas.
+- **Clases / archivos:** `ProjectDTO.java`, `ProjectMemberDTO.java`, `ProjectDTOTest.java` (5), `ProjectMemberDTOTest.java` (3)
+- **Verificación:** 8 tests nuevos (ida y vuelta, JSON documentado, petición mínima, nombre obligatorio y ≤ 150, ids positivos, `userId` obligatorio); los 106 tests en verde.
+- **Decisiones:**
+  - un solo DTO para petición y respuesta (el roadmap no pide `ProjectCreateDTO`), con ids como `Long` que pueden ser `null` en la petición;
+  - los miembros no tienen rol dentro del proyecto (`project_users` de v1 no lo tiene); solo el propietario o un ADMIN cambian los miembros.
+- **Commit:** `[A2.5]`, con push de `v2`
+- **Siguiente:** A2.6 `ConfigEntryDTO`, `HistoryDTO` → esperando ROGER
