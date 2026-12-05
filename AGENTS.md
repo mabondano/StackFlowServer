@@ -15,6 +15,9 @@ Este repositorio, en la rama `v2`, es la implementación nueva de **StackFlowSer
 - Verificación mínima: `mvn -q -P!pegasus,!modelforge clean verify` en verde. Desde J2, también `-Ppegasus`; desde H3, también `-Pmodelforge`.
 - Estilo (DA-001): EJB para servicios y DAOs (`XServiceLocal`/`XServiceBean`, `XDaoLocal`/`XDaoBean`); Java puro para el motor (dominio, `StackSession`, `PipelineRunner`, importadores).
 - Reglas R1–R8 (DA-002, `docs/v2/design/DECISIONES.md`): beans delgados, adaptadores de motores sin EJB, datos solo por `XDaoLocal`, ITs HTTP de caja negra, config solo por `ConfigProvider`, logging neutro en el código puro, mappers con lógica en clases puras.
+- Tests: `*Test` = unitarios sin servidor (siempre, `mvn verify`); `*IT` = integración con WildFly/MariaDB (solo con `mvn -Pit verify`).
+- Cada **módulo nuevo** se añade también como dependencia de test en `stackflow-architecture-tests`, para que las reglas ArchUnit lo vean.
+- Si un build dice SUCCESS con "Tests run: 0" donde debería haber tests, es un falso verde: investigar.
 - Pasos 👤: prepara todo, explica qué debe hacer el usuario y espera su confirmación.
 - Pasos Spike: sin código de producción; escribe la decisión en el UMSETZUNGSPLAN.
 

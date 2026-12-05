@@ -265,3 +265,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - **Regla para agentes:** cada módulo nuevo se añade también como dependencia de test en `stackflow-architecture-tests` (comentado en su POM).
 - **Commit:** `[0.4.1]`, con push de `v2`
 - **Siguiente:** 0.4.2 Convención `*Test` / `*IT` → esperando ROGER
+
+### [0.4.2] Convención *Test / *IT · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** perfil Maven `it` en el padre que activa `maven-failsafe-plugin` (`integration-test` + `verify`). Convención: `*Test` = unitarios sin servidor (surefire, siempre); `*IT` = integración con WildFly/MariaDB (failsafe, solo con `-Pit`). Escrita en el POM y en `AGENTS.md`, junto con dos reglas para agentes: añadir cada módulo nuevo a `stackflow-architecture-tests` y desconfiar de "Tests run: 0".
+- **Clases / archivos:** `pom.xml` (perfil `it`), `AGENTS.md`
+- **Verificación:** con un `ConventionProbeIT` temporal: `mvn -Pit verify` → 8 tests unitarios + 1 IT ejecutado; `mvn verify` → solo los 8 unitarios. Sondeo borrado.
+- **Decisiones:** el primer intento en modo offline (`-o`) falló porque failsafe no estaba completo en `~/.m2`; online se descargó y funcionó.
+- **Commit:** `[0.4.2]`, con push de `v2`
+- **Siguiente:** 0.4.3 Base Arquillian + `AbstractStackflowIT` + `IndexIT` → esperando ROGER
