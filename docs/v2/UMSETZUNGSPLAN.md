@@ -510,3 +510,18 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Decisiones:** el orden de los eventos y la regla de `nextSequence` los garantiza el servidor (mapper del grupo D, con test); el contrato los documenta pero no los valida con anotaciones.
 - **Commit:** `[A3.3]`, con push de `v2`
 - **Siguiente:** A3.4 `JobResultDTO(jobId, status, result, completedAt)` → esperando ROGER
+
+### [A3.4] JobResultDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** `JobResultDTO(jobId, type, status, result, error, completedAt)` en `contract.job`, para `GET /jobs/{jobId}/result` (solo en estados finales; si no, 409 `JOB_NOT_FINISHED`):
+  - `status` solo admite `COMPLETED`, `FAILED` o `CANCELLED`;
+  - `result` es polimórfico (`Object`): el servidor pone el DTO tipado (p. ej. `MlRunResponse` o `QueryResponse`) y se escribe por su clase real; el cliente lo lee como objeto JSON y lo convierte según `type`;
+  - `error` (un `ErrorDTO`, validado en cascada) explica un `FAILED` (`UPSTREAM_TIMEOUT`, `SERVER_RESTART`…);
+  - `succeeded()` dice si terminó con `COMPLETED`.
+- **Clases / archivos:** `JobResultDTO.java`, `JobResultDTOTest.java`
+- **Verificación:** `JobResultDTOTest` 7/7 (JSON documentado en ambos sentidos, resultado tipado escrito por su clase y recuperado por `type`, resultado lista o escalar, job fallido con error validado, job cancelado sin resultado ni error, solo estados finales, obligatorios); los 144 tests en verde.
+- **Decisiones:**
+  - dos campos más que el diseño: `type` (para saber cómo leer `result`) y `error` (por qué falló);
+  - sin anotaciones de Jackson en el contrato (Jackson solo está en los tests): el polimorfismo se resuelve con `type` y no con un id de tipo dentro de `result`.
+- **Commit:** `[A3.4]`, con push de `v2`
+- **Siguiente:** A3.5 `ScheduleDTO(name, cron, jobType, payload, enabled, nextFireAt)` → esperando ROGER
