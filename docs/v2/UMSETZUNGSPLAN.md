@@ -345,3 +345,18 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Decisiones:** los estados viajan como `String` validado con `@Pattern` (convención del grupo A: enums como texto), en mayúsculas exactas.
 - **Commit:** `[A1.2]`, con push de `v2`
 - **Siguiente:** A1.3 `InfoDTO` → esperando ROGER
+
+### [A1.3] InfoDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** `InfoDTO(version, buildTime, engines, counts)` en `contract.common`, para `GET /info`:
+  - `version` obligatoria;
+  - `buildTime` opcional (texto ISO-8601);
+  - `engines` es un mapa motor → estado (`UP`, `DEGRADED`, `DOWN`, `NOT_INSTALLED`) que FlowScope usará para ocultar lo que no esté instalado;
+  - `counts` es un mapa de contadores no negativos (p. ej. `rpnOperations`, `algorithms`).
+
+  Las claves y los valores de los mapas se validan con anotaciones en los tipos genéricos.
+- **Clases / archivos:** `InfoDTO.java`, `InfoDTOTest.java`
+- **Verificación:** `InfoDTOTest` 7/7 (ida y vuelta, JSON documentado, `buildTime` opcional, instalación actual válida, versión obligatoria, estado de motor desconocido rechazado, contador negativo rechazado); el resto de tests en verde.
+- **Decisiones:** mapas en lugar de campos fijos por motor, para que añadir un motor (por ejemplo Merlynix) no cambie el contrato.
+- **Commit:** `[A1.3]`, con push de `v2`
+- **Siguiente:** A1.4 `PageDTO<T>` y límites de paginación → esperando ROGER
