@@ -563,3 +563,17 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Verificación:** build completo en verde (155 tests); ya no queda `ML_TRAIN`, `PEGASUS_QUERY` ni `PEGASUS_INDEXING` en el código ni en el roadmap.
 - **Commit:** `[DA-005]`, con push de `v2`
 - **Siguiente:** A4.1 `OperationDTO` → esperando ROGER (sin cambios)
+
+### [A4.1] OperationDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** paquete nuevo `contract.operation` con `OperationDTO(token, name, category, arity, description, example, source, sideEffects)`, los campos de `OperationDescriptor` (R2 §5), para `GET /operations` (dentro de `PageDTO`) y `GET /operations/{token}`:
+  - `token` sin espacios (≤ 100): acepta símbolos como `+`, `/`, `^`;
+  - `arity` ≥ 0 (número de elementos del stack que consume);
+  - `source`: `MERLABCORE_RPN`, `MERLABCORE_ALGORITHM`, `PLUGIN` o `MERLYNIX` (`SOURCE_PATTERN`);
+  - `sideEffects`: si cambia algo fuera del stack.
+- **Clases / archivos:** `OperationDTO.java`, `OperationDTOTest.java`
+- **Verificación:** `OperationDTOTest` 5/5 (JSON documentado en ambos sentidos, página del registro, tokens de símbolo y las cuatro fuentes, token con espacios o demasiado largo, obligatorios, aridad y fuente); los 160 tests en verde.
+- **Decisiones:** `sideEffects` se incluye aunque la fila del roadmap no lo nombra, porque está en `OperationDescriptor` (R2 prevalece).
+- **Nota para el grupo E:** tokens como `/` deben ir codificados en `/operations/{token}` (`%2F`), y WildFly rechaza `%2F` por defecto; habrá que probarlo en E (o usar un alias por nombre).
+- **Commit:** `[A4.1]`, con push de `v2`
+- **Siguiente:** A4.2 `OperationExecuteDTO` y `OperationResultDTO` → esperando ROGER
