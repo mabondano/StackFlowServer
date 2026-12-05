@@ -891,3 +891,17 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - `modelId` añadido a la respuesta; `latencyMs` incluye la llamada remota en ModelForge.
 - **Commit:** `[A8.3]`, con push de `v2`
 - **Siguiente:** A8.4 `ModelForgeStatusDTO(installed, reachable, version, queue)` → esperando ROGER
+
+### [A8.4] ModelForgeStatusDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `contract.model`:
+  - `ModelForgeStatusDTO(installed, reachable, version, queue, message, checkedAt)`: respuesta de `GET /modelforge/status`; `notInstalled(checkedAt)` y `usable()`;
+  - corrección de texto en `PredictRequestDTO` (A8.3): decía «no job»; H2.3 prevé también una variante con job `ML_PREDICT` (respuesta `202` y el mismo `PredictResultDTO` como resultado del job). El DTO no cambia.
+- **Clases / archivos:** `ModelForgeStatusDTO`, `ModelForgeStatusDTOTest.java`; javadoc de `PredictRequestDTO`
+- **Verificación:** `ModelForgeStatusDTOTest` 3/3 (JSON documentado en ambos sentidos; sin adaptador y con el Mac mini sin responder; campos y límites); los 291 tests en verde.
+- **Decisiones:**
+  - `/modelforge/status` responde **siempre 200**, también sin el perfil `modelforge` (`installed=false`), para que un cliente pueda preguntar antes de entrenar; el resto de llamadas a ModelForge sí dan 503 `ENGINE_NOT_INSTALLED`;
+  - `version` y `queue` vienen de ModelForge, así que solo se conocen si responde; `queue` = entrenamientos en espera o en curso allí;
+  - `message` añadido al roadmap para decir por qué no se puede usar; la dirección de ModelForge nunca se muestra.
+- **Commit:** `[A8.4]`, con push de `v2`. Cierra el milestone A8.
+- **Siguiente:** A9.1 `RagRequestDTO(useCaseId, sessionId, userInput, orchestrationMode)` → esperando ROGER

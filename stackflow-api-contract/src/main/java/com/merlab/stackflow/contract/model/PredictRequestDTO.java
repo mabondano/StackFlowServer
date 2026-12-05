@@ -25,7 +25,9 @@ import java.util.List;
 
 /**
  * Body of {@code POST /models/{id}/predict}: runs the model on some inputs and answers at once with a
- * {@link PredictResultDTO} (no job). For large data, pass refs ({@code signal:12}) instead of inline values.
+ * {@link PredictResultDTO}. For large data, pass refs ({@code signal:12}) instead of inline values. A slow
+ * prediction can instead run as an {@code ML_PREDICT} job (H2.3): the answer is then {@code 202} with the job,
+ * and its result is the same {@link PredictResultDTO}.
  *
  * <p>A {@code MERLABCORE} model predicts on this server; a {@code MODELFORGE} model is called through its
  * remote API (503 {@code ENGINE_NOT_INSTALLED} without the {@code modelforge} profile). A model that has never
