@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo | Valor |
 |---|---|
-| Siguiente micropaso | **A3.1** |
-| Último terminado | A2.6 |
+| Siguiente micropaso | **A3.2** |
+| Último terminado | A3.1 |
 | Última actualización | 05.12.2026 |
 
 ## Resumen por milestone
@@ -24,7 +24,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | A | A0 | Soporte de pruebas | 2/2 | Terminado |
 | A | A1 | Comunes | 5/5 | Terminado |
 | A | A2 | Seguridad y administración | 6/6 | Terminado |
-| A | A3 | Jobs | 0/6 | Pendiente |
+| A | A3 | Jobs | 1/6 | En proceso |
 | A | A4 | Operaciones, stack RPN y ML | 0/6 | Pendiente |
 | A | A5 | Archivos y datos | 0/5 | Pendiente |
 | A | A6 | Pipelines, escenarios y archivo | 0/5 | Pendiente |
@@ -175,7 +175,7 @@ Total: 69 milestones, 272 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| A3.1 | CreateJobDTO(type, payload) con validación del tipo. |  | Pendiente |  |  |  |
+| A3.1 | CreateJobDTO(type, payload) con validación del tipo. |  | Terminado | 05.12.2026 | [A3.1] | CreateJobDTO y JobTypes (13 tipos); 7 tests nuevos |
 | A3.2 | JobDTO y PageDTO<JobDTO>. |  | Pendiente |  |  |  |
 | A3.3 | JobEventsDTO(jobId, status, nextSequence, events) y JobEventDTO. |  | Pendiente |  |  |  |
 | A3.4 | JobResultDTO(jobId, status, result, completedAt) (result polimórfico). |  | Pendiente |  |  |  |

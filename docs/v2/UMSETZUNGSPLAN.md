@@ -473,3 +473,18 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Decisiones:** los secretos (contraseñas, claves) no van en `config`: siguen en WildFly o en `*.local.properties`.
 - **Commit:** `[A2.6]`, con push de `v2`. Cierra el milestone A2.
 - **Siguiente:** A3.1 `CreateJobDTO(type, payload)` → esperando ROGER
+
+### [A3.1] CreateJobDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** paquete nuevo `contract.job`:
+  - `JobTypes`: los 13 tipos de job que un cliente puede nombrar (RU §5.5 y Anexo A.4): `ML_ALGORITHM`, `ML_EXAMPLE`, `ML_PIPELINE`, `ML_SCENARIO`, `ML_TRAIN`, `ML_PREDICT`, `RAG_QUERY`, `RAG_SCENARIO`, `RAG_INDEXING`, `DATA_IMPORT`, `SCENARIO_REGRESSION`, `POST_PROCESS` y `TEST_ECHO`; como lista (`ALL`) y como expresión (`PATTERN`);
+  - `CreateJobDTO(type, payload)`: cuerpo de `POST /jobs`; `type` obligatorio y uno de `JobTypes`; `payload` es un objeto JSON libre y opcional (`payloadOrEmpty()` nunca da `null`).
+- **Clases / archivos:** `JobTypes.java`, `CreateJobDTO.java`, `CreateJobDTOTest.java`
+- **Verificación:** `CreateJobDTOTest` 7/7 (JSON documentado con payload anidado, listas y números en el payload, JSON solo con `type` y `payload`, payload opcional, todos los tipos aceptados, tipo desconocido, en minúsculas, con espacio o vacío rechazado, `ALL` y `PATTERN` coinciden); los 123 tests en verde.
+- **Decisiones:**
+  - `SCRIPT` no está: el scripting pasa a Merlynix (grupo N);
+  - `TEST_ECHO` sí está en el contrato para que los IT puedan usarlo; el servidor decidirá si lo acepta fuera de los tests;
+  - el contrato solo valida el tipo; la forma del `payload` la comprueba el handler de cada tipo al crear el job (400 si no vale, 503 si el motor no está instalado);
+  - el enum `JobType` del dominio (grupo D) tendrá que listar los mismos nombres.
+- **Commit:** `[A3.1]`, con push de `v2`
+- **Siguiente:** A3.2 `JobDTO` y `PageDTO<JobDTO>` → esperando ROGER
