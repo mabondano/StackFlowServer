@@ -997,3 +997,18 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - exportación: es el **único puente** entre PegasusRAG y MerLabCore (R2 §9). Solo jobs `RAG_QUERY` o `RAG_SCENARIO` `COMPLETED` (409 si no); respuesta `201` con `ref` listo para un paso `LOAD`; `JSON` = la `RagResponseDTO` entera, `CSV` = una fila por artefacto (`type`, `id`, `score`, `text`).
 - **Commit:** `[A9.6]`, con push de `v2`. Cierra el milestone A9.
 - **Siguiente:** A10.1 `ComponentDTO` y `MetricsDTO` → esperando ROGER
+
+### [A10.1] ComponentDTO y MetricsDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `contract.admin` (grupo K; RU Anexo A.3):
+  - `ComponentDTO(name, kind, status, version, detail, properties, checkedAt)`: un componente de `GET /admin/components` (ADMIN); `kind` `ENGINE`, `DATABASE`, `STORAGE`, `MESSAGING` o `PLUGIN`; `status` con los mismos valores que `ComponentHealthDTO`; `toHealth()` da la vista pública de `/health/ready`;
+  - `MetricsDTO(takenAt, values)`: `GET /admin/metrics` (ADMIN), métricas como números con nombre; nueve nombres estándar (`jvm.heap.used.bytes`, `jvm.heap.max.bytes`, `jvm.threads`, `jvm.uptime.seconds`, `jobs.pending`, `jobs.running`, `jobs.failed.total`, `streams.running`, `stack.sessions`) en `STANDARD`; `value(name)` y `complete()`.
+- **Clases / archivos:** los dos DTOs y `ComponentMetricsDTOTest.java`
+- **Verificación:** `ComponentMetricsDTOTest` 5/5 (JSON documentado del componente y `toHealth()`; componentes `NOT_INSTALLED` y `DOWN`, campos; JSON documentado de las métricas; métricas extra y métricas que faltan; claves vacías y valores nulos rechazados); los 323 tests en verde.
+- **Decisiones:**
+  - `ComponentDTO` es la **vista de administración** de `ComponentHealthDTO` (A1): mismo `name` y `status`, más versión y ajustes; `properties` solo lleva ajustes que se pueden mostrar, **nunca contraseñas, claves ni tokens**;
+  - métricas como **mapa de nombres con punto**, no como campos fijos: el spike K1.1 decide cómo se recogen y se pueden añadir más sin cambiar el contrato; los nueve estándar siempre están;
+  - **los mismos nombres** son los que vigila una regla de alerta sin stream (`AlertRuleDTO.metric`, A7.4), y los que Prometheus lee de `/metrics` de WildFly;
+  - todos los valores son `Double` (Jackson escribe `84.0`, no `84`).
+- **Commit:** `[A10.1]`, con push de `v2`
+- **Siguiente:** A10.2 `PluginDTO`, `PluginRegisterDTO` → esperando ROGER

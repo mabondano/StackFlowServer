@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo | Valor |
 |---|---|
-| Siguiente micropaso | **A10.1** |
-| Último terminado | A9.6 |
+| Siguiente micropaso | **A10.2** |
+| Último terminado | A10.1 |
 | Última actualización | 05.12.2026 |
 
 ## Resumen por milestone
@@ -31,7 +31,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | A | A7 | Streaming y alertas | 4/4 | Terminado |
 | A | A8 | Modelos y ModelForge | 4/4 | Terminado |
 | A | A9 | PegasusRAG | 6/6 | Terminado |
-| A | A10 | Administración y plugins | 0/2 | Pendiente |
+| A | A10 | Administración y plugins | 1/2 | En proceso |
 | Q | Q0 | PoC Quarkus frente a WildFly | 0/7 | Pendiente |
 | B | B1 | Aplicación JAX-RS | 0/2 | Pendiente |
 | B | B2 | Modelo de errores | 0/4 | Pendiente |
@@ -246,7 +246,7 @@ Total: 69 milestones, 272 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| A10.1 | ComponentDTO (lista de componentes) y MetricsDTO. |  | Pendiente |  |  |  |
+| A10.1 | ComponentDTO (lista de componentes) y MetricsDTO. |  | Terminado | 05.12.2026 | [A10.1] | ComponentDTO y MetricsDTO; 5 tests |
 | A10.2 | PluginDTO, PluginRegisterDTO. |  | Pendiente |  |  |  |
 
 ## Grupo Q · Prueba de concepto Quarkus
