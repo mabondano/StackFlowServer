@@ -332,3 +332,16 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Decisiones:** el DTO no normaliza `details` `null` a una lista vacía (los DTOs no llevan lógica): con `null` el campo no aparece en el JSON. Primer intento: el test esperaba la ruta `details[0].<list element>.message`, pero Hibernate Validator da `details[0].message`; se corrigió el test.
 - **Commit:** `[A1.1]`, con push de `v2`
 - **Siguiente:** A1.2 `HealthDTO` y `ComponentHealthDTO` → esperando ROGER
+
+### [A1.2] HealthDTO y ComponentHealthDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `contract.common`:
+  - `HealthDTO(status, components)`: estado global `UP`, `DEGRADED` o `DOWN`; componentes validados en cascada.
+  - `ComponentHealthDTO(name, status, detail)`: `name` obligatorio; estado `UP`, `DEGRADED`, `DOWN` o `NOT_INSTALLED`; `detail` opcional.
+
+  `NOT_INSTALLED` solo existe a nivel de componente, porque un motor opcional no instalado no baja el estado global (CL §4.6).
+- **Clases / archivos:** `HealthDTO.java`, `ComponentHealthDTO.java`, `HealthDTOTest.java`
+- **Verificación:** `HealthDTOTest` 7/7 (ida y vuelta, JSON documentado, readiness sin Pegasus válido, liveness sin componentes, `NOT_INSTALLED` rechazado como global, estados desconocidos o en minúsculas rechazados, componente sin nombre) + ErrorDTOTest, SupportExampleTest y ArchitectureTest en verde.
+- **Decisiones:** los estados viajan como `String` validado con `@Pattern` (convención del grupo A: enums como texto), en mayúsculas exactas.
+- **Commit:** `[A1.2]`, con push de `v2`
+- **Siguiente:** A1.3 `InfoDTO` → esperando ROGER
