@@ -1012,3 +1012,18 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - todos los valores son `Double` (Jackson escribe `84.0`, no `84`).
 - **Commit:** `[A10.1]`, con push de `v2`
 - **Siguiente:** A10.2 `PluginDTO`, `PluginRegisterDTO` → esperando ROGER
+
+### [A10.2] PluginDTO, PluginRegisterDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** paquete nuevo `contract.plugin` (grupo L; PluginManager v1):
+  - `PluginRegisterDTO(fileId, sha256, enable)`: cuerpo de `POST /admin/plugins` (ADMIN); el JAR se sube antes (`/files`); `sha256` de 64 hex en minúsculas; `enableOrDefault()`;
+  - `PluginDTO(id, name, version, kinds, provides, fileName, sha256, state, message, registeredAt)`: un plugin registrado; `kinds` `OPERATION` y/o `IMPORTER`; `state` `REGISTERED`, `ENABLED`, `DISABLED` o `FAILED`; `active()`.
+- **Corrección de documentación:** Q0.7 llamaba **DA-005** a la decisión WildFly/Quarkus, pero DA-005 ya es la de los nombres de job (A3). La decisión futura pasa a ser **DA-006** en ROADMAP (Q0.7 y DoD de Q0) y TRACKING. No se decide nada.
+- **Clases / archivos:** los dos DTOs y `PluginDTOTest.java`; `ROADMAP.md` y `TRACKING.md` (id de la decisión)
+- **Verificación:** `PluginDTOTest` 5/5 (registro en ambos sentidos y `enable` por defecto; seis checksums inválidos: vacío, mayúsculas, 63 y 65 cifras, letra no hex, prefijo; JSON documentado del plugin; los cuatro estados y los dos tipos, plugin fallido; campos y elementos de lista); los 328 tests en verde.
+- **Decisiones:**
+  - **registrar es aprobar**: el admin da el SHA-256 que espera y el servidor solo registra el JAR si coincide (409 si no); solo se cargan checksums aprobados (L1.3), así que un JAR cambiado después no se carga;
+  - sin `enable`, el plugin queda `REGISTERED` hasta `POST /admin/plugins/{id}/enable`;
+  - un plugin añade operaciones (`source=PLUGIN` en `/operations`) o formatos de importación; nunca sustituye a MerLabCore.
+- **Commit:** `[A10.2]`, con push de `v2`. **Cierra el milestone A10 y el grupo A** (DoD: `stackflow-api-contract` completo salvo Merlynix, grupo N): 328 tests.
+- **Siguiente:** Q0.1 (spike Quarkus). Según el roadmap, el grupo Q va **después de que funcione el trading T1** (proyecto `merlab-trading`, siguiente paso T1.1.1) y **antes** del grupo B → esperando decisión de la usuaria

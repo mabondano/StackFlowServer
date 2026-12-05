@@ -285,9 +285,9 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 | Q0.4 | DataSource MariaDB (`stackflowdb`, puerto 3307) en `application.properties` + health de BD. | `application.properties` | `/q/health/ready` UP |
 | Q0.5 | Tests: un `@QuarkusTest` del endpoint y el mismo `IndexIT` de caja negra (R5) lanzado contra Quarkus con `-Dstackflow.baseUrl`. | tests | verdes |
 | Q0.6 | Informe comparativo medido WildFly frente a Quarkus: arranque, memoria, ciclo de cambio (dev mode frente a redeploy), esfuerzo de configuración y experiencia en el IDE. | `design/POC_QUARKUS.md` | informe escrito |
-| Q0.7 | 👤 Decisión **DA-005**: WildFly o Quarkus (solo con ROGER). Si es Quarkus: Revisión 3 del diseño y del roadmap desde el grupo B (host, servicios sin EJB, configuración). | `design/DECISIONES.md` | decisión registrada |
+| Q0.7 | 👤 Decisión **DA-006**: WildFly o Quarkus (solo con ROGER). Si es Quarkus: Revisión 3 del diseño y del roadmap desde el grupo B (host, servicios sin EJB, configuración). | `design/DECISIONES.md` | decisión registrada |
 
-**DoD:** decisión DA-005 tomada con datos; el resto del roadmap, ajustado si hace falta.
+**DoD:** decisión DA-006 tomada con datos; el resto del roadmap, ajustado si hace falta.
 
 ---
 ## Grupo B · Infraestructura web

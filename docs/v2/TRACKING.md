@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo | Valor |
 |---|---|
-| Siguiente micropaso | **A10.2** |
-| Último terminado | A10.1 |
+| Siguiente micropaso | **Q0.1** |
+| Último terminado | A10.2 |
 | Última actualización | 05.12.2026 |
 
 ## Resumen por milestone
@@ -31,7 +31,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | A | A7 | Streaming y alertas | 4/4 | Terminado |
 | A | A8 | Modelos y ModelForge | 4/4 | Terminado |
 | A | A9 | PegasusRAG | 6/6 | Terminado |
-| A | A10 | Administración y plugins | 1/2 | En proceso |
+| A | A10 | Administración y plugins | 2/2 | Terminado |
 | Q | Q0 | PoC Quarkus frente a WildFly | 0/7 | Pendiente |
 | B | B1 | Aplicación JAX-RS | 0/2 | Pendiente |
 | B | B2 | Modelo de errores | 0/4 | Pendiente |
@@ -247,7 +247,7 @@ Total: 69 milestones, 272 micropasos.
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | A10.1 | ComponentDTO (lista de componentes) y MetricsDTO. |  | Terminado | 05.12.2026 | [A10.1] | ComponentDTO y MetricsDTO; 5 tests |
-| A10.2 | PluginDTO, PluginRegisterDTO. |  | Pendiente |  |  |  |
+| A10.2 | PluginDTO, PluginRegisterDTO. |  | Terminado | 05.12.2026 | [A10.2] | PluginDTO y PluginRegisterDTO; 5 tests. Cierra A10 y el grupo A |
 
 ## Grupo Q · Prueba de concepto Quarkus
 
@@ -261,7 +261,7 @@ Total: 69 milestones, 272 micropasos.
 | Q0.4 | DataSource MariaDB (stackflowdb, puerto 3307) en application.properties + health de BD. |  | Pendiente |  |  |  |
 | Q0.5 | Tests: un @QuarkusTest del endpoint y el mismo IndexIT de caja negra (R5) lanzado contra Quarkus con -Dstackflow.baseUrl. |  | Pendiente |  |  |  |
 | Q0.6 | Informe comparativo medido WildFly frente a Quarkus: arranque, memoria, ciclo de cambio (dev mode frente a redeploy), esfuerzo de configuración y experiencia en el IDE. |  | Pendiente |  |  |  |
-| Q0.7 | Decisión DA-005: WildFly o Quarkus (solo con ROGER). | 👤 | Pendiente |  |  |  |
+| Q0.7 | Decisión DA-006: WildFly o Quarkus (solo con ROGER). | 👤 | Pendiente |  |  |  |
 
 ## Grupo B · Infraestructura web
 
