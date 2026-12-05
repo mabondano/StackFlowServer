@@ -714,3 +714,18 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - límites de importación: 100 000 filas por defecto y 5 000 000 como máximo.
 - **Commit:** `[A5.5]`, con push de `v2`. Cierra el milestone A5.
 - **Siguiente:** A6.1 `PipelineStepDTO` y `PipelineDTO` → esperando ROGER
+
+### [A6.1] PipelineStepDTO y PipelineDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `contract.pipeline` (`PipelineDefinition` y `PipelineStep` de DISENO_REVISION_2 §5; tablas `pipelines` y `pipeline_steps` de v1):
+  - `PipelineStepDTO(kind, operation, params)`: `kind` `LOAD`, `RPN`, `ALGORITHM` o `SAVE`; `operation` (≤ 100) es una ref en `LOAD`, un token del registro en `RPN`, un id del catálogo en `ALGORITHM` y el destino en `SAVE`; `params` opcional;
+  - `PipelineDTO(id, name, projectId, steps, version)`: nombre ≤ 150; de 1 a 200 pasos, validados en cascada; `version` solo en respuestas; `request(name, projectId, steps)` para los clientes;
+  - `@LoadFirst`: restricción a nivel de clase (como `@RefXorValue`), informada sobre `steps`: el primer paso debe ser un `LOAD`.
+- **Clases / archivos:** `PipelineStepDTO`, `PipelineDTO`, `LoadFirst` y `PipelineDTOTest.java`
+- **Verificación:** `PipelineDTOTest` 6/6 (JSON documentado en ambos sentidos; petición con los cuatro tipos de paso; lista vacía o nula → `steps`; primer paso que no es `LOAD` → `steps` con su mensaje; más de 200 pasos; errores de un paso con su índice, `steps[1].kind`; campos del pipeline); los 229 tests en verde.
+- **Decisiones:**
+  - un único DTO para petición y respuesta; `version` solo la pone el servidor (cada guardado de los pasos crea una versión, A6.2);
+  - máximo 200 pasos por pipeline;
+  - el contrato comprueba solo la forma; que existan los tokens, ids y refs lo comprueba el servidor al guardar (400).
+- **Commit:** `[A6.1]`, con push de `v2`
+- **Siguiente:** A6.2 `PipelineVersionDTO`, `CurrentVersionDTO`, `BatchConfigDTO` → esperando ROGER
