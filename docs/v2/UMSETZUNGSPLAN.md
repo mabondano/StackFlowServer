@@ -606,3 +606,16 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - las operaciones con efectos secundarios no se pueden ejecutar por aquí (R2 §5).
 - **Commit:** `[A4.2]`, con push de `v2`
 - **Siguiente:** A4.4 `RpnEvaluateDTO` y `RpnResultDTO` → esperando ROGER
+
+### [A4.4] RpnEvaluateDTO y RpnResultDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `contract.stack`, para `POST /stack/evaluate` (expresión RPN completa con el `RPNParser` de MerLabCore, sin sesión):
+  - `RpnEvaluateDTO(expression, inputs)`: `expression` obligatoria (≤ 4 000 caracteres); `inputs` es la pila inicial (abajo primero, ≤ 64, validada en cascada) que se apila antes de ejecutar los tokens;
+  - `RpnResultDTO(stack)`: la pila final, abajo primero; `top()` devuelve la cima (o `null`).
+- **Clases / archivos:** `RpnEvaluateDTO.java`, `RpnResultDTO.java`, `RpnEvaluateDTOTest.java`
+- **Verificación:** `RpnEvaluateDTOTest` 6/6 (JSON documentado `norm 8000 lp fft` sobre `signal:12`, aritmética sin entradas, expresión obligatoria y ≤ 4 000, entradas obligatorias, ≤ 64 y validadas, resultado con cima, resultado vacío y `stack` obligatorio); los 180 tests en verde.
+- **Decisiones:**
+  - `inputs` es una **lista** (pila inicial), no el `Map` del diagrama de R2 (`evaluate(String expression, Map inputs)`): el ejemplo del diseño `norm 8000 lp fft` espera la señal ya en la pila, y así funciona igual que `OperationExecuteDTO`; el método del servicio (grupo E) recibirá la lista;
+  - los datos entran por `inputs`; los números de la expresión son literales; errores de sintaxis o tokens desconocidos → 400.
+- **Commit:** `[A4.4]`, con push de `v2`
+- **Siguiente:** A4.5 `StackSessionDTO`, `StackPushDTO`, `StackApplyDTO`, `StackSnapshotDTO` → esperando ROGER

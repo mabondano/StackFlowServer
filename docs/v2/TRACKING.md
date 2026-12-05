@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo | Valor |
 |---|---|
-| Siguiente micropaso | **A4.4** |
-| Último terminado | A4.2 |
+| Siguiente micropaso | **A4.5** |
+| Último terminado | A4.4 |
 | Última actualización | 05.12.2026 |
 
 ## Resumen por milestone
@@ -25,7 +25,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | A | A1 | Comunes | 5/5 | Terminado |
 | A | A2 | Seguridad y administración | 6/6 | Terminado |
 | A | A3 | Jobs | 6/6 | Terminado |
-| A | A4 | Operaciones, stack RPN y ML | 3/6 | En proceso |
+| A | A4 | Operaciones, stack RPN y ML | 4/6 | En proceso |
 | A | A5 | Archivos y datos | 0/5 | Pendiente |
 | A | A6 | Pipelines, escenarios y archivo | 0/5 | Pendiente |
 | A | A7 | Streaming y alertas | 0/4 | Pendiente |
@@ -189,7 +189,7 @@ Total: 69 milestones, 272 micropasos.
 | A4.1 | OperationDTO(token, name, category, arity, description, example, source). |  | Terminado | 05.12.2026 | [A4.1] | OperationDTO; 5 tests nuevos |
 | A4.2 | OperationExecuteDTO(inputs[StackElementDTO], params) y OperationResultDTO(outputs). |  | Terminado | 05.12.2026 | [A4.2] | OperationExecuteDTO y OperationResultDTO; 6 tests nuevos |
 | A4.3 | StackElementDTO(type, ref, value, meta) (ref tipo signal:12; value en línea para escalares y vectores peque… |  | Terminado | 05.12.2026 | [A4.3] | StackElementDTO y RefXorValue (adelantado a A4.2); 8 tests nuevos |
-| A4.4 | RpnEvaluateDTO(expression, inputs) y RpnResultDTO(stack). |  | Pendiente |  |  |  |
+| A4.4 | RpnEvaluateDTO(expression, inputs) y RpnResultDTO(stack). |  | Terminado | 05.12.2026 | [A4.4] | RpnEvaluateDTO y RpnResultDTO; 6 tests nuevos |
 | A4.5 | StackSessionDTO(id, depth, top, expiresAt), StackPushDTO, StackApplyDTO(token, params), StackSnapshotDTO. |  | Pendiente |  |  |  |
 | A4.6 | AlgorithmDTO (campos de AlgorithmDescriptor), AlgorithmRunDTO(params, mode) y AlgorithmResultDTO(success, c… |  | Pendiente |  |  |  |
 
