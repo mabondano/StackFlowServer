@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo | Valor |
 |---|---|
-| Siguiente micropaso | **A7.4** |
-| Último terminado | A7.3 |
+| Siguiente micropaso | **A8.1** |
+| Último terminado | A7.4 |
 | Última actualización | 05.12.2026 |
 
 ## Resumen por milestone
@@ -28,7 +28,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | A | A4 | Operaciones, stack RPN y ML | 6/6 | Terminado |
 | A | A5 | Archivos y datos | 5/5 | Terminado |
 | A | A6 | Pipelines, escenarios y archivo | 5/5 | Terminado |
-| A | A7 | Streaming y alertas | 3/4 | En proceso |
+| A | A7 | Streaming y alertas | 4/4 | Terminado |
 | A | A8 | Modelos y ModelForge | 0/4 | Pendiente |
 | A | A9 | PegasusRAG | 0/6 | Pendiente |
 | A | A10 | Administración y plugins | 0/2 | Pendiente |
@@ -220,7 +220,7 @@ Total: 69 milestones, 272 micropasos.
 | A7.1 | WindowSpecDTO(type, unit, size, slide). |  | Terminado | 05.12.2026 | [A7.1] | WindowSpecDTO y regla @ConsistentWindow; 5 tests |
 | A7.2 | StreamDTO(name, sourceType, window, pipelineId, retention, state). |  | Terminado | 05.12.2026 | [A7.2] | StreamDTO; 5 tests |
 | A7.3 | StreamEventBatchDTO(points[{timestamp, values}]) y StreamResultDTO. |  | Terminado | 05.12.2026 | [A7.3] | StreamPointDTO, StreamEventBatchDTO, StreamResultDTO; 6 tests |
-| A7.4 | AlertRuleDTO, AlertDTO. |  | Pendiente |  |  |  |
+| A7.4 | AlertRuleDTO, AlertDTO. |  | Terminado | 05.12.2026 | [A7.4] | AlertRuleDTO, @NonNegativeRate, AlertDTO; 6 tests. Cierra A7 |
 
 ### A8 · Modelos y ModelForge
 

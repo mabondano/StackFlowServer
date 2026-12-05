@@ -833,3 +833,20 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - el resultado de una ventana es como el de un escenario (`outputs` + `metrics`, o `error`); una ventana fallida no para el stream.
 - **Commit:** `[A7.3]`, con push de `v2`
 - **Siguiente:** A7.4 `AlertRuleDTO`, `AlertDTO` → esperando ROGER
+
+### [A7.4] AlertRuleDTO, AlertDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** paquete nuevo `contract.alert` (tablas nuevas `alert_rules` y `alert_events`):
+  - `AlertRuleDTO(id, name, streamId, metric, condition, threshold, severity, cooldownSeconds, enabled)`: regla de umbral (`/alert-rules`); `condition` `GT`, `LT` o `RATE`; `severity` `INFO`, `WARNING` o `CRITICAL`; `forStream(...)`, `cooldownSecondsOrDefault()` y `active()`;
+  - `@NonNegativeRate`: restricción a nivel de clase, informada sobre `threshold`: en `RATE` el umbral no puede ser negativo;
+  - `AlertDTO(id, ruleId, ruleName, streamId, windowIndex, metric, condition, threshold, value, severity, message, state, triggeredAt, acknowledgedBy, acknowledgedAt)`: alerta disparada (`GET /alerts`, `/ws/alerts`); `state` `OPEN` o `ACKNOWLEDGED`; `acknowledged()`.
+- **Clases / archivos:** `AlertRuleDTO`, `NonNegativeRate`, `AlertDTO` y `AlertDTOTest.java`
+- **Verificación:** `AlertDTOTest` 6/6 (JSON documentado de la regla y de la alerta en ambos sentidos; valores por defecto; regla de métrica del servidor sin stream; umbral de `RATE` negativo rechazado con su mensaje, 0 aceptado; campos y límites; alerta reconocida y alerta del servidor); los 273 tests en verde.
+- **Decisiones:**
+  - la métrica es una de las `metrics` de los resultados de ventana si hay `streamId`, o una métrica del servidor (grupo K, monitor) si no la hay: un solo tipo de regla para los dos usos;
+  - `RATE` = cambio absoluto respecto a la lectura anterior, `|v − v_prev| > threshold`;
+  - `cooldownSeconds` (añadido al roadmap; por defecto 60, máximo 1 día) evita una alerta por ventana mientras la métrica siga alta;
+  - la alerta **copia** los datos de la regla al dispararse, para que cambiar la regla no cambie el historial;
+  - `PUT /alerts/{id}/ack` sin cuerpo e idempotente; devuelve la alerta reconocida.
+- **Commit:** `[A7.4]`, con push de `v2`. Cierra el milestone A7.
+- **Siguiente:** A8.1 `ModelDTO` y `ModelFileDTO` → esperando ROGER

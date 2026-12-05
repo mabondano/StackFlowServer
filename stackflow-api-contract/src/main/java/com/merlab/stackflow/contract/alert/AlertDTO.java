@@ -1,0 +1,75 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.contract.alert;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
+
+/**
+ * A raised alert (new table {@code alert_events}): items of {@code GET /alerts?state=&from=} and each message of
+ * {@code /ws/alerts}. Response only.
+ *
+ * <p>It copies what the rule said when it fired ({@code metric}, {@code condition}, {@code threshold},
+ * {@code severity}), so a later change of the rule does not change past alerts. {@code PUT /alerts/{id}/ack}
+ * acknowledges it (no body; acknowledging twice changes nothing) and returns it with {@code state=ACKNOWLEDGED}.
+ * </p>
+ *
+ * <p>Example: {@code {"id":77,"ruleId":4,"ruleName":"EURUSD volatility","streamId":3,"windowIndex":118,
+ * "metric":"volatility","condition":"GT","threshold":0.002,"value":0.0031,"severity":"WARNING",
+ * "message":"volatility 0.0031 > 0.002","state":"OPEN","triggeredAt":"2026-12-05T12:00:00.150Z"}}</p>
+ *
+ * @param id             alert id
+ * @param ruleId         rule that fired
+ * @param ruleName       its name when it fired
+ * @param streamId       stream, for stream rules; otherwise {@code null}
+ * @param windowIndex    window whose result fired it, for stream rules; otherwise {@code null}
+ * @param metric         metric name
+ * @param condition      {@code GT}, {@code LT} or {@code RATE}
+ * @param threshold      the rule's threshold
+ * @param value          the value that crossed it (for {@code RATE}, the change)
+ * @param severity       {@code INFO}, {@code WARNING} or {@code CRITICAL}
+ * @param message        readable text, at most 500 characters
+ * @param state          {@code OPEN} or {@code ACKNOWLEDGED}
+ * @param triggeredAt    when it fired (ISO-8601)
+ * @param acknowledgedBy user who acknowledged it; only when {@code ACKNOWLEDGED}
+ * @param acknowledgedAt when (ISO-8601); only when {@code ACKNOWLEDGED}
+ */
+public record AlertDTO(
+        @NotNull @Positive Long id,
+        @NotNull @Positive Long ruleId,
+        @NotBlank String ruleName,
+        @Positive Long streamId,
+        @PositiveOrZero Long windowIndex,
+        @NotBlank String metric,
+        @NotBlank @Pattern(regexp = "GT|LT|RATE") String condition,
+        @NotNull Double threshold,
+        @NotNull Double value,
+        @NotBlank @Pattern(regexp = AlertRuleDTO.SEVERITY_PATTERN) String severity,
+        @Size(max = 500) String message,
+        @NotBlank @Pattern(regexp = "OPEN|ACKNOWLEDGED") String state,
+        @NotBlank String triggeredAt,
+        @Positive Long acknowledgedBy,
+        String acknowledgedAt) {
+
+    /** Whether someone acknowledged it. */
+    public boolean acknowledged() {
+        return "ACKNOWLEDGED".equals(state);
+    }
+}
