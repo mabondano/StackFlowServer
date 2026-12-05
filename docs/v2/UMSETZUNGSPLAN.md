@@ -699,3 +699,18 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - `createdAt` añadido (v1 ya lo tiene).
 - **Commit:** `[A5.4]`, con push de `v2`
 - **Siguiente:** A5.5 `DbConnectionDTO`, `DbConnectionTestDTO`, `DataImportQueryDTO` → esperando ROGER
+
+### [A5.5] DbConnectionDTO, DbConnectionTestDTO, DataImportQueryDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `contract.data`, para las BD externas (`/db-connections`, tabla `db_connections` de v1, DBAdapter):
+  - `DbConnectionDTO(id, name, type, host, port, database, user, password, passwordSet, createdAt)`: `type` `MARIADB` o `POSTGRESQL`; puerto 1–65535; **contraseña solo de escritura**: el servidor arma las respuestas con `withoutPassword(stored)`, que la quita y solo dice si hay una guardada (`passwordSet`); en `PUT`, sin contraseña se conserva la guardada; `toString()` la oculta;
+  - `DbConnectionTestDTO(success, message, latencyMs, serverVersion)`: respuesta de `POST /db-connections/{id}/test` (un fallo de conexión es 200 con `success=false`);
+  - `DataImportQueryDTO(query, datasetName, maxRows)`: cuerpo de `POST /db-connections/{id}/import` (job `DATA_IMPORT`); la consulta debe empezar por `SELECT` o `WITH`; `maxRows` de 1 a 5 000 000 (por defecto 100 000).
+- **Clases / archivos:** los tres DTOs y `DbConnectionDTOTest.java`
+- **Verificación:** `DbConnectionDTOTest` 9/9 (la petición lleva la contraseña; **la respuesta nunca**, ni siquiera con un mapper que escribe nulos; `toString` la oculta; campos de la conexión; prueba de conexión; consultas de lectura aceptadas; `DELETE`, `DROP`, `UPDATE`, `INSERT`, comentarios delante y límites rechazados; el patrón es solo un primer filtro); los 223 tests en verde.
+- **Decisiones:**
+  - contraseña de solo escritura sin anotaciones de Jackson (el contrato no depende de Jackson): un único camino de respuesta, `withoutPassword`, comprobado por tests;
+  - el filtro `SELECT`/`WITH` no es la protección: `SELECT 1; DELETE …` pasa el patrón; el servidor (F4) ejecutará la consulta en una transacción de solo lectura con timeout;
+  - límites de importación: 100 000 filas por defecto y 5 000 000 como máximo.
+- **Commit:** `[A5.5]`, con push de `v2`. Cierra el milestone A5.
+- **Siguiente:** A6.1 `PipelineStepDTO` y `PipelineDTO` → esperando ROGER
