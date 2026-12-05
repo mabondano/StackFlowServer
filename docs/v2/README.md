@@ -4,7 +4,7 @@ Implementación nueva de StackFlowServer, la runtime de MerLabCore (stack RPN + 
 
 | Documento | Para qué |
 |---|---|
-| [ROADMAP.md](ROADMAP.md) | qué hay que hacer: 16 grupos, 68 milestones y 265 micropasos con clases, verificación y DoD |
+| [ROADMAP.md](ROADMAP.md) | qué hay que hacer: 17 grupos, 69 milestones y 272 micropasos con clases, verificación y DoD |
 | [TRACKING.md](TRACKING.md) | estado de cada micropaso: Pendiente, En proceso, Terminado o Bloqueado |
 | [UMSETZUNGSPLAN.md](UMSETZUNGSPLAN.md) | registro de lo hecho: resumen corto, clases implicadas, verificación y commit |
 | [design/DECISIONES.md](design/DECISIONES.md) | **1.º en precedencia:** decisiones aprobadas con ROGER (DA-001: EJB para servicios, Java puro para el motor) |

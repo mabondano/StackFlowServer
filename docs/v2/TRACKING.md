@@ -32,6 +32,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | A | A8 | Modelos y ModelForge | 0/4 | Pendiente |
 | A | A9 | PegasusRAG | 0/6 | Pendiente |
 | A | A10 | Administración y plugins | 0/2 | Pendiente |
+| Q | Q0 | PoC Quarkus frente a WildFly | 0/7 | Pendiente |
 | B | B1 | Aplicación JAX-RS | 0/2 | Pendiente |
 | B | B2 | Modelo de errores | 0/4 | Pendiente |
 | B | B3 | Filtros | 0/3 | Pendiente |
@@ -85,7 +86,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | N | N1 | Diseño del lenguaje | 0/2 | Pendiente |
 | N | N2 | Integración | 0/4 | Pendiente |
 
-Total: 68 milestones, 265 micropasos.
+Total: 69 milestones, 272 micropasos.
 
 ---
 
@@ -247,6 +248,20 @@ Total: 68 milestones, 265 micropasos.
 |---|---|---|---|---|---|---|
 | A10.1 | ComponentDTO (lista de componentes) y MetricsDTO. |  | Pendiente |  |  |  |
 | A10.2 | PluginDTO, PluginRegisterDTO. |  | Pendiente |  |  |  |
+
+## Grupo Q · Prueba de concepto Quarkus
+
+### Q0 · PoC Quarkus frente a WildFly
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| Q0.1 | Spike: elegir una versión LTS de Quarkus compatible con Java 17, sus extensiones (REST + Jackson, Hibernate ORM, JDBC MariaDB, SmallRye OpenAPI y Health) y el IDE para la prueba (VS Code o IntelliJ con soporte Quarkus). | Spike | Pendiente |  |  |  |
+| Q0.2 | Proyecto de prueba fuera del build principal (carpeta poc/quarkus, o rama poc/quarkus), con un módulo host-quarkus que reutiliza stackflow-domain y stackflow-api-contract. |  | Pendiente |  |  |  |
+| Q0.3 | Endpoints /info y una operación de MerLabCore (por ejemplo fft sobre un vector en línea) con un port y un adaptador mínimos. |  | Pendiente |  |  |  |
+| Q0.4 | DataSource MariaDB (stackflowdb, puerto 3307) en application.properties + health de BD. |  | Pendiente |  |  |  |
+| Q0.5 | Tests: un @QuarkusTest del endpoint y el mismo IndexIT de caja negra (R5) lanzado contra Quarkus con -Dstackflow.baseUrl. |  | Pendiente |  |  |  |
+| Q0.6 | Informe comparativo medido WildFly frente a Quarkus: arranque, memoria, ciclo de cambio (dev mode frente a redeploy), esfuerzo de configuración y experiencia en el IDE. |  | Pendiente |  |  |  |
+| Q0.7 | Decisión DA-005: WildFly o Quarkus (solo con ROGER). | 👤 | Pendiente |  |  |  |
 
 ## Grupo B · Infraestructura web
 

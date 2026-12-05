@@ -292,3 +292,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Decisiones:** los ajustes de NetBeans van como propiedades del POM padre (y no en un `nb-configuration.xml` por módulo) para que los hereden todos los módulos, también los futuros.
 - **Commit:** `[0.4.4]`, con push de `v2`
 - **Siguiente:** A0.1 Dependencias de test del contrato (grupo A, DTOs) → esperando ROGER (milestone 0.4 y **grupo 0** terminados)
+
+### [Q0] Milestone nuevo: PoC Quarkus frente a WildFly · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** a petición de la usuaria, tras revisar el documento "MerLab_Architecture_Decision_Quarkus_JForex_2026-12-05" (ChatGPT): grupo **Q** con el milestone **Q0** (7 micropasos) entre los grupos A y B. Prueba corta y medida de Quarkus frente a WildFly, fuera del build principal, que termina en la decisión **DA-005** (solo con ROGER). Se hará después del trading T1 (`merlab-trading`). El grupo A (DTOs) es independiente del servidor y sigue sin cambios.
+- **Clases / archivos:** `ROADMAP.md`, `TRACKING.md`, `README.md` (recuentos: 17 grupos, 69 milestones, 272 micropasos)
+- **Decisiones:** de momento sigue WildFly (DA-004). El motor de trading va en un proyecto aparte, `merlab-trading` (repo privado propio, sesión propia), independiente del servidor elegido.
+- **Commit:** `[Q0]`, con push de `v2`
+- **Siguiente:** A0.1 Dependencias de test del contrato → en curso

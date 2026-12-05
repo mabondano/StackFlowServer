@@ -55,6 +55,7 @@ Este roadmap describe la implementación completa de StackFlowServer v2, desde c
 |---|---|---|---|
 | 1 | **0** | Fundamentos | parent, host-wildfly, guardarraíles |
 | 2 | **A** | Contrato de la API (DTOs) | api-contract |
+| 2b | **Q** | Prueba de concepto Quarkus frente a WildFly | `poc/quarkus` (fuera del build) |
 | 3 | **B** | Infraestructura web | adapter-jakarta, host-wildfly, runtime |
 | 4 | **C** | Storage, seguridad y administración | storage, security, application |
 | 5 | **D** | Jobs: Orchestrator y Worker | jobs, runtime |
@@ -269,6 +270,26 @@ Todos los DTOs son `record`s `<Nombre>DTO` en `stackflow-api-contract`, con Bean
 
 ---
 
+## Grupo Q · Prueba de concepto Quarkus
+
+Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** antes de construir el grupo B, que es el primero que depende del servidor. El grupo A (DTOs) es independiente del servidor y no se ve afectado. Se hace **después** de que el trading T1 funcione (proyecto `merlab-trading`).
+
+### Q0 · PoC Quarkus frente a WildFly
+**Objetivo:** decidir el servidor con una prueba real y corta (1–2 días). **Depende de:** A1, A4 y el trading T1. **Diseño:** FUTURO_SPRING.md (equivalencias, aplicables también a Quarkus); DISENO_REVISION_2 §2
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| Q0.1 | **Spike:** elegir una versión LTS de Quarkus compatible con Java 17, sus extensiones (REST + Jackson, Hibernate ORM, JDBC MariaDB, SmallRye OpenAPI y Health) y el IDE para la prueba (VS Code o IntelliJ con soporte Quarkus). | Umsetzungsplan | decisión escrita |
+| Q0.2 | Proyecto de prueba **fuera del build principal** (carpeta `poc/quarkus`, o rama `poc/quarkus`), con un módulo `host-quarkus` que reutiliza `stackflow-domain` y `stackflow-api-contract`. | `poc/quarkus/` | `mvn quarkus:dev` arranca |
+| Q0.3 | Endpoints `/info` y una operación de MerLabCore (por ejemplo `fft` sobre un vector en línea) con un port y un adaptador mínimos. Requiere merlab-core en `~/.m2` (como E1.1). | `poc/quarkus/` | respuesta JSON correcta |
+| Q0.4 | DataSource MariaDB (`stackflowdb`, puerto 3307) en `application.properties` + health de BD. | `application.properties` | `/q/health/ready` UP |
+| Q0.5 | Tests: un `@QuarkusTest` del endpoint y el mismo `IndexIT` de caja negra (R5) lanzado contra Quarkus con `-Dstackflow.baseUrl`. | tests | verdes |
+| Q0.6 | Informe comparativo medido WildFly frente a Quarkus: arranque, memoria, ciclo de cambio (dev mode frente a redeploy), esfuerzo de configuración y experiencia en el IDE. | `design/POC_QUARKUS.md` | informe escrito |
+| Q0.7 | 👤 Decisión **DA-005**: WildFly o Quarkus (solo con ROGER). Si es Quarkus: Revisión 3 del diseño y del roadmap desde el grupo B (host, servicios sin EJB, configuración). | `design/DECISIONES.md` | decisión registrada |
+
+**DoD:** decisión DA-005 tomada con datos; el resto del roadmap, ajustado si hace falta.
+
+---
 ## Grupo B · Infraestructura web
 
 ### B1 · Aplicación JAX-RS
