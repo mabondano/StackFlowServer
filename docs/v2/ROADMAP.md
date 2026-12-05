@@ -29,7 +29,7 @@ Este roadmap describe la implementación completa de StackFlowServer v2, desde c
 | Archivos | carpeta `stackflow.storage.dir` (configurable), metadatos en `stored_files` |
 | Recursos externos | LLM y ModelForge en los **Mac mini**, por HTTP (URLs en la configuración). El PC **no** entrena ni ejecuta LLMs. |
 | Librerías propias | `merlab-core` (obligatoria); `merlab-rag` = PegasusRAG (perfil `pegasus`, opcional). **Nunca se modifican.** |
-| Tests | JUnit 5 + Mockito (`*Test`), Arquillian + WildFly (`*IT`, perfil `it`), ArchUnit |
+| Tests | JUnit 5 + Mockito (`*Test`), ITs HTTP de caja negra contra la app desplegada (`*IT`, perfil `it`, R5), ArchUnit |
 
 ### 1.2 Estilo de código (DA-001, opción C)
 
@@ -123,7 +123,7 @@ Formato de cada milestone: **Objetivo**, **Depende de**, **Diseño**, tabla de m
 |---|---|---|---|
 | 0.4.1 | Módulo de test `stackflow-architecture-tests` con ArchUnit: `domain`/`ports` sin `jakarta.*` (R1); solo `adapter-merlabcore` importa `com.merlab.signals..`; solo `adapter-pegasus` importa `pegasus..`; nadie depende de `adapter-jakarta` salvo `host-wildfly`; adaptadores de motores sin `jakarta.ejb` (R3); solo `*DaoBean` usa `EntityManager` (R4); código puro sin JBoss Logging (R7). | `ArchitectureTest` | verde |
 | 0.4.2 | Convención `*Test` (surefire) / `*IT` (failsafe, perfil `it`). | POMs | — |
-| 0.4.3 | Base Arquillian (WildFly managed, `jbossHome` por propiedad) + `AbstractStackflowIT` con cliente HTTP de caja negra y URL base `-Dstackflow.baseUrl` (R5) + `IndexIT`. | `host-wildfly/src/test` | `mvn -Pit verify` |
+| 0.4.3 | Base de ITs HTTP de caja negra (R5), **sin Arquillian**: `AbstractStackflowIT` (cliente HTTP del JDK, URL base `-Dstackflow.baseUrl`, falla claro si la app no responde) + `IndexIT`. Los ITs llaman a la app ya desplegada (NetBeans o `deploy.ps1`). | `host-wildfly/src/test` | `mvn -Pit verify` |
 | 0.4.4 | `.editorconfig` y cabecera de licencia Apache 2.0. | raíz | — |
 
 **DoD:** reglas activas y un IT de humo.

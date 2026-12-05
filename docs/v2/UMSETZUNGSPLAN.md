@@ -274,3 +274,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Decisiones:** el primer intento en modo offline (`-o`) falló porque failsafe no estaba completo en `~/.m2`; online se descargó y funcionó.
 - **Commit:** `[0.4.2]`, con push de `v2`
 - **Siguiente:** 0.4.3 Base Arquillian + `AbstractStackflowIT` + `IndexIT` → esperando ROGER
+
+### [0.4.3] Base de tests de integración (HTTP de caja negra) · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** `AbstractStackflowIT` (cliente HTTP del JDK; URL base `stackflow.baseUrl`, por defecto `http://localhost:8090/stackflow`; comprueba al empezar que la app responde y, si no, **falla** con un mensaje claro en lugar de saltarse los tests) e `IndexIT` (la página de inicio responde 200 y muestra "StackFlowServer" y `/stackflow/api/v1`). JUnit en `host-wildfly` (test); propiedad `stackflow.baseUrl` en el padre y pasada a failsafe en el perfil `it`.
+- **Clases / archivos:** `stackflow-host-wildfly/src/test/.../AbstractStackflowIT.java`, `IndexIT.java`, `stackflow-host-wildfly/pom.xml`, `pom.xml`, `ROADMAP.md` (texto de 0.4.3 y fila "Tests")
+- **Verificación:** `mvn verify` → solo los 8 unitarios; `mvn -Pit verify` con WildFly arrancado → `IndexIT` 1/1 OK; `-Dstackflow.baseUrl=http://localhost:8099/nada` → FALLO con "StackFlowServer is not reachable at … deploy it first".
+- **Decisiones:** **sin Arquillian** (cambio respecto al texto original del roadmap): Arquillian *managed* arranca su propio WildFly en los mismos puertos (8090/9990) y chocaría con el que se usa desde NetBeans; además R5 (aprobada) ya pide ITs HTTP de caja negra con URL configurable, que sirven igual para un futuro host Spring. Antes de `-Pit` la app debe estar desplegada.
+- **Commit:** `[0.4.3]`, con push de `v2`
+- **Siguiente:** 0.4.4 `.editorconfig` y cabecera de licencia → esperando ROGER

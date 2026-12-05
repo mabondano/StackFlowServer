@@ -76,6 +76,9 @@
         <maven.failsafe.plugin.version>3.5.3</maven.failsafe.plugin.version>
         <maven.war.plugin.version>3.4.0</maven.war.plugin.version>
         <maven.enforcer.plugin.version>3.5.0</maven.enforcer.plugin.version>
+
+        <!-- Integration tests (profile "it"): the deployed application they call -->
+        <stackflow.baseUrl>http://localhost:8090/stackflow</stackflow.baseUrl>
     </properties>
 
     <dependencyManagement>
@@ -168,6 +171,12 @@
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-failsafe-plugin</artifactId>
+                        <configuration>
+                            <systemPropertyVariables>
+                                <!-- Target of the black-box ITs (R5). Override: -Dstackflow.baseUrl=... -->
+                                <stackflow.baseUrl>${stackflow.baseUrl}</stackflow.baseUrl>
+                            </systemPropertyVariables>
+                        </configuration>
                         <executions>
                             <execution>
                                 <id>integration-tests</id>
