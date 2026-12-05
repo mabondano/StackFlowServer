@@ -592,3 +592,17 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - el contrato no cruza `type` con la clase de `ref` (p. ej. `SIGNAL` con `dataset:3`): lo comprueba el servidor al cargar (grupo F).
 - **Commit:** `[A4.3]`, con push de `v2`
 - **Siguiente:** A4.2 `OperationExecuteDTO` y `OperationResultDTO` → esperando ROGER
+
+### [A4.2] OperationExecuteDTO y OperationResultDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `contract.operation`, para `POST /operations/{token}/execute` (R2 §12, operación suelta sin sesión):
+  - `OperationExecuteDTO(inputs, params)`: `inputs` son `StackElementDTO` (abajo primero; el último es la cima), obligatorios, validados en cascada y como mucho `MAX_INPUTS = 64`; `params` opcionales (p. ej. `order`);
+  - `OperationResultDTO(outputs)`: lo que deja la operación en el stack, abajo primero; los resultados grandes vuelven como `ref` (el servidor los guarda), los pequeños en línea.
+- **Clases / archivos:** `OperationExecuteDTO.java`, `OperationResultDTO.java`, `OperationExecuteDTOTest.java`
+- **Verificación:** `OperationExecuteDTOTest` 6/6 (JSON documentado en ambos sentidos, `params` opcional y lista vacía, `inputs` obligatorio y ≤ 64, cascada con `inputs[1].value` e `inputs[2].ref`, resultado con ref y valor, `outputs` obligatorio y validado); los 174 tests en verde.
+- **Decisiones:**
+  - máximo de 64 entradas por llamada (ninguna operación RPN conocida necesita más);
+  - el número de entradas frente a la `arity` lo comprueba el servidor (400), no el contrato;
+  - las operaciones con efectos secundarios no se pueden ejecutar por aquí (R2 §5).
+- **Commit:** `[A4.2]`, con push de `v2`
+- **Siguiente:** A4.4 `RpnEvaluateDTO` y `RpnResultDTO` → esperando ROGER
