@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo | Valor |
 |---|---|
-| Siguiente micropaso | **A9.1** |
-| Último terminado | A8.4 |
+| Siguiente micropaso | **A9.2** |
+| Último terminado | A9.1 |
 | Última actualización | 05.12.2026 |
 
 ## Resumen por milestone
@@ -30,7 +30,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | A | A6 | Pipelines, escenarios y archivo | 5/5 | Terminado |
 | A | A7 | Streaming y alertas | 4/4 | Terminado |
 | A | A8 | Modelos y ModelForge | 4/4 | Terminado |
-| A | A9 | PegasusRAG | 0/6 | Pendiente |
+| A | A9 | PegasusRAG | 1/6 | En proceso |
 | A | A10 | Administración y plugins | 0/2 | Pendiente |
 | Q | Q0 | PoC Quarkus frente a WildFly | 0/7 | Pendiente |
 | B | B1 | Aplicación JAX-RS | 0/2 | Pendiente |
@@ -235,7 +235,7 @@ Total: 69 milestones, 272 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| A9.1 | RagRequestDTO(useCaseId, sessionId, userInput, orchestrationMode). |  | Pendiente |  |  |  |
+| A9.1 | RagRequestDTO(useCaseId, sessionId, userInput, orchestrationMode). |  | Terminado | 05.12.2026 | [A9.1] | RagRequestDTO; 4 tests; O1 sigue abierta |
 | A9.2 | RagResponseDTO + RagArtifactDTO, RagErrorDTO, RagTraceDTO, RagTraceEventDTO, RagAuditDTO. |  | Pendiente |  |  |  |
 | A9.3 | UseCaseDTO, FlowListDTO. |  | Pendiente |  |  |  |
 | A9.4 | ConversationDTO, ConversationMessageDTO (lista y mensajes). |  | Pendiente |  |  |  |

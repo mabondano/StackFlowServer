@@ -905,3 +905,16 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - `message` añadido al roadmap para decir por qué no se puede usar; la dirección de ModelForge nunca se muestra.
 - **Commit:** `[A8.4]`, con push de `v2`. Cierra el milestone A8.
 - **Siguiente:** A9.1 `RagRequestDTO(useCaseId, sessionId, userInput, orchestrationMode)` → esperando ROGER
+
+### [A9.1] RagRequestDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** paquete nuevo `contract.rag` (grupo J; misma forma que `QueryRequest` de CL §3.2, código propio):
+  - `RagRequestDTO(useCaseId, sessionId, userInput, orchestrationMode)`: cuerpo de `POST /rag/query`; `useCaseId` ≤ 100; `sessionId` sin espacios, ≤ 100, lo elige el cliente; `userInput` ≤ 20 000 caracteres; `orchestrationMode` opcional (sin él, el flujo por defecto del caso de uso); `of(...)`.
+- **Clases / archivos:** `RagRequestDTO` y `RagRequestDTOTest.java`
+- **Verificación:** `RagRequestDTOTest` 4/4 (JSON documentado en ambos sentidos; modo opcional, seis modos con forma válida y siete con forma inválida; obligatorios y límites; `sessionId` sin espacios); los 295 tests en verde.
+- **Decisiones:**
+  - **O1 sigue abierta** (se decide en J3.1): el contrato no fija los valores de `orchestrationMode`, solo su forma (`[A-Z][A-Z0-9_]{0,49}`); tanto los modos de Pegasus (`LLM_DIRECT`, `SIMPLE_RAG`, `FULL_RAG`, `DIAGNOSTIC_SMOKE`) como posibles alias (`SIMPLE`, `GRAPH`) pasan; un modo desconocido es un 400 del servidor. Así J3.1 decide sin cambiar el contrato;
+  - `sessionId` obligatorio, como en el diseño de referencia; sin espacios para poder usarlo en la ruta `/rag/conversations/{sessionId}`;
+  - límite de 20 000 caracteres por pregunta.
+- **Commit:** `[A9.1]`, con push de `v2`
+- **Siguiente:** A9.2 `RagResponseDTO` + `RagArtifactDTO`, `RagErrorDTO`, `RagTraceDTO`, `RagTraceEventDTO`, `RagAuditDTO` → esperando ROGER
