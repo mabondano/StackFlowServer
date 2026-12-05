@@ -745,3 +745,19 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - lotes: 10 000 muestras o filas por chunk por defecto (máximo 10 000 000); paralelismo 1 por defecto y 16 como máximo (el servidor puede usar menos si tiene menos hilos). Sin cuerpo, el pipeline se ejecuta de una sola vez.
 - **Commit:** `[A6.2]`, con push de `v2`
 - **Siguiente:** A6.3 `ScenarioDTO`, `ScenarioEntityDTO`, `ScenarioRunDTO` → esperando ROGER
+
+### [A6.3] ScenarioDTO, ScenarioEntityDTO, ScenarioRunDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** paquete nuevo `contract.scenario` (ScenarioManager; tablas `scenarios`, `scenario_entities` y `scenario_runs` de v1):
+  - `ScenarioDTO(id, name, description, projectId, stackSnapshot, parameters, golden, goldenRunId, createdAt)`: snapshot del stack (hasta 256 `StackElementDTO`, validados en cascada) y parámetros; `golden` y `goldenRunId` solo en respuestas (los pone `PUT /scenarios/{id}/golden`); `request(...)` para los clientes;
+  - `ScenarioEntityDTO(id, entityType, entityId, role)`: lo que usa el escenario; `entityType` `SIGNAL`, `DATASET`, `FILE`, `PIPELINE` o `MODEL`; `role` opcional (≤ 100), p. ej. `main`, `input`, `reference`;
+  - `ScenarioRunDTO(id, scenarioId, jobId, status, userId, outputs, metrics, error, startedAt, finishedAt)`: una ejecución (job `ML_SCENARIO` o parte de `SCENARIO_REGRESSION`), solo respuesta; `status` con los estados de job; `finished()`.
+- **Clases / archivos:** los tres DTOs y `ScenarioDTOTest.java`
+- **Verificación:** `ScenarioDTOTest` 6/6 (JSON documentado del escenario y de la ejecución en ambos sentidos; petición con y sin elementos; campos, límite del snapshot y error de un elemento con su índice; los cinco tipos de entidad; ejecución en curso y fallida con `error`); los 240 tests en verde.
+- **Decisiones:**
+  - el escenario no tiene `pipelineId`: el pipeline, igual que los datos y los modelos, es una **entidad** (`PIPELINE`, rol `main`), como en v1; G4.2 define cómo la usa la ejecución;
+  - golden = el escenario tiene una **ejecución de referencia** (`goldenRunId`); la regresión vuelve a ejecutarlo y compara con esa ejecución;
+  - el resultado de una ejecución es el **stack final** (`outputs`) más `metrics` con nombre: es lo que A6.4 compara con tolerancia; un fallo lleva `ErrorDTO`;
+  - snapshot de como máximo 256 elementos (la profundidad de stack por defecto).
+- **Commit:** `[A6.3]`, con push de `v2`
+- **Siguiente:** A6.4 `ScenarioCompareDTO` → esperando ROGER
