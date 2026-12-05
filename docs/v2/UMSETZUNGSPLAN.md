@@ -632,3 +632,17 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Decisiones:** `maxDepth` añadido a la fila del roadmap (está en `StackSession` de R2); el pop no necesita cuerpo y responde con `StackSessionDTO`.
 - **Commit:** `[A4.5]`, con push de `v2`
 - **Siguiente:** A4.6 `AlgorithmDTO`, `AlgorithmRunDTO`, `AlgorithmResultDTO` → esperando ROGER
+
+### [A4.6] AlgorithmDTO, AlgorithmRunDTO, AlgorithmResultDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** paquete nuevo `contract.ml`:
+  - `AlgorithmDTO(id, aliases, displayName, category, description, status, parameters, executable)`: los campos públicos de `AlgorithmDescriptor` de MerLabCore (leído, sin tocarlo), como `AlgorithmResponse` en CL §3.2; `status` es `IMPLEMENTED`, `INFRASTRUCTURE_ONLY` o `EXPERIMENTAL`; no expone `implementationClass`, `exampleClass` ni `cliRoute`;
+  - `AlgorithmRunDTO(params, mode)`: cuerpo de `POST /ml/algorithms/{id}/runs`; `mode` `sync` o `async` (por defecto `async`: 202 + job; `sync`: 200 con el resultado);
+  - `AlgorithmResultDTO(success, consoleOutput, chartHtml, metrics)`: el `MlRunResult` del diseño; respuesta síncrona y `result` de los jobs ML.
+- **Clases / archivos:** `AlgorithmDTO.java`, `AlgorithmRunDTO.java`, `AlgorithmResultDTO.java`, `AlgorithmDTOTest.java`
+- **Verificación:** `AlgorithmDTOTest` 7/7 (JSON documentado del algoritmo sin campos internos, página del catálogo y los tres estados, obligatorios, `async` por defecto y `sync`, modo desconocido rechazado, JSON del resultado, resultado tipado dentro de `JobResultDTO`); los 193 tests en verde.
+- **Decisiones:**
+  - `mode` en el cuerpo, como dice el roadmap; si llega también `?mode=` (forma del diseño RU, O4), gana el parámetro de la URL;
+  - `mode` en minúsculas, igual que el parámetro `?mode=sync`.
+- **Commit:** `[A4.6]`, con push de `v2`. Cierra el milestone A4.
+- **Siguiente:** A5.1 `StoredFileDTO` → esperando ROGER
