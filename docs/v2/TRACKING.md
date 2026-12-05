@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo | Valor |
 |---|---|
-| Siguiente micropaso | **A6.4** |
-| Último terminado | A6.3 |
+| Siguiente micropaso | **A6.5** |
+| Último terminado | A6.4 |
 | Última actualización | 05.12.2026 |
 
 ## Resumen por milestone
@@ -27,7 +27,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | A | A3 | Jobs | 6/6 | Terminado |
 | A | A4 | Operaciones, stack RPN y ML | 6/6 | Terminado |
 | A | A5 | Archivos y datos | 5/5 | Terminado |
-| A | A6 | Pipelines, escenarios y archivo | 3/5 | En proceso |
+| A | A6 | Pipelines, escenarios y archivo | 4/5 | En proceso |
 | A | A7 | Streaming y alertas | 0/4 | Pendiente |
 | A | A8 | Modelos y ModelForge | 0/4 | Pendiente |
 | A | A9 | PegasusRAG | 0/6 | Pendiente |
@@ -210,7 +210,7 @@ Total: 69 milestones, 272 micropasos.
 | A6.1 | PipelineStepDTO(kind: LOAD/RPN/ALGORITHM/SAVE, operation, params) y PipelineDTO(id, name, projectId, steps,… |  | Terminado | 05.12.2026 | [A6.1] | PipelineStepDTO, PipelineDTO y regla @LoadFirst; 6 tests |
 | A6.2 | PipelineVersionDTO, CurrentVersionDTO, BatchConfigDTO(chunkSize, parallelism). |  | Terminado | 05.12.2026 | [A6.2] | PipelineVersionDTO, CurrentVersionDTO, BatchConfigDTO; 5 tests |
 | A6.3 | ScenarioDTO(…, stackSnapshot, parameters, golden), ScenarioEntityDTO, ScenarioRunDTO. |  | Terminado | 05.12.2026 | [A6.3] | ScenarioDTO, ScenarioEntityDTO, ScenarioRunDTO; 6 tests |
-| A6.4 | ScenarioCompareDTO(runA, runB, equal, differences, tolerance). |  | Pendiente |  |  |  |
+| A6.4 | ScenarioCompareDTO(runA, runB, equal, differences, tolerance). |  | Terminado | 05.12.2026 | [A6.4] | ScenarioCompareDTO y ScenarioDifferenceDTO; 5 tests |
 | A6.5 | ArchiveDTO, RollbackDTO. |  | Pendiente |  |  |  |
 
 ### A7 · Streaming y alertas

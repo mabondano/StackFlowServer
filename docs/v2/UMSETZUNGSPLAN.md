@@ -761,3 +761,16 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - snapshot de como máximo 256 elementos (la profundidad de stack por defecto).
 - **Commit:** `[A6.3]`, con push de `v2`
 - **Siguiente:** A6.4 `ScenarioCompareDTO` → esperando ROGER
+
+### [A6.4] ScenarioCompareDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `contract.scenario`:
+  - `ScenarioCompareDTO(runA, runB, equal, differenceCount, differences, tolerance)`: respuesta de `GET /scenarios/{id}/runs/{a}/compare/{b}?tolerance=` y lo que guarda la regresión (`SCENARIO_REGRESSION`) por cada escenario golden; `truncated()`;
+  - `ScenarioDifferenceDTO(path, a, b, delta)`: un punto donde las ejecuciones difieren (`outputs[0].value[3]`, `outputs[0].type`, `metrics.inertia`, o `outputs` si los stacks tienen distinta profundidad); `delta = |a − b|` solo si ambos son números.
+- **Clases / archivos:** los dos DTOs y `ScenarioCompareDTOTest.java`
+- **Verificación:** `ScenarioCompareDTOTest` 5/5 (JSON documentado en ambos sentidos; ejecuciones iguales; diferencias de cada clase, también con un lado vacío; lista truncada a 100; campos y error de una diferencia con su índice); los 245 tests en verde.
+- **Decisiones:**
+  - se comparan `outputs` (elemento a elemento: tipo y valor) y `metrics`; dos números son iguales si `|a − b| ≤ tolerance` (**tolerancia absoluta**, por defecto 1e-9); el resto debe coincidir exactamente. Una tolerancia relativa se puede añadir en G4.3 si hace falta;
+  - se listan como máximo 100 diferencias, en orden de ruta; `differenceCount` (campo añadido al roadmap) da el total, para saber si la lista está truncada; `equal` equivale a `differenceCount == 0`.
+- **Commit:** `[A6.4]`, con push de `v2`
+- **Siguiente:** A6.5 `ArchiveDTO`, `RollbackDTO` → esperando ROGER
