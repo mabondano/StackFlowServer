@@ -224,3 +224,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - Pendiente de decidir **en C1** (no ahora): evolucionar la `stackflowdb` de v1 o renombrarla y empezar v2 con una base vacía.
 - **Commit:** `[0.3.3]`, con push de `v2`
 - **Siguiente:** 0.3.4 👤 Registrar WildFly en NetBeans y desplegar el WAR nuevo → esperando ROGER
+
+### [0.3.4] WildFly registrado en NetBeans y primer despliegue v2 · 05.12.2026
+- **Agente:** Claude + usuario (👤)
+- **Qué se hizo:** Claude movió el `stackflow.war` v1 (carpeta y marcador `.deployed`) de `deployments/` a `C:\merLab\projects\StackFlowServer\wildfly-v1-deployment-backup\` (sin borrar). En NetBeans ya había un servidor registrado en la misma carpeta con `standalone-full.xml`; el usuario lo quitó y lo volvió a añadir con `standalone-microprofile.xml` (puerto 8090, administración 9990). Abrió el módulo Host WildFly como proyecto, comprobó *Properties → Run* (servidor WildFly, Jakarta EE 10 Web, context path `/stackflow`, Deploy on Save) y lo ejecutó con *Run*.
+- **Clases / archivos:** ninguno en el repo (NetBeans no modificó archivos versionados)
+- **Verificación:** `GET http://localhost:8090/stackflow/` → 200 con el `index.html` v2; `deployment-info` → `stackflow.war` OK; el despliegue contiene los jars `2.0.0-SNAPSHOT` (domain, api-contract, adapter-jakarta). Registro de NetBeans comprobado: `config_file = standalone-microprofile.xml`.
+- **Decisiones:** para abrir las *Properties* de un módulo en NetBeans hay que abrirlo antes como proyecto (doble clic en *Modules*).
+- **Commit:** `[0.3.4]`, con push de `v2`
+- **Siguiente:** 0.3.5 Despliegue por Maven (`wildfly-maven-plugin`) y scripts `build.ps1`/`deploy.ps1` → esperando ROGER
