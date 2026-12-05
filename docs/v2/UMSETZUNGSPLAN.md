@@ -949,3 +949,20 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - `find` y `contains` toleran `null` (un `List.of(...).contains(null)` lanzaría NPE).
 - **Commit:** `[A9.3]`, con push de `v2`
 - **Siguiente:** A9.4 `ConversationDTO`, `ConversationMessageDTO` → esperando ROGER
+
+### [A9.4] ConversationDTO, ConversationMessageDTO (lista y mensajes) · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `contract.rag`, con las formas de referencia de CL §3.2 y §3.9 (código propio):
+  - `ConversationDTO(sessionId, exists, memoryConfigured, messageCount, lastActivityEpochMs, state)`: resumen de una conversación (`GET` y `DELETE /rag/conversations/{sessionId}`); `unknown(sessionId, memoryConfigured)`;
+  - `ConversationListDTO(memoryConfigured, total, items)`: `GET /rag/conversations`;
+  - `ConversationMessageDTO(index, role, content, createdAtEpochMs)` y `ConversationMessagesDTO(sessionId, total, messages)`: `GET /rag/conversations/{sessionId}/messages?limit=` (por defecto 50, máximo 500); `truncated()`.
+- **Clases / archivos:** los cuatro DTOs y `ConversationDTOTest.java`
+- **Verificación:** `ConversationDTOTest` 5/5 (forma de referencia de la conversación en ambos sentidos; sesión desconocida o borrada; lista; mensajes en ambos sentidos; mensajes truncados, lista vacía y validación en cascada); los 308 tests en verde.
+- **Decisiones:**
+  - se mantienen los **tiempos en epoch ms** (`lastActivityEpochMs`, `createdAtEpochMs`) de la forma de referencia, como excepción a la regla de fechas ISO, por compatibilidad;
+  - una sesión desconocida **no es un error**: `exists=false`, `messageCount=0`; tras borrar, `exists=false`;
+  - listar necesita memoria recorrible (Redis); con memoria en RAM el endpoint responde `409 CAPABILITY_NOT_SUPPORTED` (CL §3.9);
+  - `role` y `state` vienen del motor y no se fijan; `content` puede ser vacío pero no nulo;
+  - mensajes: los últimos `limit`, del más antiguo al más nuevo; `total` dice cuántos hay.
+- **Commit:** `[A9.4]`, con push de `v2`
+- **Siguiente:** A9.5 `RunLogDTO`, `RunLogEntryDTO`, `RunLogAnalysisDTO` → esperando ROGER
