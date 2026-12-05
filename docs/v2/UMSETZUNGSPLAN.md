@@ -619,3 +619,16 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - los datos entran por `inputs`; los números de la expresión son literales; errores de sintaxis o tokens desconocidos → 400.
 - **Commit:** `[A4.4]`, con push de `v2`
 - **Siguiente:** A4.5 `StackSessionDTO`, `StackPushDTO`, `StackApplyDTO`, `StackSnapshotDTO` → esperando ROGER
+
+### [A4.5] StackSessionDTO, StackPushDTO, StackApplyDTO, StackSnapshotDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `contract.stack`, para las sesiones de stack con estado (`/stack/sessions…`, `StackSession` de R2 §5):
+  - `StackSessionDTO(id, depth, maxDepth, top, expiresAt)`: estado de la sesión, devuelto al crear, consultar, push, pop y apply; `top` es `null` con la pila vacía; `expiresAt` avanza con cada uso;
+  - `StackPushDTO(elements)`: de 1 a 64 elementos, el último queda arriba (409 si se supera `maxDepth`);
+  - `StackApplyDTO(token, params)`: aplica una operación del registro a la pila (400 token desconocido, 409 si faltan elementos);
+  - `StackSnapshotDTO(sessionId, elements, takenAt)`: la pila completa, abajo primero.
+- **Clases / archivos:** los cuatro DTOs y `StackSessionDTOTest.java`
+- **Verificación:** `StackSessionDTOTest` 6/6 (JSON documentado de la sesión, sesión vacía sin `top`, campos de la sesión y cascada en `top`, push de 1 a 64 elementos válidos, apply con token sin espacios, snapshot en orden); los 186 tests en verde.
+- **Decisiones:** `maxDepth` añadido a la fila del roadmap (está en `StackSession` de R2); el pop no necesita cuerpo y responde con `StackSessionDTO`.
+- **Commit:** `[A4.5]`, con push de `v2`
+- **Siguiente:** A4.6 `AlgorithmDTO`, `AlgorithmRunDTO`, `AlgorithmResultDTO` → esperando ROGER
