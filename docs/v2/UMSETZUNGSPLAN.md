@@ -864,3 +864,16 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - **los binarios no van en la BD** (v1 tenía `LONGBLOB`): el archivo es un `StoredFileDTO` en disco y `ModelFileDTO` solo lo enlaza; se descarga con `GET /files/{fileId}/content`. G/H adaptarán la tabla `model_files`.
 - **Commit:** `[A8.1]`, con push de `v2`
 - **Siguiente:** A8.2 `TrainRequestDTO(datasetRef, algorithm, params)` → esperando ROGER
+
+### [A8.2] TrainRequestDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `contract.model`:
+  - `TrainRequestDTO(datasetRef, algorithm, params)`: cuerpo de `POST /models/{id}/train` (respuesta `202` con un job); `datasetRef` `dataset:<id>`, `signal:<id>` o `file:<id>` (mismo formato de id que `StackElementDTO.REF_PATTERN`); `algorithm` opcional (1–100); `params` opcional, como máximo 100 opciones; `of(...)` y `dataKind()`.
+- **Clases / archivos:** `TrainRequestDTO` y `TrainRequestDTOTest.java`
+- **Verificación:** `TrainRequestDTOTest` 4/4 (JSON documentado; los tres tipos de datos; diez refs inválidas, incluidas `model:2`, id 0, ceros delante, espacios, mayúsculas y 20 cifras; límites de `algorithm` y `params`); los 283 tests en verde.
+- **Decisiones:**
+  - el job depende del origen del modelo: `ML_ALGORITHM` en este servidor para `MERLABCORE`, `MODELFORGE_TRAIN` para `MODELFORGE` (solo envía la orden al Mac mini y la sigue); un modelo que ya está entrenando da 409;
+  - `algorithm` no elige algoritmo (el modelo ya lo tiene): es una **comprobación**; si no coincide con el del modelo, 409. Así un cliente no entrena el modelo equivocado por error;
+  - un `file:` como datos de entrenamiento tiene sentido sobre todo para ModelForge (p. ej. un archivo con audios); el servidor rechaza lo que el algoritmo no admita (400).
+- **Commit:** `[A8.2]`, con push de `v2`
+- **Siguiente:** A8.3 `PredictRequestDTO` y `PredictResultDTO` → esperando ROGER
