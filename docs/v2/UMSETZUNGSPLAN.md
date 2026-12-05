@@ -659,3 +659,15 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Decisiones:** `origin` limitado a tres valores (el diseño lo deja como texto libre): `UPLOAD` (lo subió un cliente), `EXPORT` (exportación de dataset o señal) y `JOB` (lo escribió un job, p. ej. exportación RAG o archivo de modelo).
 - **Commit:** `[A5.1]`, con push de `v2`
 - **Siguiente:** A5.2 `ImportDTO(fileId, format, options)` → esperando ROGER
+
+### [A5.2] ImportDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** paquete nuevo `contract.data` con `ImportDTO(fileId, format, options)`, cuerpo de `POST /signals/import` y `POST /datasets/import` (R2 §6 y §12):
+  - `format`: `WAV`, `CSV`, `OHLCV_CSV`, `JSON`, `HDF5` o `IMAGE` (`FORMAT_PATTERN`);
+  - por destino, como en R2 §12: señales `SIGNAL_FORMATS` (WAV, CSV, JSON, HDF5, IMAGE) y datasets `DATASET_FORMATS` (CSV, OHLCV_CSV, JSON, HDF5); `signalFormat()` y `datasetFormat()` lo consultan; si el destino no admite el formato, el servidor responde 400;
+  - `options` libres por formato (`name`, `projectId`, `channel`, `delimiter`, `columns`, `timeColumn`, `dataset`…); opciones desconocidas → 400 en el servidor.
+- **Clases / archivos:** `ImportDTO.java`, `ImportDTOTest.java`
+- **Verificación:** `ImportDTOTest` 5/5 (JSON documentado e ida y vuelta, `options` opcional, los seis formatos, listas por destino coherentes con el patrón y `null` sin excepción, formatos desconocidos o en minúsculas rechazados); los 203 tests en verde.
+- **Decisiones:** un solo DTO para los dos destinos (el roadmap pide uno); la compatibilidad formato/destino la decide el resource con `SIGNAL_FORMATS` / `DATASET_FORMATS`.
+- **Commit:** `[A5.2]`, con push de `v2`
+- **Siguiente:** A5.3 `SignalDTO` y `SignalDataPageDTO` → esperando ROGER
