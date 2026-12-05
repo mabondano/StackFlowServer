@@ -499,3 +499,14 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Decisiones:** `jobId` como texto (como en el diseño y en la ruta `/jobs/{jobId}`), aunque en la BD sea numérico.
 - **Commit:** `[A3.2]`, con push de `v2`
 - **Siguiente:** A3.3 `JobEventsDTO` y `JobEventDTO` → esperando ROGER
+
+### [A3.3] JobEventsDTO y JobEventDTO · 05.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `contract.job`, con los campos del diseño (CL §3.2, tabla `job_events`):
+  - `JobEventDTO(sequence, timestamp, node, status, message)`: un evento de progreso; `sequence` ≥ 1; `node` opcional (≤ 200); `status` es el estado del nodo que define el motor (≤ 50), no un estado del job;
+  - `JobEventsDTO(jobId, status, nextSequence, events)`: respuesta de `GET /jobs/{jobId}/events?after=`; `events` son los eventos con `sequence > after`, en orden y validados en cascada; `nextSequence` es el `after` de la siguiente consulta (la secuencia del último evento devuelto, o el mismo `after` si no hay eventos); `finished()` dice cuándo dejar de consultar.
+- **Clases / archivos:** `JobEventDTO.java`, `JobEventsDTO.java`, `JobEventsDTOTest.java`
+- **Verificación:** `JobEventsDTOTest` 7/7 (JSON documentado del evento en ambos sentidos, ida y vuelta con orden, consulta vacía, `finished()`, campos del evento, cascada, obligatorios y estado del job); los 137 tests en verde.
+- **Decisiones:** el orden de los eventos y la regla de `nextSequence` los garantiza el servidor (mapper del grupo D, con test); el contrato los documenta pero no los valida con anotaciones.
+- **Commit:** `[A3.3]`, con push de `v2`
+- **Siguiente:** A3.4 `JobResultDTO(jobId, status, result, completedAt)` → esperando ROGER
