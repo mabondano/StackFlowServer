@@ -8,9 +8,9 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo | Valor |
 |---|---|
-| Siguiente micropaso | **Q0.1** |
-| Último terminado | A10.2 |
-| Última actualización | 05.12.2026 |
+| Siguiente micropaso | **Q0.2** |
+| Último terminado | Q0.1 |
+| Última actualización | 07.12.2026 |
 
 ## Resumen por milestone
 
@@ -32,7 +32,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | A | A8 | Modelos y ModelForge | 4/4 | Terminado |
 | A | A9 | PegasusRAG | 6/6 | Terminado |
 | A | A10 | Administración y plugins | 2/2 | Terminado |
-| Q | Q0 | PoC Quarkus frente a WildFly | 0/7 | Pendiente |
+| Q | Q0 | PoC Quarkus frente a WildFly | 1/7 | En proceso |
 | B | B1 | Aplicación JAX-RS | 0/2 | Pendiente |
 | B | B2 | Modelo de errores | 0/4 | Pendiente |
 | B | B3 | Filtros | 0/3 | Pendiente |
@@ -255,7 +255,7 @@ Total: 69 milestones, 272 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| Q0.1 | Spike: elegir una versión LTS de Quarkus compatible con Java 17, sus extensiones (REST + Jackson, Hibernate ORM, JDBC MariaDB, SmallRye OpenAPI y Health) y el IDE para la prueba (VS Code o IntelliJ con soporte Quarkus). | Spike | Pendiente |  |  |  |
+| Q0.1 | Spike: elegir una versión LTS de Quarkus compatible con Java 17, sus extensiones (REST + Jackson, Hibernate ORM, JDBC MariaDB, SmallRye OpenAPI y Health) y el IDE para la prueba (VS Code o IntelliJ con soporte Quarkus). | Spike | Terminado | 07.12.2026 | [Q0.1] | Quarkus 3.40.2 LTS (Java 17; 4.x exige Java 21); NetBeans + consola |
 | Q0.2 | Proyecto de prueba fuera del build principal (carpeta poc/quarkus, o rama poc/quarkus), con un módulo host-quarkus que reutiliza stackflow-domain y stackflow-api-contract. |  | Pendiente |  |  |  |
 | Q0.3 | Endpoints /info y una operación de MerLabCore (por ejemplo fft sobre un vector en línea) con un port y un adaptador mínimos. |  | Pendiente |  |  |  |
 | Q0.4 | DataSource MariaDB (stackflowdb, puerto 3307) en application.properties + health de BD. |  | Pendiente |  |  |  |

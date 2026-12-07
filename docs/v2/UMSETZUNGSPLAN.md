@@ -1027,3 +1027,60 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - un plugin añade operaciones (`source=PLUGIN` en `/operations`) o formatos de importación; nunca sustituye a MerLabCore.
 - **Commit:** `[A10.2]`, con push de `v2`. **Cierra el milestone A10 y el grupo A** (DoD: `stackflow-api-contract` completo salvo Merlynix, grupo N): 328 tests.
 - **Siguiente:** Q0.1 (spike Quarkus). Según el roadmap, el grupo Q va **después de que funcione el trading T1** (proyecto `merlab-trading`, siguiente paso T1.1.1) y **antes** del grupo B → esperando decisión de la usuaria
+
+### [Q0.1] Spike: versión de Quarkus, extensiones e IDE · 07.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** comprobado en las fuentes oficiales (blog de Quarkus y POMs de Maven Central `io.quarkus:quarkus-parent` y `quarkus-bom` 3.40.2), y en este PC. No hay código.
+- **Hallazgo principal:** **Quarkus 4.0** (25.11.2026, hoy 4.0.1) **exige Java 21** («Java 17 is not supported anymore»; recomienda Java 25). Para Java 17 la rama es **3.x LTS**:
+  | LTS | Soporte hasta | Nota |
+  |---|---|---|
+  | 3.33 | fin de marzo de 2027 | más antigua |
+  | **3.40** (hoy **3.40.2**, 02.12.2026) | **fin de septiembre de 2027** | la última LTS 3.x publicada |
+  | 4.x | — | Java 21 mínimo; la primera LTS 4.x se espera hacia marzo de 2027 (sin confirmar) |
+- **Versiones dentro de 3.40.2** (leídas del BOM):
+  | Pieza | 3.40.2 | WildFly 36 / nuestro build |
+  |---|---|---|
+  | Bytecode | `maven.compiler.release` 17 | 17 |
+  | Jakarta REST | 3.1.0 (RESTEasy 6.2) | 3.1 |
+  | Bean Validation | 3.1.1 (Hibernate Validator 9.1) | 3.0.2 (HV 8.0) |
+  | CDI | 4.1.0 | 4.0 |
+  | Persistence | 3.2.0 (Hibernate ORM 7.4) | 3.1 |
+  | Jackson | 2.21 | 2.18 (tests del contrato) |
+  | MariaDB JDBC | 3.5.11 | — |
+
+  Los paquetes `jakarta.*` son los mismos y las versiones nuevas son compatibles hacia atrás, así que **`stackflow-api-contract` y `stackflow-domain` se reutilizan sin cambios** (se confirma en Q0.2).
+- **Extensiones elegidas** (todas en el BOM 3.40.2):
+  - `quarkus-rest` + `quarkus-rest-jackson`: REST con Jackson;
+  - `quarkus-hibernate-validator`: valida los DTOs del contrato;
+  - `quarkus-hibernate-orm` + `quarkus-jdbc-mariadb`: BD (Q0.4);
+  - `quarkus-smallrye-openapi`: OpenAPI y Swagger UI;
+  - `quarkus-smallrye-health`: `/q/health/ready`;
+  - **opcional**, solo si se aprueba la propuesta de abajo: `quarkus-rest-client-jackson`, el cliente HTTP hacia el proceso de trading.
+- **Entorno de este PC:**
+  - JDK 17.0.14 (el de siempre); también hay JDK 21.0.2 instalado;
+  - Maven 3.9.16;
+  - Docker 27.2.
+
+  Como la BD es nuestra MariaDB del puerto 3307, se desactivan los Dev Services (`quarkus.devservices.enabled=false`) para que Quarkus no arranque contenedores por su cuenta.
+- **IDE:**
+  - las herramientas de Quarkus para Eclipse (JBoss Tools) llegaron a su fin de vida en agosto de 2025;
+  - Quarkus no necesita plugin: es un proyecto Maven y el modo dev se lanza con `mvn quarkus:dev` en una consola;
+  - por eso la prueba se hace en **NetBeans**, el mismo IDE que WildFly, más una consola cmd. Así la comparación del IDE es justa;
+  - VS Code con la extensión Quarkus de Red Hat queda como opción para comparar el autocompletado de `application.properties`, no como requisito. Así se cambia lo que decía el roadmap («VS Code o IntelliJ»).
+- **Decisiones (de este spike):**
+  - **Quarkus 3.40.2 LTS con Java 17**, que mantiene la base del proyecto;
+  - **dato clave para DA-006:** 3.40 tiene soporte solo hasta septiembre de 2027, así que **elegir Quarkus implica pasar a Java 21 (Quarkus 4) dentro de unos 9 meses**;
+  - en la prueba, Q0.6 arranca también el PoC con **JDK 21** (solo en ejecución) y lo anota. MerLabCore compila con `release 17` y funciona en un JDK 21.
+- **Propuesta pendiente de ROGER (no aplicada al roadmap):** añadir a Q0 un paso **Q0.3b**, basado en el informe de `merlab-trading` (`docs/HANDOVER_REST_POC.md` y DT-P21, aprobada el 07.12.2026):
+  - un **simulador** del `GET /status` del proceso de trading (`api: 1`, token Bearer, errores con forma `ErrorDTO`);
+  - un cliente REST en Quarkus que lo llama con token y reintentos, y lo muestra como `ComponentDTO` `trading` (UP, DEGRADED o DOWN);
+  - lo mismo se mide después en WildFly (Q0.6);
+  - el SDK de Dukascopy **no** entra en ningún servidor.
+- **Clases / archivos:** `UMSETZUNGSPLAN.md`, `TRACKING.md`
+- **Verificación:** decisión escrita; `mvn clean verify` en verde (sin cambios de código).
+- **Fuentes:**
+  - [Quarkus 3.40 LTS](https://quarkus.io/blog/quarkus-3-40-released/), [3.40.2](https://quarkus.io/blog/quarkus-3-40-2-released/) y [4.0](https://quarkus.io/blog/quarkus-4-0-released/);
+  - POMs de Maven Central `io.quarkus:quarkus-parent:3.40.2` y `io.quarkus:quarkus-bom:3.40.2`;
+  - [fin de vida de JBoss Tools](https://tools.jboss.org/blog/announcement-jbosstools-reaches-eol.html).
+- **Commit:** `[Q0.1]`, con push de `v2`
+- **Siguiente:** Q0.2 proyecto `poc/quarkus` con `host-quarkus` → esperando ROGER (y decisión sobre Q0.3b)
