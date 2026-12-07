@@ -1254,3 +1254,34 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Decisiones:** **DA-006** (ROGER B)
 - **Commit:** `[Q0.7]`, con push de `v2`
 - **Siguiente:** Q0.8 Revisión 3 del diseño y del roadmap desde el grupo B
+
+### [Q0.8] Revisión 3 del diseño y del roadmap para Quarkus · 07.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** nuevo **`design/DISENO_REVISION_3.md`**, que aplica DA-006 y va por delante de la Revisión 2 en precedencia:
+  - qué cambia y qué no;
+  - las tres capas;
+  - los módulos: `stackflow-host-quarkus` sustituye al host WildFly, y Jandex indexa los módulos con beans;
+  - el estilo CDI: `XService` + `XServiceBean`, `XDao` + `XDaoBean`, `@Transactional`, `ManagedExecutor`, `quarkus-scheduler` y Quarkus Messaging; los nombres v1 se mantienen;
+  - las reglas R1–R8 redactadas sin EJB, más la **R9 nueva**: `io.quarkus.*` solo en el host y en clases señaladas;
+  - la **seguridad sin login propio**: MicroProfile JWT con los tokens del IdP del cliente, API keys, roles del claim `groups` y usuarios sin contraseña dados de alta desde el token;
+  - la configuración y el entorno;
+  - la tabla de traducción Revisión 2 → Revisión 3;
+  - los riesgos abiertos.
+- **Roadmap y TRACKING:**
+  - cabecera y convenciones (§1) pasan a Quarkus 3.40 + Java 21;
+  - **milestone nuevo B0 · Base Quarkus** (5 pasos, antes de B1): Java 21 y BOM; host Quarkus desde `poc/quarkus`; 👤 retirar WildFly y mover las credenciales locales a `config/`; Jandex y ArchUnit; 👤 acción de NetBeans;
+  - pasos reescritos: B1.1, B1.2, B4.3, B4.4 (ya no es un spike), C1.1, C1.6, C1.7, C2.1–C2.3, C3.1–C3.5 (sin login propio; se borrarán `LoginDTO`, `TokenDTO`, `UserCreateDTO` y `UserUpdateDTO`), C5.1, D3.2, D3.3, D3.6, D6.3, E1.2, E3.1, I2.3 (sin JMS), J2.2, K1.1 (ya no es un spike), K2.2 y M2.2;
+  - el sufijo `Local` desaparece desde el grupo B;
+  - recuentos: 70 milestones y 278 micropasos.
+- **README, AGENTS y DECISIONES:** la precedencia nueva, las reglas R1–R9, la seguridad, los datos del entorno, y DA-006 marcada como aplicada.
+- **Clases / archivos:** `design/DISENO_REVISION_3.md` (nuevo), `design/DECISIONES.md`, `ROADMAP.md`, `TRACKING.md`, `README.md`, `AGENTS.md`
+- **Verificación:** revisión escrita; `mvn clean verify` en verde (no cambia código). La usuaria la revisa: los puntos que no comparta se corrigen antes de B0.1.
+- **Decisiones:** propuestas dentro de la revisión, que la usuaria confirma con ROGER al seguir:
+  - R9;
+  - MicroProfile JWT en lugar de un IdP propio;
+  - API key de arranque;
+  - Jakarta WebSocket;
+  - canal de mensajes en memoria;
+  - quitar `poc/quarkus` y el host WildFly en B0.3.
+- **Commit:** `[Q0.8]`, con push de `v2`
+- **Siguiente:** B0.1 Java 21 y el BOM de Quarkus en el parent

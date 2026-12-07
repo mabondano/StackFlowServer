@@ -4,13 +4,14 @@ Implementación nueva de StackFlowServer, la runtime de MerLabCore (stack RPN + 
 
 | Documento | Para qué |
 |---|---|
-| [ROADMAP.md](ROADMAP.md) | qué hay que hacer: 17 grupos, 69 milestones y 273 micropasos con clases, verificación y DoD |
+| [ROADMAP.md](ROADMAP.md) | qué hay que hacer: 17 grupos, 70 milestones y 278 micropasos con clases, verificación y DoD |
 | [TRACKING.md](TRACKING.md) | estado de cada micropaso: Pendiente, En proceso, Terminado o Bloqueado |
 | [UMSETZUNGSPLAN.md](UMSETZUNGSPLAN.md) | registro de lo hecho: resumen corto, clases implicadas, verificación y commit |
 | [design/DECISIONES.md](design/DECISIONES.md) | **1.º en precedencia:** decisiones aprobadas con ROGER (DA-006: Quarkus + CDI sin EJB, Java 21; Java puro para el motor) |
-| [design/DISENO_REVISION_2.md](design/DISENO_REVISION_2.md) | **2.º:** alcance, módulos, nombres, motor RPN, archivos, jobs, motores opcionales, audio y trading |
-| [design/DISENO_REST_UNIFICADO.md](design/DISENO_REST_UNIFICADO.md) | 3.º: endpoints, errores, Anexo A (módulos v1); traducir nombres con Revisión 2 §11 |
-| [design/DISENO_CLASES_REST.md](design/DISENO_CLASES_REST.md) | 3.º: diagramas de clases, estados y secuencias (Mermaid y PlantUML) |
+| [design/DISENO_REVISION_3.md](design/DISENO_REVISION_3.md) | **2.º:** Quarkus (DA-006): tres capas, módulos, estilo CDI, reglas R1–R9, seguridad sin login propio, configuración, milestone B0 y traducción de nombres |
+| [design/DISENO_REVISION_2.md](design/DISENO_REVISION_2.md) | **3.º:** alcance, módulos, nombres, motor RPN, archivos, jobs, motores opcionales, audio y trading |
+| [design/DISENO_REST_UNIFICADO.md](design/DISENO_REST_UNIFICADO.md) | 4.º: endpoints, errores, Anexo A (módulos v1); traducir nombres con Revisión 2 §11 |
+| [design/DISENO_CLASES_REST.md](design/DISENO_CLASES_REST.md) | 4.º: diagramas de clases, estados y secuencias (Mermaid y PlantUML) |
 | [design/FUTURO_SPRING.md](design/FUTURO_SPRING.md) | notas para un posible host Spring (no planificado) |
 | [design/POC_QUARKUS.md](design/POC_QUARKUS.md) | informe medido WildFly frente a Quarkus (Q0.6), base de la decisión DA-006 |
 
@@ -61,5 +62,5 @@ El trabajo avanza **un micropaso cada vez**. El usuario controla el ritmo con me
 4. Sin secretos en el código ni en git.
 5. Push de `v2` en cada micropaso (DA-003). Nunca `--force`, nunca reescribir historia publicada, nunca tocar `master` ni tags existentes.
 6. Si el diseño y el roadmap no coinciden, manda el diseño (en su orden de precedencia). Si falta algo, se anota y se pregunta.
-7. Estilo DA-006 (sustituye a DA-001): servicios y DAOs CDI (`@ApplicationScoped` + `@Transactional`) sobre Quarkus, sin EJB; Java puro para lo que solo calcula. Además, las reglas R1–R8 de DA-002 en cada micropaso. Hasta la Revisión 3 (Q0.8), donde un documento diga «EJB» o «WildFly», manda DA-006.
+7. Estilo DA-006 (sustituye a DA-001): servicios y DAOs CDI (`@ApplicationScoped` + `@Transactional`) sobre Quarkus, sin EJB; Java puro para lo que solo calcula. Además, las reglas R1–R9 (Revisión 3 §5) en cada micropaso. Donde un documento anterior diga EJB, WildFly, WAR o Java 17, se traduce con la Revisión 3 §9.
 8. Las decisiones de diseño solo se toman cuando el usuario escribe **ROGER**; una explicación o una pregunta no es una decisión.

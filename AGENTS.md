@@ -1,22 +1,23 @@
 # Instrucciones para agentes (Codex, Claude)
 
-Este repositorio, en la rama `v2`, es la implementación nueva de **StackFlowServer**: la runtime Jakarta EE 10 (WildFly 36) de **MerLabCore** (stack RPN + ML sobre señales y datos; primeras aplicaciones: audio y trading). **PegasusRAG** y **ModelForge** (remoto, Mac mini) son motores opcionales y separados. **Merlynix** llega al final.
+Este repositorio, en la rama `v2`, es la implementación nueva de **StackFlowServer**: la runtime REST (Quarkus 3.40 LTS, Java 21; DA-006) de **MerLabCore** (stack RPN + ML sobre señales y datos; primeras aplicaciones: audio y trading). **PegasusRAG** y **ModelForge** (remoto, Mac mini) son motores opcionales y separados. **Merlynix** llega al final.
 
 ## Antes de hacer nada
 
 1. Lee [docs/v2/README.md](docs/v2/README.md): protocolo **ROGER** y reglas.
 2. Lee [docs/v2/TRACKING.md](docs/v2/TRACKING.md), sección "Paso actual".
-3. Lee el milestone de ese paso en [docs/v2/ROADMAP.md](docs/v2/ROADMAP.md) y las secciones de diseño que cita. Precedencia: `design/DECISIONES.md` > `design/DISENO_REVISION_2.md` > los demás `design/DISENO_*.md`.
+3. Lee el milestone de ese paso en [docs/v2/ROADMAP.md](docs/v2/ROADMAP.md) y las secciones de diseño que cita. Precedencia: `design/DECISIONES.md` > `design/DISENO_REVISION_3.md` > `design/DISENO_REVISION_2.md` > los demás `design/DISENO_*.md`. Donde un documento anterior diga EJB, WildFly, WAR o Java 17, se traduce con la Revisión 3 §9.
 
 ## Cómo trabajar
 
 - **Un micropaso por turno.** Implementa, verifica, actualiza TRACKING y UMSETZUNGSPLAN, haz commit `[<ID>] <resumen>`, **push de `v2`** (`git push origin v2`) y **detente**. Continúa solo cuando el usuario escriba `ROGER` (o `ROGER <ID>`).
 - **Sin pendientes** (DA-003): cada paso termina cerrado del todo. Lo que no se pueda terminar queda `Bloqueado`, dicho explícitamente.
 - Verificación mínima: `mvn -q -P!pegasus,!modelforge clean verify` en verde. Desde J2, también `-Ppegasus`; desde H3, también `-Pmodelforge`.
-- **DA-006 (07.12.2026): Quarkus 3.40 LTS + CDI, sin EJB, Java 21.** Sustituye a DA-001 y deja obsoleta DA-004. Hasta la Revisión 3 (Q0.8), lo que este archivo o el diseño digan de EJB, WildFly o Java 17 queda superado por DA-006.
-- Estilo: servicios y DAOs CDI (`@ApplicationScoped` + `@Transactional`); Java puro para el motor (dominio, `StackSession`, `PipelineRunner`, importadores).
-- Reglas R1–R8 (DA-002, `docs/v2/design/DECISIONES.md`): beans delgados, adaptadores de motores sin EJB, datos solo por `XDaoLocal`, ITs HTTP de caja negra, config solo por `ConfigProvider`, logging neutro en el código puro, mappers con lógica en clases puras.
-- Tests: `*Test` = unitarios sin servidor (siempre, `mvn verify`); `*IT` = integración con WildFly/MariaDB (solo con `mvn -Pit verify`).
+- **DA-006 (07.12.2026): Quarkus 3.40 LTS + CDI, sin EJB, Java 21** (sustituye a DA-001; DA-004 obsoleta). Detalle en `design/DISENO_REVISION_3.md`.
+- Estilo: servicios y DAOs CDI (`XService` + `XServiceBean`, `XDao` + `XDaoBean`, `@ApplicationScoped` + `@Transactional`); Java puro para el motor (dominio, `StackSession`, `PipelineRunner`, importadores).
+- Reglas R1–R9 (DA-002, redactadas en Revisión 3 §5): beans delgados, adaptadores de motores sin anotaciones de contenedor, datos solo por `XDao`, ITs HTTP de caja negra, config solo por `ConfigProvider`, logging neutro en el código puro, mappers con lógica en clases puras, `io.quarkus.*` solo donde R9 lo permite.
+- Seguridad: **sin login propio**. Tokens del cliente (MicroProfile JWT) y API keys (Revisión 3 §6).
+- Tests: `*Test` = unitarios sin servidor (siempre, `mvn verify`); `@QuarkusTest` para transacciones y seguridad; `*IT` = HTTP de caja negra contra la app en marcha (solo con `mvn -Pit verify`).
 - Cada **módulo nuevo** se añade también como dependencia de test en `stackflow-architecture-tests`, para que las reglas ArchUnit lo vean.
 - Si un build dice SUCCESS con "Tests run: 0" donde debería haber tests, es un falso verde: investigar.
 - Pasos 👤: prepara todo, explica qué debe hacer el usuario y espera su confirmación.
@@ -33,9 +34,9 @@ Este repositorio, en la rama `v2`, es la implementación nueva de **StackFlowSer
 
 ## Datos del entorno
 
-- Java 17 · Jakarta EE 10 · WildFly 36 (`C:\merLab\projects\StackFlowServer\wildfly-36.0.1.Final`) · HTTP 8090
+- Java 21 · Quarkus 3.40 LTS (`stackflow-host-quarkus`, desde B0.2; `quarkus:dev`) · HTTP 8090. Hasta B0.3 sigue en el repo el host WildFly antiguo (Java 17), que ya no se desarrolla.
 - URL base: `http://localhost:8090/stackflow/api/v1`
-- MariaDB `localhost:3307`, BD `stackflowdb`, DataSource `java:/jdbc/StackflowDS`
+- MariaDB `localhost:3307`, BD `stackflowdb`, DataSource por defecto de Quarkus (credenciales locales fuera de git)
 - **Maven:** `C:\apache-maven-3.9.16` (en el PATH todavía aparece 3.9.10; ambos sirven).
 - **Certificados en este PC (resuelto de forma permanente, 15.10.2026):** algo intercepta TLS, así que Git y Maven usan el almacén de certificados de Windows:
   - variable de usuario `MAVEN_OPTS=-Djavax.net.ssl.trustStoreType=Windows-ROOT`;

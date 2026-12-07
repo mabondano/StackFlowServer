@@ -1,6 +1,6 @@
 # StackFlowServer v2: roadmap de implementación
 
-Versión 2 (revisión 2 del diseño) · 15.10.2026 · Rama `v2` · NetBeans + WildFly 36 + MariaDB
+Versión 3 (revisión 3 del diseño, DA-006) · 07.12.2026 · Rama `v2` · NetBeans + Quarkus 3.40 + Java 21 + MariaDB
 
 Este roadmap describe la implementación completa de StackFlowServer v2, desde cero y separada del código v1. Está escrito para que un agente (Codex o Claude) implemente **un micropaso cada vez** y espere `ROGER` antes de seguir (ver [README.md](README.md)).
 
@@ -8,8 +8,9 @@ Este roadmap describe la implementación completa de StackFlowServer v2, desde c
 - **Registro de lo hecho:** [UMSETZUNGSPLAN.md](UMSETZUNGSPLAN.md)
 - **Diseño (en este orden de precedencia):**
   1. [design/DECISIONES.md](design/DECISIONES.md)
-  2. [design/DISENO_REVISION_2.md](design/DISENO_REVISION_2.md)
-  3. [design/DISENO_REST_UNIFICADO.md](design/DISENO_REST_UNIFICADO.md) y [design/DISENO_CLASES_REST.md](design/DISENO_CLASES_REST.md) (traducir nombres con Revisión 2 §11)
+  2. [design/DISENO_REVISION_3.md](design/DISENO_REVISION_3.md) (Quarkus; traducir con su §9)
+  3. [design/DISENO_REVISION_2.md](design/DISENO_REVISION_2.md)
+  4. [design/DISENO_REST_UNIFICADO.md](design/DISENO_REST_UNIFICADO.md) y [design/DISENO_CLASES_REST.md](design/DISENO_CLASES_REST.md) (traducir nombres con Revisión 2 §11)
 
 ---
 
@@ -22,29 +23,30 @@ Este roadmap describe la implementación completa de StackFlowServer v2, desde c
 | Carpeta de trabajo | `C:\merLab\projects\StackFlowServer\stackflow` (rama `v2`) |
 | Código v1 | rama `master` + tag `v1-legacy`. **No se toca ni se mezcla.** Se puede **leer** como referencia. |
 | IDE | NetBeans (proyecto Maven multi-módulo) |
-| Java / plataforma | Java 17 · Jakarta EE 10 (`jakarta.jakartaee-api` 10.0.0, `provided`) |
-| Servidor | WildFly 36.0.1.Final (`C:\merLab\projects\StackFlowServer\wildfly-36.0.1.Final`), HTTP 8090 |
+| Java / plataforma | Java 21 · Quarkus 3.40 LTS (BOM `io.quarkus.platform:quarkus-bom`) · APIs Jakarta y MicroProfile |
+| Servidor | Quarkus (`stackflow-host-quarkus`), HTTP 8090; desarrollo con `quarkus:dev` |
 | URL base | `http://localhost:8090/stackflow/api/v1` |
-| Base de datos | MariaDB `localhost:3307`, `stackflowdb` (`java:/jdbc/StackflowDS`); tests: `stackflowdb_test` (`java:/jdbc/StackflowTestDS`) |
+| Base de datos | MariaDB `localhost:3307`, `stackflowdb` (DataSource por defecto de Quarkus); tests: `stackflowdb_test` (perfil `%test`) |
 | Archivos | carpeta `stackflow.storage.dir` (configurable), metadatos en `stored_files` |
 | Recursos externos | LLM y ModelForge en los **Mac mini**, por HTTP (URLs en la configuración). El PC **no** entrena ni ejecuta LLMs. |
 | Librerías propias | `merlab-core` (obligatoria); `merlab-rag` = PegasusRAG (perfil `pegasus`, opcional). **Nunca se modifican.** |
-| Tests | JUnit 5 + Mockito (`*Test`), ITs HTTP de caja negra contra la app desplegada (`*IT`, perfil `it`, R5), ArchUnit |
+| Tests | JUnit 5 + Mockito (`*Test`), `@QuarkusTest`, ITs HTTP de caja negra contra la app en marcha (`*IT`, perfil `it`, R5), ArchUnit |
 
-### 1.2 Estilo de código (DA-001, opción C)
+### 1.2 Estilo de código (DA-006, Revisión 3 §4)
 
-- **EJB** para todo lo que toca BD, seguridad, transacciones, hilos, timers o mensajes: `XServiceLocal` + `XServiceBean`, `XDaoLocal` + `XDaoBean`.
-- **Java puro** para lo que solo calcula: dominio, `StackSession`, `StackElement`, `PipelineRunner`, importadores, comparadores, ventanas. Los EJB lo crean con `new`.
+- **Beans CDI** para todo lo que toca BD, seguridad, transacciones, hilos, timers o mensajes: `XService` + `XServiceBean`, `XDao` + `XDaoBean` (`@ApplicationScoped`, `@Transactional` en los métodos que escriben). Sin EJB.
+- **Java puro** para lo que solo calcula: dominio, `StackSession`, `StackElement`, `PipelineRunner`, importadores, comparadores, ventanas. Los beans lo crean con `new`.
 - Nombres según Revisión 2 §4 (`*DTO`, `*ServiceBean`, `*DaoBean`, `*Resource`, `*Mapper`, `*Port`, `*Adapter`, `Unavailable*`).
 - Los módulos de Revisión 2 §2 se crean **en el primer paso que los necesita**.
 - Motores opcionales (Pegasus, ModelForge): port + adaptador con perfil Maven + bean `Unavailable*` por defecto → 503 `ENGINE_NOT_INSTALLED`.
-- **Reglas R1–R8 (DA-002)** obligatorias en cada micropaso (ver `design/DECISIONES.md`).
+- **Reglas R1–R9** obligatorias en cada micropaso (DA-002, redactadas para Quarkus en Revisión 3 §5).
+- Seguridad sin login propio: tokens del cliente (MicroProfile JWT) y API keys (Revisión 3 §6).
 
 ### 1.3 Reglas
 
 1. **Un micropaso = un cambio pequeño y verificable.**
-2. **Verificación mínima:** `mvn -q -P!pegasus,!modelforge clean verify` en verde. Desde J2, también `-Ppegasus`; desde H3, también `-Pmodelforge`. Los pasos con IT: `mvn -Pit verify` con WildFly local.
-3. Cada clase con lógica lleva su test en el mismo paso: Java puro → JUnit; EJB → JUnit + Mockito (`@Mock` DAOs/ports, `@InjectMocks` bean).
+2. **Verificación mínima:** `mvn -q -P!pegasus,!modelforge clean verify` en verde. Desde J2, también `-Ppegasus`; desde H3, también `-Pmodelforge`. Los pasos con IT: `mvn -Pit verify` con la app en marcha (`quarkus:dev`).
+3. Cada clase con lógica lleva su test en el mismo paso: Java puro → JUnit; beans CDI → JUnit + Mockito (`@Mock` DAOs/ports, `@InjectMocks` bean); transacciones y seguridad → `@QuarkusTest`.
 4. **Prohibido:** modificar MerLabCore o PegasusRAG (ni sus miniservers); reimplementar algoritmos que ya existen en MerLabCore; tocar `master` o `v1-legacy`; copiar código de `genai-java-rest-api`; secretos en git; push sin aprobación.
 5. Si el roadmap y el diseño no coinciden, manda el diseño (en el orden de precedencia). Lo que falte se anota como "Decisión" y se pregunta.
 6. 👤 = requiere al usuario (el agente prepara todo y espera). **Spike** = solo nota de decisión, sin código de producción.
@@ -53,10 +55,10 @@ Este roadmap describe la implementación completa de StackFlowServer v2, desde c
 
 | Orden | Grupo | Tema | Módulos principales |
 |---|---|---|---|
-| 1 | **0** | Fundamentos | parent, host-wildfly, guardarraíles |
+| 1 | **0** | Fundamentos | parent, host-wildfly (sustituido en B0), guardarraíles |
 | 2 | **A** | Contrato de la API (DTOs) | api-contract |
 | 2b | **Q** | Prueba de concepto Quarkus frente a WildFly | `poc/quarkus` (fuera del build) |
-| 3 | **B** | Infraestructura web | adapter-jakarta, host-wildfly, runtime |
+| 3 | **B** | Base Quarkus (B0) e infraestructura web | host-quarkus, adapter-jakarta, runtime |
 | 4 | **C** | Storage, seguridad y administración | storage, security, application |
 | 5 | **D** | Jobs: Orchestrator y Worker | jobs, runtime |
 | 6 | **E** | MerLabCore, motor RPN y registry | ports, adapter-merlabcore, rpn, registry |
@@ -293,13 +295,24 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 ---
 ## Grupo B · Infraestructura web
 
-### B1 · Aplicación JAX-RS
-**Objetivo:** arrancar el REST. **Depende de:** A1, 0.3. **Diseño:** CL §3.1
+### B0 · Base Quarkus
+**Objetivo:** pasar el proyecto a Quarkus 3.40 + Java 21 sin añadir funciones (DA-006). **Depende de:** Q0.8. **Diseño:** R3 §3, §5, §7, §8
 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
-| B1.1 | `StackflowApplication` (`@ApplicationPath("api/v1")`, una sola) en `host-wildfly`. | `host.StackflowApplication` | despliega |
-| B1.2 | `JacksonConfig` (`ContextResolver<ObjectMapper>`): records, `NON_NULL`. | `adapter-jakarta` | unit test |
+| B0.1 | Java 21 (`maven.compiler.release` 21) e importación del BOM de Quarkus 3.40.2 en el parent; Jackson y Hibernate Validator salen del BOM. | parent `pom.xml` | `clean verify` verde; tests del contrato verdes |
+| B0.2 | Crear `stackflow-host-quarkus` a partir de `poc/quarkus`: `application.properties`, puerto 8090, `root-path` `/stackflow`, DataSource, health, `index.html`. | `stackflow-host-quarkus` | `quarkus:dev` arranca; `IndexIT` verde contra 8090 |
+| B0.3 | 👤 Quitar `stackflow-host-wildfly`, `poc/quarkus`, `scripts/deploy.ps1` y `scripts/wildfly/*.cli`; mover la base de ITs al host nuevo y el fichero local de credenciales a `config/stackflow.local.properties` (lo mueve la usuaria). | POMs, `scripts/`, `config/` | build verde; la app arranca con el fichero nuevo |
+| B0.4 | `jandex-maven-plugin` en `adapter-jakarta`; reglas ArchUnit de R3 §5 (nadie usa `jakarta.ejb`, R9, host Quarkus). | `stackflow-architecture-tests` | ArchUnit verde |
+| B0.5 | 👤 NetBeans: acción «Quarkus Dev» (`nbactions.xml`, git-ignored) y Run/Debug con el puerto 5005. | `nbactions.xml` | la usuaria lo confirma |
+
+### B1 · Aplicación JAX-RS
+**Objetivo:** arrancar el REST. **Depende de:** A1, B0. **Diseño:** CL §3.1
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| B1.1 | `StackflowApplication` (`@ApplicationPath("api/v1")`, una sola) en `host-quarkus`. | `host.StackflowApplication` | arranca |
+| B1.2 | JSON con `quarkus.jackson.*` en `application.properties` (records, `NON_NULL`, campo desconocido → 400, locale `en`) + test de serialización. | `application.properties`, `adapter-jakarta` | `@QuarkusTest` |
 
 ### B2 · Modelo de errores
 **Objetivo:** todo error sale como `ErrorDTO`. **Depende de:** B1. **Diseño:** CL §3.8, §7.2; R2 §8
@@ -325,10 +338,10 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
-| B4.1 | Crear `stackflow-runtime`: `EngineHealth`, `HealthState` (en domain) y `MonitorServiceLocal`/`MonitorServiceBean.health()` (agregación; NOT_INSTALLED no es fallo). | `runtime` | unit tests |
+| B4.1 | Crear `stackflow-runtime`: `EngineHealth`, `HealthState` (en domain) y `MonitorService`/`MonitorServiceBean.health()` (agregación; NOT_INSTALLED no es fallo). | `runtime` | unit tests |
 | B4.2 | `HealthResource` (`/health/live`, `/health/ready`) e `InfoResource` (`/info`). | `adapter-jakarta` | `curl` 200 |
-| B4.3 | **Spike:** MicroProfile OpenAPI de WildFly frente a swagger-core. | Umsetzungsplan | decisión |
-| B4.4 | Aplicar la decisión: anotaciones OpenAPI y Swagger UI. | `adapter-jakarta`, `api-contract` | `/openapi` visible |
+| B4.3 | OpenAPI con `quarkus-smallrye-openapi` + Swagger UI en `/stackflow/q/swagger-ui` (R3 §7). | `host-quarkus` | `/stackflow/q/openapi` visible |
+| B4.4 | Anotaciones OpenAPI con **ejemplos reales** (`@ExampleObject`) en los resources existentes. | `adapter-jakarta`, `api-contract` | los ejemplos funcionan en Swagger |
 
 ### B5 · ITs base
 **Objetivo:** proteger lo común. **Depende de:** B4, 0.4.3.
@@ -349,33 +362,33 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
-| C1.1 | Crear `stackflow-storage`; Flyway ejecutado por `MigrationStartupBean` (`@Singleton @Startup`). | `storage` | arranca |
+| C1.1 | Crear `stackflow-storage`; Flyway con `quarkus-flyway` (`migrate-at-start`). | `storage`, `application.properties` | arranca |
 | C1.2 | `V001__baseline.sql` desde `docs/v1/sqlscript_stackflowdb.sql` (InnoDB, utf8mb4, FKs, índices; `baselineOnMigrate`). | `db/migration` | 27 tablas |
 | C1.3 | `V002__jobs.sql` (`job_queue` ampliada + `job_events`). | migración | `DESCRIBE job_events` |
 | C1.4 | `V003__security.sql` (`api_keys` + roles ADMIN, ANALYST, VIEWER, AUDITOR). | migración | roles |
 | C1.5 | `V004__files.sql` (`stored_files`). | migración | tabla |
-| C1.6 | `persistence.xml` (`StackflowPU`) + `DatabaseHealthBean` en `MonitorServiceBean`. | `storage` | `/health/ready` muestra la BD |
-| C1.7 | 👤 Admin inicial desde `STACKFLOW_ADMIN_PASSWORD` (`AdminBootstrapBean`). | `storage` | login tras C3 |
+| C1.6 | Hibernate ORM en `application.properties` (entidades de `storage` indexadas con Jandex) + health de la BD agregado en `MonitorServiceBean`. | `storage` | `/health/ready` muestra la BD |
+| C1.7 | `V005__users_identity.sql`: `users` sin contraseña (`issuer`, `subject`, nombre, email, `first_seen`, `last_seen`; único `issuer`+`subject`). | migración | `DESCRIBE users` |
 
 ### C2 · Usuarios y roles
-**Objetivo:** CRUD de usuarios. **Depende de:** C1, A2. **Diseño:** RU Anexo A.3, A.5
+**Objetivo:** usuarios conocidos por su token, sin contraseñas (R3 §6). **Depende de:** C1, A2. **Diseño:** RU Anexo A.3, A.5
 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
-| C2.1 | Entidades `Users`, `Roles`, `UserRoles`; `UserDaoLocal`/`UserDaoBean`, `RoleDaoLocal`/`RoleDaoBean`. | `storage` | IT de DAO |
-| C2.2 | Crear `stackflow-security`; `UserServiceLocal`/`UserServiceBean` (BCrypt; 409 por duplicados). Se puede leer `UserServiceBean` v1 como referencia. | `security` | JUnit + Mockito |
-| C2.3 | `UserMapper` + `UserResource` (`/users` CRUD, `/users/{id}/roles`). | `adapter-jakarta` | IT |
+| C2.1 | Entidades `Users` (identidad del token, sin contraseña), `Roles`, `UserRoles`; `UserDao`/`UserDaoBean`, `RoleDao`/`RoleDaoBean`. | `storage` | IT de DAO |
+| C2.2 | Crear `stackflow-security`; `UserServiceBean`: alta automática del usuario la primera vez que llama (sujeto del token) y roles del claim `groups` (mapeo configurable). | `security` | JUnit + Mockito |
+| C2.3 | `UserMapper` + `UserResource` de solo lectura (`GET /users`, `/users/{id}`, `/users/{id}/roles`; ADMIN). Se borran `UserCreateDTO` y `UserUpdateDTO` con sus tests. | `adapter-jakarta`, `api-contract` | IT |
 
 ### C3 · Autenticación
-**Objetivo:** JWT + API key. **Depende de:** C2. **Diseño:** CL §4.5; RU Anexo A.3
+**Objetivo:** tokens del cliente (MicroProfile JWT) + API key, sin login propio (R3 §6). **Depende de:** C2. **Diseño:** CL §4.5; RU Anexo A.3
 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
-| C3.1 | `JwtServiceBean` (HS256, secreto y caducidad de la config). | `security` | unit tests |
-| C3.2 | `AuthResource` (`POST /auth/login`, `GET /auth/me`). | `adapter-jakarta` | IT |
-| C3.3 | `AuthFilter` (Bearer o `X-API-Key` → `SecurityContext`); rutas públicas: health, login, openapi. | `adapter-jakarta` | 401 |
-| C3.4 | `@RolesAllowed` activo y aplicado a los resources existentes. | `web.xml`, resources | 403 |
-| C3.5 | API keys: entidad `ApiKeys`, DAO, `ApiKeyServiceBean` (hash SHA-256) y `ApiKeyResource`. | `storage`, `security`, `adapter-jakarta` | IT |
+| C3.1 | MicroProfile JWT (`quarkus-smallrye-jwt`): validar tokens del IdP del cliente (`iss`, clave pública o JWKS por configuración); en dev y tests, par de claves local y `TestTokens` (claves fuera de git). | `host-quarkus`, tests | `@QuarkusTest`: token válido 200; caducado o ajeno 401 |
+| C3.2 | `AuthResource` (`GET /auth/me`; sin login propio). Se borran `LoginDTO` y `TokenDTO` con sus tests. | `adapter-jakarta`, `api-contract` | IT |
+| C3.3 | `ApiKeyAuthenticationMechanism` (`X-API-Key`, R9) + `ApiKeyVerifier` (Java puro, R8), junto al Bearer; rutas públicas: health, info, openapi. | `security`, `adapter-jakarta` | 401 |
+| C3.4 | `@RolesAllowed` aplicado a los resources existentes. | resources | 403 |
+| C3.5 | API keys: entidad `ApiKeys`, DAO, `ApiKeyServiceBean` (hash SHA-256), `ApiKeyResource` y 👤 `AdminBootstrapBean` (primera key ADMIN desde `STACKFLOW_BOOTSTRAP_API_KEY`; solo se guarda el hash). | `storage`, `security`, `adapter-jakarta` | IT |
 
 ### C4 · Ajustes y proyectos
 **Objetivo:** `user_settings`, `projects`, `project_users`. **Depende de:** C3. **Diseño:** RU Anexo A.3
@@ -392,7 +405,7 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
-| C5.1 | `ConfigProvider` (env/sistema > tabla `config` > defaults) + `ConfigKeys` + `ConfigServiceBean` con caché y reload. | `application` | unit tests |
+| C5.1 | `ConfigProvider` (MicroProfile Config: entorno, sistema y `application.properties` > tabla `config` > defaults) + `ConfigKeys` + `ConfigServiceBean` con caché y reload. | `application` | unit tests |
 | C5.2 | `ConfigResource` (`/admin/config`, claves secretas ocultas). | `adapter-jakarta` | IT |
 | C5.3 | Historial: evento CDI `EntityChangedEvent` → `HistoryServiceBean` (`@Observes`) → tabla `history`. | `application` | unit test |
 | C5.4 | `HistoryResource` (`/history`, AUDITOR). | `adapter-jakarta` | IT |
@@ -417,7 +430,7 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
 | D2.1 | Entidades `JobQueue` (`@Version`, `event_seq`) y `JobEvents`. | `storage` | compila |
-| D2.2 | `JobQueueDaoLocal`/`JobQueueDaoBean` (transiciones válidas, `appendEvent` atómico, `findByStatus`). | `storage` | IT |
+| D2.2 | `JobQueueDao`/`JobQueueDaoBean` (transiciones válidas, `appendEvent` atómico, `findByStatus`). | `storage` | IT |
 
 ### D3 · Ejecución
 **Objetivo:** Orchestrator + Worker. **Depende de:** D2. **Diseño:** R2 §7; CL §5.2
@@ -425,11 +438,11 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
 | D3.1 | Crear `stackflow-jobs`; `JobHandler` + `DefaultJobContext` (Java puro). | `jobs` | unit test |
-| D3.2 | `WorkerServiceBean.execute` (`@Asynchronous`): elige el handler, gestiona los estados y los eventos. | `jobs` | JUnit + Mockito |
-| D3.3 | `SerialExecutionBean` (`@Singleton @Lock(WRITE)`) para el trabajo no paralelizable. | `jobs` | unit test |
+| D3.2 | `WorkerServiceBean.execute` (con `ManagedExecutor`): elige el handler, gestiona los estados y los eventos. | `jobs` | JUnit + Mockito; `@QuarkusTest` de la transacción en el hilo del job |
+| D3.3 | `SerialExecutionBean` (`@ApplicationScoped`, ejecutor de un solo hilo) para el trabajo no paralelizable. | `jobs` | unit test |
 | D3.4 | `OrchestratorServiceBean`: `scheduleJob`, `cancel` (CANCELLING), `triggerEvent`. | `jobs` | unit tests |
 | D3.5 | Timeouts y reintentos por tipo (config). | `jobs` | unit tests |
-| D3.6 | `JobRecoveryBean` (`@Startup`): huérfanos → FAILED `SERVER_RESTART`. | `jobs` | IT |
+| D3.6 | `JobRecoveryBean` (`@Observes StartupEvent`): huérfanos → FAILED `SERVER_RESTART`. | `jobs` | IT |
 | D3.7 | `TestEchoJobHandler` (solo con `stackflow.jobs.testEcho=true`). | `jobs` | unit test |
 
 ### D4 · REST de jobs
@@ -454,7 +467,7 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 |---|---|---|---|
 | D6.1 | Post-proceso: entidad, DAO, `PostProcessServiceBean` (`@Observes JobFinishedEvent`) y `/jobs/{id}/post-process-tasks`. | varios | IT |
 | D6.2 | Schedules: entidad, DAO y validación de cron (`cron-utils`). | `storage`, `jobs` | unit test |
-| D6.3 | `ScheduleServiceBean` con **TimerService** (timers programáticos persistentes), sin solapamientos. | `jobs` | IT |
+| D6.3 | `ScheduleServiceBean` con `quarkus-scheduler` (programático, R9; timers reconstruidos desde `schedules` al arrancar; `SKIP` si se solapan). | `jobs` | IT |
 | D6.4 | `ScheduleResource` (CRUD, pause, resume). | `adapter-jakarta` | IT |
 
 **DoD del grupo D:** jobs completos, programables y observables.
@@ -464,12 +477,12 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 ## Grupo E · MerLabCore, motor RPN y registry
 
 ### E1 · Integración de MerLabCore
-**Objetivo:** la librería dentro del WAR, sin modificarla. **Depende de:** B4, D3. **Diseño:** R2 §5; RU §8.2
+**Objetivo:** la librería dentro de la app, sin modificarla. **Depende de:** B4, D3. **Diseño:** R2 §5; RU §8.2
 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
 | E1.1 | 👤 `mvn install` de MerLabCore (sin cambios) y anotar la versión. | — | jar en `~/.m2` |
-| E1.2 | Crear `stackflow-adapter-merlabcore`; dependencia con exclusiones (JavaFX, XChart, waffle-jna, driver MariaDB) y prueba de despliegue. | POM | despliega |
+| E1.2 | Crear `stackflow-adapter-merlabcore`; dependencia con exclusiones (JavaFX, XChart, waffle-jna, driver MariaDB) y prueba de arranque. | POM | arranca |
 | E1.3 | **Spike:** inventario de `RPNEngine`/`RPNOperationProfiles` (tokens, aridad, categorías; cuáles tienen efectos secundarios: `plot`, `save`) y de los tipos de objeto del `RPNStack` (Signal, Complex[], DataSet, Double…). | Umsetzungsplan | tabla |
 | E1.4 | `StackElement`, `ElementType`, `OperationDescriptor`, `OperationSource` (domain) y `MerLabCorePort` (ports). | `domain`, `ports` | compila |
 | E1.5 | `MerLabCoreAdapter` (Java puro) + producer CDI + `health()`; integrar en `MonitorServiceBean`. | `adapter-merlabcore` | `/health/ready` muestra merlabcore |
@@ -490,7 +503,7 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
-| E3.1 | Crear `stackflow-registry`; `OperationRegistryBean` (`@Singleton @Startup`): carga las operaciones RPN y los algoritmos desde `MerLabCorePort`; búsqueda por texto, categoría y fuente. | `registry` | unit tests |
+| E3.1 | Crear `stackflow-registry`; `OperationRegistryBean` (`@ApplicationScoped`, carga en `StartupEvent`): operaciones RPN y algoritmos desde `MerLabCorePort`; búsqueda por texto, categoría y fuente. | `registry` | unit tests |
 | E3.2 | `OperationResource`: `GET /operations`, `GET /operations/{token}`. | `adapter-jakarta` | IT |
 | E3.3 | `POST /operations/{token}/execute` (entradas en línea o refs; respuesta con salidas). | `adapter-jakarta`, `rpn` | IT con `fft` |
 | E3.4 | Recuentos en `/info` (operaciones RPN, algoritmos). | `adapter-jakarta` | IT |
@@ -583,7 +596,7 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
 | G3.1 | `ChunkPlanner` (Java puro: tamaño, solapamiento para filtros). | `pipeline` | unit tests |
-| G3.2 | `BatchProcessorServiceBean`: reparte chunks a `WorkerServiceBean` (`@Asynchronous`), une resultados y aplica la política de fallo parcial; progreso por eventos. | `pipeline` | IT con 1 M de muestras |
+| G3.2 | `BatchProcessorServiceBean`: reparte chunks a `WorkerServiceBean` (`ManagedExecutor`), une resultados y aplica la política de fallo parcial; progreso por eventos. | `pipeline` | IT con 1 M de muestras |
 | G3.3 | `OrchestratorServiceBean.runBatch` + `BatchConfigDTO` en `/pipelines/{id}/execute`. | `jobs`, `adapter-jakarta` | IT |
 
 ### G4 · Escenarios (ScenarioManager v1)
@@ -645,7 +658,7 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 |---|---|---|---|
 | I1.1 | `V0xx__streams_alerts.sql`; entidades y DAOs `Streams`, `AlertRules`, `AlertEvents`. | `storage` | IT |
 | I1.2 | `Buffer` (Java puro, acotado, política de descarte) y `WindowAssembler` (tumbling/sliding, por cantidad o tiempo). | `pipeline` | unit tests |
-| I1.3 | `StreamProcessorServiceBean`: ejecuta el pipeline por ventana (`@Asynchronous`); estados CREATED, RUNNING, STOPPED y FAILED (añadir su diagrama de estado al diseño). | `pipeline`, `design/` | IT |
+| I1.3 | `StreamProcessorServiceBean`: ejecuta el pipeline por ventana (`ManagedExecutor`); estados CREATED, RUNNING, STOPPED y FAILED (añadir su diagrama de estado al diseño). | `pipeline`, `design/` | IT |
 | I1.4 | `StreamResource` (CRUD, start, stop). | `adapter-jakarta` | IT |
 
 ### I2 · Ingesta
@@ -655,7 +668,7 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 |---|---|---|---|
 | I2.1 | `POST /streams/{id}/events` (lotes; API key permitida). | `adapter-jakarta` | IT |
 | I2.2 | `StreamSocketEndpoint` (`/ws/streams/{id}/ingest` y `/results`). | `adapter-jakarta` | IT |
-| I2.3 | 👤 Cola JMS en WildFly + `SignalProcessorMDB` (nombre v1, reescrito). | `adapter-jakarta`, `scripts/wildfly/jms.cli` | IT |
+| I2.3 | `SignalProcessorConsumer` (Quarkus Messaging, `@Incoming`, canal en memoria; nombre v1 `SignalProcessorMDB`). | `adapter-jakarta` | IT |
 
 ### I3 · Alertas
 **Objetivo:** Alerting v1. **Depende de:** I2.
@@ -729,12 +742,12 @@ Todo lo de CL §3.6, §3.9, §3.10, §4.2–4.6 y §5.1/§5.6 sigue válido con 
 | J1.5 | IT sin Pegasus: todo `/rag/*` → 503 `ENGINE_NOT_INSTALLED`; `/health/ready` UP. | `NoPegasusIT` | verde |
 
 ### J2 · Perfil `pegasus` y arranque
-**Objetivo:** Pegasus dentro de WildFly, con los LLM en el Mac mini. **Depende de:** J1. **Diseño:** CL §3.6, §4.3, §5.4
+**Objetivo:** Pegasus dentro de la app Quarkus, con los LLM en el Mac mini. **Depende de:** J1. **Diseño:** CL §3.6, §4.3, §5.4
 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
 | J2.1 | 👤 `mvn install` de PegasusRAG (sin cambios). | — | jar en `~/.m2` |
-| J2.2 | Crear `stackflow-adapter-pegasus` (perfil `pegasus`): excluir `slf4j-simple`; `jboss-deployment-structure.xml`. | POMs | `-Ppegasus` despliega |
+| J2.2 | Crear `stackflow-adapter-pegasus` (perfil `pegasus`): excluir `slf4j-simple`; revisar las versiones de LangChain4j y Jackson frente al BOM de Quarkus. | POMs | `-Ppegasus` arranca |
 | J2.3 | `PegasusServerConfig` (URL de Ollama en el Mac mini, vector store, memoria, perfiles de casos de uso). | `adapter-pegasus` | unit test |
 | J2.4 | `PegasusRuntimeProducer` (`RagApplicationBuilder`, adaptadores de la librería, `UseCaseRegistry`) + `RuntimeState` + sonda + `/admin/pegasus/reload`. | `adapter-pegasus` | READY/DEGRADED |
 | J2.5 | `PegasusRagAdapter` (`@Alternative @Priority`): health, use cases y flows. | `adapter-pegasus` | `/rag/usecases` con datos |
@@ -787,7 +800,7 @@ Todo lo de CL §3.6, §3.9, §3.10, §4.2–4.6 y §5.1/§5.6 sigue válido con 
 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
-| K1.1 | **Spike:** métricas en WildFly 36 (Micrometer/Prometheus). | Umsetzungsplan | decisión |
+| K1.1 | Métricas con Micrometer + Prometheus (`quarkus-micrometer-registry-prometheus`). | `host-quarkus` | `/stackflow/q/metrics` |
 | K1.2 | `MonitorServiceBean`: jobs, batch, streams, sesiones de stack, JVM. | `runtime` | unit tests |
 | K1.3 | `GET /admin/metrics` + Prometheus. | `adapter-jakarta` | IT |
 | K1.4 | Alertas de sistema (memoria, fallos, colas) → `AlertServiceBean`. | `runtime` | unit tests |
@@ -797,8 +810,8 @@ Todo lo de CL §3.6, §3.9, §3.10, §4.2–4.6 y §5.1/§5.6 sigue válido con 
 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
-| K2.1 | `GET /admin/components` (MerLabCore, Pegasus, ModelForge, BD, almacenamiento, JMS). | `adapter-jakarta` | IT |
-| K2.2 | Logging JSON en WildFly (CLI) + MDC con `correlationId`/`jobId` en los hilos de jobs. | `scripts/wildfly/logging.cli`, `jobs` | log JSON |
+| K2.1 | `GET /admin/components` (MerLabCore, Pegasus, ModelForge, BD, almacenamiento, mensajería). | `adapter-jakarta` | IT |
+| K2.2 | Logging JSON (`quarkus-logging-json`, perfil `%prod`) + MDC con `correlationId`/`jobId` en los hilos de jobs. | `application.properties`, `jobs` | log JSON |
 | K2.3 | Eventos para FlowScope (estados de la runtime, resultados, métricas) documentados. | `docs/v2/FLOWSCOPE.md` | — |
 
 ---
@@ -831,7 +844,7 @@ Todo lo de CL §3.6, §3.9, §3.10, §4.2–4.6 y §5.1/§5.6 sigue válido con 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
 | M2.1 | Colección Postman v2 + guía de API generada desde OpenAPI. | `docs/v2/postman/`, `docs/v2/API.md` | importable |
-| M2.2 | Guía de instalación (NetBeans, WildFly, MariaDB, perfiles `pegasus`/`modelforge`, Mac mini). | `docs/v2/SETUP.md` | reproducible |
+| M2.2 | Guía de instalación (NetBeans, Quarkus, MariaDB, perfiles `pegasus`/`modelforge`, Mac mini; arranque con `java -jar`). | `docs/v2/SETUP.md` | reproducible |
 | M2.3 | Revisión de seguridad (autenticación en todo, límites de entrada y archivos, secretos fuera de logs). | `docs/v2/SECURITY_REVIEW.md` | sin hallazgos abiertos |
 
 ### M3 · Release

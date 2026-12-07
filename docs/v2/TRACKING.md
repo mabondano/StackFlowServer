@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo | Valor |
 |---|---|
-| Siguiente micropaso | **Q0.8** |
-| Último terminado | Q0.7 |
+| Siguiente micropaso | **B0.1** |
+| Último terminado | Q0.8 |
 | Última actualización | 07.12.2026 |
 
 ## Resumen por milestone
@@ -32,7 +32,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | A | A8 | Modelos y ModelForge | 4/4 | Terminado |
 | A | A9 | PegasusRAG | 6/6 | Terminado |
 | A | A10 | Administración y plugins | 2/2 | Terminado |
-| Q | Q0 | PoC Quarkus frente a WildFly | 7/8 | En proceso |
+| Q | Q0 | PoC Quarkus frente a WildFly | 8/8 | Terminado |
+| B | B0 | Base Quarkus | 0/5 | Pendiente |
 | B | B1 | Aplicación JAX-RS | 0/2 | Pendiente |
 | B | B2 | Modelo de errores | 0/4 | Pendiente |
 | B | B3 | Filtros | 0/3 | Pendiente |
@@ -86,7 +87,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | N | N1 | Diseño del lenguaje | 0/2 | Pendiente |
 | N | N2 | Integración | 0/4 | Pendiente |
 
-Total: 69 milestones, 273 micropasos.
+Total: 70 milestones, 278 micropasos.
 
 ---
 
@@ -262,16 +263,26 @@ Total: 69 milestones, 273 micropasos.
 | Q0.5 | Tests: un @QuarkusTest del endpoint y el mismo IndexIT de caja negra (R5) lanzado contra Quarkus con -Dstackflow.baseUrl. |  | Terminado | 07.12.2026 | [Q0.5] | @QuarkusTest 7/7; IndexIT de WildFly verde contra Quarkus sin cambios |
 | Q0.6 | Informe comparativo medido WildFly frente a Quarkus: arranque, memoria, ciclo de cambio (dev mode frente a redeploy), esfuerzo de configuración y experiencia en el IDE. |  | Terminado | 07.12.2026 | [Q0.6] | Informe medido: Quarkus 3,7 s / 200 MB / 2 s por cambio; WildFly 6-8 s / 335 MB / 20 s |
 | Q0.7 | Decisión DA-006: WildFly o Quarkus (solo con ROGER). | 👤 | Terminado | 07.12.2026 | [Q0.7] | DA-006 aprobada (ROGER B): Quarkus 3.40 + CDI sin EJB, Java 21; una API REST en tres capas |
-| Q0.8 | Revisión 3 (DA-006, solo documentación): diseño y roadmap desde el grupo B para Quarkus 3.40 + CDI + Java 21, más README y AGENTS. |  | Pendiente |  |  |  |
+| Q0.8 | Revisión 3 (DA-006, solo documentación): diseño y roadmap desde el grupo B para Quarkus 3.40 + CDI + Java 21, más README y AGENTS. |  | Terminado | 07.12.2026 | [Q0.8] | Revisión 3 (DISENO_REVISION_3.md); milestone B0 nuevo; pasos B–M para Quarkus y sin login propio |
 
 ## Grupo B · Infraestructura web
+
+### B0 · Base Quarkus
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| B0.1 | Java 21 (maven.compiler.release 21) e importación del BOM de Quarkus 3.40.2 en el parent; Jackson y Hibernate Validator salen del BOM. |  | Pendiente |  |  |  |
+| B0.2 | Crear stackflow-host-quarkus a partir de poc/quarkus: application.properties, puerto 8090, root-path /stackflow, DataSource, health, index.html. |  | Pendiente |  |  |  |
+| B0.3 | Quitar stackflow-host-wildfly, poc/quarkus, scripts/deploy.ps1 y scripts/wildfly/*.cli; mover la base de ITs al host nuevo y el fichero local de credenciales a config/stackflow.local.properties (lo mueve la usuaria). | 👤 | Pendiente |  |  |  |
+| B0.4 | jandex-maven-plugin en adapter-jakarta; reglas ArchUnit de R3 §5 (nadie usa jakarta.ejb, R9, host Quarkus). |  | Pendiente |  |  |  |
+| B0.5 | NetBeans: acción «Quarkus Dev» (nbactions.xml, git-ignored) y Run/Debug con el puerto 5005. | 👤 | Pendiente |  |  |  |
 
 ### B1 · Aplicación JAX-RS
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| B1.1 | StackflowApplication (@ApplicationPath("api/v1"), una sola) en host-wildfly. |  | Pendiente |  |  |  |
-| B1.2 | JacksonConfig (ContextResolver<ObjectMapper>): records, NON_NULL. |  | Pendiente |  |  |  |
+| B1.1 | StackflowApplication (@ApplicationPath("api/v1"), una sola) en host-quarkus. |  | Pendiente |  |  |  |
+| B1.2 | JSON con quarkus.jackson.* en application.properties (records, NON_NULL, campo desconocido → 400, locale en) + test de serialización. |  | Pendiente |  |  |  |
 
 ### B2 · Modelo de errores
 
@@ -294,10 +305,10 @@ Total: 69 milestones, 273 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| B4.1 | Crear stackflow-runtime: EngineHealth, HealthState (en domain) y MonitorServiceLocal/MonitorServiceBean.hea… |  | Pendiente |  |  |  |
+| B4.1 | Crear stackflow-runtime: EngineHealth, HealthState (en domain) y MonitorService/MonitorServiceBean.hea… |  | Pendiente |  |  |  |
 | B4.2 | HealthResource (/health/live, /health/ready) e InfoResource (/info). |  | Pendiente |  |  |  |
-| B4.3 | Spike: MicroProfile OpenAPI de WildFly frente a swagger-core. | Spike | Pendiente |  |  |  |
-| B4.4 | Aplicar la decisión: anotaciones OpenAPI y Swagger UI. |  | Pendiente |  |  |  |
+| B4.3 | OpenAPI con quarkus-smallrye-openapi + Swagger UI en /stackflow/q/swagger-ui (R3 §7). |  | Pendiente |  |  |  |
+| B4.4 | Anotaciones OpenAPI con ejemplos reales (@ExampleObject) en los resources existentes. |  | Pendiente |  |  |  |
 
 ### B5 · ITs base
 
@@ -312,31 +323,31 @@ Total: 69 milestones, 273 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| C1.1 | Crear stackflow-storage; Flyway ejecutado por MigrationStartupBean (@Singleton @Startup). |  | Pendiente |  |  |  |
+| C1.1 | Crear stackflow-storage; Flyway con quarkus-flyway (migrate-at-start). |  | Pendiente |  |  |  |
 | C1.2 | V001__baseline.sql desde docs/v1/sqlscript_stackflowdb.sql (InnoDB, utf8mb4, FKs, índices; baselineOnMigrate). |  | Pendiente |  |  |  |
 | C1.3 | V002__jobs.sql (job_queue ampliada + job_events). |  | Pendiente |  |  |  |
 | C1.4 | V003__security.sql (api_keys + roles ADMIN, ANALYST, VIEWER, AUDITOR). |  | Pendiente |  |  |  |
 | C1.5 | V004__files.sql (stored_files). |  | Pendiente |  |  |  |
-| C1.6 | persistence.xml (StackflowPU) + DatabaseHealthBean en MonitorServiceBean. |  | Pendiente |  |  |  |
-| C1.7 | Admin inicial desde STACKFLOW_ADMIN_PASSWORD (AdminBootstrapBean). | 👤 | Pendiente |  |  |  |
+| C1.6 | Hibernate ORM en application.properties (entidades de storage indexadas con Jandex) + health de la BD agregado en MonitorServiceBean. |  | Pendiente |  |  |  |
+| C1.7 | V005__users_identity.sql: users sin contraseña (issuer, subject, nombre, email, first_seen, last_seen; único issuer+subject). |  | Pendiente |  |  |  |
 
 ### C2 · Usuarios y roles
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| C2.1 | Entidades Users, Roles, UserRoles; UserDaoLocal/UserDaoBean, RoleDaoLocal/RoleDaoBean. |  | Pendiente |  |  |  |
-| C2.2 | Crear stackflow-security; UserServiceLocal/UserServiceBean (BCrypt; 409 por duplicados). |  | Pendiente |  |  |  |
-| C2.3 | UserMapper + UserResource (/users CRUD, /users/{id}/roles). |  | Pendiente |  |  |  |
+| C2.1 | Entidades Users (identidad del token, sin contraseña), Roles, UserRoles; UserDao/UserDaoBean, RoleDao/RoleDaoBean. |  | Pendiente |  |  |  |
+| C2.2 | Crear stackflow-security; UserServiceBean: alta automática del usuario la primera vez que llama (sujeto del token) y roles del claim groups (mapeo configurable). |  | Pendiente |  |  |  |
+| C2.3 | UserMapper + UserResource de solo lectura (GET /users, /users/{id}, /users/{id}/roles; ADMIN). Se borran UserCreateDTO y UserUpdateDTO con sus tests. |  | Pendiente |  |  |  |
 
 ### C3 · Autenticación
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| C3.1 | JwtServiceBean (HS256, secreto y caducidad de la config). |  | Pendiente |  |  |  |
-| C3.2 | AuthResource (POST /auth/login, GET /auth/me). |  | Pendiente |  |  |  |
-| C3.3 | AuthFilter (Bearer o X-API-Key → SecurityContext); rutas públicas: health, login, openapi. |  | Pendiente |  |  |  |
-| C3.4 | @RolesAllowed activo y aplicado a los resources existentes. |  | Pendiente |  |  |  |
-| C3.5 | API keys: entidad ApiKeys, DAO, ApiKeyServiceBean (hash SHA-256) y ApiKeyResource. |  | Pendiente |  |  |  |
+| C3.1 | MicroProfile JWT (quarkus-smallrye-jwt): validar tokens del IdP del cliente (iss, clave pública o JWKS por configuración); en dev y tests, par de claves local y TestTokens (claves fuera de git). |  | Pendiente |  |  |  |
+| C3.2 | AuthResource (GET /auth/me; sin login propio). Se borran LoginDTO y TokenDTO con sus tests. |  | Pendiente |  |  |  |
+| C3.3 | ApiKeyAuthenticationMechanism (X-API-Key, R9) + ApiKeyVerifier (Java puro, R8), junto al Bearer; rutas públicas: health, info, openapi. |  | Pendiente |  |  |  |
+| C3.4 | @RolesAllowed aplicado a los resources existentes. |  | Pendiente |  |  |  |
+| C3.5 | API keys: entidad ApiKeys, DAO, ApiKeyServiceBean (hash SHA-256), ApiKeyResource y AdminBootstrapBean (primera key ADMIN desde STACKFLOW_BOOTSTRAP_API_KEY; solo se guarda el hash). | 👤 | Pendiente |  |  |  |
 
 ### C4 · Ajustes y proyectos
 
@@ -351,7 +362,7 @@ Total: 69 milestones, 273 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| C5.1 | ConfigProvider (env/sistema > tabla config > defaults) + ConfigKeys + ConfigServiceBean con caché y reload. |  | Pendiente |  |  |  |
+| C5.1 | ConfigProvider (MicroProfile Config: entorno, sistema y application.properties > tabla config > defaults) + ConfigKeys + ConfigServiceBean con caché y reload. |  | Pendiente |  |  |  |
 | C5.2 | ConfigResource (/admin/config, claves secretas ocultas). |  | Pendiente |  |  |  |
 | C5.3 | Historial: evento CDI EntityChangedEvent → HistoryServiceBean (@Observes) → tabla history. |  | Pendiente |  |  |  |
 | C5.4 | HistoryResource (/history, AUDITOR). |  | Pendiente |  |  |  |
@@ -370,18 +381,18 @@ Total: 69 milestones, 273 micropasos.
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | D2.1 | Entidades JobQueue (@Version, event_seq) y JobEvents. |  | Pendiente |  |  |  |
-| D2.2 | JobQueueDaoLocal/JobQueueDaoBean (transiciones válidas, appendEvent atómico, findByStatus). |  | Pendiente |  |  |  |
+| D2.2 | JobQueueDao/JobQueueDaoBean (transiciones válidas, appendEvent atómico, findByStatus). |  | Pendiente |  |  |  |
 
 ### D3 · Ejecución
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | D3.1 | Crear stackflow-jobs; JobHandler + DefaultJobContext (Java puro). |  | Pendiente |  |  |  |
-| D3.2 | WorkerServiceBean.execute (@Asynchronous): elige el handler, gestiona los estados y los eventos. |  | Pendiente |  |  |  |
-| D3.3 | SerialExecutionBean (@Singleton @Lock(WRITE)) para el trabajo no paralelizable. |  | Pendiente |  |  |  |
+| D3.2 | WorkerServiceBean.execute (con ManagedExecutor): elige el handler, gestiona los estados y los eventos. |  | Pendiente |  |  |  |
+| D3.3 | SerialExecutionBean (@ApplicationScoped, ejecutor de un solo hilo) para el trabajo no paralelizable. |  | Pendiente |  |  |  |
 | D3.4 | OrchestratorServiceBean: scheduleJob, cancel (CANCELLING), triggerEvent. |  | Pendiente |  |  |  |
 | D3.5 | Timeouts y reintentos por tipo (config). |  | Pendiente |  |  |  |
-| D3.6 | JobRecoveryBean (@Startup): huérfanos → FAILED SERVER_RESTART. |  | Pendiente |  |  |  |
+| D3.6 | JobRecoveryBean (@Observes StartupEvent): huérfanos → FAILED SERVER_RESTART. |  | Pendiente |  |  |  |
 | D3.7 | TestEchoJobHandler (solo con stackflow.jobs.testEcho=true). |  | Pendiente |  |  |  |
 
 ### D4 · REST de jobs
@@ -403,7 +414,7 @@ Total: 69 milestones, 273 micropasos.
 |---|---|---|---|---|---|---|
 | D6.1 | Post-proceso: entidad, DAO, PostProcessServiceBean (@Observes JobFinishedEvent) y /jobs/{id}/post-process-t… |  | Pendiente |  |  |  |
 | D6.2 | Schedules: entidad, DAO y validación de cron (cron-utils). |  | Pendiente |  |  |  |
-| D6.3 | ScheduleServiceBean con TimerService (timers programáticos persistentes), sin solapamientos. |  | Pendiente |  |  |  |
+| D6.3 | ScheduleServiceBean con quarkus-scheduler (programático, R9; timers reconstruidos desde schedules al arrancar; SKIP si se solapan). |  | Pendiente |  |  |  |
 | D6.4 | ScheduleResource (CRUD, pause, resume). |  | Pendiente |  |  |  |
 
 ## Grupo E · MerLabCore, motor RPN y registry
@@ -413,7 +424,7 @@ Total: 69 milestones, 273 micropasos.
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | E1.1 | mvn install de MerLabCore (sin cambios) y anotar la versión. | 👤 | Pendiente |  |  |  |
-| E1.2 | Crear stackflow-adapter-merlabcore; dependencia con exclusiones (JavaFX, XChart, waffle-jna, driver MariaDB… |  | Pendiente |  |  |  |
+| E1.2 | Crear stackflow-adapter-merlabcore; dependencia con exclusiones (JavaFX, XChart, waffle-jna, driver MariaDB) y prueba de arranque. |  | Pendiente |  |  |  |
 | E1.3 | Spike: inventario de RPNEngine/RPNOperationProfiles (tokens, aridad, categorías; cuáles tienen efectos secu… | Spike | Pendiente |  |  |  |
 | E1.4 | StackElement, ElementType, OperationDescriptor, OperationSource (domain) y MerLabCorePort (ports). |  | Pendiente |  |  |  |
 | E1.5 | MerLabCoreAdapter (Java puro) + producer CDI + health(); integrar en MonitorServiceBean. |  | Pendiente |  |  |  |
@@ -432,7 +443,7 @@ Total: 69 milestones, 273 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| E3.1 | Crear stackflow-registry; OperationRegistryBean (@Singleton @Startup): carga las operaciones RPN y los algo… |  | Pendiente |  |  |  |
+| E3.1 | Crear stackflow-registry; OperationRegistryBean (@ApplicationScoped, carga en StartupEvent): operaciones RPN y algoritmos desde MerLabCorePort; búsqueda por texto, categoría y fuente. |  | Pendiente |  |  |  |
 | E3.2 | OperationResource: GET /operations, GET /operations/{token}. |  | Pendiente |  |  |  |
 | E3.3 | POST /operations/{token}/execute (entradas en línea o refs; respuesta con salidas). |  | Pendiente |  |  |  |
 | E3.4 | Recuentos en /info (operaciones RPN, algoritmos). |  | Pendiente |  |  |  |
@@ -509,7 +520,7 @@ Total: 69 milestones, 273 micropasos.
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | G3.1 | ChunkPlanner (Java puro: tamaño, solapamiento para filtros). |  | Pendiente |  |  |  |
-| G3.2 | BatchProcessorServiceBean: reparte chunks a WorkerServiceBean (@Asynchronous), une resultados y aplica la p… |  | Pendiente |  |  |  |
+| G3.2 | BatchProcessorServiceBean: reparte chunks a WorkerServiceBean (ManagedExecutor), une resultados y aplica la p… |  | Pendiente |  |  |  |
 | G3.3 | OrchestratorServiceBean.runBatch + BatchConfigDTO en /pipelines/{id}/execute. |  | Pendiente |  |  |  |
 
 ### G4 · Escenarios (ScenarioManager v1)
@@ -558,7 +569,7 @@ Total: 69 milestones, 273 micropasos.
 |---|---|---|---|---|---|---|
 | I1.1 | V0xx__streams_alerts.sql; entidades y DAOs Streams, AlertRules, AlertEvents. |  | Pendiente |  |  |  |
 | I1.2 | Buffer (Java puro, acotado, política de descarte) y WindowAssembler (tumbling/sliding, por cantidad o tiempo). |  | Pendiente |  |  |  |
-| I1.3 | StreamProcessorServiceBean: ejecuta el pipeline por ventana (@Asynchronous); estados CREATED, RUNNING, STOP… |  | Pendiente |  |  |  |
+| I1.3 | StreamProcessorServiceBean: ejecuta el pipeline por ventana (ManagedExecutor); estados CREATED, RUNNING, STOP… |  | Pendiente |  |  |  |
 | I1.4 | StreamResource (CRUD, start, stop). |  | Pendiente |  |  |  |
 
 ### I2 · Ingesta
@@ -567,7 +578,7 @@ Total: 69 milestones, 273 micropasos.
 |---|---|---|---|---|---|---|
 | I2.1 | POST /streams/{id}/events (lotes; API key permitida). |  | Pendiente |  |  |  |
 | I2.2 | StreamSocketEndpoint (/ws/streams/{id}/ingest y /results). |  | Pendiente |  |  |  |
-| I2.3 | Cola JMS en WildFly + SignalProcessorMDB (nombre v1, reescrito). | 👤 | Pendiente |  |  |  |
+| I2.3 | SignalProcessorConsumer (Quarkus Messaging, @Incoming, canal en memoria; nombre v1 SignalProcessorMDB). |  | Pendiente |  |  |  |
 
 ### I3 · Alertas
 
@@ -629,7 +640,7 @@ Total: 69 milestones, 273 micropasos.
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | J2.1 | mvn install de PegasusRAG (sin cambios). | 👤 | Pendiente |  |  |  |
-| J2.2 | Crear stackflow-adapter-pegasus (perfil pegasus): excluir slf4j-simple; jboss-deployment-structure.xml. |  | Pendiente |  |  |  |
+| J2.2 | Crear stackflow-adapter-pegasus (perfil pegasus): excluir slf4j-simple; revisar las versiones de LangChain4j y Jackson frente al BOM de Quarkus. |  | Pendiente |  |  |  |
 | J2.3 | PegasusServerConfig (URL de Ollama en el Mac mini, vector store, memoria, perfiles de casos de uso). |  | Pendiente |  |  |  |
 | J2.4 | PegasusRuntimeProducer (RagApplicationBuilder, adaptadores de la librería, UseCaseRegistry) + RuntimeState… |  | Pendiente |  |  |  |
 | J2.5 | PegasusRagAdapter (@Alternative @Priority): health, use cases y flows. |  | Pendiente |  |  |  |
@@ -673,7 +684,7 @@ Total: 69 milestones, 273 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| K1.1 | Spike: métricas en WildFly 36 (Micrometer/Prometheus). | Spike | Pendiente |  |  |  |
+| K1.1 | Métricas con Micrometer + Prometheus (quarkus-micrometer-registry-prometheus). |  | Pendiente |  |  |  |
 | K1.2 | MonitorServiceBean: jobs, batch, streams, sesiones de stack, JVM. |  | Pendiente |  |  |  |
 | K1.3 | GET /admin/metrics + Prometheus. |  | Pendiente |  |  |  |
 | K1.4 | Alertas de sistema (memoria, fallos, colas) → AlertServiceBean. |  | Pendiente |  |  |  |
@@ -682,8 +693,8 @@ Total: 69 milestones, 273 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| K2.1 | GET /admin/components (MerLabCore, Pegasus, ModelForge, BD, almacenamiento, JMS). |  | Pendiente |  |  |  |
-| K2.2 | Logging JSON en WildFly (CLI) + MDC con correlationId/jobId en los hilos de jobs. |  | Pendiente |  |  |  |
+| K2.1 | GET /admin/components (MerLabCore, Pegasus, ModelForge, BD, almacenamiento, mensajería). |  | Pendiente |  |  |  |
+| K2.2 | Logging JSON (quarkus-logging-json, perfil %prod) + MDC con correlationId/jobId en los hilos de jobs. |  | Pendiente |  |  |  |
 | K2.3 | Eventos para FlowScope (estados de la runtime, resultados, métricas) documentados. |  | Pendiente |  |  |  |
 
 ## Grupo L · Plugins (PluginManager v1)
@@ -713,7 +724,7 @@ Total: 69 milestones, 273 micropasos.
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | M2.1 | Colección Postman v2 + guía de API generada desde OpenAPI. |  | Pendiente |  |  |  |
-| M2.2 | Guía de instalación (NetBeans, WildFly, MariaDB, perfiles pegasus/modelforge, Mac mini). |  | Pendiente |  |  |  |
+| M2.2 | Guía de instalación (NetBeans, Quarkus, MariaDB, perfiles pegasus/modelforge, Mac mini; arranque con java -jar). |  | Pendiente |  |  |  |
 | M2.3 | Revisión de seguridad (autenticación en todo, límites de entrada y archivos, secretos fuera de logs). |  | Pendiente |  |  |  |
 
 ### M3 · Release
