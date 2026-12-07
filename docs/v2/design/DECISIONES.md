@@ -112,10 +112,10 @@ Contrato, dominio, MerLabCore y los IT de caja negra funcionaron sin cambios. Co
 - **(A) plataforma de aplicación empresarial**, con login propio, usuarios y muchos módulos en un servidor;
 - **(B) infraestructura de IA para las aplicaciones de otros:** el cliente gestiona sus usuarios y su login, y MerLab conecta sus motores de IA con esas aplicaciones.
 
-La usuaria eligió **B**. Con B, las razones a favor de EJB y WildFly (login propio, transacciones, un servidor para todo) dejan de pesar: las transacciones usan el mismo gestor (Narayana) en los dos servidores, y la seguridad se reduce a validar tokens. El grupo B todavía no se ha escrito, así que no se pierde código de servidor.
+La usuaria eligió **B**. Con B, las razones a favor de EJB y WildFly (login propio, transacciones, un servidor para todo) dejan de pesar: las transacciones usan el mismo gestor (Narayana) en los dos servidores, y el login interno sencillo del diseño funciona igual en Quarkus. El grupo B todavía no se ha escrito, así que no se pierde código de servidor.
 
 **Decisión.**
-1. **Producto:** MerLab es infraestructura de IA para aplicaciones enterprise. MerLab **no** programa usuarios, contraseñas ni login. Valida tokens del proveedor de identidad del cliente (OIDC/JWT, por ejemplo Keycloak o Entra ID) y API keys.
+1. **Producto:** MerLab es infraestructura de IA para aplicaciones enterprise. **Se mantiene el login interno sencillo del diseño** (grupo C: usuarios, `POST /auth/login` con JWT propio, API keys y roles); no se construye un sistema empresarial de identidad. *(Corregido el 07.12.2026 por la usuaria: «deja lo que teníamos, es solo usar Quarkus ahora». La primera redacción quitaba el login.)*
 2. **Servidor:** StackFlowServer corre sobre **Quarkus 3.40 LTS** (soporte hasta 09.2027) con **CDI**. El salto a Quarkus 4 se decide más adelante.
 3. **Java 21** para todo el proyecto. MerLabCore y Pegasus, compilados para 17, se usan sin cambios.
 4. **Sustituye a DA-001:**

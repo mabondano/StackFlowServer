@@ -8,7 +8,7 @@ Versión 3 · 07.12.2026 · Aplica **DA-006** (ROGER B). Escrita en el paso Q0.8
 3. [DISENO_REVISION_2.md](DISENO_REVISION_2.md)
 4. [DISENO_REST_UNIFICADO.md](DISENO_REST_UNIFICADO.md) y [DISENO_CLASES_REST.md](DISENO_CLASES_REST.md)
 
-La Revisión 2 sigue valiendo en todo lo que este documento no cambia: el alcance S1–S8 y S11, el motor RPN, los archivos, los jobs, los motores opcionales, el RAG separado (S5) y las aplicaciones de audio y trading. **Solo cambian el servidor, el estilo de los servicios, la seguridad y la configuración.** Donde la Revisión 2 o los documentos anteriores digan EJB, WildFly, WAR o Java 17, se leen con la tabla de la sección 9.
+La Revisión 2 sigue valiendo en todo lo que este documento no cambia: el alcance S1–S8 y S11, el motor RPN, los archivos, los jobs, los motores opcionales, el RAG separado (S5) y las aplicaciones de audio y trading. **Solo cambian el servidor, el estilo de los servicios y la configuración.** Las funciones, los endpoints y el login interno siguen como estaban. Donde la Revisión 2 o los documentos anteriores digan EJB, WildFly, WAR o Java 17, se leen con la tabla de la sección 9.
 
 ---
 
@@ -20,8 +20,9 @@ La Revisión 2 sigue valiendo en todo lo que este documento no cambia: el alcanc
 | **Java 21** en lugar de 17 | El dominio, los ports y el motor RPN, en Java puro |
 | Servicios y DAOs: **CDI** en lugar de EJB | Los nombres de las clases (`*ServiceBean`, `*DaoBean`, `*Resource`…) |
 | Configuración en `application.properties`, dentro del repo | Los ITs HTTP de caja negra (R5) |
-| Seguridad: **tokens del cliente** (MicroProfile JWT) y API keys, **sin login propio** | MerLabCore y PegasusRAG como JAR, sin modificarlos |
-| Host: `stackflow-host-quarkus` en lugar de `stackflow-host-wildfly` | Una sola API REST, `/stackflow/api/v1`, en el puerto **8090** |
+| Host: `stackflow-host-quarkus` en lugar de `stackflow-host-wildfly` | MerLabCore y PegasusRAG como JAR, sin modificarlos |
+| | Una sola API REST, `/stackflow/api/v1`, en el puerto **8090** |
+| | **El login interno** (grupo C: usuarios, `POST /auth/login`, JWT, API keys, roles) |
 | JMS/MDB, `TimerService`, `@Asynchronous` → equivalentes de Quarkus (sección 4) | Los grupos, los milestones y el orden del roadmap |
 
 ---
@@ -107,39 +108,35 @@ Los mismos de la Revisión 2 §2, con estos cambios. Cada módulo se sigue crean
 
 | # | Regla | Comprobación |
 |---|---|---|
-| R1 | Dominio, motor RPN y ports sin `jakarta.*` (salvo `jakarta.validation` en DTOs) **ni `io.quarkus.*`**. | ArchUnit |
+| R1 | Dominio, motor RPN y ports sin `jakarta.*` (salvo `jakarta.validation` en DTOs). | ArchUnit |
 | R2 | Los beans de servicio son delgados: coordinan y delegan. La lógica larga va a una clase Java pura que el bean usa con `new`. | revisión |
-| R3 | Los adaptadores de motores son clases Java normales, expuestas por un producer CDI pequeño, sin anotaciones de contenedor. | ArchUnit (sin `jakarta.ejb`, `jakarta.transaction` ni `io.quarkus` en esos módulos) |
+| R3 | Los adaptadores de motores son clases Java normales, expuestas por un producer CDI pequeño. | ArchUnit (sin `jakarta.ejb` en esos módulos) |
 | R4 | Los servicios acceden a datos siempre por `XDao`; solo los `*DaoBean` usan `EntityManager`. | ArchUnit |
 | R5 | Los tests de integración de la API son HTTP de caja negra, con la URL base como parámetro (`-Dstackflow.baseUrl`). | convención de los `*IT` |
 | R6 | La configuración propia se lee solo con `ConfigProvider` (v1, `com.merlab…`) y claves de `ConfigKeys`. | revisión |
 | R7 | El código Java puro usa `java.util.logging` o SLF4J, no JBoss Logging. | ArchUnit |
-| R8 | La lógica de cada `ExceptionMapper`, filtro y mecanismo de autenticación vive en una clase Java pura (`ErrorDTOFactory`, `ApiKeyVerifier`…). | revisión |
-| **R9** (nueva) | **APIs propias de Quarkus (`io.quarkus.*`) solo en el host y en clases señaladas**: el mecanismo de API key (C3.3), el planificador (D6.3) y el arranque (`StartupEvent`). Todo lo demás usa APIs estándar: Jakarta, MicroProfile (JWT, Config, Health, OpenAPI, Context Propagation) y SLF4J. Así, un cambio de servidor sigue siendo barato. | ArchUnit con lista de excepciones |
+| R8 | La lógica de cada `ExceptionMapper` y filtro vive en una clase Java pura (p. ej. `ErrorDTOFactory`). | revisión |
+
+Son las mismas reglas de DA-002; solo cambia la redacción donde decían EJB o `XDaoLocal`.
 
 **ArchUnit (paso B0.4):**
-- se quita la regla «solo el host WildFly usa adapter-jakarta», que pasa a referirse al host Quarkus;
-- se añade «nadie usa `jakarta.ejb`»;
-- se añade R9.
+- la regla «solo el host WildFly usa adapter-jakarta» pasa a referirse al host Quarkus;
+- se añade «nadie usa `jakarta.ejb`».
 
 ---
 
-## 6. Seguridad sin login propio (DA-006, punto 1)
+## 6. Seguridad: el login interno, sin cambios
 
-MerLab **no** guarda contraseñas ni ofrece `POST /auth/login`. El cliente se autentica en **su** proveedor de identidad (Keycloak, Entra ID…) y llama a la API con su token.
+La seguridad es **la del diseño** (grupo C del roadmap, Revisión 2 §2 `stackflow-security`). Solo cambia el servidor que la ejecuta:
+- usuarios con contraseña (BCrypt), `UserServiceBean` y `/users`;
+- `POST /auth/login` → JWT propio (`JwtServiceBean`, HS256) y `GET /auth/me`;
+- API keys (`X-API-Key`, hash SHA-256) para las máquinas;
+- roles `ADMIN`, `ANALYST`, `VIEWER` y `AUDITOR` con `@RolesAllowed`;
+- administrador inicial desde `STACKFLOW_ADMIN_PASSWORD` (C1.7).
 
-| Mecanismo | Para quién | Cómo |
-|---|---|---|
-| **Bearer JWT** | usuarios de las aplicaciones del cliente y MerLab Studio | **MicroProfile JWT** (`quarkus-smallrye-jwt`): se valida la firma con la clave pública o el JWKS del IdP, el `iss` y la caducidad. Todo por configuración. Es un estándar, así que vale también en otro servidor. |
-| **API key** (`X-API-Key`) | máquinas: agentes, MCP server, trading, scripts | tabla `api_keys` (hash SHA-256) con roles; `ApiKeyAuthenticationMechanism` delgado + `ApiKeyVerifier` (Java puro) |
-| **Roles** | `ADMIN`, `ANALYST`, `VIEWER`, `AUDITOR` | del claim `groups` del token (mapeo configurable) o de la API key; `@RolesAllowed` en los resources |
-
-- **Usuarios.** La tabla `users` deja de tener contraseña. Guarda el **sujeto del token** (`issuer` + `subject`), el nombre y el email. Se rellena sola la primera vez que un usuario llama a la API. Sirve para lo que sí es de StackFlow: proyectos, ajustes, historial, propiedad de jobs y archivos.
-- **En desarrollo y en tests no hace falta un IdP.** Se usa un par de claves local y un generador de tokens de prueba (`TestTokens`). Las claves privadas de prueba **no** van a git.
-- **Primer acceso de administración:** una API key ADMIN creada al arrancar desde `STACKFLOW_BOOTSTRAP_API_KEY` (variable de entorno). Solo se guarda su hash.
-- **DTOs del grupo A que dejan de usarse:** `LoginDTO`, `TokenDTO`, `UserCreateDTO` (con contraseña) y `UserUpdateDTO`. Se borran con sus tests en C3.2 y C2.3. `MeDTO`, `Roles`, `UserDTO`, `RoleAssignmentDTO` y los DTOs de API keys siguen.
-
----
+**Detalle de Quarkus:**
+- `AuthFilter` es un `ContainerRequestFilter` estándar marcado `@PreMatching`, para que `@RolesAllowed` vea el `SecurityContext` que fija. Se comprueba en C3.3 y C3.4 (401 y 403).
+- No hace falta `web.xml`.
 
 ## 7. Configuración y entorno
 
@@ -174,7 +171,7 @@ Va **antes de B1**. Convierte el proyecto sin añadir funciones: al terminarlo, 
 | B0.1 | Java 21 (`maven.compiler.release` 21) e importación del BOM de Quarkus 3.40.2 en el parent. Las versiones de Jackson y Hibernate Validator salen del BOM. | `clean verify` en verde; los tests del contrato pasan |
 | B0.2 | Crear `stackflow-host-quarkus` a partir de `poc/quarkus`: `application.properties`, puerto 8090, `root-path` `/stackflow`, DataSource, health, `index.html`. | `quarkus:dev` arranca; `IndexIT` en verde contra 8090 |
 | B0.3 | 👤 Quitar `stackflow-host-wildfly`, `poc/quarkus`, `scripts/deploy.ps1` y `scripts/wildfly/*.cli`; mover la base de ITs (`AbstractStackflowIT`, `IndexIT`) al host nuevo y el fichero local de credenciales a `config/`. La usuaria mueve su fichero local. | build verde; `git status` limpio; la app arranca con el fichero nuevo |
-| B0.4 | `jandex-maven-plugin` en `adapter-jakarta`; ArchUnit con las reglas de la sección 5 (sin EJB, R9, host Quarkus). | `stackflow-architecture-tests` en verde |
+| B0.4 | `jandex-maven-plugin` en `adapter-jakarta`; ArchUnit con las reglas de la sección 5 (sin EJB, host Quarkus). | `stackflow-architecture-tests` en verde |
 | B0.5 | 👤 NetBeans: acción «Quarkus Dev» (`nbactions.xml`, git-ignored) y comprobar Run/Debug con el puerto de depuración 5005. | la usuaria lo confirma |
 
 ---
@@ -191,11 +188,7 @@ Va **antes de B1**. Convierte el proyecto sin añadir funciones: al terminarlo, 
 | `persistence.xml` (`StackflowPU`) | `quarkus.hibernate-orm.*` en `application.properties` |
 | `java:/jdbc/StackflowDS`, `StackflowTestDS` | DataSource por defecto; `%test` apunta a `stackflowdb_test` |
 | `DatabaseHealthBean` | health de DataSource de Quarkus, agregado en `MonitorServiceBean` |
-| `AdminBootstrapBean` (contraseña) | `AdminBootstrapBean` (API key ADMIN desde `STACKFLOW_BOOTSTRAP_API_KEY`) |
-| `UserServiceBean` (BCrypt, CRUD) | `UserServiceBean` (alta automática desde el token, roles del claim) |
-| `JwtServiceBean` (HS256, emite tokens) | **desaparece**: MicroProfile JWT valida tokens ajenos |
-| `AuthResource` (`POST /auth/login`, `GET /auth/me`) | `AuthResource` (`GET /auth/me`) |
-| `AuthFilter` | MicroProfile JWT + `ApiKeyAuthenticationMechanism` |
+| `AuthFilter` | `AuthFilter` con `@PreMatching` |
 | `@RolesAllowed` + `web.xml` | `@RolesAllowed` (sin `web.xml`) |
 | `JacksonConfig` (`ContextResolver`) | `application.properties` (`quarkus.jackson.*`) |
 | `WorkerServiceBean` `@Asynchronous` | `WorkerServiceBean` con `ManagedExecutor` |

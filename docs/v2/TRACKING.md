@@ -263,7 +263,7 @@ Total: 70 milestones, 278 micropasos.
 | Q0.5 | Tests: un @QuarkusTest del endpoint y el mismo IndexIT de caja negra (R5) lanzado contra Quarkus con -Dstackflow.baseUrl. |  | Terminado | 07.12.2026 | [Q0.5] | @QuarkusTest 7/7; IndexIT de WildFly verde contra Quarkus sin cambios |
 | Q0.6 | Informe comparativo medido WildFly frente a Quarkus: arranque, memoria, ciclo de cambio (dev mode frente a redeploy), esfuerzo de configuración y experiencia en el IDE. |  | Terminado | 07.12.2026 | [Q0.6] | Informe medido: Quarkus 3,7 s / 200 MB / 2 s por cambio; WildFly 6-8 s / 335 MB / 20 s |
 | Q0.7 | Decisión DA-006: WildFly o Quarkus (solo con ROGER). | 👤 | Terminado | 07.12.2026 | [Q0.7] | DA-006 aprobada (ROGER B): Quarkus 3.40 + CDI sin EJB, Java 21; una API REST en tres capas |
-| Q0.8 | Revisión 3 (DA-006, solo documentación): diseño y roadmap desde el grupo B para Quarkus 3.40 + CDI + Java 21, más README y AGENTS. |  | Terminado | 07.12.2026 | [Q0.8] | Revisión 3 (DISENO_REVISION_3.md); milestone B0 nuevo; pasos B–M para Quarkus y sin login propio |
+| Q0.8 | Revisión 3 (DA-006, solo documentación): diseño y roadmap desde el grupo B para Quarkus 3.40 + CDI + Java 21, más README y AGENTS. |  | Terminado | 07.12.2026 | [Q0.8] | Revisión 3 (DISENO_REVISION_3.md); milestone B0 nuevo; pasos B–M para Quarkus (login interno sin cambios, ajuste) |
 
 ## Grupo B · Infraestructura web
 
@@ -274,7 +274,7 @@ Total: 70 milestones, 278 micropasos.
 | B0.1 | Java 21 (maven.compiler.release 21) e importación del BOM de Quarkus 3.40.2 en el parent; Jackson y Hibernate Validator salen del BOM. |  | Pendiente |  |  |  |
 | B0.2 | Crear stackflow-host-quarkus a partir de poc/quarkus: application.properties, puerto 8090, root-path /stackflow, DataSource, health, index.html. |  | Pendiente |  |  |  |
 | B0.3 | Quitar stackflow-host-wildfly, poc/quarkus, scripts/deploy.ps1 y scripts/wildfly/*.cli; mover la base de ITs al host nuevo y el fichero local de credenciales a config/stackflow.local.properties (lo mueve la usuaria). | 👤 | Pendiente |  |  |  |
-| B0.4 | jandex-maven-plugin en adapter-jakarta; reglas ArchUnit de R3 §5 (nadie usa jakarta.ejb, R9, host Quarkus). |  | Pendiente |  |  |  |
+| B0.4 | jandex-maven-plugin en adapter-jakarta; reglas ArchUnit de R3 §5 (nadie usa jakarta.ejb, host Quarkus). |  | Pendiente |  |  |  |
 | B0.5 | NetBeans: acción «Quarkus Dev» (nbactions.xml, git-ignored) y Run/Debug con el puerto 5005. | 👤 | Pendiente |  |  |  |
 
 ### B1 · Aplicación JAX-RS
@@ -329,25 +329,25 @@ Total: 70 milestones, 278 micropasos.
 | C1.4 | V003__security.sql (api_keys + roles ADMIN, ANALYST, VIEWER, AUDITOR). |  | Pendiente |  |  |  |
 | C1.5 | V004__files.sql (stored_files). |  | Pendiente |  |  |  |
 | C1.6 | Hibernate ORM en application.properties (entidades de storage indexadas con Jandex) + health de la BD agregado en MonitorServiceBean. |  | Pendiente |  |  |  |
-| C1.7 | V005__users_identity.sql: users sin contraseña (issuer, subject, nombre, email, first_seen, last_seen; único issuer+subject). |  | Pendiente |  |  |  |
+| C1.7 | Admin inicial desde STACKFLOW_ADMIN_PASSWORD (AdminBootstrapBean). | 👤 | Pendiente |  |  |  |
 
 ### C2 · Usuarios y roles
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| C2.1 | Entidades Users (identidad del token, sin contraseña), Roles, UserRoles; UserDao/UserDaoBean, RoleDao/RoleDaoBean. |  | Pendiente |  |  |  |
-| C2.2 | Crear stackflow-security; UserServiceBean: alta automática del usuario la primera vez que llama (sujeto del token) y roles del claim groups (mapeo configurable). |  | Pendiente |  |  |  |
-| C2.3 | UserMapper + UserResource de solo lectura (GET /users, /users/{id}, /users/{id}/roles; ADMIN). Se borran UserCreateDTO y UserUpdateDTO con sus tests. |  | Pendiente |  |  |  |
+| C2.1 | Entidades Users, Roles, UserRoles; UserDao/UserDaoBean, RoleDao/RoleDaoBean. |  | Pendiente |  |  |  |
+| C2.2 | Crear stackflow-security; UserService/UserServiceBean (BCrypt; 409 por duplicados). |  | Pendiente |  |  |  |
+| C2.3 | UserMapper + UserResource (/users CRUD, /users/{id}/roles). |  | Pendiente |  |  |  |
 
 ### C3 · Autenticación
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| C3.1 | MicroProfile JWT (quarkus-smallrye-jwt): validar tokens del IdP del cliente (iss, clave pública o JWKS por configuración); en dev y tests, par de claves local y TestTokens (claves fuera de git). |  | Pendiente |  |  |  |
-| C3.2 | AuthResource (GET /auth/me; sin login propio). Se borran LoginDTO y TokenDTO con sus tests. |  | Pendiente |  |  |  |
-| C3.3 | ApiKeyAuthenticationMechanism (X-API-Key, R9) + ApiKeyVerifier (Java puro, R8), junto al Bearer; rutas públicas: health, info, openapi. |  | Pendiente |  |  |  |
-| C3.4 | @RolesAllowed aplicado a los resources existentes. |  | Pendiente |  |  |  |
-| C3.5 | API keys: entidad ApiKeys, DAO, ApiKeyServiceBean (hash SHA-256), ApiKeyResource y AdminBootstrapBean (primera key ADMIN desde STACKFLOW_BOOTSTRAP_API_KEY; solo se guarda el hash). | 👤 | Pendiente |  |  |  |
+| C3.1 | JwtServiceBean (HS256, secreto y caducidad de la config). |  | Pendiente |  |  |  |
+| C3.2 | AuthResource (POST /auth/login, GET /auth/me). |  | Pendiente |  |  |  |
+| C3.3 | AuthFilter (Bearer o X-API-Key → SecurityContext); rutas públicas: health, login, openapi. |  | Pendiente |  |  |  |
+| C3.4 | @RolesAllowed activo y aplicado a los resources existentes. |  | Pendiente |  |  |  |
+| C3.5 | API keys: entidad ApiKeys, DAO, ApiKeyServiceBean (hash SHA-256) y ApiKeyResource. |  | Pendiente |  |  |  |
 
 ### C4 · Ajustes y proyectos
 
@@ -414,7 +414,7 @@ Total: 70 milestones, 278 micropasos.
 |---|---|---|---|---|---|---|
 | D6.1 | Post-proceso: entidad, DAO, PostProcessServiceBean (@Observes JobFinishedEvent) y /jobs/{id}/post-process-t… |  | Pendiente |  |  |  |
 | D6.2 | Schedules: entidad, DAO y validación de cron (cron-utils). |  | Pendiente |  |  |  |
-| D6.3 | ScheduleServiceBean con quarkus-scheduler (programático, R9; timers reconstruidos desde schedules al arrancar; SKIP si se solapan). |  | Pendiente |  |  |  |
+| D6.3 | ScheduleServiceBean con quarkus-scheduler (programático; timers reconstruidos desde schedules al arrancar; SKIP si se solapan). |  | Pendiente |  |  |  |
 | D6.4 | ScheduleResource (CRUD, pause, resume). |  | Pendiente |  |  |  |
 
 ## Grupo E · MerLabCore, motor RPN y registry

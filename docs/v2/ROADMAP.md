@@ -39,8 +39,7 @@ Este roadmap describe la implementación completa de StackFlowServer v2, desde c
 - Nombres según Revisión 2 §4 (`*DTO`, `*ServiceBean`, `*DaoBean`, `*Resource`, `*Mapper`, `*Port`, `*Adapter`, `Unavailable*`).
 - Los módulos de Revisión 2 §2 se crean **en el primer paso que los necesita**.
 - Motores opcionales (Pegasus, ModelForge): port + adaptador con perfil Maven + bean `Unavailable*` por defecto → 503 `ENGINE_NOT_INSTALLED`.
-- **Reglas R1–R9** obligatorias en cada micropaso (DA-002, redactadas para Quarkus en Revisión 3 §5).
-- Seguridad sin login propio: tokens del cliente (MicroProfile JWT) y API keys (Revisión 3 §6).
+- **Reglas R1–R8 (DA-002)** obligatorias en cada micropaso (redactadas sin EJB en Revisión 3 §5).
 
 ### 1.3 Reglas
 
@@ -303,7 +302,7 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 | B0.1 | Java 21 (`maven.compiler.release` 21) e importación del BOM de Quarkus 3.40.2 en el parent; Jackson y Hibernate Validator salen del BOM. | parent `pom.xml` | `clean verify` verde; tests del contrato verdes |
 | B0.2 | Crear `stackflow-host-quarkus` a partir de `poc/quarkus`: `application.properties`, puerto 8090, `root-path` `/stackflow`, DataSource, health, `index.html`. | `stackflow-host-quarkus` | `quarkus:dev` arranca; `IndexIT` verde contra 8090 |
 | B0.3 | 👤 Quitar `stackflow-host-wildfly`, `poc/quarkus`, `scripts/deploy.ps1` y `scripts/wildfly/*.cli`; mover la base de ITs al host nuevo y el fichero local de credenciales a `config/stackflow.local.properties` (lo mueve la usuaria). | POMs, `scripts/`, `config/` | build verde; la app arranca con el fichero nuevo |
-| B0.4 | `jandex-maven-plugin` en `adapter-jakarta`; reglas ArchUnit de R3 §5 (nadie usa `jakarta.ejb`, R9, host Quarkus). | `stackflow-architecture-tests` | ArchUnit verde |
+| B0.4 | `jandex-maven-plugin` en `adapter-jakarta`; reglas ArchUnit de R3 §5 (nadie usa `jakarta.ejb`, host Quarkus). | `stackflow-architecture-tests` | ArchUnit verde |
 | B0.5 | 👤 NetBeans: acción «Quarkus Dev» (`nbactions.xml`, git-ignored) y Run/Debug con el puerto 5005. | `nbactions.xml` | la usuaria lo confirma |
 
 ### B1 · Aplicación JAX-RS
@@ -368,27 +367,27 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 | C1.4 | `V003__security.sql` (`api_keys` + roles ADMIN, ANALYST, VIEWER, AUDITOR). | migración | roles |
 | C1.5 | `V004__files.sql` (`stored_files`). | migración | tabla |
 | C1.6 | Hibernate ORM en `application.properties` (entidades de `storage` indexadas con Jandex) + health de la BD agregado en `MonitorServiceBean`. | `storage` | `/health/ready` muestra la BD |
-| C1.7 | `V005__users_identity.sql`: `users` sin contraseña (`issuer`, `subject`, nombre, email, `first_seen`, `last_seen`; único `issuer`+`subject`). | migración | `DESCRIBE users` |
+| C1.7 | 👤 Admin inicial desde `STACKFLOW_ADMIN_PASSWORD` (`AdminBootstrapBean`). | `storage` | login tras C3 |
 
 ### C2 · Usuarios y roles
-**Objetivo:** usuarios conocidos por su token, sin contraseñas (R3 §6). **Depende de:** C1, A2. **Diseño:** RU Anexo A.3, A.5
+**Objetivo:** CRUD de usuarios. **Depende de:** C1, A2. **Diseño:** RU Anexo A.3, A.5
 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
-| C2.1 | Entidades `Users` (identidad del token, sin contraseña), `Roles`, `UserRoles`; `UserDao`/`UserDaoBean`, `RoleDao`/`RoleDaoBean`. | `storage` | IT de DAO |
-| C2.2 | Crear `stackflow-security`; `UserServiceBean`: alta automática del usuario la primera vez que llama (sujeto del token) y roles del claim `groups` (mapeo configurable). | `security` | JUnit + Mockito |
-| C2.3 | `UserMapper` + `UserResource` de solo lectura (`GET /users`, `/users/{id}`, `/users/{id}/roles`; ADMIN). Se borran `UserCreateDTO` y `UserUpdateDTO` con sus tests. | `adapter-jakarta`, `api-contract` | IT |
+| C2.1 | Entidades `Users`, `Roles`, `UserRoles`; `UserDao`/`UserDaoBean`, `RoleDao`/`RoleDaoBean`. | `storage` | IT de DAO |
+| C2.2 | Crear `stackflow-security`; `UserService`/`UserServiceBean` (BCrypt; 409 por duplicados). Se puede leer `UserServiceBean` v1 como referencia. | `security` | JUnit + Mockito |
+| C2.3 | `UserMapper` + `UserResource` (`/users` CRUD, `/users/{id}/roles`). | `adapter-jakarta` | IT |
 
 ### C3 · Autenticación
-**Objetivo:** tokens del cliente (MicroProfile JWT) + API key, sin login propio (R3 §6). **Depende de:** C2. **Diseño:** CL §4.5; RU Anexo A.3
+**Objetivo:** JWT + API key. **Depende de:** C2. **Diseño:** CL §4.5; RU Anexo A.3
 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
-| C3.1 | MicroProfile JWT (`quarkus-smallrye-jwt`): validar tokens del IdP del cliente (`iss`, clave pública o JWKS por configuración); en dev y tests, par de claves local y `TestTokens` (claves fuera de git). | `host-quarkus`, tests | `@QuarkusTest`: token válido 200; caducado o ajeno 401 |
-| C3.2 | `AuthResource` (`GET /auth/me`; sin login propio). Se borran `LoginDTO` y `TokenDTO` con sus tests. | `adapter-jakarta`, `api-contract` | IT |
-| C3.3 | `ApiKeyAuthenticationMechanism` (`X-API-Key`, R9) + `ApiKeyVerifier` (Java puro, R8), junto al Bearer; rutas públicas: health, info, openapi. | `security`, `adapter-jakarta` | 401 |
-| C3.4 | `@RolesAllowed` aplicado a los resources existentes. | resources | 403 |
-| C3.5 | API keys: entidad `ApiKeys`, DAO, `ApiKeyServiceBean` (hash SHA-256), `ApiKeyResource` y 👤 `AdminBootstrapBean` (primera key ADMIN desde `STACKFLOW_BOOTSTRAP_API_KEY`; solo se guarda el hash). | `storage`, `security`, `adapter-jakarta` | IT |
+| C3.1 | `JwtServiceBean` (HS256, secreto y caducidad de la config). | `security` | unit tests |
+| C3.2 | `AuthResource` (`POST /auth/login`, `GET /auth/me`). | `adapter-jakarta` | IT |
+| C3.3 | `AuthFilter` (Bearer o `X-API-Key` → `SecurityContext`); rutas públicas: health, login, openapi. | `adapter-jakarta` | 401 |
+| C3.4 | `@RolesAllowed` activo y aplicado a los resources existentes. | resources | 403 |
+| C3.5 | API keys: entidad `ApiKeys`, DAO, `ApiKeyServiceBean` (hash SHA-256) y `ApiKeyResource`. | `storage`, `security`, `adapter-jakarta` | IT |
 
 ### C4 · Ajustes y proyectos
 **Objetivo:** `user_settings`, `projects`, `project_users`. **Depende de:** C3. **Diseño:** RU Anexo A.3
@@ -467,7 +466,7 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 |---|---|---|---|
 | D6.1 | Post-proceso: entidad, DAO, `PostProcessServiceBean` (`@Observes JobFinishedEvent`) y `/jobs/{id}/post-process-tasks`. | varios | IT |
 | D6.2 | Schedules: entidad, DAO y validación de cron (`cron-utils`). | `storage`, `jobs` | unit test |
-| D6.3 | `ScheduleServiceBean` con `quarkus-scheduler` (programático, R9; timers reconstruidos desde `schedules` al arrancar; `SKIP` si se solapan). | `jobs` | IT |
+| D6.3 | `ScheduleServiceBean` con `quarkus-scheduler` (programático; timers reconstruidos desde `schedules` al arrancar; `SKIP` si se solapan). | `jobs` | IT |
 | D6.4 | `ScheduleResource` (CRUD, pause, resume). | `adapter-jakarta` | IT |
 
 **DoD del grupo D:** jobs completos, programables y observables.

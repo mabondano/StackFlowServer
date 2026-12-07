@@ -1285,3 +1285,16 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - quitar `poc/quarkus` y el host WildFly en B0.3.
 - **Commit:** `[Q0.8]`, con push de `v2`
 - **Siguiente:** B0.1 Java 21 y el BOM de Quarkus en el parent
+
+### [Q0.8] Ajuste: se mantiene el diseño, solo cambia el servidor · 07.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** la usuaria corrigió la Revisión 3: *«deja lo que teníamos, es solo usar Quarkus ahora»*. La primera versión había quitado el login interno y añadido una regla R9. Las dos cosas se deshicieron:
+  - **login interno restaurado:** C1.7 y C2.1–C3.5 vuelven al texto original, solo sin el sufijo `Local`, y C3.4 sin `web.xml`. Los DTOs `LoginDTO`, `TokenDTO`, `UserCreateDTO` y `UserUpdateDTO` **no se borran**;
+  - **R9 eliminada:** las reglas son las R1–R8 de DA-002, redactadas sin EJB;
+  - **Revisión 3 §6** dice ahora «el login interno, sin cambios». El único detalle de Quarkus es el `@PreMatching` del `AuthFilter`;
+  - **DA-006, punto 1:** corregido, con la nota de la usuaria.
+- **Se mantiene, porque es la traducción obligada del cambio de servidor:** CDI en lugar de EJB, `ManagedExecutor`, `quarkus-scheduler`, Quarkus Messaging en lugar de JMS, Jakarta WebSocket, `quarkus-flyway` y el milestone B0.
+- **Clases / archivos:** `design/DISENO_REVISION_3.md`, `design/DECISIONES.md`, `ROADMAP.md`, `TRACKING.md`, `README.md`, `AGENTS.md`
+- **Verificación:** `mvn clean verify` en verde (sin cambios de código).
+- **Commit:** `[Q0.8] Ajuste: login interno y R1–R8 como en el diseño`, con push de `v2`
+- **Siguiente:** B0.1 Java 21 y el BOM de Quarkus en el parent
