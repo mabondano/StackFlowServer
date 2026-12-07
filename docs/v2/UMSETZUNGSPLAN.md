@@ -1163,3 +1163,25 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Clases / archivos:** `OperationResource.java`
 - **Commit:** `[Q0.3]` (ajuste), con push de `v2`
 - **Siguiente:** Q0.4 DataSource MariaDB (`stackflowdb`, 3307) y health de BD → esperando ROGER
+
+### [Q0.4] DataSource MariaDB y health de BD en Quarkus · 07.12.2026
+- **Agente:** Claude
+- **Qué se hizo:**
+  - en `host-quarkus/pom.xml` se añadieron `quarkus-hibernate-orm` y `quarkus-jdbc-mariadb`, con el driver MariaDB 3.5.11 que trae el BOM;
+  - en `application.properties`:
+    - `quarkus.datasource.db-kind=mariadb`, URL `jdbc:mariadb://localhost:${stackflow.db.port:3307}/stackflowdb` y pool 2–20, igual que `java:/jdbc/StackflowDS` de WildFly (`scripts/wildfly/datasources.cli`);
+    - `quarkus.datasource.health.enabled=true`;
+    - **credenciales sin duplicar y fuera de git**: `quarkus.config.locations=../../../scripts/wildfly/datasources.local.properties`. Es **el mismo fichero local** que usa WildFly, con las mismas claves `stackflow.db.port`, `stackflow.db.user` y `stackflow.db.password`, e ignorado por git (`*.local.properties`). Ni la usuaria ni nadie tiene que copiar la contraseña. Si falta el fichero, Quarkus no arranca y dice qué propiedad falta.
+- **Verificación:**
+  - MariaDB escucha en el 3307;
+  - **el modo dev de la usuaria, que estaba en marcha, se reinició solo al cambiar el `pom.xml`** (20:41) y cargó la BD sin que nadie lo tocara;
+  - `/q/health/ready` → 200, `{"status":"UP","checks":[{"name":"Database connections health check","status":"UP","data":{"<default>":"UP"}}]}`;
+  - `/info` y `fft` siguen respondiendo.
+- **Hallazgos para Q0.6:**
+  - **en Quarkus, añadir una extensión o la BD no exige reinstalar ni redesplegar nada**: el modo dev detecta el cambio del POM y se reinicia solo;
+  - en WildFly, el DataSource se configura aparte con la CLI (`datasources.cli`), y en Quarkus con 9 líneas de `application.properties` dentro del proyecto;
+  - si se arranca un segundo `quarkus:dev` con el puerto ocupado, ese proceso no termina solo y hay que cerrarlo a mano.
+- **Clases / archivos:** `host-quarkus/pom.xml`, `application.properties`
+- **Decisiones:** —
+- **Commit:** `[Q0.4]`, con push de `v2`
+- **Siguiente:** Q0.5 tests (`@QuarkusTest` y el mismo `IndexIT` de caja negra) → esperando ROGER
