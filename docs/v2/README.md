@@ -12,6 +12,7 @@ Implementación nueva de StackFlowServer, la runtime de MerLabCore (stack RPN + 
 | [design/DISENO_REST_UNIFICADO.md](design/DISENO_REST_UNIFICADO.md) | 3.º: endpoints, errores, Anexo A (módulos v1); traducir nombres con Revisión 2 §11 |
 | [design/DISENO_CLASES_REST.md](design/DISENO_CLASES_REST.md) | 3.º: diagramas de clases, estados y secuencias (Mermaid y PlantUML) |
 | [design/FUTURO_SPRING.md](design/FUTURO_SPRING.md) | notas para un posible host Spring (no planificado) |
+| [design/POC_QUARKUS.md](design/POC_QUARKUS.md) | informe medido WildFly frente a Quarkus (Q0.6), base de la decisión DA-006 |
 
 ## Protocolo ROGER
 

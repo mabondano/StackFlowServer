@@ -1212,3 +1212,29 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Decisiones:** —
 - **Commit:** `[Q0.5]`, con push de `v2`
 - **Siguiente:** Q0.6 informe comparativo medido WildFly frente a Quarkus (`design/POC_QUARKUS.md`) → esperando ROGER
+
+### [Q0.6] Informe comparativo medido WildFly frente a Quarkus · 07.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** mediciones reales en este PC, con los dos servidores, la misma BD y los mismos JDK (Temurin 17.0.14 y 21.0.2), 3 repeticiones. El informe completo está en **`design/POC_QUARKUS.md`**, enlazado desde `README.md`.
+- **Resultados principales:**
+  | Medida | WildFly 36 | Quarkus 3.40.2 |
+  |---|---|---|
+  | Arranque hasta la 1.ª respuesta, JDK 17 (mediana) | 8,3 s (19,6 s en frío) | 3,7 s (prod) |
+  | Arranque, JDK 21 (mediana) | 6,1 s | 3,7 s |
+  | Memoria tras 1 petición | ≈ 305–364 MB | ≈ 197–209 MB |
+  | Ver un cambio de código | ≈ 20 s (`deploy.ps1`: build + redeploy; solo el redeploy, 6,1 s) | ≈ 2 s (live reload; 5,8 s la primera vez) |
+  | Configuración | XML fuera del repo + CLI + driver aparte | 20 líneas de `application.properties` en el repo |
+  | Para otra máquina | JDK + WildFly (~250 MB) + CLI + WAR | JDK + `quarkus-app` (48 MB) |
+
+  La app de Quarkus hacía **más** que el WAR actual (REST, ORM, MerLabCore), así que la comparación favorece a WildFly y aun así Quarkus gana en arranque, memoria y ciclo de cambio. **WildFly mejora un 25 % con Java 21.**
+- **Coste de elegir Quarkus:** sin EJB, DA-001 pasa a CDI (`@ApplicationScoped` + `@Transactional`, `@Scheduled`, mensajería). Hace falta una Revisión 3 del diseño y del roadmap desde el grupo B, antes de escribir código de servidor. Contrato, dominio, MerLabCore, IT de caja negra y la arquitectura de trading (DT-P21) no cambian.
+- **Recomendación del informe:** Quarkus 3.40 LTS con Java 21. **Solo es una recomendación: la decisión es DA-006 (Q0.7), con ROGER.**
+- **Limpieza:**
+  - los cambios temporales de las medidas (`OperationResource` e `index.html`) se revirtieron; `git status` limpio antes de este commit;
+  - WildFly quedó parado y el WAR redesplegado en su versión original;
+  - el modo dev de la usuaria siguió en marcha todo el tiempo.
+- **Clases / archivos:** `design/POC_QUARKUS.md` (nuevo), `README.md`
+- **Verificación:** informe escrito con los datos medidos; `mvn clean verify` en verde (el build principal no cambia).
+- **Decisiones:** —
+- **Commit:** `[Q0.6]`, con push de `v2`
+- **Siguiente:** Q0.7 👤 decisión **DA-006** (WildFly o Quarkus, y la versión de Java) → esperando a la usuaria

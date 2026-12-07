@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo | Valor |
 |---|---|
-| Siguiente micropaso | **Q0.6** |
-| Último terminado | Q0.5 |
+| Siguiente micropaso | **Q0.7** |
+| Último terminado | Q0.6 |
 | Última actualización | 07.12.2026 |
 
 ## Resumen por milestone
@@ -32,7 +32,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | A | A8 | Modelos y ModelForge | 4/4 | Terminado |
 | A | A9 | PegasusRAG | 6/6 | Terminado |
 | A | A10 | Administración y plugins | 2/2 | Terminado |
-| Q | Q0 | PoC Quarkus frente a WildFly | 5/7 | En proceso |
+| Q | Q0 | PoC Quarkus frente a WildFly | 6/7 | En proceso |
 | B | B1 | Aplicación JAX-RS | 0/2 | Pendiente |
 | B | B2 | Modelo de errores | 0/4 | Pendiente |
 | B | B3 | Filtros | 0/3 | Pendiente |
@@ -260,7 +260,7 @@ Total: 69 milestones, 272 micropasos.
 | Q0.3 | Endpoints /info y una operación de MerLabCore (por ejemplo fft sobre un vector en línea) con un port y un adaptador mínimos. |  | Terminado | 07.12.2026 | [Q0.3] | /info y fft de MerLabCore en Quarkus; RefXorValue validado; JSON igual al contrato |
 | Q0.4 | DataSource MariaDB (stackflowdb, puerto 3307) en application.properties + health de BD. |  | Terminado | 07.12.2026 | [Q0.4] | MariaDB stackflowdb con el mismo fichero local que WildFly; /q/health/ready UP |
 | Q0.5 | Tests: un @QuarkusTest del endpoint y el mismo IndexIT de caja negra (R5) lanzado contra Quarkus con -Dstackflow.baseUrl. |  | Terminado | 07.12.2026 | [Q0.5] | @QuarkusTest 7/7; IndexIT de WildFly verde contra Quarkus sin cambios |
-| Q0.6 | Informe comparativo medido WildFly frente a Quarkus: arranque, memoria, ciclo de cambio (dev mode frente a redeploy), esfuerzo de configuración y experiencia en el IDE. |  | Pendiente |  |  |  |
+| Q0.6 | Informe comparativo medido WildFly frente a Quarkus: arranque, memoria, ciclo de cambio (dev mode frente a redeploy), esfuerzo de configuración y experiencia en el IDE. |  | Terminado | 07.12.2026 | [Q0.6] | Informe medido: Quarkus 3,7 s / 200 MB / 2 s por cambio; WildFly 6-8 s / 335 MB / 20 s |
 | Q0.7 | Decisión DA-006: WildFly o Quarkus (solo con ROGER). | 👤 | Pendiente |  |  |  |
 
 ## Grupo B · Infraestructura web
