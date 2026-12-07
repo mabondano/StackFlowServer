@@ -8,9 +8,8 @@ Este roadmap describe la implementación completa de StackFlowServer v2, desde c
 - **Registro de lo hecho:** [UMSETZUNGSPLAN.md](UMSETZUNGSPLAN.md)
 - **Diseño (en este orden de precedencia):**
   1. [design/DECISIONES.md](design/DECISIONES.md)
-  2. [design/DISENO_REVISION_3.md](design/DISENO_REVISION_3.md) (Quarkus; traducir con su §9)
-  3. [design/DISENO_REVISION_2.md](design/DISENO_REVISION_2.md)
-  4. [design/DISENO_REST_UNIFICADO.md](design/DISENO_REST_UNIFICADO.md) y [design/DISENO_CLASES_REST.md](design/DISENO_CLASES_REST.md) (traducir nombres con Revisión 2 §11)
+  2. [design/DISENO_REVISION_3.md](design/DISENO_REVISION_3.md): la Revisión 2 completa, traducida a Quarkus (la Revisión 2 queda como historial)
+  3. [design/DISENO_REST_UNIFICADO.md](design/DISENO_REST_UNIFICADO.md) y [design/DISENO_CLASES_REST.md](design/DISENO_CLASES_REST.md) (traducir nombres con Revisión 3 §11)
 
 ---
 
@@ -32,14 +31,14 @@ Este roadmap describe la implementación completa de StackFlowServer v2, desde c
 | Librerías propias | `merlab-core` (obligatoria); `merlab-rag` = PegasusRAG (perfil `pegasus`, opcional). **Nunca se modifican.** |
 | Tests | JUnit 5 + Mockito (`*Test`), `@QuarkusTest`, ITs HTTP de caja negra contra la app en marcha (`*IT`, perfil `it`, R5), ArchUnit |
 
-### 1.2 Estilo de código (DA-006, Revisión 3 §4)
+### 1.2 Estilo de código (DA-006, Revisión 3 §4.1)
 
 - **Beans CDI** para todo lo que toca BD, seguridad, transacciones, hilos, timers o mensajes: `XService` + `XServiceBean`, `XDao` + `XDaoBean` (`@ApplicationScoped`, `@Transactional` en los métodos que escriben). Sin EJB.
 - **Java puro** para lo que solo calcula: dominio, `StackSession`, `StackElement`, `PipelineRunner`, importadores, comparadores, ventanas. Los beans lo crean con `new`.
-- Nombres según Revisión 2 §4 (`*DTO`, `*ServiceBean`, `*DaoBean`, `*Resource`, `*Mapper`, `*Port`, `*Adapter`, `Unavailable*`).
-- Los módulos de Revisión 2 §2 se crean **en el primer paso que los necesita**.
+- Nombres según Revisión 3 §4 (`*DTO`, `*ServiceBean`, `*DaoBean`, `*Resource`, `*Mapper`, `*Port`, `*Adapter`, `Unavailable*`).
+- Los módulos de Revisión 3 §2 se crean **en el primer paso que los necesita**.
 - Motores opcionales (Pegasus, ModelForge): port + adaptador con perfil Maven + bean `Unavailable*` por defecto → 503 `ENGINE_NOT_INSTALLED`.
-- **Reglas R1–R8 (DA-002)** obligatorias en cada micropaso (redactadas sin EJB en Revisión 3 §5).
+- **Reglas R1–R8 (DA-002)** obligatorias en cada micropaso (redactadas sin EJB en Revisión 3 §13).
 
 ### 1.3 Reglas
 
@@ -72,7 +71,7 @@ Este roadmap describe la implementación completa de StackFlowServer v2, desde c
 | 15 | **M** | Cierre y release 2.0 | — |
 | 16 | **N** | Merlynix (después de 2.0) | adapter-merlynix |
 
-Formato de cada milestone: **Objetivo**, **Depende de**, **Diseño**, tabla de micropasos (**ID · Micropaso · Clases / archivos · Verificación**) y **DoD**. En la columna Diseño, "R2" es DISENO_REVISION_2, "RU" es DISENO_REST_UNIFICADO y "CL" es DISENO_CLASES_REST.
+Formato de cada milestone: **Objetivo**, **Depende de**, **Diseño**, tabla de micropasos (**ID · Micropaso · Clases / archivos · Verificación**) y **DoD**. En la columna Diseño, "R2" y "R3" son DISENO_REVISION_3 (tiene la misma numeración de secciones que la Revisión 2), "RU" es DISENO_REST_UNIFICADO y "CL" es DISENO_CLASES_REST.
 
 ---
 
@@ -295,14 +294,14 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 ## Grupo B · Infraestructura web
 
 ### B0 · Base Quarkus
-**Objetivo:** pasar el proyecto a Quarkus 3.40 + Java 21 sin añadir funciones (DA-006). **Depende de:** Q0.8. **Diseño:** R3 §3, §5, §7, §8
+**Objetivo:** pasar el proyecto a Quarkus 3.40 + Java 21 sin añadir funciones (DA-006). **Depende de:** Q0.8. **Diseño:** R3 §0, §2, §13, §15, §16
 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
 | B0.1 | Java 21 (`maven.compiler.release` 21) e importación del BOM de Quarkus 3.40.2 en el parent; Jackson y Hibernate Validator salen del BOM. | parent `pom.xml` | `clean verify` verde; tests del contrato verdes |
 | B0.2 | Crear `stackflow-host-quarkus` a partir de `poc/quarkus`: `application.properties`, puerto 8090, `root-path` `/stackflow`, DataSource, health, `index.html`. | `stackflow-host-quarkus` | `quarkus:dev` arranca; `IndexIT` verde contra 8090 |
 | B0.3 | 👤 Quitar `stackflow-host-wildfly`, `poc/quarkus`, `scripts/deploy.ps1` y `scripts/wildfly/*.cli`; mover la base de ITs al host nuevo y el fichero local de credenciales a `config/stackflow.local.properties` (lo mueve la usuaria). | POMs, `scripts/`, `config/` | build verde; la app arranca con el fichero nuevo |
-| B0.4 | `jandex-maven-plugin` en `adapter-jakarta`; reglas ArchUnit de R3 §5 (nadie usa `jakarta.ejb`, host Quarkus). | `stackflow-architecture-tests` | ArchUnit verde |
+| B0.4 | `jandex-maven-plugin` en `adapter-jakarta`; reglas ArchUnit de R3 §13 (nadie usa `jakarta.ejb`, host Quarkus). | `stackflow-architecture-tests` | ArchUnit verde |
 | B0.5 | 👤 NetBeans: acción «Quarkus Dev» (`nbactions.xml`, git-ignored) y Run/Debug con el puerto 5005. | `nbactions.xml` | la usuaria lo confirma |
 
 ### B1 · Aplicación JAX-RS
@@ -339,7 +338,7 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 |---|---|---|---|
 | B4.1 | Crear `stackflow-runtime`: `EngineHealth`, `HealthState` (en domain) y `MonitorService`/`MonitorServiceBean.health()` (agregación; NOT_INSTALLED no es fallo). | `runtime` | unit tests |
 | B4.2 | `HealthResource` (`/health/live`, `/health/ready`) e `InfoResource` (`/info`). | `adapter-jakarta` | `curl` 200 |
-| B4.3 | OpenAPI con `quarkus-smallrye-openapi` + Swagger UI en `/stackflow/q/swagger-ui` (R3 §7). | `host-quarkus` | `/stackflow/q/openapi` visible |
+| B4.3 | OpenAPI con `quarkus-smallrye-openapi` + Swagger UI en `/stackflow/q/swagger-ui` (R3 §15). | `host-quarkus` | `/stackflow/q/openapi` visible |
 | B4.4 | Anotaciones OpenAPI con **ejemplos reales** (`@ExampleObject`) en los resources existentes. | `adapter-jakarta`, `api-contract` | los ejemplos funcionan en Swagger |
 
 ### B5 · ITs base

@@ -274,7 +274,7 @@ Total: 70 milestones, 278 micropasos.
 | B0.1 | Java 21 (maven.compiler.release 21) e importación del BOM de Quarkus 3.40.2 en el parent; Jackson y Hibernate Validator salen del BOM. |  | Pendiente |  |  |  |
 | B0.2 | Crear stackflow-host-quarkus a partir de poc/quarkus: application.properties, puerto 8090, root-path /stackflow, DataSource, health, index.html. |  | Pendiente |  |  |  |
 | B0.3 | Quitar stackflow-host-wildfly, poc/quarkus, scripts/deploy.ps1 y scripts/wildfly/*.cli; mover la base de ITs al host nuevo y el fichero local de credenciales a config/stackflow.local.properties (lo mueve la usuaria). | 👤 | Pendiente |  |  |  |
-| B0.4 | jandex-maven-plugin en adapter-jakarta; reglas ArchUnit de R3 §5 (nadie usa jakarta.ejb, host Quarkus). |  | Pendiente |  |  |  |
+| B0.4 | jandex-maven-plugin en adapter-jakarta; reglas ArchUnit de R3 §13 (nadie usa jakarta.ejb, host Quarkus). |  | Pendiente |  |  |  |
 | B0.5 | NetBeans: acción «Quarkus Dev» (nbactions.xml, git-ignored) y Run/Debug con el puerto 5005. | 👤 | Pendiente |  |  |  |
 
 ### B1 · Aplicación JAX-RS
@@ -307,7 +307,7 @@ Total: 70 milestones, 278 micropasos.
 |---|---|---|---|---|---|---|
 | B4.1 | Crear stackflow-runtime: EngineHealth, HealthState (en domain) y MonitorService/MonitorServiceBean.hea… |  | Pendiente |  |  |  |
 | B4.2 | HealthResource (/health/live, /health/ready) e InfoResource (/info). |  | Pendiente |  |  |  |
-| B4.3 | OpenAPI con quarkus-smallrye-openapi + Swagger UI en /stackflow/q/swagger-ui (R3 §7). |  | Pendiente |  |  |  |
+| B4.3 | OpenAPI con quarkus-smallrye-openapi + Swagger UI en /stackflow/q/swagger-ui (R3 §15). |  | Pendiente |  |  |  |
 | B4.4 | Anotaciones OpenAPI con ejemplos reales (@ExampleObject) en los resources existentes. |  | Pendiente |  |  |  |
 
 ### B5 · ITs base

@@ -140,4 +140,4 @@ La usuaria eligió **B**. Con B, las razones a favor de EJB y WildFly (login pro
   - README y AGENTS.
 - ❌ Sin integración de servidor en NetBeans: se trabaja con Maven (`quarkus:dev`).
 - ⚠️ Riesgo abierto: Pegasus dentro de Quarkus no se ha probado (posibles choques de LangChain4j). Se comprueba en el grupo J, sin tocar MerLabRAG.
-- **Aplicada** en la Revisión 3 ([DISENO_REVISION_3.md](DISENO_REVISION_3.md), paso Q0.8) y en el roadmap (milestone nuevo B0). Donde un documento anterior diga EJB, WildFly, WAR o Java 17, se traduce con su §9.
+- **Aplicada** en la Revisión 3 ([DISENO_REVISION_3.md](DISENO_REVISION_3.md), paso Q0.8) y en el roadmap (milestone nuevo B0). Donde un documento anterior diga EJB, WildFly, WAR o Java 17, se traduce con su §11.1.

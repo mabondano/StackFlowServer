@@ -1298,3 +1298,22 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Verificación:** `mvn clean verify` en verde (sin cambios de código).
 - **Commit:** `[Q0.8] Ajuste: login interno y R1–R8 como en el diseño`, con push de `v2`
 - **Siguiente:** B0.1 Java 21 y el BOM de Quarkus en el parent
+
+### [Q0.8] Ajuste: Revisión 3 completa, con clases y diagramas · 07.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** la usuaria no veía ninguna clase en la Revisión 3, que solo listaba los cambios. Ahora **`DISENO_REVISION_3.md` es la Revisión 2 completa traducida a Quarkus**, con las mismas clases, módulos, endpoints, login interno y los 16 diagramas:
+  - las interfaces `XServiceLocal`/`XDaoLocal` pasan a `XService`/`XDao`;
+  - los estereotipos `<<EJB Stateless>>`/`<<@Stateless>>` pasan a `<<CDI ApplicationScoped>>`/`<<@ApplicationScoped>>`;
+  - el `TimerService` pasa a `Scheduler`, y `@Asynchronous` a `ManagedExecutor`;
+  - `host-wildfly (WAR)` pasa a `host-quarkus`, `WildFly 36` a la app Quarkus (puerto 8090) y `SignalProcessorMDB` a `SignalProcessorConsumer`.
+- **Estructura:**
+  - **§0** es un resumen de qué cambia;
+  - **§1–§12** tienen la misma numeración que la Revisión 2, así que las referencias «R2 §n» del roadmap siguen valiendo;
+  - **§3.1** son las tres capas y **§4.1** el estilo CDI;
+  - **§11.1** traduce de la Revisión 2 a la 3;
+  - **§13–§17** cubren las reglas R1–R8, la seguridad (login interno), la configuración, el milestone B0 y los riesgos.
+- **No se añadió nada nuevo.** `DISENO_REVISION_2.md` queda como historial, fuera de la precedencia.
+- **Clases / archivos:** `design/DISENO_REVISION_3.md`, `ROADMAP.md`, `TRACKING.md`, `README.md`, `AGENTS.md`, `design/DECISIONES.md`
+- **Verificación:** `mvn clean verify` en verde (sin cambios de código). Los únicos términos de WildFly o EJB que quedan están en las tablas que comparan antes y después.
+- **Commit:** `[Q0.8] Ajuste: Revisión 3 completa`, con push de `v2`
+- **Siguiente:** B0.1 Java 21 y el BOM de Quarkus en el parent

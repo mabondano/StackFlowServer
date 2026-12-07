@@ -6,7 +6,7 @@ Este repositorio, en la rama `v2`, es la implementación nueva de **StackFlowSer
 
 1. Lee [docs/v2/README.md](docs/v2/README.md): protocolo **ROGER** y reglas.
 2. Lee [docs/v2/TRACKING.md](docs/v2/TRACKING.md), sección "Paso actual".
-3. Lee el milestone de ese paso en [docs/v2/ROADMAP.md](docs/v2/ROADMAP.md) y las secciones de diseño que cita. Precedencia: `design/DECISIONES.md` > `design/DISENO_REVISION_3.md` > `design/DISENO_REVISION_2.md` > los demás `design/DISENO_*.md`. Donde un documento anterior diga EJB, WildFly, WAR o Java 17, se traduce con la Revisión 3 §9.
+3. Lee el milestone de ese paso en [docs/v2/ROADMAP.md](docs/v2/ROADMAP.md) y las secciones de diseño que cita. Precedencia: `design/DECISIONES.md` > `design/DISENO_REVISION_3.md` (el diseño completo, con Quarkus) > los demás `design/DISENO_*.md`. `DISENO_REVISION_2.md` es historial. Donde un documento anterior diga EJB, WildFly, WAR o Java 17, se traduce con la Revisión 3 §11.1.
 
 ## Cómo trabajar
 
@@ -15,7 +15,7 @@ Este repositorio, en la rama `v2`, es la implementación nueva de **StackFlowSer
 - Verificación mínima: `mvn -q -P!pegasus,!modelforge clean verify` en verde. Desde J2, también `-Ppegasus`; desde H3, también `-Pmodelforge`.
 - **DA-006 (07.12.2026): Quarkus 3.40 LTS + CDI, sin EJB, Java 21** (sustituye a DA-001; DA-004 obsoleta). Detalle en `design/DISENO_REVISION_3.md`.
 - Estilo: servicios y DAOs CDI (`XService` + `XServiceBean`, `XDao` + `XDaoBean`, `@ApplicationScoped` + `@Transactional`); Java puro para el motor (dominio, `StackSession`, `PipelineRunner`, importadores).
-- Reglas R1–R8 (DA-002, redactadas sin EJB en Revisión 3 §5): beans delgados, adaptadores de motores sin EJB, datos solo por `XDao`, ITs HTTP de caja negra, config solo por `ConfigProvider`, logging neutro en el código puro, mappers con lógica en clases puras.
+- Reglas R1–R8 (DA-002, redactadas sin EJB en Revisión 3 §13): beans delgados, adaptadores de motores sin EJB, datos solo por `XDao`, ITs HTTP de caja negra, config solo por `ConfigProvider`, logging neutro en el código puro, mappers con lógica en clases puras.
 - **Solo cambia el servidor:** funciones, endpoints y login interno (grupo C) siguen como en el diseño.
 - Tests: `*Test` = unitarios sin servidor (siempre, `mvn verify`); `@QuarkusTest` para transacciones y seguridad; `*IT` = HTTP de caja negra contra la app en marcha (solo con `mvn -Pit verify`).
 - Cada **módulo nuevo** se añade también como dependencia de test en `stackflow-architecture-tests`, para que las reglas ArchUnit lo vean.
