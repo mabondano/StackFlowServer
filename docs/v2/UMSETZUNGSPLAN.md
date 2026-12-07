@@ -1071,7 +1071,7 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - **Quarkus 3.40.2 LTS con Java 17**, que mantiene la base del proyecto;
   - **dato clave para DA-006:** 3.40 tiene soporte solo hasta septiembre de 2027, así que **elegir Quarkus implica pasar a Java 21 (Quarkus 4) dentro de unos 9 meses**;
   - en la prueba, Q0.6 arranca también el PoC con **JDK 21** (solo en ejecución) y lo anota. MerLabCore compila con `release 17` y funciona en un JDK 21.
-- **Propuesta pendiente de ROGER (no aplicada al roadmap):** añadir a Q0 un paso **Q0.3b**, basado en el informe de `merlab-trading` (`docs/HANDOVER_REST_POC.md` y DT-P21, aprobada el 07.12.2026):
+- **Propuesta ~~pendiente de ROGER~~ RETIRADA el 07.12.2026 (ver Q0.2):** añadir a Q0 un paso **Q0.3b**, basado en el informe de `merlab-trading` (`docs/HANDOVER_REST_POC.md` y DT-P21, aprobada el 07.12.2026):
   - un **simulador** del `GET /status` del proceso de trading (`api: 1`, token Bearer, errores con forma `ErrorDTO`);
   - un cliente REST en Quarkus que lo llama con token y reintentos, y lo muestra como `ComponentDTO` `trading` (UP, DEGRADED o DOWN);
   - lo mismo se mide después en WildFly (Q0.6);
@@ -1084,3 +1084,33 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - [fin de vida de JBoss Tools](https://tools.jboss.org/blog/announcement-jbosstools-reaches-eol.html).
 - **Commit:** `[Q0.1]`, con push de `v2`
 - **Siguiente:** Q0.2 proyecto `poc/quarkus` con `host-quarkus` → esperando ROGER (y decisión sobre Q0.3b)
+
+### [Q0.2] Proyecto `poc/quarkus` con `host-quarkus` · 07.12.2026
+- **Agente:** Claude
+- **Antes del paso:** la usuaria eligió la **opción 2**: la prueba se hace sin la parte de trading, y la propuesta **Q0.3b queda retirada**. El motivo es que WildFly (perfil MicroProfile) y Quarkus llaman a otro servicio con la misma herramienta (MicroProfile REST Client), así que esa parte no ayuda a decidir. La conexión con trading se programa una sola vez y de verdad: T5.1.2 en `merlab-trading` y el cliente en el servidor elegido, sin simulador.
+- **Qué se hizo:** proyecto Maven **fuera del build principal**. El `pom.xml` raíz no lo lista, así que `mvn clean verify` no lo compila.
+  - `poc/quarkus/pom.xml` (`stackflow-poc-quarkus`, packaging `pom`): importa `quarkus-bom` 3.40.2, fija `release 17` y gestiona las versiones de `stackflow-api-contract` y `stackflow-domain` (2.0.0-SNAPSHOT, desde `~/.m2`).
+  - `poc/quarkus/host-quarkus/pom.xml` (`stackflow-host-quarkus`), el equivalente de `stackflow-host-wildfly`:
+    - el contrato y el dominio, **sin cambios**;
+    - `quarkus-rest-jackson`, `quarkus-hibernate-validator` y `quarkus-smallrye-health`;
+    - OpenAPI se añade en Q0.3, y ORM con MariaDB en Q0.4.
+  - `application.properties`:
+    - puerto **8091** (WildFly usa 8090 y el control de trading 8787);
+    - `quarkus.devservices.enabled=false`;
+    - **`quarkus.index-dependency`** del contrato y del dominio. Sin esto, Quarkus no ve las clases de esos JAR. Es necesario, por ejemplo, para los validadores propios (`@RefXorValue`, `@LoadFirst`…). Se comprueba en Q0.3.
+- **Clases / archivos:** `poc/quarkus/pom.xml`, `poc/quarkus/host-quarkus/pom.xml`, `poc/quarkus/host-quarkus/src/main/resources/application.properties`
+- **Verificación:**
+  - `mvn install` del build principal en verde;
+  - `mvn -f poc/quarkus/pom.xml clean package` → BUILD SUCCESS;
+  - `mvn -f poc/quarkus/pom.xml quarkus:dev` arranca: «started in 3.8s» con JDK 23 y **«started in 3.5s» con JDK 17.0.14**, con las features `cdi, hibernate-validator, rest, rest-jackson, smallrye-context-propagation, smallrye-health, vertx`;
+  - `/q/health/live` y `/q/health/ready` → `{"status":"UP"}`;
+  - el modo dev se paró después.
+- **Hallazgo para Q0.6:** en este PC, `JAVA_HOME` apunta a **JDK 23** (Oracle 23.0.1), mientras que `java` en el PATH es **JDK 17**. Maven, y por tanto `quarkus:dev`, usa JDK 23 salvo que se indique otro `JAVA_HOME`. Para que la comparación sea justa, Q0.6 arranca **WildFly y Quarkus con el mismo JDK**: 17, que es la base del proyecto, y después 21. No se ha cambiado ninguna variable del sistema.
+- **Cómo lo arranca la usuaria** (consola cmd, desde `C:\merLab\projects\StackFlowServer\stackflow`):
+  - una vez: `mvn install -P!pegasus,!modelforge`;
+  - después: `mvn -f poc\quarkus\pom.xml quarkus:dev`;
+  - abrir `http://localhost:8091/q/health`;
+  - `q` en la consola para parar.
+- **Decisiones:** `poc/quarkus` es una **carpeta dentro de `v2`** (no una rama): queda junto al código que reutiliza y no toca el build principal. Si DA-006 elige WildFly, se borra en un commit.
+- **Commit:** `[Q0.2]`, con push de `v2`
+- **Siguiente:** Q0.3 endpoints `/info` y una operación de MerLabCore → esperando ROGER
