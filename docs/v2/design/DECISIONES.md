@@ -4,11 +4,12 @@ Cada decisión se registra solo cuando el usuario la confirma con **ROGER**. Las
 
 | ID | Fecha | Decisión | Estado |
 |---|---|---|---|
-| DA-001 | 15.10.2026 | Estilo del núcleo: **Opción C (mixta)**: EJB para los servicios, Java puro para el motor de cálculo | Aprobada (ROGER C) |
-| DA-002 | 15.10.2026 | **Reglas R1–R8** de código que mantienen barato un futuro host Spring | Aprobada (ROGER) |
+| DA-001 | 15.10.2026 | Estilo del núcleo: **Opción C (mixta)**: EJB para los servicios, Java puro para el motor de cálculo | **Sustituida por DA-006** (la parte de Java puro sigue) |
+| DA-002 | 15.10.2026 | **Reglas R1–R8** de código que mantienen barato un futuro host Spring | Aprobada (ROGER); se mantiene con DA-006, redactada sin EJB en la Revisión 3 |
 | DA-003 | 15.10.2026 | **Cada ROGER cierra el paso del todo, incluido el push de `v2`**; sin pendientes entre pasos | Indicada por el usuario |
-| DA-004 | 16.10.2026 | WildFly con **`standalone-microprofile.xml`**, HTTP 8090 | Aprobada ("haz esto último") |
+| DA-004 | 16.10.2026 | WildFly con **`standalone-microprofile.xml`**, HTTP 8090 | **Obsoleta por DA-006** |
 | DA-005 | 05.12.2026 | **Mismos nombres de tipo de job** en el dominio (`JobType`) y en el REST (`JobTypes`), sin mapper | Aprobada ("haz esto") |
+| DA-006 | 07.12.2026 | **Quarkus 3.40 LTS + CDI, sin EJB, Java 21**; MerLab como infraestructura de IA para aplicaciones enterprise; una sola API REST en tres capas | Aprobada (ROGER B) |
 
 ---
 
@@ -97,3 +98,46 @@ Los EJB crean los objetos del motor con `new`. **No hay** una clase central de "
 **Lista (13).** `ML_ALGORITHM`, `ML_EXAMPLE`, `ML_PIPELINE`, `ML_SCENARIO`, `MODELFORGE_TRAIN`, `ML_PREDICT`, `RAG_QUERY`, `RAG_SCENARIO`, `RAG_INDEXING`, `DATA_IMPORT`, `SCENARIO_REGRESSION`, `POST_PROCESS`, `TEST_ECHO`. `SCRIPT` llega con Merlynix (grupo N).
 
 **Consecuencias.** Corregidos `JobTypes` (`ML_TRAIN` → `MODELFORGE_TRAIN`) y sus tests, ROADMAP/TRACKING D1.1 y J4.4 (`RAG_INDEXING`) y el diagrama de secuencia de DISENO_REVISION_2 (`ML_PIPELINE`). D1.1 añadirá un test que compruebe que `JobType.values()` y `JobTypes.ALL` coinciden.
+
+---
+
+## DA-006 · Servidor: Quarkus + CDI, sin EJB, con Java 21
+
+**Contexto.** El PoC del grupo Q (Q0.1–Q0.6, [POC_QUARKUS.md](POC_QUARKUS.md)) midió Quarkus 3.40.2 frente a WildFly 36 en este PC, con la misma app, BD y JDK:
+- Quarkus arranca en ≈ 3,7 s frente a 6–8 s;
+- usa ≈ 200 MB de memoria frente a ≈ 335 MB;
+- muestra un cambio de código en ≈ 2 s frente a ≈ 20 s.
+
+Contrato, dominio, MerLabCore y los IT de caja negra funcionaron sin cambios. Codex y ChatGPT revisaron el informe. La pregunta que decidió no fue técnica, fue de producto:
+- **(A) plataforma de aplicación empresarial**, con login propio, usuarios y muchos módulos en un servidor;
+- **(B) infraestructura de IA para las aplicaciones de otros:** el cliente gestiona sus usuarios y su login, y MerLab conecta sus motores de IA con esas aplicaciones.
+
+La usuaria eligió **B**. Con B, las razones a favor de EJB y WildFly (login propio, transacciones, un servidor para todo) dejan de pesar: las transacciones usan el mismo gestor (Narayana) en los dos servidores, y la seguridad se reduce a validar tokens. El grupo B todavía no se ha escrito, así que no se pierde código de servidor.
+
+**Decisión.**
+1. **Producto:** MerLab es infraestructura de IA para aplicaciones enterprise. MerLab **no** programa usuarios, contraseñas ni login. Valida tokens del proveedor de identidad del cliente (OIDC/JWT, por ejemplo Keycloak o Entra ID) y API keys.
+2. **Servidor:** StackFlowServer corre sobre **Quarkus 3.40 LTS** (soporte hasta 09.2027) con **CDI**. El salto a Quarkus 4 se decide más adelante.
+3. **Java 21** para todo el proyecto. MerLabCore y Pegasus, compilados para 17, se usan sin cambios.
+4. **Sustituye a DA-001:**
+   - los servicios y DAOs pasan a ser interfaz + `@ApplicationScoped` con `@Transactional`;
+   - `@Schedule` pasa a `@Scheduled`, `@Asynchronous` a `ManagedExecutor` y JMS/MDB a Quarkus Messaging;
+   - **sigue igual:** el motor RPN, el dominio, los ports y Merlynix, en Java puro.
+5. **DA-004 queda obsoleta:** la configuración vive en `application.properties`, dentro del repo. Las credenciales siguen fuera de git (`*.local.properties`).
+6. **DA-002 (R1–R8) se mantiene**, redactada sin EJB, para que cambiar de servidor siga siendo barato (también a WildFly, si algún cliente lo exige). `poc/quarkus` es la base del host nuevo.
+7. **Una sola API REST** (`/stackflow/api/v1`) para todos los módulos de StackFlowServer: MerLabCore, PegasusRAG (perfil `pegasus`, en el mismo proceso; S5 de la Revisión 2), escenarios, ingesta y ML. ModelForge y los LLM siguen en remoto, en los Mac mini. **Tres capas:**
+   - **capa 1, motores:** MerLabCore, Pegasus, ModelForge, BD;
+   - **capa 2, StackFlowServer:** la API REST única;
+   - **capa 3, aplicaciones de IA:** agentes, MCP server, MerLab Studio y trading, como **procesos cliente** que combinan los módulos que necesitan.
+
+   El **API gateway** (Traefik o NGINX: configuración, no código) se añade cuando haya dos o más servicios públicos.
+
+**Consecuencias.**
+- ✅ Ciclo de cambio de ≈ 2 s, menos memoria, configuración en el repo y despliegue simple en los Mac mini (JDK + una carpeta). Encaja con LangChain4j y MCP.
+- ❌ **Revisión 3** del diseño y del roadmap desde el grupo B (paso Q0.8), antes de escribir código de servidor:
+  - host, servicios CDI y configuración;
+  - reglas ArchUnit que nombran `jakarta.ejb`;
+  - qué pasa con `stackflow-host-wildfly`;
+  - README y AGENTS.
+- ❌ Sin integración de servidor en NetBeans: se trabaja con Maven (`quarkus:dev`).
+- ⚠️ Riesgo abierto: Pegasus dentro de Quarkus no se ha probado (posibles choques de LangChain4j). Se comprueba en el grupo J, sin tocar MerLabRAG.
+- Hasta la Revisión 3, donde AGENTS.md, README o DISENO_REVISION_2 digan «EJB», «WildFly» o «Java 17», manda esta decisión.

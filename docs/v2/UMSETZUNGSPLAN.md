@@ -1238,3 +1238,19 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Decisiones:** —
 - **Commit:** `[Q0.6]`, con push de `v2`
 - **Siguiente:** Q0.7 👤 decisión **DA-006** (WildFly o Quarkus, y la versión de Java) → esperando a la usuaria
+
+### [Q0.7] Decisión DA-006: Quarkus + CDI sin EJB, Java 21 · 07.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** la usuaria decidió con **ROGER B** después de revisar el informe `POC_QUARKUS.md` y el informe DA-006 (Obsidian, fuera de git) con Codex y ChatGPT. La clave fue de producto: MerLab es **infraestructura de IA para aplicaciones enterprise** (el cliente gestiona su login y sus usuarios), no una plataforma de aplicación empresarial. DA-006 se registró en `design/DECISIONES.md`:
+  - **Quarkus 3.40 LTS** con CDI y sin EJB, y **Java 21**;
+  - **sustituye a DA-001** (el motor, el dominio, los ports y Merlynix siguen en Java puro) y deja **obsoleta DA-004**;
+  - **DA-002 (R1–R8) se mantiene**;
+  - **una sola API REST** para MerLabCore, Pegasus (perfil, en el mismo proceso), escenarios, ingesta y ML;
+  - **tres capas**: motores, StackFlowServer, y aplicaciones de IA, agentes y MCP como procesos cliente. El gateway llega más adelante.
+- **Nuevo paso Q0.8:** la Revisión 3 del diseño y del roadmap desde el grupo B (solo documentación), antes de B1.
+- **Puente hasta la Revisión 3:** README (regla 7 y tabla de documentos) y AGENTS dicen que DA-006 manda donde los documentos todavía digan EJB, WildFly o Java 17.
+- **Clases / archivos:** `design/DECISIONES.md`, `ROADMAP.md` y `TRACKING.md` (Q0.8; 273 micropasos), `README.md`, `AGENTS.md`
+- **Verificación:** decisión registrada; `mvn clean verify` en verde (no cambia código).
+- **Decisiones:** **DA-006** (ROGER B)
+- **Commit:** `[Q0.7]`, con push de `v2`
+- **Siguiente:** Q0.8 Revisión 3 del diseño y del roadmap desde el grupo B

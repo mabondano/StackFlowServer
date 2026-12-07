@@ -13,7 +13,8 @@ Este repositorio, en la rama `v2`, es la implementación nueva de **StackFlowSer
 - **Un micropaso por turno.** Implementa, verifica, actualiza TRACKING y UMSETZUNGSPLAN, haz commit `[<ID>] <resumen>`, **push de `v2`** (`git push origin v2`) y **detente**. Continúa solo cuando el usuario escriba `ROGER` (o `ROGER <ID>`).
 - **Sin pendientes** (DA-003): cada paso termina cerrado del todo. Lo que no se pueda terminar queda `Bloqueado`, dicho explícitamente.
 - Verificación mínima: `mvn -q -P!pegasus,!modelforge clean verify` en verde. Desde J2, también `-Ppegasus`; desde H3, también `-Pmodelforge`.
-- Estilo (DA-001): EJB para servicios y DAOs (`XServiceLocal`/`XServiceBean`, `XDaoLocal`/`XDaoBean`); Java puro para el motor (dominio, `StackSession`, `PipelineRunner`, importadores).
+- **DA-006 (07.12.2026): Quarkus 3.40 LTS + CDI, sin EJB, Java 21.** Sustituye a DA-001 y deja obsoleta DA-004. Hasta la Revisión 3 (Q0.8), lo que este archivo o el diseño digan de EJB, WildFly o Java 17 queda superado por DA-006.
+- Estilo: servicios y DAOs CDI (`@ApplicationScoped` + `@Transactional`); Java puro para el motor (dominio, `StackSession`, `PipelineRunner`, importadores).
 - Reglas R1–R8 (DA-002, `docs/v2/design/DECISIONES.md`): beans delgados, adaptadores de motores sin EJB, datos solo por `XDaoLocal`, ITs HTTP de caja negra, config solo por `ConfigProvider`, logging neutro en el código puro, mappers con lógica en clases puras.
 - Tests: `*Test` = unitarios sin servidor (siempre, `mvn verify`); `*IT` = integración con WildFly/MariaDB (solo con `mvn -Pit verify`).
 - Cada **módulo nuevo** se añade también como dependencia de test en `stackflow-architecture-tests`, para que las reglas ArchUnit lo vean.

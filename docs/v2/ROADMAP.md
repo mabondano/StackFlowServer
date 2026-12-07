@@ -286,6 +286,7 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 | Q0.5 | Tests: un `@QuarkusTest` del endpoint y el mismo `IndexIT` de caja negra (R5) lanzado contra Quarkus con `-Dstackflow.baseUrl`. | tests | verdes |
 | Q0.6 | Informe comparativo medido WildFly frente a Quarkus: arranque, memoria, ciclo de cambio (dev mode frente a redeploy), esfuerzo de configuración y experiencia en el IDE. | `design/POC_QUARKUS.md` | informe escrito |
 | Q0.7 | 👤 Decisión **DA-006**: WildFly o Quarkus (solo con ROGER). Si es Quarkus: Revisión 3 del diseño y del roadmap desde el grupo B (host, servicios sin EJB, configuración). | `design/DECISIONES.md` | decisión registrada |
+| Q0.8 | **Revisión 3** (DA-006, solo documentación): diseño y roadmap desde el grupo B para Quarkus 3.40 + CDI + Java 21 (host desde `poc/quarkus`, servicios y DAOs CDI, `application.properties`, R1–R8 y ArchUnit sin EJB, destino de `stackflow-host-wildfly`, seguridad por tokens OIDC/API key, tres capas), más README y AGENTS. | `design/DISENO_REVISION_3.md`, `ROADMAP.md`, `TRACKING.md` | revisión escrita; la usuaria la aprueba con ROGER |
 
 **DoD:** decisión DA-006 tomada con datos; el resto del roadmap, ajustado si hace falta.
 
