@@ -57,9 +57,37 @@
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-jdbc-mariadb</artifactId>
         </dependency>
+
+        <!-- Tests (Q0.5): @QuarkusTest starts the app in the test JVM; REST Assured calls it over HTTP -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-junit</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.rest-assured</groupId>
+            <artifactId>rest-assured</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <!--
+              The same index page as the WildFly WAR, served at /stackflow/ (Quarkus serves META-INF/resources),
+              so the black-box IndexIT of stackflow-host-wildfly passes against both servers without a copy.
+            -->
+            <resource>
+                <directory>${project.basedir}/../../../stackflow-host-wildfly/src/main/webapp</directory>
+                <targetPath>META-INF/resources/stackflow</targetPath>
+                <includes>
+                    <include>index.html</include>
+                </includes>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>io.quarkus.platform</groupId>

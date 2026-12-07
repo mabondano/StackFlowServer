@@ -1185,3 +1185,30 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Decisiones:** —
 - **Commit:** `[Q0.4]`, con push de `v2`
 - **Siguiente:** Q0.5 tests (`@QuarkusTest` y el mismo `IndexIT` de caja negra) → esperando ROGER
+
+### [Q0.5] Tests: `@QuarkusTest` y el mismo `IndexIT` contra Quarkus · 07.12.2026
+- **Agente:** Claude
+- **Qué se hizo:**
+  - `OperationResourceTest` (`@QuarkusTest` + REST Assured), 7 tests:
+    - `/info`;
+    - `fft` del seno (energía ≈ −4i y +4i en los bins 1 y 7) y del impulso (espectro plano);
+    - longitud 3 → 400 `BAD_REQUEST`;
+    - `ref` y `value` a la vez → 400 `VALIDATION_FAILED` con el mensaje de `@RefXorValue`;
+    - operación desconocida → 404 y campo desconocido → 400;
+    - página índice en `/stackflow/`.
+
+    Los cuerpos son **los mismos ejemplos que muestra Swagger** (constantes de `OperationResource`).
+  - En el POM: `quarkus-junit` y `rest-assured` en scope test, y `quarkus.http.test-port=0`, así que los tests usan un puerto libre y funcionan aunque `quarkus:dev` esté abierto.
+  - **Página índice sin copia:** un `<resource>` del POM sirve el mismo `stackflow-host-wildfly/src/main/webapp/index.html` en `/stackflow/` (`META-INF/resources/stackflow`).
+- **Verificación:**
+  - `mvn -f poc/quarkus/pom.xml package` con JDK 17 → `OperationResourceTest` **7/7** (Quarkus de test arranca en ~9–10 s, una vez por clase);
+  - **el mismo `IndexIT` de caja negra de WildFly (R5), sin cambiar una línea, en verde contra Quarkus**: `mvn -Pit -pl stackflow-host-wildfly verify -Dstackflow.baseUrl=http://localhost:8091/stackflow` → 1/1;
+  - build principal `clean verify` en verde.
+- **Hallazgos para Q0.6:**
+  - REST Assured lee los decimales JSON como `float` por defecto. Se configura `JsonPathConfig.NumberReturnType.DOUBLE`; sin eso, los `closeTo` fallan;
+  - con `quarkus:dev` abierto, `mvn clean` no puede borrar `target/*-dev.jar` porque Windows lo tiene bloqueado. Mientras el modo dev está en marcha hay que usar `package` sin `clean`;
+  - `@QuarkusTest` arranca la app completa en la JVM de test (~9 s la primera vez). En WildFly, el equivalente es desplegar y lanzar los IT (`-Pit`).
+- **Clases / archivos:** `OperationResourceTest.java`, `host-quarkus/pom.xml`, `application.properties`
+- **Decisiones:** —
+- **Commit:** `[Q0.5]`, con push de `v2`
+- **Siguiente:** Q0.6 informe comparativo medido WildFly frente a Quarkus (`design/POC_QUARKUS.md`) → esperando ROGER
