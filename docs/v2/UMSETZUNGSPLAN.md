@@ -1114,3 +1114,35 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Decisiones:** `poc/quarkus` es una **carpeta dentro de `v2`** (no una rama): queda junto al código que reutiliza y no toca el build principal. Si DA-006 elige WildFly, se borra en un commit.
 - **Commit:** `[Q0.2]`, con push de `v2`
 - **Siguiente:** Q0.3 endpoints `/info` y una operación de MerLabCore → esperando ROGER
+
+### [Q0.3] Endpoints `/info` y `fft` de MerLabCore en Quarkus · 07.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `poc/quarkus/host-quarkus`, paquete `com.merlab.stackflow.poc.quarkus`:
+  - `port.SignalTransformPort` (Java puro): `fft(List<Double>)` → pares `[re, im]`;
+  - `adapter.MerLabCoreSignalTransformAdapter` (Java puro, sin CDI ni EJB): llama a `SignalProcessor.fft` de MerLabCore, el mismo código que la operación RPN `fft`. **MerLabCore no se toca ni se reimplementa**;
+  - `rest.EngineProducer`: crea el adaptador como bean CDI (`@Produces @ApplicationScoped`). Es lo que en WildFly hacen los EJB con `new`;
+  - `rest.InfoResource`: `GET /info` con el `InfoDTO` del contrato;
+  - `rest.OperationResource`: `POST /operations/{token}/execute` con `OperationExecuteDTO` y `OperationResultDTO`. Solo `fft` sobre un `VECTOR` en línea; el resultado es un `COMPLEX_VECTOR`;
+  - `rest.ErrorMappers` (`@ServerExceptionMapper`): validación → 400 `VALIDATION_FAILED`, argumento inválido → 400 `BAD_REQUEST`, operación desconocida → 404 `NOT_FOUND`, todos con forma de `ErrorDTO`;
+  - en el POM: `merlab-core` 0.1.0-SNAPSHOT desde `~/.m2` (JAR instalado el 07.12.2026) y `quarkus-smallrye-openapi`.
+- **`application.properties`:**
+  - `quarkus.rest.path=/stackflow/api/v1`: **la misma URL base que WildFly**, para que los IT de caja negra (Q0.5) sirvan para los dos;
+  - `quarkus.jackson.serialization-inclusion=non-null` y `fail-on-unknown-properties=true`: el mismo JSON que los tests del contrato. **Quarkus por defecto escribe los `null` y acepta campos desconocidos**;
+  - `quarkus.default-locale=en`: sin esto, los mensajes de validación salían **en alemán**, el idioma de Windows. A WildFly le pasará lo mismo y lo resolverá el grupo B.
+- **Verificación** (modo dev con JDK 17, arranca en 3,9 s):
+  - `GET /stackflow/api/v1/info` → `{"version":"2.0.0-SNAPSHOT","engines":{"merlabcore":"UP","pegasus":"NOT_INSTALLED","modelforge":"NOT_INSTALLED"},"counts":{"rpnOperations":1}}`;
+  - `fft` de `[1,0,0,0]` → `[[1.0,0.0],[1.0,0.0],[1.0,0.0],[1.0,0.0]]`, correcto (un impulso da un espectro plano);
+  - `fft` de `[0,1,0,-1]` → bins `0`, `-2i`, `0`, `+2i`, correcto (±1e-16 de redondeo);
+  - `ref` y `value` a la vez → 400 con «exactly one of ref and value must be set». **El validador propio `@RefXorValue` del contrato funciona**, así que `quarkus.index-dependency` (Q0.2) queda confirmado;
+  - `type` inválido → 400; longitud 3 → 400 con el mensaje de MerLabCore; `ifft` → 404; campo desconocido → 400;
+  - `/q/openapi` → 200 con las dos rutas;
+  - los cambios de `application.properties` se aplicaron **sin reiniciar** (live reload). Es un dato para Q0.6;
+  - `mvn -f poc/quarkus/pom.xml clean package` y el build principal (`clean verify`) en verde.
+- **Hallazgos para Q0.6 y el grupo B:**
+  - el POM de MerLabCore declara en compile **JavaFX, XChart, Waffle, jHDF, MariaDB, JSON y commons-math**. El servidor no los necesita para `fft`, así que se excluyen todos (`*:*`). Sin dependencias extra, el paquete de la app ocupa **26 MB**. Esa exclusión hará falta igual en el WAR de WildFly (E1);
+  - el `path` del detalle de validación incluye el método (`execute.request.inputs[0].type`). En el grupo B hay que decidir si se recorta a `inputs[0].type`;
+  - un JSON mal formado o con campos desconocidos devuelve 400 con el cuerpo propio de Quarkus, no un `ErrorDTO`. Su mapper es trabajo del grupo B, en los dos servidores.
+- **Clases / archivos:** los 6 `.java` de arriba, los dos `pom.xml` de `poc/quarkus` y `application.properties`
+- **Decisiones:** —
+- **Commit:** `[Q0.3]`, con push de `v2`
+- **Siguiente:** Q0.4 DataSource MariaDB (`stackflowdb`, 3307) y health de BD → esperando ROGER

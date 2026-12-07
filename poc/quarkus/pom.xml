@@ -25,6 +25,7 @@
         <!-- Q0.1: last 3.x LTS that still runs on Java 17 (supported until 09.2027) -->
         <quarkus.platform.version>3.40.2</quarkus.platform.version>
         <stackflow.version>2.0.0-SNAPSHOT</stackflow.version>
+        <merlab.core.version>0.1.0-SNAPSHOT</merlab.core.version>
         <maven.compiler.plugin.version>3.13.0</maven.compiler.plugin.version>
         <maven.surefire.plugin.version>3.5.3</maven.surefire.plugin.version>
     </properties>
@@ -47,6 +48,22 @@
                 <groupId>com.merlab</groupId>
                 <artifactId>stackflow-domain</artifactId>
                 <version>${stackflow.version}</version>
+            </dependency>
+            <!--
+              MerLabCore, unchanged, from ~/.m2 (mvn install in its folder). Its pom declares desktop and file
+              libraries at compile scope (JavaFX, XChart, Waffle, jHDF, MariaDB...); the FFT path uses none of them,
+              so the server does not take them.
+            -->
+            <dependency>
+                <groupId>com.merlab</groupId>
+                <artifactId>merlab-core</artifactId>
+                <version>${merlab.core.version}</version>
+                <exclusions>
+                    <exclusion>
+                        <groupId>*</groupId>
+                        <artifactId>*</artifactId>
+                    </exclusion>
+                </exclusions>
             </dependency>
         </dependencies>
     </dependencyManagement>

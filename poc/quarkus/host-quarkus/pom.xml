@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   host-quarkus: the Quarkus host of the PoC, the counterpart of stackflow-host-wildfly.
-  Only REST, validation and health for now; OpenAPI (Q0.3) and Hibernate ORM + MariaDB (Q0.4) come later.
+  REST, validation, health and OpenAPI; Hibernate ORM + MariaDB come in Q0.4.
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -27,6 +27,10 @@
             <groupId>com.merlab</groupId>
             <artifactId>stackflow-domain</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.merlab</groupId>
+            <artifactId>merlab-core</artifactId>
+        </dependency>
 
         <!-- Quarkus extensions chosen in Q0.1 -->
         <dependency>
@@ -40,6 +44,10 @@
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-smallrye-health</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-smallrye-openapi</artifactId>
         </dependency>
     </dependencies>
 
