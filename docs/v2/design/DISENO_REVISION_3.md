@@ -313,6 +313,7 @@ flowchart TB
 > Si la clase toca base de datos, seguridad, transacciones, hilos, timers o mensajes → bean CDI (`XServiceBean`/`XDaoBean`). Si solo calcula → Java puro.
 
 - **Se mantienen los nombres v1** (`UserServiceBean`, `OrchestratorServiceBean`, `PipelineExecutorBean`…). En CDI también son *beans*. Solo desaparece el sufijo `Local` de las interfaces.
+- **Siempre con interfaz** (decidido por la usuaria el 07.12.2026: «con interfaz, como siempre»). CDI no la exige, pero cada servicio y cada DAO tiene sus dos clases, `XService` + `XServiceBean` y `XDao` + `XDaoBean`, como con EJB. Quien lo usa inyecta la interfaz.
 - **Tests:** Java puro → JUnit; beans CDI → JUnit + Mockito (`@Mock` para los `XDao`/ports, `@InjectMocks` para el bean), sin servidor; transacciones y seguridad → `@QuarkusTest`; la API → ITs de caja negra (R5). **No hay Arquillian.**
 
 ---
