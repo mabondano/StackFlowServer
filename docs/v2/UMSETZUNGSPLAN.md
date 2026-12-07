@@ -1146,3 +1146,20 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Decisiones:** —
 - **Commit:** `[Q0.3]`, con push de `v2`
 - **Siguiente:** Q0.4 DataSource MariaDB (`stackflowdb`, 3307) y health de BD → esperando ROGER
+
+### [Q0.3] Ajuste: ejemplos reales en Swagger · 07.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** la usuaria probó `fft` en Swagger UI. El cuerpo que Swagger genera solo (`"ref":"string"`, `"value":{}`) dio un 400, y pidió que **todo lo que sea para probar traiga ejemplos reales**, porque recordar formatos es difícil.
+  - `OperationResource` lleva ahora anotaciones OpenAPI (`@Operation`, `@Parameter(example = "fft")` y `@RequestBody` con tres `@ExampleObject`);
+  - en Swagger se elige el ejemplo y se pulsa **Execute**:
+    - **sine**: un periodo de seno en 8 muestras, con `meta` `unit` y `sampleRate` → la energía sale en los bins 1 y 7 (≈ −4i y +4i);
+    - **impulse**: un impulso de 4 muestras → espectro plano;
+    - **invalid**: longitud 3 → 400 con el mensaje de MerLabCore.
+- **Regla desde ahora (grupo B y siguientes, en el servidor que se elija):** cada endpoint lleva ejemplos listos con datos realistas en OpenAPI. Como mínimo uno válido y uno que muestre un error típico, y los parámetros de ruta con `example`.
+- **Verificación:**
+  - `/q/openapi` contiene `example: fft` y los ejemplos `sine`, `impulse` e `invalid`;
+  - los tres cuerpos dan 200, 200 y 400 con los resultados esperados;
+  - el cambio se aplicó con el modo dev de la usuaria **en marcha**, sin reiniciar (live reload).
+- **Clases / archivos:** `OperationResource.java`
+- **Commit:** `[Q0.3]` (ajuste), con push de `v2`
+- **Siguiente:** Q0.4 DataSource MariaDB (`stackflowdb`, 3307) y health de BD → esperando ROGER

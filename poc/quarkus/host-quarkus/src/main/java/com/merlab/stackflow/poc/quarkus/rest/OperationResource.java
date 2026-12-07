@@ -32,6 +32,11 @@ import jakarta.ws.rs.core.MediaType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.ExampleObject;
+import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
+import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
 
 /**
  * {@code POST /operations/{token}/execute} for the one operation of the PoC, {@code fft}, on an inline
@@ -48,9 +53,27 @@ public class OperationResource {
     @Inject
     SignalTransformPort transforms;
 
+    /** One period of a sine wave in 8 samples: the FFT puts all the energy in bins 1 and 7 (-4i and +4i). */
+    static final String EXAMPLE_SINE = "{\"inputs\":[{\"type\":\"VECTOR\",\"value\":"
+            + "[0.0,0.7071,1.0,0.7071,0.0,-0.7071,-1.0,-0.7071],\"meta\":{\"unit\":\"V\",\"sampleRate\":8}}]}";
+
+    /** A single impulse: its spectrum is flat (every bin is 1). */
+    static final String EXAMPLE_IMPULSE = "{\"inputs\":[{\"type\":\"VECTOR\",\"value\":[1.0,0.0,0.0,0.0]}]}";
+
+    /** Length 3 is not a power of two: MerLabCore rejects it and the server answers 400. */
+    static final String EXAMPLE_INVALID = "{\"inputs\":[{\"type\":\"VECTOR\",\"value\":[1.0,2.0,3.0]}]}";
+
     @POST
     @Path("/{token}/execute")
-    public OperationResultDTO execute(@PathParam("token") String token, @NotNull @Valid OperationExecuteDTO request) {
+    @Operation(summary = "Run one operation on inline data",
+            description = "Ready-made bodies under 'Examples'; the PoC knows only the operation fft.")
+    public OperationResultDTO execute(
+            @Parameter(description = "Operation name", example = "fft") @PathParam("token") String token,
+            @RequestBody(required = true, content = @Content(mediaType = MediaType.APPLICATION_JSON, examples = {
+                @ExampleObject(name = "sine", summary = "Sine wave, 8 samples", value = EXAMPLE_SINE),
+                @ExampleObject(name = "impulse", summary = "Impulse, 4 samples", value = EXAMPLE_IMPULSE),
+                @ExampleObject(name = "invalid", summary = "Length 3 (gives 400)", value = EXAMPLE_INVALID)}))
+            @NotNull @Valid OperationExecuteDTO request) {
         if (!TOKENS.contains(token)) {
             throw new NotFoundException("Unknown operation: " + token);
         }
