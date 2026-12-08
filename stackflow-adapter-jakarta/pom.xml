@@ -30,6 +30,12 @@
             <artifactId>stackflow-domain</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- MonitorService and BuildInfo for /health and /info -->
+        <dependency>
+            <groupId>com.merlab</groupId>
+            <artifactId>stackflow-runtime</artifactId>
+            <version>${project.version}</version>
+        </dependency>
         <dependency>
             <groupId>jakarta.platform</groupId>
             <artifactId>jakarta.jakartaee-api</artifactId>

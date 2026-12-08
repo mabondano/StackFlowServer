@@ -1692,3 +1692,33 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - Totales: dominio 38 tests, `runtime` 7, contrato 320, `adapter-jakarta` 50, host 25 y ArchUnit 9.
 - **Commit:** `[B4.1]`, con push de `v2`
 - **Siguiente:** B4.2 `HealthResource` (`/health/live`, `/health/ready`) e `InfoResource`
+
+### [B4.2] `HealthResource` e `InfoResource` · 08.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `adapter-jakarta`, paquete nuevo `common`, que ahora depende de `stackflow-runtime`.
+  - **`HealthResource`**, público:
+    - `GET /health/live` → `200 {"status":"UP","components":[]}`, porque solo comprueba que el proceso responde;
+    - `GET /health/ready` → `HealthDTO` con el estado de `MonitorService.health()` y un componente por cada parte, en orden. Da **503** solo si el estado global es `DOWN` (base de datos caída); un motor caído da `200 DEGRADED`.
+  - **`InfoResource`**: `GET /info` → `InfoDTO` con versión, `buildTime` y `engines` (los componentes sin la base de datos).
+    - Los recuentos (`counts`) llegan con E3.4; hasta entonces van vacíos.
+    - El diseño pide rol USER; el `@RolesAllowed` se aplica con la seguridad en C3.4.
+  - **`HealthMapper`** (Java puro, R8): `live`, `toHealth`, `readyStatus` y `toInfo`.
+  - **`BuildInfo`** en `runtime` (Java puro): lee versión y fecha de build de `build.properties`, que Maven rellena por resource filtering (`maven.build.timestamp`, ISO-8601 UTC). Si el archivo no está filtrado (por ejemplo, un IDE que copia recursos sin Maven), la versión es `unknown` y `buildTime` es nulo.
+- **Clases / archivos:**
+  - en `stackflow-adapter-jakarta/src/main/java/com/merlab/stackflow/adapter/jakarta/common/`: `HealthResource`, `InfoResource`, `HealthMapper`, `package-info`;
+  - en `stackflow-adapter-jakarta/src/test/java/com/merlab/stackflow/adapter/jakarta/common/`: `HealthMapperTest` y `HealthResourceTest`;
+  - `stackflow-runtime/src/main/java/com/merlab/stackflow/runtime/BuildInfo.java` y `stackflow-runtime/src/main/resources/com/merlab/stackflow/runtime/build.properties`;
+  - `stackflow-runtime/src/test/java/com/merlab/stackflow/runtime/BuildInfoTest.java`;
+  - `stackflow-host-quarkus/src/test/java/com/merlab/stackflow/host/HealthInfoTest.java`;
+  - `stackflow-runtime/pom.xml` (resource filtering y formato de fecha) y `stackflow-adapter-jakarta/pom.xml` (dependencia de `runtime`).
+- **Verificación:** `mvn -P!pegasus,!modelforge clean verify`: BUILD SUCCESS.
+  - `HealthMapperTest` (5 tests) y `HealthResourceTest` (2 tests): base de datos caída → 503 `DOWN`; motor caído → 200 `DEGRADED`; `NOT_INSTALLED` se lista sin bajar el estado.
+  - `BuildInfoTest` (2 tests).
+  - `HealthInfoTest` (`@QuarkusTest`, 3 tests).
+  - Con `quarkus:dev` y `curl` en el puerto 8090, todos con `X-Correlation-Id`:
+    - `GET /stackflow/api/v1/health/live` → 200 `{"status":"UP","components":[]}`;
+    - `GET /stackflow/api/v1/health/ready` → 200 `{"status":"UP","components":[]}`;
+    - `GET /stackflow/api/v1/info` → 200 `{"version":"2.0.0-SNAPSHOT","buildTime":"…Z","engines":{},"counts":{}}`.
+  - Totales: dominio 38 tests, `runtime` 9, contrato 320, `adapter-jakarta` 57, host 28 y ArchUnit 9.
+- **Commit:** `[B4.2]`, con push de `v2`
+- **Siguiente:** B4.3 OpenAPI con `quarkus-smallrye-openapi` y Swagger UI en `/stackflow/q/swagger-ui`

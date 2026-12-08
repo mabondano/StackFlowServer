@@ -18,6 +18,12 @@
     <packaging>jar</packaging>
     <name>StackFlowServer :: Runtime</name>
 
+    <properties>
+        <!-- build.properties (BuildInfo): build time in ISO-8601; Maven gives it in UTC -->
+        <maven.build.timestamp.format>yyyy-MM-dd'T'HH:mm:ss'Z'</maven.build.timestamp.format>
+        <stackflow.build.time>${maven.build.timestamp}</stackflow.build.time>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>com.merlab</groupId>
@@ -38,6 +44,13 @@
     </dependencies>
 
     <build>
+        <resources>
+            <!-- build.properties gets the version and the build time -->
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <!-- META-INF/jandex.idx: Quarkus finds the CDI beans of this jar at build time -->
