@@ -12,7 +12,7 @@
   stackflow-api-contract          0.2.2  (done)     DTO records + jakarta.validation
   stackflow-adapter-jakarta       0.2.3  (done)     Jakarta (resources, mappers, filters)
   stackflow-host-wildfly          0.2.4  (done)     WAR; replaced by stackflow-host-quarkus (B0.2), removed in B0.3
-  stackflow-host-quarkus          B0.2              Quarkus application (host)
+  stackflow-host-quarkus          B0.2   (done)     Quarkus application (host)
   stackflow-architecture-tests    0.4.1  (done)     ArchUnit tests only
   stackflow-runtime               B4.1              CDI (MonitorServiceBean, ResourceManagerBean)
   stackflow-storage               C1.1              CDI + JPA (entities, *DaoBean)
@@ -47,6 +47,7 @@
         <module>stackflow-api-contract</module>
         <module>stackflow-adapter-jakarta</module>
         <module>stackflow-host-wildfly</module>
+        <module>stackflow-host-quarkus</module>
         <module>stackflow-architecture-tests</module>
     </modules>
 
@@ -194,6 +195,11 @@
     <build>
         <pluginManagement>
             <plugins>
+                <plugin>
+                    <groupId>io.quarkus.platform</groupId>
+                    <artifactId>quarkus-maven-plugin</artifactId>
+                    <version>${quarkus.platform.version}</version>
+                </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-compiler-plugin</artifactId>

@@ -1352,3 +1352,25 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Verificación:** `mvn -P!pegasus,!modelforge clean verify`: BUILD SUCCESS, con 320 tests del contrato y 8 de ArchUnit, los mismos 328 que antes, todos verdes. `dependency:list` confirma las versiones del BOM.
 - **Commit:** `[B0.1]`, con push de `v2`
 - **Siguiente:** B0.2 crear `stackflow-host-quarkus` a partir de `poc/quarkus`
+
+### [B0.2] Módulo `stackflow-host-quarkus` · 08.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** el host nuevo de Quarkus, creado a partir de `poc/quarkus`. Solo traduce lo que ya hacía el host WildFly: arranque, página de inicio, DataSource y health. No se añadió ninguna función.
+  - **`pom.xml`:** hereda de `stackflow-parent`; depende de `stackflow-adapter-jakarta`, `quarkus-agroal`, `quarkus-jdbc-mariadb` y `quarkus-smallrye-health`; tests con `quarkus-junit` y `rest-assured`; usa el `quarkus-maven-plugin` (versión del BOM, en el `pluginManagement` del parent).
+  - **`application.properties`:**
+    - puerto **8090** y ruta raíz **`/stackflow`**, como antes;
+    - DataSource por defecto de Quarkus contra MariaDB `localhost:3307/stackflowdb` (en tests, `stackflowdb_test`);
+    - las credenciales se leen del archivo local que ya existía (`scripts/wildfly/datasources.local.properties`, fuera de git); en B0.3 pasan a `config/stackflow.local.properties`.
+  - **`META-INF/resources/index.html`:** la misma página de inicio del host WildFly.
+  - **`HostQuarkusTest`** (`@QuarkusTest`): la página de inicio responde 200 y `/q/health/live` dice UP.
+  - `stackflow-architecture-tests` depende ahora del módulo nuevo, para que ArchUnit lo vea.
+- **Clases / archivos:** `pom.xml`, `stackflow-architecture-tests/pom.xml`, `stackflow-host-quarkus/pom.xml`, `stackflow-host-quarkus/src/main/resources/application.properties`, `stackflow-host-quarkus/src/main/resources/META-INF/resources/index.html`, `stackflow-host-quarkus/src/main/java/com/merlab/stackflow/host/package-info.java`, `stackflow-host-quarkus/src/test/java/com/merlab/stackflow/host/HostQuarkusTest.java`
+- **Verificación:**
+  - `mvn -P!pegasus,!modelforge clean verify`: BUILD SUCCESS, con 320 tests del contrato, 2 de `HostQuarkusTest` y 8 de ArchUnit, todos verdes;
+  - `quarkus:dev` arranca en unos 3 s, escuchando en `http://localhost:8090`;
+  - `/stackflow/q/health/ready` responde UP, con la conexión a la base de datos en UP;
+  - `IndexIT` (`mvn -Pit -pl stackflow-host-wildfly verify`) en verde contra el servidor Quarkus en 8090.
+- **Nota:** mientras `quarkus:dev` está en marcha, `mvn clean` no puede borrar `target` en Windows, porque el archivo está bloqueado. Primero hay que parar el servidor.
+- **Aviso pendiente para B0.3:** al compilar desde la raíz del repo aparece `SRCFG01005`. La ruta relativa del archivo de credenciales se resuelve desde la carpeta donde arranca Maven. `quarkus:dev` y los tests arrancan en la carpeta del módulo, así que funcionan. B0.3 mueve las credenciales a `config/stackflow.local.properties` y lo corrige allí.
+- **Commit:** `[B0.2]`, con push de `v2`
+- **Siguiente:** B0.3 👤 retirar el host WildFly y el PoC, mover los ITs y las credenciales
