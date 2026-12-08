@@ -2043,3 +2043,32 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - El login con `admin` se comprueba en C3.
 - **Commit:** `[C1.7]`, con push de `v2`
 - **Siguiente:** C2.1 Entidades `Users`, `Roles`, `UserRoles`; `UserDao`/`UserDaoBean`, `RoleDao`/`RoleDaoBean`
+
+### [C2.1] Entidades `Users`, `Roles`; `UserDao`/`UserDaoBean`, `RoleDao`/`RoleDaoBean` · 08.12.2026
+- **Agente:** Claude
+- **Decisión del usuario (08.12.2026):** `user_roles` se traduce **como en v1**: es la tabla de unión del `@ManyToMany` `Users.rolesList` y no tiene entidad propia, porque no tiene columnas propias. El nombre `UserRoles` del roadmap se refiere a esa tabla.
+- **Qué se hizo:** traducción de las entidades y los DAOs de v1 (`persistence.entity`, `persistence.dao`) a `stackflow-storage`.
+  - **Entidades** (`com.merlab.stackflow.storage.entity`): `Users` y `Roles`. Mismas columnas, validaciones y named queries que en v1. Cambios respecto a v1:
+    - sin anotaciones JAXB, porque el JSON va por DTOs;
+    - `createdAt` es un `Instant`, no un `Date` con `@Temporal`, y es `insertable = false`: lo pone la BD (`DEFAULT CURRENT_TIMESTAMP`). En v1, Hibernate insertaba `NULL`;
+    - `equals` y `hashCode` por id, con `instanceof` de Java 21.
+    Las relaciones de `Users` con proyectos, pipelines, señales, etc. se añaden cuando lleguen esas entidades.
+  - **DAOs** (`com.merlab.stackflow.storage.dao`): `UserDao`/`UserDaoBean` y `RoleDao`/`RoleDaoBean`, con los mismos métodos que `UserDaoLocal` y `RoleDaoLocal` de v1. Los `find…` devuelven `null` si no encuentran nada, como en v1. `@Stateless` pasa a `@ApplicationScoped` + `@Transactional` (Revisión 3 §4.1).
+  - Hibernate ORM encuentra las entidades por el índice Jandex de `storage`. Esto queda confirmado: es lo que C1.6 dejó pendiente.
+- **Clases / archivos:**
+  - `stackflow-storage/src/main/java/com/merlab/stackflow/storage/entity/Users.java` y `Roles.java`;
+  - `stackflow-storage/src/main/java/com/merlab/stackflow/storage/dao/UserDao.java`, `UserDaoBean.java`, `RoleDao.java` y `RoleDaoBean.java`;
+  - `stackflow-host-quarkus/src/test/java/com/merlab/stackflow/host/UserRoleDaoTest.java`.
+- **Verificación:**
+  - `mvn -P!pegasus,!modelforge clean verify`: BUILD SUCCESS, 0 líneas `SEVERE`.
+  - **`UserRoleDaoTest`** (`@QuarkusTest`, 6 tests; los que escriben usan `@TestTransaction` y se deshacen al final):
+    - los cuatro roles del Anexo A.5;
+    - crear, cambiar y borrar un rol;
+    - un usuario guardado tiene id, roles y `createdAt` puesto por la BD;
+    - `update` cambia el email y los roles;
+    - `delete` borra también sus filas en `user_roles`;
+    - un usuario o rol inexistente devuelve `null`.
+  - El mismo test contra `stackflowdb`: en verde, y no deja nada.
+  - Totales: dominio 38 tests, `runtime` 12, `storage` 8, contrato 323, `adapter-jakarta` 57, host 53 y ArchUnit 9.
+- **Commit:** `[C2.1]`, con push de `v2`
+- **Siguiente:** C2.2 Crear `stackflow-security`; `UserService`/`UserServiceBean` (BCrypt; 409 por duplicados)
