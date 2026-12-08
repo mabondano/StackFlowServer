@@ -1885,3 +1885,40 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - Totales: dominio 38 tests, `runtime` 9, contrato 323, `adapter-jakarta` 57, host 34 y ArchUnit 9.
 - **Commit:** `[C1.2]`, con push de `v2`
 - **Siguiente:** C1.3 `V002__jobs.sql` (`job_queue` ampliada + `job_events`)
+
+### [C1.3] `V002__jobs.sql`: `job_queue` (UUID) y `job_events` · 08.12.2026
+- **Agente:** Claude
+- **Decisión del usuario (08.12.2026):** el diseño no era coherente. El ER (CL §6) y `JobEntity` (CL §3.7) definen `job_queue.id` como `VARCHAR(36)` UUID; RU §7 dice «ampliar» la tabla, y en v1 el id es `BIGINT AUTO_INCREMENT`, con `post_process_tasks.job_id` y `schedules.job_id` apuntándole como `BIGINT`. Se eligió **seguir el ER con UUID**, aceptando borrar las filas antiguas de `job_queue`, `post_process_tasks` y `schedules`.
+- **Qué se hizo:** `stackflow-storage/src/main/resources/db/migration/V002__jobs.sql`.
+  - Se **recrean** `schedules`, `post_process_tasks` y `job_queue` (DROP + CREATE) en lugar de alterarlas. Así el resultado es el mismo en todas las bases: en `stackflowdb` las FK de v1 tienen nombres generados por MariaDB.
+  - **`job_queue`**, según el ER:
+    - `id VARCHAR(36)` como PK;
+    - `type VARCHAR(32)` y `status VARCHAR(16)`, ambos NOT NULL;
+    - `payload_json` y `result_json` (`LONGTEXT`);
+    - `error_code`, `error_message`, `engine_run_id` y `correlation_id`;
+    - `created_by` (FK a `users`);
+    - `created_at`, `started_at` y `finished_at`;
+    - `version BIGINT` para el bloqueo optimista.
+    
+    Las columnas de v1 que el ER no lista se quedan como opcionales: `entity_type`, `entity_id` y `priority`. `user_id` y `payload` pasan a ser `created_by` y `payload_json`. Índices recomendados por el diseño: `(status, type)` y `(created_at)`.
+  - **`job_events`** (nueva):
+    - `id`, `job_id VARCHAR(36)` (FK), `seq`, `ts`, `node`, `status` y `message`;
+    - `UNIQUE (job_id, seq)`.
+  - **`post_process_tasks`** y **`schedules`**: iguales que en V001, salvo `job_id VARCHAR(36)`.
+- **Clases / archivos:**
+  - `stackflow-storage/src/main/resources/db/migration/V002__jobs.sql`;
+  - `stackflow-host-quarkus/src/test/java/com/merlab/stackflow/host/JobsMigrationTest.java`;
+  - `SchemaMigrationTest`: la FK `fk_job_queue_user_id` de V001 ya no se espera, porque ahora es `fk_job_queue_created_by`.
+- **Verificación:**
+  - `mvn -P!pegasus,!modelforge clean verify`: BUILD SUCCESS. Flyway en `stackflowdb_test`: «Migrating schema to version "002 - jobs"».
+  - **`JobsMigrationTest`** (`@QuarkusTest`, 4 tests):
+    - `job_events` tiene exactamente las columnas del ER (tipos incluidos);
+    - `job_queue` tiene las columnas del ER y las de v1 que se conservan, y ya no tiene `user_id` ni `payload`;
+    - `job_id` es `varchar(36)` en `post_process_tasks` y en `schedules`;
+    - un `seq` repetido en el mismo job o un evento sin job dan `SQLIntegrityConstraintViolationException` (dentro de una transacción que se deshace al final).
+  - **`stackflowdb`**:
+    - `quarkus:dev`: «Migrating schema `stackflowdb` to version "002 - jobs"», «now at version v002», y `/health/ready` → 200;
+    - `JobsMigrationTest` ejecutado una vez contra `stackflowdb` (`-D%test.quarkus.datasource.jdbc.url=…/stackflowdb`): 4/4 en verde. Es el equivalente de `DESCRIBE job_events`.
+  - Totales: dominio 38 tests, `runtime` 9, contrato 323, `adapter-jakarta` 57, host 38 y ArchUnit 9.
+- **Commit:** `[C1.3]`, con push de `v2`
+- **Siguiente:** C1.4 `V003__security.sql` (`api_keys` + roles ADMIN, ANALYST, VIEWER, AUDITOR)

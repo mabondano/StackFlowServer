@@ -90,6 +90,8 @@ class SchemaMigrationTest {
     void allForeignKeysOfV001Exist() throws Exception {
         Set<String> expected = names("CONSTRAINT (fk_\\w+) FOREIGN KEY");
         assertEquals(29, expected.size(), "V001 has the 29 foreign keys of v1");
+        // V002 (C1.3) recreates job_queue: its creator column is created_by now (fk_job_queue_created_by)
+        expected.remove("fk_job_queue_user_id");
 
         Set<String> found = new TreeSet<>();
         try (Connection c = dataSource.getConnection();
