@@ -6,10 +6,10 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 ## Paso actual
 
-| Campo | Valor |
-|---|---|
-| Siguiente micropaso | **B2.3** |
-| Último terminado | B2.2 |
+| Campo                | Valor      |
+| -------------------- | ---------- |
+| Siguiente micropaso  | **B2.3**   |
+| Último terminado     | B2.2       |
 | Última actualización | 08.12.2026 |
 
 ## Resumen por milestone
@@ -35,7 +35,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | Q | Q0 | PoC Quarkus frente a WildFly | 8/8 | Terminado |
 | B | B0 | Base Quarkus | 5/5 | Terminado |
 | B | B1 | Aplicación JAX-RS | 2/2 | Terminado |
-| B | B2 | Modelo de errores | 2/4 | En proceso |
+| B | B2 | Modelo de errores | 3/4 | En proceso |
 | B | B3 | Filtros | 0/3 | Pendiente |
 | B | B4 | Health, info y OpenAPI | 0/4 | Pendiente |
 | B | B5 | ITs base | 0/2 | Pendiente |
@@ -86,7 +86,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | M | M3 | Release | 0/3 | Pendiente |
 | N | N1 | Diseño del lenguaje | 0/2 | Pendiente |
 | N | N2 | Integración | 0/4 | Pendiente |
-
+c
 Total: 70 milestones, 278 micropasos.
 
 ---
@@ -290,7 +290,7 @@ Total: 70 milestones, 278 micropasos.
 |---|---|---|---|---|---|---|
 | B2.1 | ErrorCode (con estado HTTP; incluye ENGINE_NOT_INSTALLED, CAPABILITY_NOT_SUPPORTED, ALGORITHM_NOT_EXECUTABL… |  | Terminado | 08.12.2026 | [B2.1] | ErrorCode (14 codigos con HTTP); OPERATION_NOT_ALLOWED=409 por decision de la usuaria |
 | B2.2 | Excepciones StackflowException y subclases (NotFound, Conflict, Validation, JobNotFinished, EngineNotInstal… |  | Terminado | 08.12.2026 | [B2.2] | StackflowException + 10 subclases (CL 3.8; EngineNotInstalled), ErrorDetail; 18 tests |
-| B2.3 | ErrorDTOFactory (Java puro, política de detalle dev/prod). |  | Pendiente |  |  |  |
+| B2.3 | ErrorDTOFactory (Java puro, política de detalle dev/prod). |  | Terminado | 08.12.2026 | [B2.3] | ErrorDTOFactory + ErrorDetailPolicy (PROD/DEV), Java puro; 9 tests |
 | B2.4 | StackflowExceptionMapper, ConstraintViolationExceptionMapper, WebApplicationExceptionMapper. |  | Pendiente |  |  |  |
 
 ### B3 · Filtros

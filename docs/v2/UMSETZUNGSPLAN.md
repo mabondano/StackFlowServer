@@ -1527,3 +1527,23 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - Resto de tests: 35 del dominio, 320 del contrato, 6 del host y 9 de ArchUnit (el dominio sigue sin `jakarta.*`).
 - **Commit:** `[B2.2]`, con push de `v2`
 - **Siguiente:** B2.3 `ErrorDTOFactory` (Java puro, política de detalle dev/prod) en `adapter-jakarta`
+
+### [B2.3] `ErrorDTOFactory` y política de detalle dev/prod · 08.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `adapter-jakarta`, paquete nuevo `adapter.jakarta.error`, dos clases de Java puro (R8), según `DISENO_CLASES_REST` §3.8.
+  - **`ErrorDetailPolicy`:** decide cuánto detalle sale al cliente.
+    - `PROD`: se muestra el mensaje de una `StackflowException`, porque está escrito para el cliente. Un error inesperado solo dice «Internal server error. Quote the correlationId…». Sin nombres de clases ni stacktrace.
+    - `DEV`: añade como detalles la clase de la excepción y hasta 5 causas.
+    - Métodos del diseño: `message(Throwable, ErrorCode)` e `includeDetails()`, más `internalDetails(Throwable)`.
+  - **`ErrorDTOFactory`:** construye el `ErrorDTO`.
+    - `from(StackflowException, correlationId)`: código, estado, mensaje y detalles de la excepción (`ErrorDetail` → `ErrorDetailDTO`);
+    - `internalError(Throwable, correlationId)`: 500 `INTERNAL_ERROR`;
+    - `of(ErrorCode, message, details, correlationId)`: para los mappers de Bean Validation y Jakarta REST (B2.4).
+  - Quién elige DEV o PROD según el perfil de Quarkus se decide en el mapper (B2.4); aquí todo es Java puro.
+  - **`adapter-jakarta/pom.xml`:** JUnit como dependencia de test (primer test del módulo).
+- **Clases / archivos:** `stackflow-adapter-jakarta/pom.xml`, `stackflow-adapter-jakarta/src/main/java/com/merlab/stackflow/adapter/jakarta/error/ErrorDetailPolicy.java`, `stackflow-adapter-jakarta/src/main/java/com/merlab/stackflow/adapter/jakarta/error/ErrorDTOFactory.java`, `stackflow-adapter-jakarta/src/main/java/com/merlab/stackflow/adapter/jakarta/error/package-info.java`, `stackflow-adapter-jakarta/src/test/java/com/merlab/stackflow/adapter/jakarta/error/ErrorDTOFactoryTest.java`
+- **Verificación:** `mvn -P!pegasus,!modelforge clean verify`: BUILD SUCCESS.
+  - `ErrorDTOFactoryTest` tiene 9 tests: NotFound da 404 con su mensaje; los detalles de validación llegan al cliente; EngineNotInstalled nombra el motor; un error inesperado en PROD no deja ver nada interno (ni el puerto de la BD ni `SQLException`); en DEV aparecen la clase y las causas; en DEV la clase va detrás de los detalles reales; como máximo 5 causas; `of(...)` usa el nombre del código si falta el mensaje; los indicadores de la política.
+  - Resto de tests: 35 del dominio, 320 del contrato, 6 del host y 9 de ArchUnit.
+- **Commit:** `[B2.3]`, con push de `v2`
+- **Siguiente:** B2.4 `StackflowExceptionMapper`, `ConstraintViolationExceptionMapper` y `WebApplicationExceptionMapper`
