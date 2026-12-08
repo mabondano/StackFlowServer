@@ -25,6 +25,12 @@
             <artifactId>stackflow-adapter-jakarta</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- Persistence: Flyway migrations (db/migration), later entities and DAOs (step C1.1) -->
+        <dependency>
+            <groupId>com.merlab</groupId>
+            <artifactId>stackflow-storage</artifactId>
+            <version>${project.version}</version>
+        </dependency>
 
         <!-- Jakarta REST (Quarkus REST): the API under /stackflow/api/v1 (StackflowApplication, step B1.1) -->
         <dependency>
@@ -45,6 +51,15 @@
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-jdbc-mariadb</artifactId>
+        </dependency>
+        <!-- Flyway: versioned schema, applied at start (step C1.1); flyway-mysql brings the MariaDB support -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-flyway</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-mysql</artifactId>
         </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>

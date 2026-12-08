@@ -18,7 +18,9 @@ Requirements: Java 21, Maven 3.9+, MariaDB. MerLabCore installed in the local Ma
 mvn -P!pegasus,!modelforge clean verify
 ```
 
-Run (port 8090, base URL `http://localhost:8090/stackflow/api/v1`): NetBeans "Run" on `stackflow-host-quarkus`, or `mvn quarkus:dev` in that module.
+Run (port 8090, base URL `http://localhost:8090/stackflow/api/v1`): NetBeans "Run" on `stackflow-host-quarkus`, or `mvn quarkus:dev` in that module. Both need the other modules in the local Maven repository: after adding or changing a module, run "Clean and Build" on the parent project in NetBeans (`mvn install`). Without that step, start from the root: `mvn -pl stackflow-host-quarkus -am quarkus:dev`.
+
+At start, Flyway brings the database schema up to date (migrations in `stackflow-storage/src/main/resources/db/migration`).
 
 API documentation of the running server: Swagger UI at `http://localhost:8090/stackflow/q/swagger-ui`, OpenAPI document at `http://localhost:8090/stackflow/q/openapi`.
 

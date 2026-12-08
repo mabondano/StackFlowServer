@@ -361,7 +361,7 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
 | C1.1 | Crear `stackflow-storage`; Flyway con `quarkus-flyway` (`migrate-at-start`). | `storage`, `application.properties` | arranca |
-| C1.2 | `V001__baseline.sql` desde `docs/v1/sqlscript_stackflowdb.sql` (InnoDB, utf8mb4, FKs, índices; `baselineOnMigrate`). | `db/migration` | 27 tablas |
+| C1.2 | `V001__baseline.sql` desde `docs/v1/sqlscript_stackflowdb.sql` (InnoDB, utf8mb4, FKs, índices). `baselineOnMigrate` (baseline = versión 1) ya se activó en C1.1, porque `stackflowdb` tiene el esquema v1. | `db/migration` | 27 tablas |
 | C1.3 | `V002__jobs.sql` (`job_queue` ampliada + `job_events`). | migración | `DESCRIBE job_events` |
 | C1.4 | `V003__security.sql` (`api_keys` + roles ADMIN, ANALYST, VIEWER, AUDITOR). | migración | roles |
 | C1.5 | `V004__files.sql` (`stored_files`). | migración | tabla |

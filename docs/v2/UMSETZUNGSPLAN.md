@@ -1828,3 +1828,35 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Hito B5 · ITs base completo** (2/2). **Grupo B completo.**
 - **Commit:** `[B5.2]`, con push de `v2`
 - **Siguiente:** C1.1 crear `stackflow-storage`; Flyway con `quarkus-flyway` (`migrate-at-start`)
+
+### [C1.1] `stackflow-storage` y Flyway · 08.12.2026
+- **Agente:** Claude
+- **Qué se hizo:**
+  - **Módulo nuevo `stackflow-storage`** (CDI + JPA, DA-006):
+    - depende de domain, ports y la API de Jakarta EE;
+    - Jandex, `nb-configuration.xml` (JDK_21), en `<modules>` del padre y como dependencia de test de `stackflow-architecture-tests`;
+    - `package-info` y la carpeta de migraciones `src/main/resources/db/migration`, vacía hasta C1.2;
+    - el host depende de él.
+  - **Flyway** en el host: `quarkus-flyway` y `flyway-mysql` (soporte de MariaDB), con `quarkus.flyway.migrate-at-start=true`.
+  - **`baseline-on-migrate` adelantado de C1.2 a C1.1**, por decisión del usuario (08.12.2026):
+    - con Flyway activo, `quarkus:dev` no arrancaba: «Found non-empty schema(s) `stackflowdb` but no schema history table», porque `stackflowdb` ya tiene el esquema v1. Flyway no cambió nada;
+    - configuración: `baseline-on-migrate=true`, `baseline-version=1`, `baseline-description=v1 schema (existing database)`;
+    - en `stackflowdb`, Flyway solo creó `flyway_schema_history` con la línea de baseline (versión 1). Tablas y datos sin tocar;
+    - `V001` (C1.2) se aplicará solo en bases vacías (tests, instalaciones nuevas);
+    - ROADMAP C1.2 actualizado.
+  - **Arranque desde el módulo:** NetBeans Run o `mvn quarkus:dev` en `stackflow-host-quarkus` resuelven los demás módulos desde `~/.m2`. Un módulo nuevo tiene que instalarse antes con "Clean and Build" en el proyecto padre (`mvn install`). La alternativa sin instalar es `mvn -pl stackflow-host-quarkus -am quarkus:dev` desde la raíz (Revisión 3 §15). README actualizado.
+- **Clases / archivos:**
+  - `stackflow-storage/`: `pom.xml`, `nb-configuration.xml`, `src/main/java/com/merlab/stackflow/storage/package-info.java`;
+  - `pom.xml`, `stackflow-architecture-tests/pom.xml` y `stackflow-host-quarkus/pom.xml`;
+  - `stackflow-host-quarkus/src/main/resources/application.properties`;
+  - `docs/v2/ROADMAP.md` (C1.2) y `README.md`.
+- **Verificación:**
+  - `mvn -P!pegasus,!modelforge clean verify`: BUILD SUCCESS, 9 módulos. En los `@QuarkusTest`, Flyway encontró `stackflowdb_test` vacía, creó `flyway_schema_history` y validó 0 migraciones.
+  - `quarkus:dev` contra `stackflowdb`:
+    - primer arranque: «Successfully baselined schema with version: 1» y «Schema `stackflowdb` is up to date»;
+    - segundo arranque: «Current version of schema `stackflowdb`: 1», sin cambios;
+    - `/health/ready` → 200.
+  - `mvn -Pit,!pegasus,!modelforge verify` con el servidor en marcha: BUILD SUCCESS (`ErrorFormatIT` 3, `HealthIT` 3, `IndexIT` 1).
+  - Después de `mvn install -DskipTests`, `quarkus:dev` arranca también desde el módulo.
+- **Commit:** `[C1.1]`, con push de `v2`
+- **Siguiente:** C1.2 `V001__baseline.sql` desde `docs/v1/sqlscript_stackflowdb.sql` (27 tablas)

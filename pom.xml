@@ -14,7 +14,7 @@
   stackflow-host-quarkus          B0.2   (done)     Quarkus application (host)
   stackflow-architecture-tests    0.4.1  (done)     ArchUnit tests only
   stackflow-runtime               B4.1   (done)     CDI (MonitorServiceBean, ResourceManagerBean)
-  stackflow-storage               C1.1              CDI + JPA (entities, *DaoBean)
+  stackflow-storage               C1.1   (done)     CDI + JPA (entities, *DaoBean)
   stackflow-security              C2.2              CDI
   stackflow-application           C4.2              CDI
   stackflow-jobs                  D3.1              CDI (Orchestrator, Worker)
@@ -44,6 +44,7 @@
         <module>stackflow-domain</module>
         <module>stackflow-ports</module>
         <module>stackflow-runtime</module>
+        <module>stackflow-storage</module>
         <module>stackflow-api-contract</module>
         <module>stackflow-adapter-jakarta</module>
         <module>stackflow-host-quarkus</module>
