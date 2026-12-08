@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **B3.3**   |
-| Último terminado     | B3.2       |
+| Siguiente micropaso  | **B4.1**   |
+| Último terminado     | B3.3       |
 | Última actualización | 08.12.2026 |
 
 ## Resumen por milestone
@@ -36,7 +36,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | B     | B0        | Base Quarkus                             | 5/5   | Terminado  |
 | B     | B1        | Aplicación JAX-RS                        | 2/2   | Terminado  |
 | B     | B2        | Modelo de errores                        | 4/4   | Terminado  |
-| B     | B3        | Filtros                                  | 2/3   | En proceso |
+| B     | B3        | Filtros                                  | 3/3   | Terminado  |
 | B     | B4        | Health, info y OpenAPI                   | 0/4   | Pendiente  |
 | B     | B5        | ITs base                                 | 0/2   | Pendiente  |
 | C     | C1        | Base de datos y migraciones              | 0/7   | Pendiente  |
@@ -299,7 +299,7 @@ Total: 70 milestones, 278 micropasos.
 |---|---|---|---|---|---|---|
 | B3.1 | CorrelationIdFilter (header, MDC, respuesta). |  | Terminado | 08.12.2026 | [B3.1] | CorrelationIdFilter @PreMatching (cabecera, MDC correlationId, respuesta); CorrelationIds valida/crea UUID |
 | B3.2 | RequestLoggingFilter (sin cuerpos ni secretos). |  | Terminado | 08.12.2026 | [B3.2] | RequestLoggingFilter + RequestLogLine: 1 linea INFO, sin cuerpos/cabeceras, query sensible enmascarada |
-| B3.3 | CorsFilter (FlowScope dev http://localhost:5173 por defecto). |  | Pendiente |  |  |  |
+| B3.3 | CorsFilter (FlowScope dev http://localhost:5173 por defecto). |  | Terminado | 08.12.2026 | [B3.3] | CorsFilter + CorsPolicy (localhost:5173 por defecto); OPTIONS -> 204; origenes configurables en C5.1 |
 
 ### B4 · Health, info y OpenAPI
 

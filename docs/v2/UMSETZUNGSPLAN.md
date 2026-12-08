@@ -1634,3 +1634,33 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - Totales: `adapter-jakarta` 43 tests, host 21, dominio 35, contrato 320 y ArchUnit 9.
 - **Commit:** `[B3.2]`, con push de `v2`
 - **Siguiente:** B3.3 `CorsFilter` (FlowScope dev `http://localhost:5173` por defecto)
+
+### [B3.3] `CorsFilter`: FlowScope dev por defecto · 08.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `adapter-jakarta`, paquete `filter`.
+  - **`CorsFilter`** (`@PreMatching`), después de `CorrelationIdFilter` y `RequestLoggingFilter` y antes de la autenticación:
+    - un **preflight** (`OPTIONS` con `Access-Control-Request-Method`) se responde aquí con **204**, porque el navegador no envía token en él. Las cabeceras CORS solo van si el origen está permitido; si no, el navegador bloquea la llamada;
+    - las demás respuestas a un origen permitido llevan `Access-Control-Allow-Origin`, `Access-Control-Expose-Headers: X-Correlation-Id` y `Vary: Origin` (añadido sin borrar otros valores de `Vary`).
+  - **`CorsPolicy`** (Java puro, R8):
+    - origen por defecto: solo **`http://localhost:5173`** (FlowScope dev);
+    - métodos `GET, POST, PUT, PATCH, DELETE, OPTIONS`;
+    - cabeceras `Authorization, Content-Type, X-API-Key, X-Correlation-Id`;
+    - `Max-Age` 3600;
+    - **sin** `Allow-Credentials`, porque el token va en `Authorization` y no hay cookies.
+  - **No añadido:** hacer configurables los orígenes. Le corresponde al `ConfigProvider` de C5.1 (R6). `CorsPolicy` ya acepta cualquier lista de orígenes, así que solo faltará conectarla.
+- **Clases / archivos:**
+  - en `stackflow-adapter-jakarta/src/main/java/com/merlab/stackflow/adapter/jakarta/filter/`: `CorsFilter` y `CorsPolicy`;
+  - `stackflow-adapter-jakarta/src/test/java/com/merlab/stackflow/adapter/jakarta/filter/CorsPolicyTest.java`;
+  - `stackflow-host-quarkus/src/test/java/com/merlab/stackflow/host/CorsTest.java`.
+- **Verificación:** `mvn -P!pegasus,!modelforge clean verify`: BUILD SUCCESS.
+  - `CorsPolicyTest` (unitario, 7 tests).
+  - `CorsTest` (`@QuarkusTest`, 4 tests):
+    - un preflight desde FlowScope da **`OPTIONS` → 204**, con `Allow-Origin`, métodos, cabeceras, `Max-Age` y `X-Correlation-Id`;
+    - un preflight desde otro origen da 204 sin cabeceras CORS;
+    - una respuesta normal (404) a FlowScope permite el origen y expone el correlationId;
+    - sin `Origin` no hay cabeceras CORS.
+  - En el log del build, el preflight aparece con su correlationId: `OPTIONS /stackflow/api/v1/json-check/login -> 204 (0 ms) [correlationId=…]`.
+  - Totales: `adapter-jakarta` 50 tests, host 25, dominio 35, contrato 320 y ArchUnit 9.
+- **Hito B3 · Filtros completo** (3/3).
+- **Commit:** `[B3.3]`, con push de `v2`
+- **Siguiente:** B4.1 crear `stackflow-runtime` (`EngineHealth`, `HealthState`, `MonitorService`/`MonitorServiceBean.health()`)
