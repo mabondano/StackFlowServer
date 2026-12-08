@@ -31,7 +31,6 @@ import com.merlab.stackflow.storage.entity.Roles;
 import com.merlab.stackflow.storage.entity.Users;
 import java.time.Instant;
 import java.util.List;
-import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -81,21 +80,19 @@ class AuthServiceBeanTest {
     }
 
     @Test
-    void aValidTokenGivesItsUser() {
+    void theNameOfTheTokenGivesItsUser() {
         Users grace = grace();
-        when(jwt.verify("good")).thenReturn(Optional.of(new TokenClaims("grace", List.of("ANALYST"), EXPIRY)));
         when(users.getUserByUsername("grace")).thenReturn(grace);
-        assertSame(grace, auth.currentUser("good"));
+        assertSame(grace, auth.currentUser("grace"));
     }
 
     @Test
-    void noTokenABadOneOrADeletedUserIs401() {
-        when(jwt.verify(any())).thenReturn(Optional.empty());
+    void noNameOrADeletedUserIs401() {
         assertEquals(AuthServiceBean.TOKEN_INVALID,
                 assertThrows(UnauthorizedException.class, () -> auth.currentUser(null)).getMessage());
-        assertThrows(UnauthorizedException.class, () -> auth.currentUser("forged"));
-        when(jwt.verify("orphan")).thenReturn(Optional.of(new TokenClaims("gone", List.of("VIEWER"), EXPIRY)));
+        assertThrows(UnauthorizedException.class, () -> auth.currentUser(" "));
         when(users.getUserByUsername("gone")).thenReturn(null);
-        assertThrows(UnauthorizedException.class, () -> auth.currentUser("orphan"));
+        assertThrows(UnauthorizedException.class, () -> auth.currentUser("gone"));
+        verify(users, never()).getUserByUsername(null);
     }
 }

@@ -15,6 +15,8 @@
  */
 package com.merlab.stackflow.adapter.jakarta.user;
 
+import com.merlab.stackflow.adapter.jakarta.auth.AuthResource;
+import com.merlab.stackflow.contract.auth.AuthExamples;
 import com.merlab.stackflow.contract.common.ApiPaths;
 import com.merlab.stackflow.contract.common.CommonExamples;
 import com.merlab.stackflow.contract.common.ErrorDTO;
@@ -49,6 +51,7 @@ import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 /**
@@ -61,6 +64,12 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 @Consumes(MediaType.APPLICATION_JSON)
 @Tag(name = "Users", description = "Users and their roles (ADMIN). Passwords are stored only as BCrypt hashes and "
         + "never returned.")
+@SecurityRequirement(name = AuthResource.BEARER_AUTH)
+@APIResponse(responseCode = "401", description = "No token, or an invalid or expired one (C3.3)",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                schema = @Schema(implementation = ErrorDTO.class),
+                examples = @ExampleObject(name = "tokenInvalid", summary = "Missing or invalid token",
+                        value = AuthExamples.ERROR_TOKEN_INVALID)))
 public class UserResource {
 
     private final UserService users;

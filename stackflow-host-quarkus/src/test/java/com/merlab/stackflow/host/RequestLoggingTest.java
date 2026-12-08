@@ -15,11 +15,12 @@
  */
 package com.merlab.stackflow.host;
 
-import static io.restassured.RestAssured.given;
+import static com.merlab.stackflow.host.TestAuth.given;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.quarkus.test.junit.QuarkusTest;
+import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -74,8 +75,9 @@ class RequestLoggingTest {
 
     @Test
     void bodyHeadersAndSecretQueryValuesStayOutOfTheLog() {
-        given().header("X-Correlation-Id", CLIENT_ID)
-                .header("Authorization", "Bearer eyJhbGciOiJIUzI1NiJ9.secret-token")
+        String token = TestAuth.token(); // a real token since C3.3 (AuthFilter); it must not reach the log
+        RestAssured.given().header("X-Correlation-Id", CLIENT_ID)
+                .header("Authorization", "Bearer " + token)
                 .contentType(ContentType.JSON)
                 .body("{\"username\":\"merly\",\"password\":\"s3cret-Pass\"}")
                 .when().post("/api/v1/json-check/login?apiKey=sfk_live_8d2f&lang=en")
@@ -85,7 +87,7 @@ class RequestLoggingTest {
         assertTrue(line.contains("apiKey=***&lang=en"), line);
         assertFalse(line.contains("s3cret-Pass"), line);
         assertFalse(line.contains("sfk_live_8d2f"), line);
-        assertFalse(line.contains("secret-token"), line);
+        assertFalse(line.contains(token), line);
         assertFalse(line.contains("merly"), line);
     }
 

@@ -26,7 +26,7 @@ class IndexIT extends AbstractStackflowIT {
 
     @Test
     void indexPageIsServed() throws Exception {
-        HttpResponse<String> response = get("/");
+        HttpResponse<String> response = getAnonymous("/");
 
         assertEquals(200, response.statusCode(), "status of " + baseUrl + "/");
         assertTrue(response.body().contains("StackFlowServer"), "index page names the application");

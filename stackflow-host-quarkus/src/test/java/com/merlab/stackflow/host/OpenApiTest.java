@@ -86,6 +86,24 @@ class OpenApiTest {
                         equalTo("ANALYST"));
     }
 
+    /** C3.3: every endpoint that needs a token carries the Bearer scheme and documents the 401; health does not. */
+    @Test
+    void protectedEndpointsShowTheLockAndThe401() {
+        String paths = "paths.'/stackflow/api/v1/";
+        String example = ".responses.'401'.content.'application/json'.examples.tokenInvalid.value.code";
+        given().queryParam("format", "json")
+                .when().get("/q/openapi")
+                .then()
+                .statusCode(200)
+                .body(paths + "info'.get.security[0]", hasKey("bearerAuth"))
+                .body(paths + "info'.get" + example, equalTo("UNAUTHORIZED"))
+                .body(paths + "users'.get.security[0]", hasKey("bearerAuth"))
+                .body(paths + "users'.post" + example, equalTo("UNAUTHORIZED"))
+                .body(paths + "users/{id}'.delete" + example, equalTo("UNAUTHORIZED"))
+                .body(paths + "health/live'.get", not(hasKey("security")))
+                .body(paths + "health/ready'.get", not(hasKey("security")));
+    }
+
     @Test
     void swaggerUiIsServed() {
         given().when().get("/q/swagger-ui/")

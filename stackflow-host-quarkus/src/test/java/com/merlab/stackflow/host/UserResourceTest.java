@@ -15,7 +15,7 @@
  */
 package com.merlab.stackflow.host;
 
-import static io.restassured.RestAssured.given;
+import static com.merlab.stackflow.host.TestAuth.given;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
@@ -123,5 +123,16 @@ class UserResourceTest {
         given().contentType(ContentType.JSON).body(UserExamples.UPDATE_EMAIL)
                 .when().put(USERS + "/999999999")
                 .then().statusCode(404).body("code", equalTo("NOT_FOUND"));
+    }
+
+    /** A German browser (Accept-Language: de) still gets English messages (C3.3). */
+    @Test
+    void validationMessagesAreEnglishForEveryBrowser() {
+        given().contentType(ContentType.JSON).header("Accept-Language", "de-DE,de;q=0.9")
+                .body("{\"username\":\"linus\",\"email\":\"linus@merlab.local\",\"password\":\"short\"}")
+                .when().post(USERS)
+                .then().statusCode(400)
+                .body("details[0].field", equalTo("password"))
+                .body("details[0].message", equalTo("size must be between 10 and 200"));
     }
 }

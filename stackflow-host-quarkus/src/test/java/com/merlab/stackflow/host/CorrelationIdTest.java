@@ -15,7 +15,7 @@
  */
 package com.merlab.stackflow.host;
 
-import static io.restassured.RestAssured.given;
+import static com.merlab.stackflow.host.TestAuth.given;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.junit.jupiter.api.Assertions.assertEquals;

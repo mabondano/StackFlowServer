@@ -32,6 +32,7 @@ import org.junit.jupiter.api.Test;
 /**
  * {@code /auth} (C3.2) as a black box against the running server (R5): a user of its own logs in, asks who it is,
  * and is deleted at the end. Needs {@code stackflow.jwt.secret} in {@code config/stackflow.local.properties}.
+ * C3.3: without a token the API answers 401 (AuthFilter); only health and login are public.
  */
 class AuthIT extends AbstractStackflowIT {
 
@@ -50,7 +51,7 @@ class AuthIT extends AbstractStackflowIT {
         assertEquals(201, created.statusCode(), created.body());
         UserDTO user = JSON.readValue(created.body(), UserDTO.class);
         try {
-            HttpResponse<String> login = sendJson("POST", AUTH + ApiPaths.Auth.LOGIN, """
+            HttpResponse<String> login = sendJsonAnonymous("POST", AUTH + ApiPaths.Auth.LOGIN, """
                     {"username":"%s","password":"Integration-Test-1"}""".formatted(name));
             assertEquals(200, login.statusCode(), "login; is stackflow.jwt.secret set? " + login.body());
             TokenDTO token = JSON.readValue(login.body(), TokenDTO.class);
@@ -62,16 +63,30 @@ class AuthIT extends AbstractStackflowIT {
             assertEquals(new MeDTO(user.id(), name, name + "@merlab.local", List.of("AUDITOR")),
                     JSON.readValue(me.body(), MeDTO.class));
 
-            HttpResponse<String> wrong = sendJson("POST", AUTH + ApiPaths.Auth.LOGIN, """
+            HttpResponse<String> wrong = sendJsonAnonymous("POST", AUTH + ApiPaths.Auth.LOGIN, """
                     {"username":"%s","password":"Wrong-Password-1"}""".formatted(name));
             assertEquals(401, wrong.statusCode());
             assertEquals("UNAUTHORIZED", JSON.readValue(wrong.body(), ErrorDTO.class).code());
 
-            HttpResponse<String> noToken = get(AUTH + ApiPaths.Auth.ME);
+            HttpResponse<String> noToken = getAnonymous(AUTH + ApiPaths.Auth.ME);
             assertEquals(401, noToken.statusCode());
             assertTrue(!noToken.body().contains("assword"), "no password in the answer");
         } finally {
             assertEquals(204, send("DELETE", USERS + "/" + user.id()).statusCode());
         }
+    }
+
+    @Test
+    void withoutTokenOnlyHealthAndLoginAnswer() throws Exception {
+        HttpResponse<String> info = getAnonymous(ApiPaths.API_BASE + ApiPaths.Info.RESOURCE, "X-Correlation-Id", "it-c33");
+        assertEquals(401, info.statusCode(), info.body());
+        assertEquals("Bearer", info.headers().firstValue("WWW-Authenticate").orElse(null));
+        ErrorDTO error = JSON.readValue(info.body(), ErrorDTO.class);
+        assertEquals("UNAUTHORIZED", error.code());
+        assertEquals("it-c33", error.correlationId());
+        assertEquals(401, getAnonymous(USERS).statusCode());
+        assertEquals(401, getAnonymous(AUTH + ApiPaths.Auth.ME, "Authorization", "Bearer not.a.token").statusCode());
+        assertEquals(200, getAnonymous(ApiPaths.API_BASE + ApiPaths.Health.RESOURCE + ApiPaths.Health.LIVE).statusCode());
+        assertEquals(200, get(ApiPaths.API_BASE + ApiPaths.Info.RESOURCE).statusCode(), "with the IT account's token");
     }
 }

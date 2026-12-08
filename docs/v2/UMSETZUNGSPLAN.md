@@ -2229,3 +2229,37 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - ITs: 10 de 10.
   - En el servidor del usuario (dev mode), `/q/openapi` ya muestra `bearerAuth` y `/auth/me` con `security`.
 - **Commit:** `[C3.2] fix …`, con push de `v2`
+
+### [C3.3] `AuthFilter` (Bearer → `SecurityContext`); rutas públicas: health y login · 08.12.2026
+- **Agente:** Claude
+- **Decisiones del usuario (08.12.2026):**
+  - **X-API-Key en C3.5.** En C3.3 solo se aceptan tokens Bearer. La rama `X-API-Key` llega con la tabla y el servicio de API keys.
+  - **Cuenta propia para las ITs.** Es el usuario `it-runner` (ADMIN), creado por el usuario con `POST /users`. Sus credenciales van en `config/stackflow.local.properties`, con las claves `stackflow.it.username` y `stackflow.it.password`.
+- **Qué se hizo:**
+  - **`AuthFilter`** (`@PreMatching`, `Priorities.AUTHENTICATION`, después de los filtros de correlación, log y CORS):
+    - con un token válido pone usuario y roles en un **`TokenSecurityContext`**, que `@RolesAllowed` usará en C3.4;
+    - sin token válido responde **401 `UNAUTHORIZED`** como `ErrorDTO`, con `WWW-Authenticate: Bearer` y el `correlationId`;
+    - usuario y roles salen del token firmado, sin consultar la base de datos.
+  - **`AuthRules`** (Java puro, R8): solo `GET /health/live`, `GET /health/ready` y `POST /auth/login` son públicos.
+    - Una ruta inexistente sin token también da 401; con token, 404.
+    - `/q/…` (OpenAPI y Swagger UI) no forma parte de la API.
+  - **`/auth/me`** toma el usuario del `SecurityContext`. `AuthService.currentUser(username)` devuelve 401 si el usuario ya no existe.
+  - **OpenAPI**: `/info` y `/users` llevan `@SecurityRequirement(bearerAuth)` y la respuesta 401 con ejemplo; Swagger UI muestra el candado. Health y login no lo llevan.
+  - **Tests con login**:
+    - `@QuarkusTest`: `TestAuth.given()` añade un token ADMIN firmado con el secreto de test.
+    - ITs: `AbstractStackflowIT` inicia sesión una vez con la cuenta de las ITs; `getAnonymous` y `sendJsonAnonymous` sirven para las llamadas sin login. Sin cuenta, el fallo nombra las claves y el archivo.
+  - **Mensajes siempre en inglés** (lo vio el usuario): un navegador alemán recibía los mensajes de validación en alemán («Größe muss zwischen …»). Se añadió `quarkus.locales=en`, con un test que envía `Accept-Language: de`.
+  - README y plantilla `config/stackflow.local.properties.example`: la cuenta de las ITs.
+- **Clases / archivos:**
+  - `stackflow-adapter-jakarta/.../auth/AuthFilter.java`, `AuthRules.java` y `TokenSecurityContext.java`;
+  - `AuthResource.java`, `InfoResource.java` y `UserResource.java` (OpenAPI);
+  - `stackflow-security/.../AuthService.java` y `AuthServiceBean.java`;
+  - `application.properties` (`quarkus.locales`), README y la plantilla;
+  - tests: `AuthRulesTest`, `TokenSecurityContextTest`, `AuthFilterTest`, `TestAuth`, `OpenApiTest` (+1), `UserResourceTest` (+1), `AuthServiceBeanTest`, `RequestLoggingTest` (token real) y `AuthIT` (+1); `AbstractStackflowIT` con login.
+- **Verificación:**
+  - `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS, 0 líneas `SEVERE`.
+  - Totales: dominio 39 tests, `runtime` 12, `storage` 8, `security` 28, contrato 328, `adapter-jakarta` 87, host 73 y ArchUnit 9.
+  - ITs (`-Pit`, contra el servidor del usuario en NetBeans, con la cuenta `it-runner`): 11 de 11 en verde.
+- **Nota:** la recarga en caliente del modo dev falla si otro build reemplaza los JAR de los módulos mientras corre («AuthFilter class reading failed»). Se arregla reiniciando el servidor.
+- **Commit:** `[C3.3]`, con push de `v2`
+- **Siguiente:** C3.4 `@RolesAllowed` activo y aplicado a los resources existentes (403)

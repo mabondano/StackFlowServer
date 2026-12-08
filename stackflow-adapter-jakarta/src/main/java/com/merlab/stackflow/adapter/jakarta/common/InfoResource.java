@@ -15,6 +15,8 @@
  */
 package com.merlab.stackflow.adapter.jakarta.common;
 
+import com.merlab.stackflow.adapter.jakarta.auth.AuthResource;
+import com.merlab.stackflow.contract.auth.AuthExamples;
 import com.merlab.stackflow.contract.common.ApiPaths;
 import com.merlab.stackflow.contract.common.CommonExamples;
 import com.merlab.stackflow.contract.common.ErrorDTO;
@@ -31,17 +33,24 @@ import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.ExampleObject;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 /**
  * {@code GET /info}: version, build time and engines of this installation (DISENO_REST_UNIFICADO §5.1).
  * Clients such as FlowScope hide features whose engine is {@code NOT_INSTALLED}.
  *
- * <p>Role USER per design; {@code @RolesAllowed} is applied with security in C3.4. The counters come in E3.4.</p>
+ * <p>Needs a login (C3.3); role USER per design, {@code @RolesAllowed} comes in C3.4. The counters come in E3.4.</p>
  */
 @Path(ApiPaths.Info.RESOURCE)
 @Produces(MediaType.APPLICATION_JSON)
 @Tag(name = "Info", description = "What this installation is and offers.")
+@SecurityRequirement(name = AuthResource.BEARER_AUTH)
+@APIResponse(responseCode = "401", description = "No token, or an invalid or expired one (C3.3)",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                schema = @Schema(implementation = ErrorDTO.class),
+                examples = @ExampleObject(name = "tokenInvalid", summary = "Missing or invalid token",
+                        value = AuthExamples.ERROR_TOKEN_INVALID)))
 public class InfoResource {
 
     private final MonitorService monitor;

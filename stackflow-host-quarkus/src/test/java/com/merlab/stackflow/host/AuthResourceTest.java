@@ -32,7 +32,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * {@code /auth} (C3.2) in the running application, on stackflowdb_test: the user of {@link UserExamples#CREATE}
+ * {@code /auth} (C3.2; since C3.3 the token is checked by the {@code AuthFilter}) in the running application, on stackflowdb_test: the user of {@link UserExamples#CREATE}
  * (grace, ANALYST) logs in with the password of {@link AuthExamples#LOGIN}. The user is deleted again.
  */
 @QuarkusTest
@@ -46,7 +46,7 @@ class AuthResourceTest {
 
     @BeforeEach
     void createGrace() {
-        created = given().contentType(ContentType.JSON).body(UserExamples.CREATE)
+        created = TestAuth.given().contentType(ContentType.JSON).body(UserExamples.CREATE)
                 .when().post(USERS)
                 .then().statusCode(201)
                 .extract().path("id");
@@ -54,7 +54,7 @@ class AuthResourceTest {
 
     @AfterEach
     void deleteGrace() {
-        given().when().delete(USERS + "/" + created).then().statusCode(204);
+        TestAuth.given().when().delete(USERS + "/" + created).then().statusCode(204);
     }
 
     @Test
@@ -99,6 +99,9 @@ class AuthResourceTest {
                 .body("message", equalTo("Missing, invalid or expired token"));
         given().header("Authorization", "Bearer not.a.token").when().get(ME).then().statusCode(401);
         given().header("Authorization", "Basic Z3JhY2U6eA==").when().get(ME).then().statusCode(401);
+        // a valid token whose user does not exist (TestAuth's test-admin)
+        TestAuth.given().when().get(ME).then().statusCode(401)
+                .body("message", equalTo("Missing, invalid or expired token"));
     }
 
     @Test

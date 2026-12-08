@@ -27,18 +27,17 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
-import jakarta.ws.rs.HeaderParam;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
-import jakarta.ws.rs.core.HttpHeaders;
+import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.SecurityContext;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.enums.SecuritySchemeType;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.ExampleObject;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
-import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
@@ -46,12 +45,13 @@ import org.eclipse.microprofile.openapi.annotations.security.SecurityScheme;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 /**
- * {@code /auth} (C3.2): login with user name and password, and the user behind a token. Open to everyone; from
- * C3.3 the AuthFilter reads the token for every other endpoint. Thin: {@link AuthService} does the work,
+ * {@code /auth} (C3.2): login with user name and password, and the user behind a token. Login is public; for
+ * {@code /auth/me} the {@link AuthFilter} has checked the token (C3.3) and put its user into the
+ * {@link SecurityContext}. Thin: {@link AuthService} does the work,
  * {@link AuthMapper} converts.
  *
- * <p>OpenAPI: the scheme {@value #BEARER_AUTH} (HTTP Bearer, JWT) gives Swagger UI its "Authorize" button. Swagger
- * never shows a header parameter named {@code Authorization}; the token goes in through that button.</p>
+ * <p>OpenAPI: the scheme {@value #BEARER_AUTH} (HTTP Bearer, JWT) gives Swagger UI its "Authorize" button. Every
+ * endpoint that needs a token names it with {@code @SecurityRequirement}.</p>
  */
 @Path(ApiPaths.Auth.RESOURCE)
 @Produces(MediaType.APPLICATION_JSON)
@@ -117,7 +117,8 @@ public class AuthResource {
                     schema = @Schema(implementation = ErrorDTO.class),
                     examples = @ExampleObject(name = "tokenInvalid", summary = "Missing or invalid token",
                             value = AuthExamples.ERROR_TOKEN_INVALID)))
-    public MeDTO me(@Parameter(hidden = true) @HeaderParam(HttpHeaders.AUTHORIZATION) String authorization) {
-        return AuthMapper.toMe(auth.currentUser(AuthMapper.bearerToken(authorization)));
+    public MeDTO me(@Context SecurityContext security) {
+        return AuthMapper.toMe(auth.currentUser(
+                security.getUserPrincipal() == null ? null : security.getUserPrincipal().getName()));
     }
 }

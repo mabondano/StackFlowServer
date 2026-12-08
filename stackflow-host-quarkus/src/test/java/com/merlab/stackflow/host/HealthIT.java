@@ -48,7 +48,7 @@ class HealthIT extends AbstractStackflowIT {
 
     @Test
     void liveIsUpWithoutComponents() throws Exception {
-        HttpResponse<String> response = get(LIVE);
+        HttpResponse<String> response = getAnonymous(LIVE);
 
         assertEquals(200, response.statusCode(), "status of " + LIVE);
         assertTrue(response.headers().firstValue("Content-Type").orElse("").startsWith("application/json"),
@@ -59,7 +59,7 @@ class HealthIT extends AbstractStackflowIT {
 
     @Test
     void readyFollowsTheHealthRules() throws Exception {
-        HttpResponse<String> response = get(READY);
+        HttpResponse<String> response = getAnonymous(READY);
         HealthDTO health = JSON.readValue(response.body(), HealthDTO.class);
 
         assertTrue(OVERALL.contains(health.status()), "overall status " + health.status());
@@ -75,7 +75,7 @@ class HealthIT extends AbstractStackflowIT {
 
     @Test
     void healthEchoesTheCorrelationId() throws Exception {
-        HttpResponse<String> response = get(READY, CORRELATION, "it-health-b51");
+        HttpResponse<String> response = getAnonymous(READY, CORRELATION, "it-health-b51");
 
         assertEquals("it-health-b51", response.headers().firstValue(CORRELATION).orElse(null));
     }

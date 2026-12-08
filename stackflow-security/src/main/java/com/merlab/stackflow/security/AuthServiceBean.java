@@ -26,7 +26,7 @@ import java.util.logging.Logger;
 
 /**
  * {@link AuthService} (C3.2): {@link UserService#authenticate} checks the BCrypt hash, {@link JwtService} issues
- * and checks the token. A failed login is logged with the user name only, never with the password.
+ * and checks the token (C3.3: in the {@code AuthFilter}). A failed login is logged with the user name only, never with the password.
  */
 @ApplicationScoped
 @Transactional
@@ -61,9 +61,8 @@ public class AuthServiceBean implements AuthService {
     }
 
     @Override
-    public Users currentUser(String token) {
-        TokenClaims claims = jwt.verify(token).orElseThrow(() -> new UnauthorizedException(TOKEN_INVALID));
-        Users user = users.getUserByUsername(claims.username());
+    public Users currentUser(String username) {
+        Users user = username == null || username.isBlank() ? null : users.getUserByUsername(username);
         if (user == null) {
             throw new UnauthorizedException(TOKEN_INVALID);
         }

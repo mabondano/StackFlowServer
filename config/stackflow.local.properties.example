@@ -13,3 +13,8 @@ stackflow.db.password=CHANGE_ME
 stackflow.jwt.secret=CHANGE_ME
 # How long a login token is valid (ISO-8601 duration). Default: 8 hours.
 #stackflow.jwt.expiry=PT8H
+
+# Account of the black-box tests (C3.3, mvn -Pit verify): a normal user with role ADMIN, created once via
+# POST /users. The ITs log in with it, because every API call except health and login needs a token.
+#stackflow.it.username=it-runner
+#stackflow.it.password=CHANGE_ME

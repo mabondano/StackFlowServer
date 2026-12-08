@@ -29,10 +29,12 @@ public interface AuthService {
     LoginResult login(String username, String password);
 
     /**
-     * The user behind a token ({@code GET /auth/me}).
+     * The logged-in user ({@code GET /auth/me}). Since C3.3 the {@code AuthFilter} has already checked the token;
+     * this method reads the user of its name.
      *
-     * @throws com.merlab.stackflow.domain.error.UnauthorizedException (401) if the token is missing, invalid or
-     *         expired, or its user no longer exists
+     * @param username the name of the token ({@code SecurityContext} principal), or {@code null} without login
+     * @throws com.merlab.stackflow.domain.error.UnauthorizedException (401) without a name, or if the user no longer
+     *         exists
      */
-    Users currentUser(String token);
+    Users currentUser(String username);
 }
