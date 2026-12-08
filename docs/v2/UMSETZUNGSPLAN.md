@@ -1922,3 +1922,30 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - Totales: dominio 38 tests, `runtime` 9, contrato 323, `adapter-jakarta` 57, host 38 y ArchUnit 9.
 - **Commit:** `[C1.3]`, con push de `v2`
 - **Siguiente:** C1.4 `V003__security.sql` (`api_keys` + roles ADMIN, ANALYST, VIEWER, AUDITOR)
+
+### [C1.4] `V003__security.sql`: `api_keys` y los cuatro roles · 08.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** `stackflow-storage/src/main/resources/db/migration/V003__security.sql`.
+  - **`api_keys`** (nueva). El diseño no lista sus columnas: salen del contrato (`contract.auth.ApiKeyDTO` y `ApiKeyCreateDTO`) y de la Revisión 3 §13 (hash SHA-256):
+    - `id`;
+    - `user_id` (FK a `users`);
+    - `name VARCHAR(100)` y `prefix VARCHAR(16)`;
+    - `key_hash CHAR(64)` (hex del SHA-256, `UNIQUE`). El secreto no se guarda nunca;
+    - `created_at`, `expires_at` y `last_used_at`.
+  - **Roles** del Anexo A.5 (`VIEWER`, `ANALYST`, `AUDITOR`, `ADMIN`) con su descripción, insertados con `INSERT IGNORE`: si un rol ya existe, no se toca.
+  - **Observación:** `stackflowdb` conserva los roles de v1 **`ROLE_NORMAL`** y **`ROLE_SUPERADMIN`**. No se borraron ni se renombraron, porque eso no se decidió. Queda pendiente decidir, con los usuarios (C1.7, C2), si se pasan a los roles nuevos.
+- **Clases / archivos:**
+  - `stackflow-storage/src/main/resources/db/migration/V003__security.sql`;
+  - `stackflow-host-quarkus/src/test/java/com/merlab/stackflow/host/SecurityMigrationTest.java`.
+- **Verificación:**
+  - `mvn -P!pegasus,!modelforge clean verify`: BUILD SUCCESS. Flyway en `stackflowdb_test`: «Migrating schema to version "003 - security"».
+  - **`SecurityMigrationTest`** (`@QuarkusTest`, 3 tests):
+    - existen los 4 roles;
+    - `api_keys` tiene exactamente las columnas y tipos indicados;
+    - un `key_hash` repetido y una clave sin usuario dan `SQLIntegrityConstraintViolationException` (dentro de una transacción que se deshace al final).
+  - **`stackflowdb`**:
+    - `SecurityMigrationTest` y `JobsMigrationTest` ejecutados contra ella: «Migrating schema `stackflowdb` to version "003 - security"», 7/7 en verde;
+    - roles: `[ADMIN, ANALYST, AUDITOR, ROLE_NORMAL, ROLE_SUPERADMIN, VIEWER]`.
+  - Totales: dominio 38 tests, `runtime` 9, contrato 323, `adapter-jakarta` 57, host 41 y ArchUnit 9.
+- **Commit:** `[C1.4]`, con push de `v2`
+- **Siguiente:** C1.5 `V004__files.sql` (`stored_files`)
