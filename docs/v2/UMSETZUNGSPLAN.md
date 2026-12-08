@@ -1317,3 +1317,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Verificación:** `mvn clean verify` en verde (sin cambios de código). Los únicos términos de WildFly o EJB que quedan están en las tablas que comparan antes y después.
 - **Commit:** `[Q0.8] Ajuste: Revisión 3 completa`, con push de `v2`
 - **Siguiente:** B0.1 Java 21 y el BOM de Quarkus en el parent
+
+### Rama `v2-wildfly`: punto de retorno a WildFly · 08.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** a petición de la usuaria, se creó la rama **`v2-wildfly`** desde `f91724b` [Q0.6] y se subió a GitHub. Es el último estado con el diseño de WildFly (Revisión 2, DA-001 con EJB, el PoC y su informe), antes de DA-006. `v2` sigue con Quarkus. No se tocaron `master` ni `v1-legacy`.
+- **Uso:** solo como punto de retorno. No se desarrollan las dos versiones en paralelo.
+- **Clases / archivos:** `design/DECISIONES.md` (nota en DA-006)
+- **Commit:** `[Q0.8] Nota: rama v2-wildfly como punto de retorno`, con push de `v2`
