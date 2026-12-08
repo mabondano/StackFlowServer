@@ -20,3 +20,7 @@ Thumbs.db
 # Local configuration and secrets (never commit)
 *.local.properties
 .env
+
+# Transaction log of Narayana (Quarkus JTA), written where tests or dev mode start
+ObjectStore/
+PutObjectStoreDirHere/

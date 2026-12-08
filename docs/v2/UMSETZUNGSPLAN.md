@@ -1996,3 +1996,50 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - `mvn -Pit verify` con el servidor en marcha: `ErrorFormatIT`, `HealthIT` e `IndexIT` 7/7.
 - **Commit:** `[C1.6]`, con push de `v2`
 - **Siguiente:** C1.7 👤 Admin inicial desde `STACKFLOW_ADMIN_PASSWORD` (`AdminBootstrapBean`)
+
+### [C1.7] 👤 Admin inicial desde `STACKFLOW_ADMIN_PASSWORD` (`AdminBootstrapBean`) · 08.12.2026
+- **Agente:** Claude, con el usuario
+- **Decisiones del usuario (08.12.2026):**
+  - **Usuario `admin`:** se reutiliza. Mientras ningún usuario tenga el rol `ADMIN`, `admin` recibe ese rol y la contraseña de la variable (se crea con `admin@localhost` si no existe). Cuando ya hay un ADMIN, no se toca nada.
+  - **Roles v1:** `V005__roles_v1.sql`. `ROLE_NORMAL` pasa a `ANALYST`. `ROLE_SUPERADMIN` desaparece sin sustituto: así el bootstrap encuentra al `admin` de v1 sin ADMIN y la contraseña de los datos de prueba de v1 deja de valer. Después se borran los dos roles.
+  - **Tests:** el bootstrap no se ejecuta al arrancar los tests (`%test.stackflow.admin.bootstrap.enabled=false`). Antes, un Clean and Build en NetBeans con la variable puesta creó `admin` en `stackflowdb_test` con la contraseña real. Ese usuario se borró.
+  - **Log limpio:** el `SEVERE` que `ErrorMappingTest` provoca a propósito ya no aparece en la salida de los tests, porque ese logger está en `OFF` en `%test`. El error simulado tiene un texto neutro (`X-4711`). El servidor real sigue registrando como `SEVERE` todo error inesperado real.
+- **Qué se hizo:**
+  - **`stackflow-storage`**, paquete `bootstrap`:
+    - `AdminBootstrap` (Java puro, R2) decide la acción: `SKIP_NO_PASSWORD`, `SKIP_ADMIN_EXISTS`, `PROMOTE_EXISTING` o `CREATE`.
+    - `AdminAccountDao`/`AdminAccountDaoBean` usan SQL nativo con `EntityManager` (R4). Las entidades llegan en C2.1.
+    - `AdminBootstrapBean` (`@Transactional`) guarda la contraseña como hash BCrypt (`jbcrypt` 0.4, como v1) y nunca la escribe en el log.
+  - **Host:** `AdminBootstrapStartup` observa `StartupEvent`. El evento estándar `@Initialized(ApplicationScoped.class)` llega antes de que Hibernate esté listo («ActiveResult … not initialized yet»). Así `storage` no depende de Quarkus.
+  - **Configuración:**
+    - `.gitignore`: `ObjectStore/` (registro de transacciones de Narayana);
+    - `README.md`: cómo funciona la variable.
+- **Clases / archivos:**
+  - `stackflow-storage/src/main/java/com/merlab/stackflow/storage/bootstrap/`: `AdminBootstrap`, `AdminAccountDao`, `AdminAccountDaoBean`, `AdminBootstrapBean`;
+  - `stackflow-storage/src/main/resources/db/migration/V005__roles_v1.sql`;
+  - `stackflow-host-quarkus/src/main/java/com/merlab/stackflow/host/AdminBootstrapStartup.java`;
+  - `pom.xml` (`jbcrypt.version`), `stackflow-storage/pom.xml`, `application.properties`, `README.md`, `.gitignore`;
+  - tests:
+    - `AdminBootstrapTest` (4) y `AdminBootstrapBeanTest` (4, con DAO en memoria);
+    - `AdminBootstrapDbTest` (3);
+    - `ErrorCheckResource` y `ErrorMappingTest` (texto neutro).
+- **Verificación:**
+  - **Paso del usuario (👤):**
+    - puso `STACKFLOW_ADMIN_PASSWORD` con `setx` y arrancó con NetBeans Run;
+    - el log mostró «Initial administrator: user 'admin' is now ADMIN»;
+    - `/health/ready` respondió 200 UP con `database` UP.
+  - **`stackflowdb`**: V005 aplicada. Roles por usuario:
+
+    | Usuario | Rol |
+    |---|---|
+    | `admin` | ADMIN |
+    | `buddy` | ANALYST |
+    | `milly` | ANALYST |
+    | `milo` | ANALYST |
+    | `alice` | ninguno |
+
+    Roles existentes: ADMIN, ANALYST, AUDITOR, VIEWER.
+  - **`clean verify` con la variable puesta** (valor inventado): BUILD SUCCESS y 0 líneas `SEVERE`. `AdminBootstrapDbTest.theStartOfTheTestsCreatesNoAdministrator` confirma que `stackflowdb_test` no tiene administrador.
+  - Totales: dominio 38 tests, `runtime` 12, `storage` 8, contrato 323, `adapter-jakarta` 57, host 47 y ArchUnit 9.
+  - El login con `admin` se comprueba en C3.
+- **Commit:** `[C1.7]`, con push de `v2`
+- **Siguiente:** C2.1 Entidades `Users`, `Roles`, `UserRoles`; `UserDao`/`UserDaoBean`, `RoleDao`/`RoleDaoBean`

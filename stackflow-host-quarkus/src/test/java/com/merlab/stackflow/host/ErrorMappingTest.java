@@ -74,7 +74,7 @@ class ErrorMappingTest {
                 .statusCode(500)
                 .body("code", equalTo("INTERNAL_ERROR"))
                 .body("message", containsString("correlationId"))
-                .body(not(containsString("3307")))
+                .body(not(containsString("X-4711")))
                 .body(not(containsString("IllegalStateException")));
     }
 

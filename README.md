@@ -22,6 +22,8 @@ Run (port 8090, base URL `http://localhost:8090/stackflow/api/v1`): NetBeans "Ru
 
 At start, Flyway brings the database schema up to date (migrations in `stackflow-storage/src/main/resources/db/migration`).
 
+Initial administrator: set the environment variable `STACKFLOW_ADMIN_PASSWORD` before the first start. While no user has the role `ADMIN`, the server gives the user `admin` (created if missing) the role `ADMIN` and this password (stored as a BCrypt hash). Once an administrator exists, the variable is ignored.
+
 API documentation of the running server: Swagger UI at `http://localhost:8090/stackflow/q/swagger-ui`, OpenAPI document at `http://localhost:8090/stackflow/q/openapi`.
 
 ## Documentation

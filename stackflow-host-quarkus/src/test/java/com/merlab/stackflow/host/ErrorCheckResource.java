@@ -52,6 +52,6 @@ public class ErrorCheckResource {
     @GET
     @Path("unexpected")
     public String unexpected() {
-        throw new IllegalStateException("password for stackflow@localhost:3307 rejected");
+        throw new IllegalStateException("Simulated failure of ErrorMappingTest (internal detail X-4711)");
     }
 }
