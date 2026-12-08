@@ -1450,3 +1450,24 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - después se paró el servidor.
 - **Commit:** `[B1.1]`, con push de `v2`
 - **Siguiente:** B1.2 JSON con `quarkus.jackson.*` (records, `NON_NULL`, campo desconocido → 400, locale `en`) y test de serialización
+
+### [B1.2] JSON con `quarkus.jackson.*` y test de serialización · 08.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** sustituye al `JacksonConfig` (`ContextResolver`) de la Revisión 2, según la Revisión 3 §11.1 y §15.
+  - **`quarkus-rest-jackson`** en el host: JSON para la REST API.
+  - **`application.properties`:**
+    - `quarkus.jackson.serialization-inclusion=non_null`: los campos `null` no salen en la respuesta;
+    - `quarkus.jackson.fail-on-unknown-properties=true`: un campo que el DTO no conoce da **400** (Quarkus por defecto lo ignora; lección del PoC);
+    - `quarkus.default-locale=en` ya estaba desde B0.2;
+    - las fechas viajan como `String` ISO-8601 en los DTOs, así que no hace falta configurarlas.
+  - **Tests (`@QuarkusTest`):**
+    - `JsonCheckResource`: un resource **solo de test** (vive en `src/test`, no llega a la aplicación) en `/api/v1/json-check`; usa `ErrorDTO` y `LoginDTO` del contrato;
+    - `JsonSettingsTest`, con 3 tests: un record se escribe sin los campos null (`correlationId`, `details`), un record se lee (`LoginDTO`) y un campo desconocido (`role`) da 400.
+  - **No hizo falta tocar `adapter-jakarta`.** El formato del cuerpo de los errores (`ErrorDTO`) llega en B2.
+- **Clases / archivos:** `stackflow-host-quarkus/pom.xml`, `stackflow-host-quarkus/src/main/resources/application.properties`, `stackflow-host-quarkus/src/test/java/com/merlab/stackflow/host/JsonCheckResource.java`, `stackflow-host-quarkus/src/test/java/com/merlab/stackflow/host/JsonSettingsTest.java`
+- **Verificación:**
+  - `mvn -P!pegasus,!modelforge clean verify`: BUILD SUCCESS, con 320 tests del contrato, 6 del host y 9 de ArchUnit; «Installed features» incluye `rest-jackson`;
+  - **prueba de que no es un verde falso:** con `fail-on-unknown-properties=false` y `serialization-inclusion=always` fallan 2 de los 3 tests (aparece `correlationId` y el campo desconocido da 200).
+- **Hito B1 · Aplicación JAX-RS completo** (2/2).
+- **Commit:** `[B1.2]`, con push de `v2`
+- **Siguiente:** B2.1 `ErrorCode` (con estado HTTP) en `stackflow-domain`
