@@ -20,12 +20,16 @@ import com.merlab.stackflow.storage.bootstrap.AdminBootstrapBean;
 import io.quarkus.runtime.StartupEvent;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
+import java.util.Optional;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 /**
- * Starts {@link AdminBootstrapBean} with {@value AdminBootstrap#PASSWORD_ENV} (C1.7). Quarkus fires
+ * Starts {@link AdminBootstrapBean} with {@value AdminBootstrap#PASSWORD_KEY} (C1.7). Quarkus fires
  * {@link StartupEvent} once Flyway has migrated and Hibernate ORM is ready; the standard
  * {@code @Initialized(ApplicationScoped.class)} comes too early for the {@code EntityManager}.
+ *
+ * <p>The password comes from {@code config/stackflow.local.properties} (since C3.1, decided with the user); the
+ * environment variable {@value AdminBootstrap#PASSWORD_ENV} still works, Quarkus maps it to the same key.</p>
  *
  * <p>Off in the {@code %test} profile ({@value #ENABLED} = false): the tests start the application as well and
  * must not store the real password in stackflowdb_test.</p>
@@ -37,14 +41,17 @@ public class AdminBootstrapStartup {
     public static final String ENABLED = "stackflow.admin.bootstrap.enabled";
 
     private final boolean enabled;
+    private final Optional<String> password;
 
-    public AdminBootstrapStartup(@ConfigProperty(name = ENABLED, defaultValue = "true") boolean enabled) {
+    public AdminBootstrapStartup(@ConfigProperty(name = ENABLED, defaultValue = "true") boolean enabled,
+            @ConfigProperty(name = AdminBootstrap.PASSWORD_KEY) Optional<String> password) {
         this.enabled = enabled;
+        this.password = password;
     }
 
     void onStart(@Observes StartupEvent event, AdminBootstrapBean bootstrap) {
         if (enabled) {
-            bootstrap.bootstrap(System.getenv(AdminBootstrap.PASSWORD_ENV));
+            bootstrap.bootstrap(password.orElse(null));
         }
     }
 }

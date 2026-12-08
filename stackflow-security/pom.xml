@@ -39,6 +39,17 @@
             <groupId>org.mindrot</groupId>
             <artifactId>jbcrypt</artifactId>
         </dependency>
+        <!-- JWT (HS256) for the login tokens (C3.1); the same library as Quarkus' SmallRye JWT, version from its BOM -->
+        <dependency>
+            <groupId>org.bitbucket.b_c</groupId>
+            <artifactId>jose4j</artifactId>
+        </dependency>
+        <!-- @ConfigProperty: secret and lifetime of the tokens; the Quarkus host provides the implementation -->
+        <dependency>
+            <groupId>org.eclipse.microprofile.config</groupId>
+            <artifactId>microprofile-config-api</artifactId>
+            <scope>provided</scope>
+        </dependency>
 
         <dependency>
             <groupId>org.junit.jupiter</groupId>

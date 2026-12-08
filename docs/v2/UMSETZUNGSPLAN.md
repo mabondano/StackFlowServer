@@ -2155,3 +2155,32 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - Totales: dominio 38 tests, `runtime` 12, `storage` 8, `security` 13, contrato 326, `adapter-jakarta` 60, host 60 y ArchUnit 9.
 - **Commit:** `[C2.3]`, con push de `v2`
 - **Siguiente:** C3.1 `JwtServiceBean` (HS256, secreto y caducidad de la config)
+
+### [C3.1] `JwtServiceBean` (HS256, secreto y caducidad de la config) · 08.12.2026
+- **Agente:** Claude
+- **Decisión del usuario (08.12.2026):** **toda la configuración secreta va en un archivo**, `config/stackflow.local.properties` (fuera de git, ya cargado por `quarkus.config.locations`), no en variables de entorno, porque son incómodas y obligarían a escribir scripts. Afecta también a C1.7: la contraseña del admin pasa a ser la clave `stackflow.admin.password`. Las variables de entorno con el mismo nombre (`STACKFLOW_ADMIN_PASSWORD`, `STACKFLOW_JWT_SECRET`) siguen funcionando, porque Quarkus las asocia a la misma clave, pero no hacen falta.
+- **Qué se hizo:**
+  - **`JwtCodec`** (Java puro, R2) usa `jose4j`, la misma librería que SmallRye JWT de Quarkus, con la versión del BOM.
+    - **Emite** tokens HS256 con `iss=stackflow`, `sub` (usuario), `roles`, `iat`, `exp` y `jti`.
+    - **Solo acepta** tokens HS256 con firma correcta, este emisor, un sujeto y una caducidad futura. Se rechazan `alg: none`, otra clave, un payload cambiado, un token caducado y la basura.
+    - El secreto necesita **al menos 32 caracteres** (256 bits para HS256).
+  - **`JwtService`/`JwtServiceBean`**: `issue(username, roles)` y `verify(token)`. Leen `stackflow.jwt.secret` y `stackflow.jwt.expiry` (ISO-8601, **por defecto `PT8H`**) con `@ConfigProperty`. Sin un secreto válido, el servidor arranca igual, y cada llamada falla con un mensaje que nombra la clave y el archivo. `IssuedToken` y `TokenClaims` son records; `IssuedToken.toString()` solo muestra el principio del token.
+  - **Admin (C1.7)**: `AdminBootstrapStartup` lee `stackflow.admin.password` en lugar de `System.getenv`. `AdminBootstrap.PASSWORD_KEY` es nueva.
+  - **Configuración**:
+    - `application.properties`: `stackflow.jwt.expiry=PT8H` y `%test.stackflow.jwt.secret` (un secreto solo para tests, que no firma nada real);
+    - plantilla `config/stackflow.local.properties.example`: `stackflow.jwt.secret`, `stackflow.jwt.expiry` y `stackflow.admin.password` (comentada);
+    - `README.md`.
+  - R6 (`ConfigProvider` + `ConfigKeys`) llega en C5.1. Hasta entonces, las claves son constantes de `JwtServiceBean` y `AdminBootstrap`.
+- **Clases / archivos:**
+  - `stackflow-security/src/main/java/com/merlab/stackflow/security/JwtCodec.java`, `JwtService.java`, `JwtServiceBean.java`, `IssuedToken.java` y `TokenClaims.java`;
+  - `stackflow-security/pom.xml` (`jose4j`, `microprofile-config-api`);
+  - `stackflow-storage/.../bootstrap/AdminBootstrap.java` y `AdminBootstrapBean.java`;
+  - `stackflow-host-quarkus/.../AdminBootstrapStartup.java` y `application.properties`;
+  - `config/stackflow.local.properties.example` y `README.md`;
+  - tests: `JwtCodecTest` (9), `JwtServiceBeanTest` (2) y `JwtConfigTest` (`@QuarkusTest`).
+- **Verificación:**
+  - `mvn -P!pegasus,!modelforge clean install`: BUILD SUCCESS, 0 líneas `SEVERE`, ningún aviso nuevo.
+  - Totales: dominio 38 tests, `runtime` 12, `storage` 8, `security` 24, contrato 326, `adapter-jakarta` 60, host 61 y ArchUnit 9.
+- **Pendiente del usuario (antes de C3.2):** añadir `stackflow.jwt.secret` a `config/stackflow.local.properties`.
+- **Commit:** `[C3.1]`, con push de `v2`
+- **Siguiente:** C3.2 `AuthResource` (`POST /auth/login`, `GET /auth/me`) + caso de JSON inválido en `ErrorFormatIT`

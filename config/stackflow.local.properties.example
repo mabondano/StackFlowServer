@@ -4,3 +4,12 @@
 stackflow.db.port=3307
 stackflow.db.user=stackflow
 stackflow.db.password=CHANGE_ME
+
+# Initial administrator (C1.7): while no user has the role ADMIN, the user "admin" gets this password at start.
+# Once an administrator exists, the value is ignored and can be removed.
+#stackflow.admin.password=CHANGE_ME
+
+# Secret that signs the login tokens (C3.1): any text of at least 32 characters. Changing it ends every login.
+stackflow.jwt.secret=CHANGE_ME
+# How long a login token is valid (ISO-8601 duration). Default: 8 hours.
+#stackflow.jwt.expiry=PT8H

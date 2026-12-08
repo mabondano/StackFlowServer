@@ -22,12 +22,17 @@ import java.util.Optional;
  * reads the state and carries out what {@link #decide} returns (rule R2).
  *
  * <p>Agreed with the user (08.12.2026): only while no user has the role {@code ADMIN}. If the user
- * {@value #USERNAME} exists (v1 has one), it gets the role and the password of {@value #PASSWORD_ENV};
+ * {@value #USERNAME} exists (v1 has one), it gets the role and the password of {@value #PASSWORD_KEY};
  * otherwise it is created. Once an administrator exists, nothing is touched.</p>
  */
 public final class AdminBootstrap {
 
-    /** Environment variable with the password of the initial administrator. */
+    /**
+     * Configuration key of the password of the initial administrator, in {@code config/stackflow.local.properties}
+     * (decided with the user, 08.12.2026, step C3.1). The environment variable {@value #PASSWORD_ENV} still works.
+     */
+    public static final String PASSWORD_KEY = "stackflow.admin.password";
+    /** Environment variable with the same value as {@value #PASSWORD_KEY} (C1.7). */
     public static final String PASSWORD_ENV = "STACKFLOW_ADMIN_PASSWORD";
     /** User name of the initial administrator. */
     public static final String USERNAME = "admin";
@@ -38,7 +43,7 @@ public final class AdminBootstrap {
 
     /** What the bootstrap does. */
     public enum Action {
-        /** {@value #PASSWORD_ENV} is not set (or blank): nothing happens. */
+        /** {@value #PASSWORD_KEY} is not set (or blank): nothing happens. */
         SKIP_NO_PASSWORD,
         /** A user with the role {@code ADMIN} already exists: nothing happens. */
         SKIP_ADMIN_EXISTS,
@@ -52,7 +57,7 @@ public final class AdminBootstrap {
     }
 
     /**
-     * @param password      value of {@value #PASSWORD_ENV}, may be {@code null}
+     * @param password      value of {@value #PASSWORD_KEY}, may be {@code null}
      * @param adminExists   whether some user already has the role {@code ADMIN}
      * @param existingAdmin id of the user {@value #USERNAME}, if it exists
      */

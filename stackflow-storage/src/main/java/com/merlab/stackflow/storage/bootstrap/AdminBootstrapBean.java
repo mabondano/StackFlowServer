@@ -22,7 +22,7 @@ import java.util.logging.Logger;
 import org.mindrot.jbcrypt.BCrypt;
 
 /**
- * Initial administrator from {@value AdminBootstrap#PASSWORD_ENV} (C1.7, DISENO_REVISION_3 §14). The host calls
+ * Initial administrator from {@value AdminBootstrap#PASSWORD_KEY} (C1.7, DISENO_REVISION_3 §14). The host calls
  * {@link #bootstrap} once when the application has started (after Flyway and Hibernate ORM); the rules are in
  * {@link AdminBootstrap}. The password is stored only as a BCrypt hash and never logged.
  */
@@ -44,7 +44,7 @@ public class AdminBootstrapBean {
         AdminBootstrap.Action action = AdminBootstrap.decide(password,
                 dao.anyUserWithRole(AdminBootstrap.ROLE), dao.findUserId(AdminBootstrap.USERNAME));
         switch (action) {
-            case SKIP_NO_PASSWORD -> LOG.info(() -> AdminBootstrap.PASSWORD_ENV
+            case SKIP_NO_PASSWORD -> LOG.info(() -> AdminBootstrap.PASSWORD_KEY
                     + " is not set: no initial administrator");
             case SKIP_ADMIN_EXISTS -> LOG.info("An administrator exists: initial administrator not needed");
             case PROMOTE_EXISTING -> {

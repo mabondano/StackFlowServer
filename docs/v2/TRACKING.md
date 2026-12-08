@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **C3.1**   |
-| Último terminado     | C2.3       |
+| Siguiente micropaso  | **C3.2**   |
+| Último terminado     | C3.1       |
 | Última actualización | 08.12.2026 |
 
 ## Resumen por milestone
@@ -41,7 +41,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | B     | B5        | ITs base                                 | 2/2   | Terminado  |
 | C     | C1        | Base de datos y migraciones              | 7/7   | Terminado  |
 | C     | C2        | Usuarios y roles                         | 3/3   | Terminado  |
-| C     | C3        | Autenticación                            | 0/5   | Pendiente  |
+| C     | C3        | Autenticación                            | 1/5   | En proceso |
 | C     | C4        | Ajustes y proyectos                      | 0/4   | Pendiente  |
 | C     | C5        | Configuración e historial                | 0/4   | Pendiente  |
 | D     | D1        | Dominio de jobs                          | 0/2   | Pendiente  |
@@ -343,7 +343,7 @@ Total: 70 milestones, 278 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| C3.1 | JwtServiceBean (HS256, secreto y caducidad de la config). |  | Pendiente |  |  |  |
+| C3.1 | JwtServiceBean (HS256, secreto y caducidad de la config). |  | Terminado | 08.12.2026 | [C3.1] | JWT HS256 con jose4j, 8 h por defecto; secretos en config/stackflow.local.properties (decision del usuario), tambien stackflow.admin.password |
 | C3.2 | AuthResource (POST /auth/login, GET /auth/me). |  | Pendiente |  |  | Incluye el caso de JSON inválido de ErrorFormatIT (de B5.2) |
 | C3.3 | AuthFilter (Bearer o X-API-Key → SecurityContext); rutas públicas: health, login, openapi. |  | Pendiente |  |  |  |
 | C3.4 | @RolesAllowed activo y aplicado a los resources existentes. |  | Pendiente |  |  |  |
