@@ -20,6 +20,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasKey;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
 
 import io.quarkus.test.junit.QuarkusTest;
@@ -62,6 +63,27 @@ class OpenApiTest {
                         equalTo("UP"))
                 .body(info + "'200'" + json + "withMerLabCore.value.engines.pegasus", equalTo("NOT_INSTALLED"))
                 .body(info + "'200'" + json + "withMerLabCore.value.counts.algorithms", equalTo(737));
+    }
+
+    /**
+     * C3.2: Swagger UI never shows a header parameter "Authorization"; the Bearer scheme gives it the "Authorize"
+     * button, and {@code /auth/me} uses it. {@code /auth/login} needs no token.
+     */
+    @Test
+    void theMeEndpointUsesTheBearerScheme() {
+        String auth = "paths.'/stackflow/api/v1/auth/";
+        given().queryParam("format", "json")
+                .when().get("/q/openapi")
+                .then()
+                .statusCode(200)
+                .body("components.securitySchemes.bearerAuth.type", equalTo("http"))
+                .body("components.securitySchemes.bearerAuth.scheme", equalTo("bearer"))
+                .body("components.securitySchemes.bearerAuth.bearerFormat", equalTo("JWT"))
+                .body(auth + "me'.get.security[0]", hasKey("bearerAuth"))
+                .body(auth + "me'.get", not(hasKey("parameters")))
+                .body(auth + "login'.post", not(hasKey("security")))
+                .body(auth + "login'.post.responses.'200'.content.'application/json'.examples.token.value.roles[0]",
+                        equalTo("ANALYST"));
     }
 
     @Test

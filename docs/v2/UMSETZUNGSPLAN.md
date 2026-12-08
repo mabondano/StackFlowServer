@@ -2214,3 +2214,18 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - `AuthIT` pasó después de que el usuario añadiera `stackflow.jwt.secret` en `config/stackflow.local.properties`; sin la clave, el login da 500 con un mensaje que nombra la clave y el archivo.
 - **Commit:** `[C3.2]`, con push de `v2`
 - **Siguiente:** C3.3 `AuthFilter` (Bearer o `X-API-Key`, luego `SecurityContext`)
+
+### [C3.2] Corrección: botón «Authorize» de Swagger (esquema Bearer) · 08.12.2026
+- **Agente:** Claude
+- **Motivo (lo vio el usuario):** en Swagger UI, `GET /auth/me` decía «No parameters». La norma de OpenAPI hace que una cabecera llamada `Authorization` no se muestre como parámetro, así que no había dónde pegar el token.
+- **Qué se hizo:**
+  - `AuthResource` declara el *security scheme* `bearerAuth` (HTTP, `bearer`, formato JWT). Con eso, Swagger UI muestra el botón 🔒 «Authorize».
+  - `GET /auth/me` lleva `@SecurityRequirement(bearerAuth)`. El parámetro de cabecera queda oculto en el documento (`hidden`).
+  - `POST /auth/login` no exige token.
+  - El esquema lo usarán los endpoints protegidos de C3.3 y C3.4.
+- **Clases / archivos:** `stackflow-adapter-jakarta/.../auth/AuthResource.java`; test: `OpenApiTest.theMeEndpointUsesTheBearerScheme`.
+- **Verificación:**
+  - `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS (host 66 tests).
+  - ITs: 10 de 10.
+  - En el servidor del usuario (dev mode), `/q/openapi` ya muestra `bearerAuth` y `/auth/me` con `security`.
+- **Commit:** `[C3.2] fix …`, con push de `v2`

@@ -34,24 +34,36 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.enums.SecuritySchemeType;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.ExampleObject;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
+import org.eclipse.microprofile.openapi.annotations.security.SecurityScheme;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 /**
  * {@code /auth} (C3.2): login with user name and password, and the user behind a token. Open to everyone; from
  * C3.3 the AuthFilter reads the token for every other endpoint. Thin: {@link AuthService} does the work,
  * {@link AuthMapper} converts.
+ *
+ * <p>OpenAPI: the scheme {@value #BEARER_AUTH} (HTTP Bearer, JWT) gives Swagger UI its "Authorize" button. Swagger
+ * never shows a header parameter named {@code Authorization}; the token goes in through that button.</p>
  */
 @Path(ApiPaths.Auth.RESOURCE)
 @Produces(MediaType.APPLICATION_JSON)
 @Tag(name = "Auth", description = "Login: user name and password give a JWT, sent back as "
         + "'Authorization: Bearer <token>'.")
+@SecurityScheme(securitySchemeName = AuthResource.BEARER_AUTH, type = SecuritySchemeType.HTTP, scheme = "bearer",
+        bearerFormat = "JWT", description = "The token of POST /auth/login. In Swagger UI: 'Authorize', paste the "
+                + "token (without 'Bearer ').")
 public class AuthResource {
+
+    /** Name of the OpenAPI security scheme for {@code Authorization: Bearer <token>}. */
+    public static final String BEARER_AUTH = "bearerAuth";
 
     private final AuthService auth;
 
@@ -93,7 +105,9 @@ public class AuthResource {
 
     @GET
     @Path(ApiPaths.Auth.ME)
-    @Operation(summary = "Who am I", description = "The user behind the token of the Authorization header.")
+    @Operation(summary = "Who am I", description = "The user behind the token of the Authorization header. "
+            + "In Swagger UI: log in, press 'Authorize' and paste the token.")
+    @SecurityRequirement(name = BEARER_AUTH)
     @APIResponse(responseCode = "200", description = "The user of the token",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
                     schema = @Schema(implementation = MeDTO.class),
@@ -103,8 +117,7 @@ public class AuthResource {
                     schema = @Schema(implementation = ErrorDTO.class),
                     examples = @ExampleObject(name = "tokenInvalid", summary = "Missing or invalid token",
                             value = AuthExamples.ERROR_TOKEN_INVALID)))
-    public MeDTO me(@Parameter(description = "'Bearer ' followed by the token of POST /auth/login",
-            example = "Bearer eyJhbGciOiJIUzI1NiJ9...") @HeaderParam(HttpHeaders.AUTHORIZATION) String authorization) {
+    public MeDTO me(@Parameter(hidden = true) @HeaderParam(HttpHeaders.AUTHORIZATION) String authorization) {
         return AuthMapper.toMe(auth.currentUser(AuthMapper.bearerToken(authorization)));
     }
 }
