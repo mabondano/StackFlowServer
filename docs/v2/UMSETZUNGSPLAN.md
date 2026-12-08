@@ -1612,3 +1612,25 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - Totales: `adapter-jakarta` 32 tests, host 18, dominio 35, contrato 320 y ArchUnit 9.
 - **Commit:** `[B3.1]`, con push de `v2`
 - **Siguiente:** B3.2 `RequestLoggingFilter` (sin cuerpos ni secretos)
+
+### [B3.2] `RequestLoggingFilter`: una línea por petición, sin cuerpos ni secretos · 08.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `adapter-jakarta`, paquete `filter`.
+  - **`RequestLoggingFilter`:**
+    - una línea INFO por petición en el logger `com.merlab.stackflow.request` (`java.util.logging`, que Quarkus conecta con su log);
+    - formato: `GET /stackflow/api/v1/jobs?status=RUNNING -> 200 (12 ms) [correlationId=…]`;
+    - `@PreMatching`, justo después de `CorrelationIdFilter` en la petición y justo antes en la respuesta, así que el correlationId sigue disponible; también registra las rutas que no existen.
+  - **`RequestLogLine`** (Java puro, R8): construye la línea.
+    - Nunca escribe cuerpos ni cabeceras, que es por donde viajan contraseñas, tokens y API keys.
+    - En la query enmascara con `***` el valor de los parámetros con nombre sensible: `password`, `passwd`, `pwd`, `secret`, `token`, `access_token`, `refresh_token`, `apikey`, `api_key`, `api-key`, `key`, `authorization`, `jwt` (sin distinguir mayúsculas).
+- **Clases / archivos:**
+  - en `stackflow-adapter-jakarta/src/main/java/com/merlab/stackflow/adapter/jakarta/filter/`: `RequestLoggingFilter` y `RequestLogLine`;
+  - `stackflow-adapter-jakarta/src/test/java/com/merlab/stackflow/adapter/jakarta/filter/RequestLogLineTest.java`;
+  - `stackflow-host-quarkus/src/test/java/com/merlab/stackflow/host/RequestLoggingTest.java`.
+- **Verificación:** `mvn -P!pegasus,!modelforge clean verify`: BUILD SUCCESS.
+  - `RequestLogLineTest` (unitario, 11 tests): línea completa, línea sin query ni id, enmascarado de 8 casos de query y query vacía.
+  - `RequestLoggingTest` (`@QuarkusTest`, 3 tests, capturando el log real): una línea con método, ruta, estado y correlationId. En un POST de login con cuerpo, cabecera `Authorization` y `?apiKey=…`, no aparecen en el log ni la contraseña, ni el token, ni la API key, ni el usuario; la query sale como `apiKey=***&lang=en`. Las rutas desconocidas también se registran.
+  - Log real del build: `INFO [com.merlab.stackflow.request] GET /stackflow/api/v1/no-such-endpoint -> 404 (17 ms) [correlationId=a0a5b07e-…]`.
+  - Totales: `adapter-jakarta` 43 tests, host 21, dominio 35, contrato 320 y ArchUnit 9.
+- **Commit:** `[B3.2]`, con push de `v2`
+- **Siguiente:** B3.3 `CorsFilter` (FlowScope dev `http://localhost:5173` por defecto)
