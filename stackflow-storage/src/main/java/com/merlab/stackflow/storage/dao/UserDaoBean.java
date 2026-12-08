@@ -43,6 +43,9 @@ public class UserDaoBean implements UserDao {
     @Override
     public void save(Users user) {
         em.persist(user);
+        // createdAt comes from the database (DEFAULT CURRENT_TIMESTAMP): read it back (C2.3)
+        em.flush();
+        em.refresh(user);
     }
 
     @Override

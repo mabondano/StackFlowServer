@@ -2109,3 +2109,49 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - Totales: dominio 38 tests, `runtime` 12, `storage` 8, `security` 10, contrato 323, `adapter-jakarta` 57, host 53 y ArchUnit 9.
 - **Commit:** `[C2.2]`, con push de `v2`
 - **Siguiente:** C2.3 `UserMapper` + `UserResource` (`/users` CRUD, `/users/{id}/roles`)
+
+### [C2.3] `UserMapper` + `UserResource` (`/users` CRUD, `/users/{id}/roles`) · 08.12.2026
+- **Agente:** Claude
+- **Decisión del usuario (08.12.2026):** **`V006__users_v1_data.sql`**. Los usuarios de v1 no cumplían el contrato `UserDTO`: todos tenían `created_at = NULL` y `alice` no tenía ningún rol. V006 pone la fecha de la migración donde falta la fecha (la real no se conoce) y da `VIEWER` a quien no tenga rol. El contrato no cambia.
+- **Qué se hizo:**
+  - **API** (contrato ya existente: `UserCreateDTO`, `UserUpdateDTO`, `RoleAssignmentDTO`, `UserDTO`, `ApiPaths.Users`):
+
+    | Endpoint | Respuesta |
+    |---|---|
+    | `GET /users` | 200, lista |
+    | `GET /users/{id}` | 200 / 404 |
+    | `POST /users` | 201 + `Location`; sin roles, el usuario recibe `VIEWER`; 400 / 409 |
+    | `PUT /users/{id}` | 200; un campo ausente no cambia; 400 / 404 / 409 |
+    | `PUT /users/{id}/roles` | 200; reemplaza todos los roles; 400 / 404 |
+    | `DELETE /users/{id}` | 204, también si el usuario no existe (como v1) |
+
+    El rol ADMIN se exige a partir de C3.4.
+  - **`UserResource`** (`adapter-jakarta`, recurso delgado) y **`UserMapper`** (Java puro, R8). La respuesta nunca contiene la contraseña ni su hash, y los roles van ordenados.
+  - **Ejemplos reales en Swagger**: `UserExamples` en el contrato (peticiones, usuario, lista y errores 400/404/409) y `UserExamplesTest`, que valida cada ejemplo contra su DTO.
+  - **`UserService`**:
+    - `registerUser(user, roleNames)` y `assignRoles(id, roleNames)`. Un rol desconocido da 400;
+    - `updateUser` modifica el usuario guardado en lugar de hacer `merge` del que recibe. Así un campo ausente y los roles se mantienen, como pide `UserUpdateDTO`. En v1, `merge` borraba los roles.
+  - **`storage`**:
+    - `Users.rolesList` pasa a `EAGER`: cada `UserDTO` y cada login necesitan los roles, y son 4 como máximo;
+    - `UserDaoBean.save` hace `flush` + `refresh`, para devolver el `createdAt` que pone la BD.
+  - **Host**:
+    - `quarkus-hibernate-validator`: `@Valid` en los cuerpos. Un DTO inválido da 400 `VALIDATION_FAILED` con un detalle por campo, en formato `ErrorDTO` (comprobado);
+    - **zona horaria**: `sessionVariables=time_zone='+00:00'`. MariaDB funciona en hora local (CET) y Hibernate lee `TIMESTAMP` → `Instant` como UTC, así que `createdAt` salía una hora adelantado. Las columnas `TIMESTAMP` se guardan en UTC y MariaDB las convierte, de modo que los datos guardados siguen siendo correctos. Nota para pasos futuros: las columnas `DATETIME` de v1 con datos (p. ej. señales) guardan hora local y habrá que revisarlas cuando lleguen sus entidades.
+  - **IT**: `AbstractStackflowIT.sendJson(method, path, json, headers…)`.
+- **Clases / archivos:**
+  - `stackflow-adapter-jakarta/src/main/java/com/merlab/stackflow/adapter/jakarta/user/UserResource.java` y `UserMapper.java`;
+  - `stackflow-api-contract/src/main/java/com/merlab/stackflow/contract/user/UserExamples.java`;
+  - `stackflow-security/.../UserService.java` y `UserServiceBean.java`;
+  - `stackflow-storage/.../entity/Users.java`, `dao/UserDao.java`, `dao/UserDaoBean.java` y `db/migration/V006__users_v1_data.sql`;
+  - `stackflow-adapter-jakarta/pom.xml` (`security`), `stackflow-host-quarkus/pom.xml` (`quarkus-hibernate-validator`), `application.properties`;
+  - tests:
+    - `UserExamplesTest` (3), `UserMapperTest` (3) y `UserServiceBeanTest` (13);
+    - `UserResourceTest` (5), `UsersDataMigrationTest` (2) y `UserRoleDaoTest` (comprueba que `createdAt` es la hora real);
+    - `UsersIT` y `AbstractStackflowIT`.
+- **Verificación:**
+  - `mvn -P!pegasus,!modelforge clean install`: BUILD SUCCESS, 0 líneas `SEVERE`.
+  - `mvn -Pit verify` con el servidor en marcha: `ErrorFormatIT`, `HealthIT`, `IndexIT` y **`UsersIT`** (8/8). `UsersIT` recorre crear, leer, listar, 409, cambiar email, roles, 400, borrar y 404, y no deja nada en la BD.
+  - **`stackflowdb`**: «Migrating schema `stackflowdb` to version "006 - users v1 data"». `GET /users` devuelve los 5 usuarios con roles y `createdAt` (`admin`: `2026-12-08T19:04:58Z`, es decir, las 20:04:58 en hora de Alemania). La OpenAPI incluye los ejemplos y Swagger UI responde 200.
+  - Totales: dominio 38 tests, `runtime` 12, `storage` 8, `security` 13, contrato 326, `adapter-jakarta` 60, host 60 y ArchUnit 9.
+- **Commit:** `[C2.3]`, con push de `v2`
+- **Siguiente:** C3.1 `JwtServiceBean` (HS256, secreto y caducidad de la config)

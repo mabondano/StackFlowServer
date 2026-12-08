@@ -77,9 +77,25 @@ public abstract class AbstractStackflowIT {
      * @param headers optional request headers as name/value pairs
      */
     protected static HttpResponse<String> send(String method, String path, String... headers) throws IOException {
-        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(baseUrl + path))
-                .timeout(TIMEOUT)
-                .method(method, HttpRequest.BodyPublishers.noBody());
+        return execute(HttpRequest.newBuilder(URI.create(baseUrl + path))
+                .method(method, HttpRequest.BodyPublishers.noBody()), headers);
+    }
+
+    /**
+     * Send a request with a JSON body ({@code POST}, {@code PUT}) to {@code baseUrl + path} (C2.3).
+     *
+     * @param json    the body, sent as {@code application/json}
+     * @param headers optional request headers as name/value pairs
+     */
+    protected static HttpResponse<String> sendJson(String method, String path, String json, String... headers)
+            throws IOException {
+        return execute(HttpRequest.newBuilder(URI.create(baseUrl + path))
+                .header("Content-Type", "application/json")
+                .method(method, HttpRequest.BodyPublishers.ofString(json)), headers);
+    }
+
+    private static HttpResponse<String> execute(HttpRequest.Builder builder, String... headers) throws IOException {
+        builder.timeout(TIMEOUT);
         if (headers.length > 0) {
             builder.headers(headers);
         }

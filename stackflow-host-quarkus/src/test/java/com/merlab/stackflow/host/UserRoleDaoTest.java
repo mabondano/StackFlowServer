@@ -28,6 +28,8 @@ import io.quarkus.test.TestTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -94,6 +96,9 @@ class UserRoleDaoTest {
         assertEquals("grace@merlab.local", found.getEmail());
         assertEquals(HASH, found.getPasswordHash());
         assertNotNull(found.getCreatedAt(), "set by the database");
+        // C2.3: the database runs in local time; the session works in UTC, so createdAt is the real instant
+        assertTrue(Duration.between(found.getCreatedAt(), Instant.now()).abs().toMinutes() < 2,
+                "createdAt " + found.getCreatedAt() + " is now");
         assertEquals(List.of("ANALYST", "AUDITOR"),
                 found.getRolesList().stream().map(Roles::getName).sorted().toList());
         assertTrue(users.findAll().contains(found));

@@ -42,7 +42,8 @@ import java.util.Objects;
  * (decided with the user, 08.12.2026).
  *
  * <p>Changes from v1: no JAXB annotations (JSON goes through DTOs); {@code createdAt} is an {@link Instant} and is
- * set by the database ({@code DEFAULT CURRENT_TIMESTAMP}). The relations to projects, pipelines, signals and the
+ * set by the database ({@code DEFAULT CURRENT_TIMESTAMP}); the roles are loaded with the user ({@code EAGER},
+ * since C2.3): every {@code UserDTO} and every login needs them, and a user has at most four. The relations to projects, pipelines, signals and the
  * other tables arrive with their entities.</p>
  */
 @Entity
@@ -89,7 +90,7 @@ public class Users implements Serializable {
     @JoinTable(name = "user_roles",
             joinColumns = {@JoinColumn(name = "user_id", referencedColumnName = "id")},
             inverseJoinColumns = {@JoinColumn(name = "role_id", referencedColumnName = "id")})
-    @ManyToMany(fetch = FetchType.LAZY)
+    @ManyToMany(fetch = FetchType.EAGER)
     private List<Roles> rolesList = new ArrayList<>();
 
     public Users() {

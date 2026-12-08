@@ -17,11 +17,16 @@ package com.merlab.stackflow.security;
 
 import com.merlab.stackflow.domain.error.ConflictException;
 import com.merlab.stackflow.domain.error.NotFoundException;
+import com.merlab.stackflow.domain.error.ValidationFailedException;
+import com.merlab.stackflow.storage.dao.RoleDao;
 import com.merlab.stackflow.storage.dao.UserDao;
+import com.merlab.stackflow.storage.entity.Roles;
 import com.merlab.stackflow.storage.entity.Users;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import org.mindrot.jbcrypt.BCrypt;
 
@@ -29,16 +34,21 @@ import org.mindrot.jbcrypt.BCrypt;
  * {@link UserService} (C2.2), translated from v1 {@code UserServiceBean}: {@code @Stateless} becomes
  * {@code @ApplicationScoped} + {@code @Transactional}; the errors become the error codes of the API (B2):
  * a taken name or e-mail gives {@code 409 CONFLICT}, an unknown user {@code 404 NOT_FOUND}.
+ *
+ * <p>C2.3: {@link #updateUser} changes the stored user instead of merging the one it receives, so a field left
+ * out and the roles stay as they are (contract {@code UserUpdateDTO}).</p>
  */
 @ApplicationScoped
 @Transactional
 public class UserServiceBean implements UserService {
 
     private final UserDao userDao;
+    private final RoleDao roleDao;
 
     @Inject
-    public UserServiceBean(UserDao userDao) {
+    public UserServiceBean(UserDao userDao, RoleDao roleDao) {
         this.userDao = userDao;
+        this.roleDao = roleDao;
     }
 
     @Override
@@ -52,6 +62,12 @@ public class UserServiceBean implements UserService {
         user.setPasswordHash(BCrypt.hashpw(user.getPasswordHash(), BCrypt.gensalt()));
         userDao.save(user);
         return user;
+    }
+
+    @Override
+    public Users registerUser(Users user, Collection<String> roleNames) {
+        user.setRolesList(roles(roleNames));
+        return registerUser(user);
     }
 
     @Override
@@ -75,22 +91,28 @@ public class UserServiceBean implements UserService {
 
     @Override
     public Users updateUser(Users user) {
-        Users existing = userDao.findById(user.getId());
-        if (existing == null) {
-            throw new NotFoundException("User not found: " + user.getId());
+        Users existing = getUserById(user.getId());
+        if (user.getEmail() != null) {
+            Users sameEmail = userDao.findByEmail(user.getEmail());
+            if (sameEmail != null && !sameEmail.getId().equals(existing.getId())) {
+                throw new ConflictException("E-mail already in use: " + user.getEmail());
+            }
+            existing.setEmail(user.getEmail());
         }
-        Users sameEmail = userDao.findByEmail(user.getEmail());
-        if (sameEmail != null && !sameEmail.getId().equals(existing.getId())) {
-            throw new ConflictException("E-mail already in use: " + user.getEmail());
-        }
-        user.setUsername(existing.getUsername());
         if (user.getPasswordHash() != null && !user.getPasswordHash().isEmpty()) {
-            user.setPasswordHash(BCrypt.hashpw(user.getPasswordHash(), BCrypt.gensalt()));
-        } else {
-            user.setPasswordHash(existing.getPasswordHash());
+            existing.setPasswordHash(BCrypt.hashpw(user.getPasswordHash(), BCrypt.gensalt()));
         }
-        userDao.update(user);
-        return user;
+        userDao.update(existing);
+        return existing;
+    }
+
+    @Override
+    public Users assignRoles(Long id, Collection<String> roleNames) {
+        Users existing = getUserById(id);
+        existing.getRolesList().clear();
+        existing.getRolesList().addAll(roles(roleNames));
+        userDao.update(existing);
+        return existing;
     }
 
     @Override
@@ -108,5 +130,20 @@ public class UserServiceBean implements UserService {
             return user;
         }
         return null;
+    }
+
+    /** The stored roles with these names, without duplicates, in the given order. */
+    private List<Roles> roles(Collection<String> roleNames) {
+        List<Roles> roles = new ArrayList<>();
+        for (String name : roleNames) {
+            Roles role = roleDao.findByName(name);
+            if (role == null) {
+                throw new ValidationFailedException("Unknown role: " + name);
+            }
+            if (!roles.contains(role)) {
+                roles.add(role);
+            }
+        }
+        return roles;
     }
 }

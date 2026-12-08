@@ -36,6 +36,12 @@
             <artifactId>stackflow-runtime</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- UserService for /users (step C2.3) -->
+        <dependency>
+            <groupId>com.merlab</groupId>
+            <artifactId>stackflow-security</artifactId>
+            <version>${project.version}</version>
+        </dependency>
         <dependency>
             <groupId>jakarta.platform</groupId>
             <artifactId>jakarta.jakartaee-api</artifactId>

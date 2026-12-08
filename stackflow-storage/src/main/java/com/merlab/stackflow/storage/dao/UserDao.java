@@ -27,7 +27,7 @@ public interface UserDao {
     /** All users, ordered by id. */
     List<Users> findAll();
 
-    /** Stores a new user (its roles in {@code user_roles} too); the id is set afterwards. */
+    /** Stores a new user (its roles in {@code user_roles} too); afterwards it has its id and {@code createdAt}. */
     void save(Users user);
 
     /** Stores the changes of a user, its roles included. */

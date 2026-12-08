@@ -16,11 +16,12 @@
 package com.merlab.stackflow.security;
 
 import com.merlab.stackflow.storage.entity.Users;
+import java.util.Collection;
 import java.util.List;
 
 /**
  * Users of StackFlowServer (C2.2, translated from v1 {@code UserServiceLocal}). Passwords are stored only as BCrypt
- * hashes.
+ * hashes. C2.3 adds the roles ({@link #registerUser(Users, Collection)}, {@link #assignRoles}) for {@code /users}.
  */
 public interface UserService {
 
@@ -34,6 +35,14 @@ public interface UserService {
     Users registerUser(Users user);
 
     /**
+     * Like {@link #registerUser(Users)}, with these roles (C2.3, {@code POST /users}).
+     *
+     * @param roleNames names of existing roles ({@code VIEWER}, {@code ANALYST}, {@code AUDITOR}, {@code ADMIN})
+     * @throws com.merlab.stackflow.domain.error.ValidationFailedException (400) for an unknown role
+     */
+    Users registerUser(Users user, Collection<String> roleNames);
+
+    /**
      * @throws com.merlab.stackflow.domain.error.NotFoundException (404) if the user does not exist
      */
     Users getUserById(Long id);
@@ -45,13 +54,22 @@ public interface UserService {
     Users getUserByUsername(String username);
 
     /**
-     * Changes a user. The name never changes; a new password (plain, in {@code passwordHash}) is hashed, an empty
-     * one keeps the old hash.
+     * Changes the e-mail, the password, or both. A {@code null} e-mail keeps the old one; a new password (plain, in
+     * {@code passwordHash}) is hashed, an empty or {@code null} one keeps the old hash. The name and the roles never
+     * change here.
      *
      * @throws com.merlab.stackflow.domain.error.NotFoundException (404) if the user does not exist
      * @throws com.merlab.stackflow.domain.error.ConflictException (409) if the e-mail belongs to another user
      */
     Users updateUser(Users user);
+
+    /**
+     * Replaces all roles of a user (C2.3, {@code PUT /users/{id}/roles}).
+     *
+     * @throws com.merlab.stackflow.domain.error.NotFoundException (404) if the user does not exist
+     * @throws com.merlab.stackflow.domain.error.ValidationFailedException (400) for an unknown role
+     */
+    Users assignRoles(Long id, Collection<String> roleNames);
 
     /** Deletes the user; an unknown id changes nothing (as in v1). */
     void deleteUser(Long id);

@@ -29,7 +29,10 @@ import static org.mockito.Mockito.when;
 import com.merlab.stackflow.domain.error.ConflictException;
 import com.merlab.stackflow.domain.error.ErrorCode;
 import com.merlab.stackflow.domain.error.NotFoundException;
+import com.merlab.stackflow.domain.error.ValidationFailedException;
+import com.merlab.stackflow.storage.dao.RoleDao;
 import com.merlab.stackflow.storage.dao.UserDao;
+import com.merlab.stackflow.storage.entity.Roles;
 import com.merlab.stackflow.storage.entity.Users;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -39,7 +42,7 @@ import org.mindrot.jbcrypt.BCrypt;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-/** {@link UserServiceBean} (C2.2) with a mocked {@link UserDao}. */
+/** {@link UserServiceBean} (C2.2, roles in C2.3) with mocked DAOs. */
 @ExtendWith(MockitoExtension.class)
 class UserServiceBeanTest {
 
@@ -48,11 +51,24 @@ class UserServiceBeanTest {
     @Mock
     UserDao userDao;
 
+    @Mock
+    RoleDao roleDao;
+
     UserServiceBean service;
 
     @BeforeEach
     void setUp() {
-        service = new UserServiceBean(userDao);
+        service = new UserServiceBean(userDao, roleDao);
+    }
+
+    private Roles role(long id, String name) {
+        Roles role = new Roles(id, name);
+        when(roleDao.findByName(name)).thenReturn(role);
+        return role;
+    }
+
+    private static List<String> roleNames(Users user) {
+        return user.getRolesList().stream().map(Roles::getName).toList();
     }
 
     private static Users stored(long id, String username, String password) {
@@ -107,24 +123,28 @@ class UserServiceBeanTest {
     }
 
     @Test
-    void updateKeepsTheUsernameAndTheOldHashWithoutNewPassword() {
+    void updateKeepsTheUsernameRolesAndOldHashWithoutNewPassword() {
         Users existing = stored(3, "ada", PASSWORD);
+        existing.getRolesList().add(new Roles(2L, "ANALYST"));
+        String oldHash = existing.getPasswordHash();
         when(userDao.findById(3L)).thenReturn(existing);
-        Users changes = new Users(3L, "renamed", "ada.lovelace@merlab.local", "");
-        Users result = service.updateUser(changes);
+        Users result = service.updateUser(new Users(3L, "renamed", "ada.lovelace@merlab.local", ""));
+        assertSame(existing, result);
         assertEquals("ada", result.getUsername());
         assertEquals("ada.lovelace@merlab.local", result.getEmail());
-        assertEquals(existing.getPasswordHash(), result.getPasswordHash());
-        verify(userDao).update(changes);
+        assertEquals(oldHash, result.getPasswordHash());
+        assertEquals(List.of("ANALYST"), roleNames(result));
+        verify(userDao).update(existing);
     }
 
     @Test
-    void updateHashesANewPassword() {
+    void updateWithoutEmailKeepsTheEmailAndHashesANewPassword() {
         Users existing = stored(3, "ada", PASSWORD);
+        String oldHash = existing.getPasswordHash();
         when(userDao.findById(3L)).thenReturn(existing);
-        when(userDao.findByEmail("ada@merlab.local")).thenReturn(existing);
-        Users result = service.updateUser(new Users(3L, "ada", "ada@merlab.local", "N3w-Passw0rd"));
-        assertNotEquals(existing.getPasswordHash(), result.getPasswordHash());
+        Users result = service.updateUser(new Users(3L, null, null, "N3w-Passw0rd"));
+        assertEquals("ada@merlab.local", result.getEmail());
+        assertNotEquals(oldHash, result.getPasswordHash());
         assertTrue(BCrypt.checkpw("N3w-Passw0rd", result.getPasswordHash()));
     }
 
@@ -135,6 +155,36 @@ class UserServiceBeanTest {
         assertThrows(ConflictException.class,
                 () -> service.updateUser(new Users(3L, "ada", "grace@merlab.local", "")));
         verify(userDao, never()).update(any());
+    }
+
+    @Test
+    void registerWithRolesStoresThemOnceEach() {
+        role(2, "ANALYST");
+        role(3, "AUDITOR");
+        Users user = new Users(null, "grace", "grace@merlab.local", PASSWORD);
+        Users result = service.registerUser(user, List.of("ANALYST", "AUDITOR", "ANALYST"));
+        assertEquals(List.of("ANALYST", "AUDITOR"), roleNames(result));
+        verify(userDao).save(user);
+    }
+
+    @Test
+    void anUnknownRoleIs400AndNothingIsSaved() {
+        ValidationFailedException e = assertThrows(ValidationFailedException.class,
+                () -> service.registerUser(new Users(null, "grace", "grace@merlab.local", PASSWORD), List.of("ROOT")));
+        assertEquals(400, e.code().httpStatus());
+        verify(userDao, never()).save(any());
+    }
+
+    @Test
+    void assignRolesReplacesAllRoles() {
+        Users existing = stored(3, "ada", PASSWORD);
+        existing.getRolesList().add(new Roles(4L, "VIEWER"));
+        when(userDao.findById(3L)).thenReturn(existing);
+        role(1, "ADMIN");
+        Users result = service.assignRoles(3L, List.of("ADMIN"));
+        assertEquals(List.of("ADMIN"), roleNames(result));
+        verify(userDao).update(existing);
+        assertThrows(NotFoundException.class, () -> service.assignRoles(99L, List.of("ADMIN")));
     }
 
     @Test
