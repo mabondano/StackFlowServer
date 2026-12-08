@@ -27,7 +27,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
- * Architecture rules of StackFlowServer v2 (docs/v2/design/DECISIONES.md, DA-001 and DA-002).
+ * Architecture rules of StackFlowServer v2 (docs/v2/design/DECISIONES.md, DA-006 and DA-002;
+ * DISENO_REVISION_3 §13).
  *
  * <p>Each rule is a plain JUnit test that calls {@link ArchRule#check(JavaClasses)}. Rules about
  * packages that do not exist yet use {@code allowEmptyShould(true)}: they start guarding a module
@@ -50,7 +51,7 @@ class ArchitectureTest {
     static final ArchRule DOMAIN_AND_PORTS_DO_NOT_USE_JAKARTA =
             noClasses().that().resideInAnyPackage(DOMAIN, PORTS)
                     .should().dependOnClassesThat().resideInAnyPackage("jakarta..", "javax..")
-                    .because("domain and ports are pure Java (DA-001, R1)")
+                    .because("domain and ports are pure Java (DA-006, R1)")
                     .allowEmptyShould(true);
 
     /** R1: the REST contract may only use Bean Validation from Jakarta. */
@@ -92,12 +93,18 @@ class ArchitectureTest {
                     .because("engine adapters are plain Java, exposed by a small CDI producer (R3)")
                     .allowEmptyShould(true);
 
+    /** DA-006: Quarkus with CDI, no EJB anywhere. */
+    static final ArchRule NO_CLASS_USES_EJB =
+            noClasses().that().resideInAPackage(STACKFLOW)
+                    .should().dependOnClassesThat().resideInAPackage("jakarta.ejb..")
+                    .because("StackFlowServer uses CDI beans, not EJBs (DA-006)");
+
     /** R4: only DAO beans use the EntityManager. */
     static final ArchRule ONLY_DAO_BEANS_USE_ENTITY_MANAGER =
             noClasses().that().resideInAPackage(STACKFLOW)
                     .and().haveSimpleNameNotEndingWith("DaoBean")
                     .should().dependOnClassesThat().haveFullyQualifiedName("jakarta.persistence.EntityManager")
-                    .because("services access data only through XDaoLocal (R4)")
+                    .because("services access data only through XDao (R4)")
                     .allowEmptyShould(true);
 
     /** R7: pure Java code does not use JBoss Logging. */
@@ -145,6 +152,11 @@ class ArchitectureTest {
     @Test
     void engineAdaptersAreNotEjbs() {
         ENGINE_ADAPTERS_ARE_NOT_EJBS.check(stackflowClasses);
+    }
+
+    @Test
+    void noClassUsesEjb() {
+        NO_CLASS_USES_EJB.check(stackflowClasses);
     }
 
     @Test

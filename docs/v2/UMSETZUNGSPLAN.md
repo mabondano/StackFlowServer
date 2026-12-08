@@ -1395,3 +1395,22 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - después se paró el servidor y el puerto 8090 quedó libre.
 - **Commit:** `[B0.3]`, con push de `v2`
 - **Siguiente:** B0.4 jandex-maven-plugin en `adapter-jakarta` y reglas ArchUnit de la Revisión 3 §13
+
+### [B0.4] Jandex en `adapter-jakarta` y reglas ArchUnit de la Revisión 3 §13 · 08.12.2026
+- **Agente:** Claude
+- **Qué se hizo:**
+  - **Jandex:**
+    - el pom padre gestiona `io.smallrye:jandex-maven-plugin` 3.6.0 (la misma versión que la librería Jandex del BOM de Quarkus), con la ejecución `make-index`;
+    - `stackflow-adapter-jakarta` lo usa y su jar lleva ahora `META-INF/jandex.idx`, para que Quarkus encuentre en el build sus resources, mappers y filtros (Revisión 3 §4.1).
+  - **ArchUnit (Revisión 3 §13):**
+    - regla nueva `NO_CLASS_USES_EJB`: ninguna clase de `com.merlab.stackflow` usa `jakarta.ejb` (DA-006);
+    - la regla `ONLY_HOST_USES_JAKARTA_ADAPTER` ya nombra el host Quarkus (cambiado en B0.3);
+    - textos traducidos: DA-001 → DA-006 y `XDaoLocal` → `XDao`;
+    - las reglas R1, R3, R4 y R7 no cambian.
+- **Clases / archivos:** `pom.xml`, `stackflow-adapter-jakarta/pom.xml`, `stackflow-architecture-tests/src/test/java/com/merlab/stackflow/architecture/ArchitectureTest.java`
+- **Verificación:**
+  - `mvn -P!pegasus,!modelforge clean verify`: BUILD SUCCESS, con 320 tests del contrato, 2 de `HostQuarkusTest` y **9** de ArchUnit (antes 8);
+  - `jandex.idx` está dentro del jar de `adapter-jakarta`;
+  - prueba de que la regla funciona: con una clase temporal `@jakarta.ejb.Stateless` en `adapter-jakarta`, `noClassUsesEjb` falla y nombra esa clase. Después se borró la clase y el build volvió a verde.
+- **Commit:** `[B0.4]`, con push de `v2`
+- **Siguiente:** B0.5 👤 acción «Quarkus Dev» en NetBeans
