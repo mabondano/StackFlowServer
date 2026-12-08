@@ -13,7 +13,7 @@
   stackflow-adapter-jakarta       0.2.3  (done)     Jakarta (resources, mappers, filters)
   stackflow-host-quarkus          B0.2   (done)     Quarkus application (host)
   stackflow-architecture-tests    0.4.1  (done)     ArchUnit tests only
-  stackflow-runtime               B4.1              CDI (MonitorServiceBean, ResourceManagerBean)
+  stackflow-runtime               B4.1   (done)     CDI (MonitorServiceBean, ResourceManagerBean)
   stackflow-storage               C1.1              CDI + JPA (entities, *DaoBean)
   stackflow-security              C2.2              CDI
   stackflow-application           C4.2              CDI
@@ -43,6 +43,7 @@
     <modules>
         <module>stackflow-domain</module>
         <module>stackflow-ports</module>
+        <module>stackflow-runtime</module>
         <module>stackflow-api-contract</module>
         <module>stackflow-adapter-jakarta</module>
         <module>stackflow-host-quarkus</module>

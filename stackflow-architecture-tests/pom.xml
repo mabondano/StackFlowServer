@@ -35,6 +35,12 @@
         </dependency>
         <dependency>
             <groupId>com.merlab</groupId>
+            <artifactId>stackflow-runtime</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.merlab</groupId>
             <artifactId>stackflow-api-contract</artifactId>
             <version>${project.version}</version>
             <scope>test</scope>

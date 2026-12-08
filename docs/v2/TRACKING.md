@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **B4.1**   |
-| Último terminado     | B3.3       |
+| Siguiente micropaso  | **B4.2**   |
+| Último terminado     | B4.1       |
 | Última actualización | 08.12.2026 |
 
 ## Resumen por milestone
@@ -37,7 +37,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | B     | B1        | Aplicación JAX-RS                        | 2/2   | Terminado  |
 | B     | B2        | Modelo de errores                        | 4/4   | Terminado  |
 | B     | B3        | Filtros                                  | 3/3   | Terminado  |
-| B     | B4        | Health, info y OpenAPI                   | 0/4   | Pendiente  |
+| B     | B4        | Health, info y OpenAPI                   | 1/4   | En proceso |
 | B     | B5        | ITs base                                 | 0/2   | Pendiente  |
 | C     | C1        | Base de datos y migraciones              | 0/7   | Pendiente  |
 | C     | C2        | Usuarios y roles                         | 0/3   | Pendiente  |
@@ -305,7 +305,7 @@ Total: 70 milestones, 278 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| B4.1 | Crear stackflow-runtime: EngineHealth, HealthState (en domain) y MonitorService/MonitorServiceBean.hea… |  | Pendiente |  |  |  |
+| B4.1 | Crear stackflow-runtime: EngineHealth, HealthState (en domain) y MonitorService/MonitorServiceBean.hea… |  | Terminado | 08.12.2026 | [B4.1] | stackflow-runtime: MonitorService + HealthAggregator; EngineHealth/HealthState en domain |
 | B4.2 | HealthResource (/health/live, /health/ready) e InfoResource (/info). |  | Pendiente |  |  |  |
 | B4.3 | OpenAPI con quarkus-smallrye-openapi + Swagger UI en /stackflow/q/swagger-ui (R3 §15). |  | Pendiente |  |  |  |
 | B4.4 | Anotaciones OpenAPI con ejemplos reales (@ExampleObject) en los resources existentes. |  | Pendiente |  |  |  |

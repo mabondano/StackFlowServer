@@ -1664,3 +1664,31 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Hito B3 · Filtros completo** (3/3).
 - **Commit:** `[B3.3]`, con push de `v2`
 - **Siguiente:** B4.1 crear `stackflow-runtime` (`EngineHealth`, `HealthState`, `MonitorService`/`MonitorServiceBean.health()`)
+
+### [B4.1] `stackflow-runtime`: `MonitorService` y modelo de health · 08.12.2026
+- **Agente:** Claude
+- **Qué se hizo:**
+  - **Dominio**, paquete nuevo `domain.health` (Java puro, R1):
+    - `HealthState`: `UP`, `DEGRADED`, `DOWN`, `NOT_INSTALLED`;
+    - `EngineHealth(engine, state, components)`: el mapa de partes conserva el orden y no se puede modificar; `EngineHealth.of(engine, state)` crea uno sin partes.
+  - **Módulo nuevo `stackflow-runtime`** (CDI, DA-006), con Jandex, `nb-configuration.xml` (JDK_21), en `<modules>` del padre y como dependencia de test de `stackflow-architecture-tests`:
+    - `MonitorService.health()` devuelve un `EngineHealth` con engine `stackflow`, el estado global y el estado de cada componente;
+    - `MonitorServiceBean` (`@ApplicationScoped`) es delgado (R2): reúne el health de cada componente y deja decidir a `HealthAggregator`;
+    - `HealthAggregator` (Java puro) aplica las reglas de DISENO_CLASES_REST §5.5:
+      - `DOWN` solo si la base de datos está `DOWN`;
+      - `DEGRADED` si otro componente está `DOWN` o `DEGRADED`;
+      - `NOT_INSTALLED` no es un fallo;
+      - si no, `UP`.
+  - **Todavía no hay componentes.** La base de datos llega en C1.6, MerLabCore en E1.5, y los motores opcionales con sus adaptadores. Hasta entonces el servidor informa `UP` sin componentes.
+- **Clases / archivos:**
+  - `stackflow-domain/src/main/java/com/merlab/stackflow/domain/health/`: `HealthState`, `EngineHealth`, `package-info`;
+  - `stackflow-domain/src/test/java/com/merlab/stackflow/domain/health/EngineHealthTest.java`;
+  - `stackflow-runtime/`: `pom.xml`, `nb-configuration.xml`; en `src/main/java/com/merlab/stackflow/runtime/`: `MonitorService`, `MonitorServiceBean`, `HealthAggregator`, `package-info`;
+  - en `stackflow-runtime/src/test/java/com/merlab/stackflow/runtime/`: `HealthAggregatorTest` y `MonitorServiceBeanTest`;
+  - `pom.xml`: módulo nuevo; `stackflow-architecture-tests/pom.xml`: dependencia de test.
+- **Verificación:** `mvn -P!pegasus,!modelforge clean verify`: BUILD SUCCESS, 8 módulos.
+  - `EngineHealthTest` (3 tests), `HealthAggregatorTest` (6 tests), `MonitorServiceBeanTest` (1 test).
+  - Se genera `META-INF/jandex.idx` en `stackflow-runtime`.
+  - Totales: dominio 38 tests, `runtime` 7, contrato 320, `adapter-jakarta` 50, host 25 y ArchUnit 9.
+- **Commit:** `[B4.1]`, con push de `v2`
+- **Siguiente:** B4.2 `HealthResource` (`/health/live`, `/health/ready`) e `InfoResource`
