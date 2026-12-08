@@ -55,4 +55,4 @@ if ($LASTEXITCODE -ne 0) {
     Write-Host "BUILD FAILED (exit code $LASTEXITCODE)" -ForegroundColor Red
     exit $LASTEXITCODE
 }
-Write-Host 'BUILD OK: stackflow-host-wildfly\target\stackflow.war' -ForegroundColor Green
+Write-Host 'BUILD OK: stackflow-host-quarkus\target\quarkus-app' -ForegroundColor Green

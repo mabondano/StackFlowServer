@@ -2,7 +2,7 @@
 <!--
   stackflow-adapter-jakarta: inbound Jakarta adapter of StackFlowServer.
   JAX-RS resources (*Resource), ExceptionMappers, filters, WebSocket endpoints (*SocketEndpoint),
-  MDBs and DTO mappers (*Mapper). Only host-wildfly depends on this module.
+  MDBs and DTO mappers (*Mapper). Only host-quarkus depends on this module.
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"

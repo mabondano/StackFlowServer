@@ -1374,3 +1374,24 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Aviso pendiente para B0.3:** al compilar desde la raíz del repo aparece `SRCFG01005`. La ruta relativa del archivo de credenciales se resuelve desde la carpeta donde arranca Maven. `quarkus:dev` y los tests arrancan en la carpeta del módulo, así que funcionan. B0.3 mueve las credenciales a `config/stackflow.local.properties` y lo corrige allí.
 - **Commit:** `[B0.2]`, con push de `v2`
 - **Siguiente:** B0.3 👤 retirar el host WildFly y el PoC, mover los ITs y las credenciales
+
+### [B0.3] 👤 Retirar WildFly y el PoC; ITs y credenciales al host Quarkus · 08.12.2026
+- **Agente:** Claude
+- **Qué se hizo:**
+  - **Quitado:** el módulo `stackflow-host-wildfly`, `poc/quarkus`, `scripts/deploy.ps1`, `scripts/wildfly/datasources.cli` y `scripts/wildfly/http-port-8090.cli`. El estado anterior sigue en la rama `v2-wildfly`.
+  - **ITs:** `AbstractStackflowIT` e `IndexIT` pasan a `stackflow-host-quarkus/src/test`. Ahora dicen «arráncala primero (NetBeans Run o `mvn quarkus:dev`)», en lugar de `deploy.ps1`.
+  - **Credenciales:**
+    - la plantilla pasa a `config/stackflow.local.properties.example`;
+    - el archivo local de la usuaria se movió a `config/stackflow.local.properties` (lo movió Claude, con su permiso, sin abrirlo); sigue ignorado por git;
+    - `application.properties` lo lee con `quarkus.config.locations=../config/stackflow.local.properties`.
+  - **Aviso `SRCFG01005` (pendiente desde B0.2), resuelto:** el `quarkus-maven-plugin` recibe en el build la ruta absoluta `${project.baseUri}../config/stackflow.local.properties`, porque el build arranca donde arranca Maven, a menudo en la raíz del repo. No se guarda ninguna ruta en el resultado del build.
+  - **`maven-failsafe-plugin`** en el host recibe el mismo `java.util.logging.manager` que surefire. Así desaparece el mensaje «LogManager accessed before…» en los ITs.
+  - **Textos traducidos** a Quarkus, sin cambiar la lógica: el pom padre (tabla de módulos, comentario de `jakartaee-api`, perfil `it`), `stackflow-architecture-tests` (sin la dependencia de WildFly; el motivo de la regla `ONLY_HOST_USES_JAKARTA_ADAPTER` nombra ahora el host Quarkus), `stackflow-adapter-jakarta` (pom y `package-info`), `scripts/build.ps1`, el `README.md` principal (Java 21, Quarkus, cómo arrancar) y `AGENTS.md`.
+- **Clases / archivos:** `pom.xml`, `stackflow-host-quarkus/pom.xml`, `stackflow-host-quarkus/src/main/resources/application.properties`, `stackflow-host-quarkus/src/test/java/com/merlab/stackflow/host/AbstractStackflowIT.java`, `stackflow-host-quarkus/src/test/java/com/merlab/stackflow/host/IndexIT.java`, `config/stackflow.local.properties.example`, `stackflow-architecture-tests/pom.xml`, `stackflow-architecture-tests/src/test/java/com/merlab/stackflow/architecture/ArchitectureTest.java`, `stackflow-adapter-jakarta/pom.xml`, `stackflow-adapter-jakarta/src/main/java/com/merlab/stackflow/adapter/jakarta/package-info.java`, `scripts/build.ps1`, `README.md`, `AGENTS.md`
+- **Verificación:**
+  - `mvn -P!pegasus,!modelforge clean verify`: BUILD SUCCESS (320 + 2 + 8 tests), sin el aviso SRCFG;
+  - `quarkus:dev` arranca con el archivo nuevo y `/stackflow/q/health/ready` responde UP, con la base de datos en UP;
+  - `mvn -Pit -pl stackflow-host-quarkus verify`: `IndexIT` en verde contra 8090;
+  - después se paró el servidor y el puerto 8090 quedó libre.
+- **Commit:** `[B0.3]`, con push de `v2`
+- **Siguiente:** B0.4 jandex-maven-plugin en `adapter-jakarta` y reglas ArchUnit de la Revisión 3 §13

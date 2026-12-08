@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   stackflow-host-quarkus: the Quarkus application of StackFlowServer (DA-006, step B0.2).
-  Replaces stackflow-host-wildfly (removed in B0.3). Root path /stackflow, port 8090,
+  Replaced stackflow-host-wildfly (removed in B0.3). Root path /stackflow, port 8090,
   MariaDB DataSource and health. Start it with: mvn -pl stackflow-host-quarkus -am quarkus:dev
+  Black-box ITs (*IT, R5) run with -Pit against the running application.
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -58,6 +59,13 @@
                 <groupId>io.quarkus.platform</groupId>
                 <artifactId>quarkus-maven-plugin</artifactId>
                 <extensions>true</extensions>
+                <configuration>
+                    <!-- The build runs from wherever Maven starts (often the repo root): give it an absolute path
+                         to the local config, so the relative one in application.properties does not warn there. -->
+                    <systemProperties>
+                        <quarkus.config.locations>${project.baseUri}../config/stackflow.local.properties</quarkus.config.locations>
+                    </systemProperties>
+                </configuration>
                 <executions>
                     <execution>
                         <goals>
@@ -71,6 +79,16 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <systemPropertyVariables>
+                        <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+            <plugin>
+                <!-- Black-box ITs (-Pit): same logging manager, merged with stackflow.baseUrl from the parent -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
                 <configuration>
                     <systemPropertyVariables>
                         <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>

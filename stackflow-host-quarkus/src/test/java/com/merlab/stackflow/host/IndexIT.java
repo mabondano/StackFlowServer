@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.net.http.HttpResponse;
 import org.junit.jupiter.api.Test;
 
-/** Smoke test: the deployed StackFlowServer answers its index page. */
+/** Smoke test: the running StackFlowServer answers its index page. */
 class IndexIT extends AbstractStackflowIT {
 
     @Test

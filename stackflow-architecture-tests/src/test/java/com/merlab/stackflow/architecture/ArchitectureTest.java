@@ -77,12 +77,12 @@ class ArchitectureTest {
                     .because("PegasusRAG is reached only through PegasusRagPort (DISENO_REVISION_2 §2)")
                     .allowEmptyShould(true);
 
-    /** The inbound Jakarta adapter is used only by the WildFly host. */
+    /** The inbound Jakarta adapter is used only by the host. */
     static final ArchRule ONLY_HOST_USES_JAKARTA_ADAPTER =
             noClasses().that().resideInAPackage(STACKFLOW)
                     .and().resideOutsideOfPackages(ADAPTER_JAKARTA, HOST)
                     .should().dependOnClassesThat().resideInAPackage(ADAPTER_JAKARTA)
-                    .because("only stackflow-host-wildfly depends on stackflow-adapter-jakarta")
+                    .because("only stackflow-host-quarkus depends on stackflow-adapter-jakarta")
                     .allowEmptyShould(true);
 
     /** R3: engine adapters are plain Java classes, not EJBs. */

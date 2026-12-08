@@ -1,6 +1,6 @@
 # StackFlowServer
 
-**StackFlowServer** is the runtime of the MerLab platform: a Jakarta EE 10 server (WildFly) that exposes **MerLabCore** as a REST API. It runs RPN stack operations, signal processing and machine-learning algorithms on signals and data, chains them in pipelines and executes them as jobs. First applications: **audio** and **trading**.
+**StackFlowServer** is the runtime of the MerLab platform: a Quarkus application (Java 21, CDI) that exposes **MerLabCore** as a REST API. It runs RPN stack operations, signal processing and machine-learning algorithms on signals and data, chains them in pipelines and executes them as jobs. First applications: **audio** and **trading**.
 
 Optional engines, integrated through ports and adapters, never mixed with the core:
 
@@ -12,13 +12,13 @@ Optional engines, integrated through ports and adapters, never mixed with the co
 
 ## Build
 
-Requirements: Java 17, Maven 3.9+, WildFly 36, MariaDB. MerLabCore installed in the local Maven repository (`mvn install` in the MerLabCore project).
+Requirements: Java 21, Maven 3.9+, MariaDB. MerLabCore installed in the local Maven repository (`mvn install` in the MerLabCore project). Local database credentials go in `config/stackflow.local.properties` (template: `config/stackflow.local.properties.example`; never committed).
 
 ```bash
 mvn -P!pegasus,!modelforge clean verify
 ```
 
-The multi-module Maven project is created in milestone 0.2 of the roadmap. Until then, this branch contains documentation only.
+Run (port 8090, base URL `http://localhost:8090/stackflow/api/v1`): NetBeans "Run" on `stackflow-host-quarkus`, or `mvn quarkus:dev` in that module.
 
 ## Documentation
 

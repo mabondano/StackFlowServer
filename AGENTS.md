@@ -34,9 +34,9 @@ Este repositorio, en la rama `v2`, es la implementación nueva de **StackFlowSer
 
 ## Datos del entorno
 
-- Java 21 · Quarkus 3.40 LTS (`stackflow-host-quarkus`, desde B0.2; `quarkus:dev`) · HTTP 8090. Hasta B0.3 sigue en el repo el host WildFly antiguo (Java 17), que ya no se desarrolla.
+- Java 21 · Quarkus 3.40 LTS (`stackflow-host-quarkus`, desde B0.2; `quarkus:dev`) · HTTP 8090. El host WildFly se retiró en B0.3 (punto de retorno: rama `v2-wildfly`).
 - URL base: `http://localhost:8090/stackflow/api/v1`
-- MariaDB `localhost:3307`, BD `stackflowdb`, DataSource por defecto de Quarkus (credenciales locales fuera de git)
+- MariaDB `localhost:3307`, BD `stackflowdb`, DataSource por defecto de Quarkus (credenciales locales en `config/stackflow.local.properties`, fuera de git)
 - **Maven:** `C:\apache-maven-3.9.16` (en el PATH todavía aparece 3.9.10; ambos sirven).
 - **Certificados en este PC (resuelto de forma permanente, 15.10.2026):** algo intercepta TLS, así que Git y Maven usan el almacén de certificados de Windows:
   - variable de usuario `MAVEN_OPTS=-Djavax.net.ssl.trustStoreType=Windows-ROOT`;

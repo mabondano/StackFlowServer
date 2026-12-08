@@ -28,8 +28,8 @@ import org.junit.jupiter.api.BeforeAll;
 /**
  * Base class of the black-box integration tests (rule R5).
  *
- * <p>The tests talk HTTP to an application that is <b>already deployed</b> (NetBeans "Run" or
- * {@code scripts\deploy.ps1}); they do not start a server. The target is the system property
+ * <p>The tests talk HTTP to an application that is <b>already running</b> (NetBeans "Run" or
+ * {@code mvn quarkus:dev} in {@code stackflow-host-quarkus}); they do not start a server. The target is the system property
  * {@code stackflow.baseUrl} (default {@value #DEFAULT_BASE_URL}), so the same tests can run against
  * any host. Run them with {@code mvn -Pit verify}.</p>
  *
@@ -56,7 +56,7 @@ public abstract class AbstractStackflowIT {
             get("/");
         } catch (IOException e) {
             fail("StackFlowServer is not reachable at " + baseUrl
-                    + " - deploy it first (NetBeans Run or scripts\\deploy.ps1) or set -Dstackflow.baseUrl. Cause: "
+                    + " - start it first (NetBeans Run or mvn quarkus:dev) or set -Dstackflow.baseUrl. Cause: "
                     + e);
         }
     }

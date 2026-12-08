@@ -46,14 +46,6 @@
             <scope>test</scope>
         </dependency>
         <dependency>
-            <!-- The WAR module attaches its classes as a jar (classifier "classes"). -->
-            <groupId>com.merlab</groupId>
-            <artifactId>stackflow-host-wildfly</artifactId>
-            <version>${project.version}</version>
-            <classifier>classes</classifier>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
             <groupId>com.merlab</groupId>
             <artifactId>stackflow-host-quarkus</artifactId>
             <version>${project.version}</version>

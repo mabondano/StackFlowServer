@@ -19,6 +19,6 @@
  * filters, WebSocket endpoints, message-driven beans and DTO mappers.
  *
  * <p>Logic of mappers and filters lives in pure Java helper classes (rule R8).
- * Only {@code stackflow-host-wildfly} depends on this module.</p>
+ * Only {@code stackflow-host-quarkus} depends on this module.</p>
  */
 package com.merlab.stackflow.adapter.jakarta;
