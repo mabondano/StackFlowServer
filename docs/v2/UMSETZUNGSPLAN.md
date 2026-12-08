@@ -1748,3 +1748,38 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - Totales: dominio 38 tests, `runtime` 9, contrato 320, `adapter-jakarta` 57, host 30 y ArchUnit 9.
 - **Commit:** `[B4.3]`, con push de `v2`
 - **Siguiente:** B4.4 anotaciones OpenAPI con ejemplos reales (`@ExampleObject`) en los resources existentes
+
+### [B4.4] Ejemplos reales en OpenAPI · 08.12.2026
+- **Agente:** Claude
+- **Qué se hizo:**
+  - **`api-contract`**: `CommonExamples` (paquete `common`) guarda los ejemplos JSON como constantes (bloques de texto de Java, utilizables en anotaciones):
+    - `HEALTH_LIVE`;
+    - `HEALTH_READY_UP` (motores opcionales `NOT_INSTALLED`);
+    - `HEALTH_READY_DEGRADED` (Pegasus caído);
+    - `HEALTH_READY_DOWN` (base de datos caída, 503);
+    - `INFO` (MerLabCore instalado, 50 operaciones RPN, 737 algoritmos);
+    - `ERROR_INTERNAL` (500 tal como lo envía el servidor en PROD).
+    
+    `CommonExamplesTest` lee cada ejemplo en su DTO y lo valida, así que un ejemplo que no cumpla el contrato rompe el build. El contrato sigue sin dependencias nuevas.
+  - **`adapter-jakarta`**: anotaciones MicroProfile OpenAPI (`microprofile-openapi-api`, provided) en los resources:
+    - `HealthResource`: tag `Health`, `@Operation` en cada método; `@APIResponse` 200 (`up`, `degraded`), 503 (`down`) y 500 (`internalError`) en `/ready`, y 200 en `/live`;
+    - `InfoResource`: tag `Info`, `@Operation`; `@APIResponse` 200 (`withMerLabCore`) y 500 (`internalError`).
+  - Son GET sin parámetros: los ejemplos son de respuesta, y "Execute" en Swagger funciona sin rellenar nada.
+- **Clases / archivos:**
+  - `stackflow-api-contract/src/main/java/com/merlab/stackflow/contract/common/CommonExamples.java`;
+  - `stackflow-api-contract/src/test/java/com/merlab/stackflow/contract/common/CommonExamplesTest.java`;
+  - en `stackflow-adapter-jakarta/src/main/java/com/merlab/stackflow/adapter/jakarta/common/`: `HealthResource` e `InfoResource`;
+  - `stackflow-adapter-jakarta/pom.xml`;
+  - `stackflow-host-quarkus/src/test/java/com/merlab/stackflow/host/OpenApiTest.java`.
+- **Verificación:** `mvn -P!pegasus,!modelforge clean verify`: BUILD SUCCESS.
+  - `CommonExamplesTest` (3 tests).
+  - `OpenApiTest`: test nuevo `endpointsCarryRealExamples`. Los ejemplos están en `/q/openapi` como objetos JSON (por ejemplo, el ejemplo 503 `down` tiene `components[0].status = DOWN` y el de `/info` tiene `counts.algorithms = 737`).
+  - Swagger UI con `quarkus:dev` (navegador):
+    - aparecen los tags `Health` e `Info` con sus descripciones;
+    - en `/health/ready` se pueden elegir los ejemplos "All UP, optional engines not installed", "An engine is down", "Database down" y "Unexpected error";
+    - "Try it out" → "Execute" da 200 `{"status":"UP","components":[]}` con `x-correlation-id`.
+  - `curl`: `/health/live` y `/info` → 200.
+  - Totales: dominio 38 tests, `runtime` 9, contrato 323, `adapter-jakarta` 57, host 31 y ArchUnit 9.
+- **Hito B4 · Health, info y OpenAPI completo** (4/4).
+- **Commit:** `[B4.4]`, con push de `v2`
+- **Siguiente:** B5.1 `HealthIT`

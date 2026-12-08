@@ -53,6 +53,13 @@
             <scope>provided</scope>
         </dependency>
 
+        <!-- OpenAPI annotations with real examples (B4.4); the Quarkus host brings the implementation -->
+        <dependency>
+            <groupId>org.eclipse.microprofile.openapi</groupId>
+            <artifactId>microprofile-openapi-api</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
         <!-- MDC of the CorrelationIdFilter (SLF4J; Quarkus connects it to its log) -->
         <dependency>
             <groupId>org.slf4j</groupId>

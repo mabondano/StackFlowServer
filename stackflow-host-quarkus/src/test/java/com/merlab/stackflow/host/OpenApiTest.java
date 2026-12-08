@@ -18,6 +18,7 @@ package com.merlab.stackflow.host;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.notNullValue;
 
@@ -40,6 +41,27 @@ class OpenApiTest {
                 .body("paths", hasKey("/stackflow/api/v1/health/live"))
                 .body("paths", hasKey("/stackflow/api/v1/health/ready"))
                 .body("paths", hasKey("/stackflow/api/v1/info"));
+    }
+
+    /** B4.4: the real examples are in the document as JSON objects, not as text. */
+    @Test
+    void endpointsCarryRealExamples() {
+        String ready = "paths.'/stackflow/api/v1/health/ready'.get.responses.";
+        String info = "paths.'/stackflow/api/v1/info'.get.responses.";
+        String json = ".content.'application/json'.examples.";
+        given().queryParam("format", "json")
+                .when().get("/q/openapi")
+                .then()
+                .statusCode(200)
+                .body("paths.'/stackflow/api/v1/health/ready'.get.tags", hasItem("Health"))
+                .body(ready + "'200'" + json + "up.value.status", equalTo("UP"))
+                .body(ready + "'200'" + json + "degraded.value.status", equalTo("DEGRADED"))
+                .body(ready + "'503'" + json + "down.value.components[0].status", equalTo("DOWN"))
+                .body(ready + "'500'" + json + "internalError.value.code", equalTo("INTERNAL_ERROR"))
+                .body("paths.'/stackflow/api/v1/health/live'.get.responses.'200'" + json + "up.value.status",
+                        equalTo("UP"))
+                .body(info + "'200'" + json + "withMerLabCore.value.engines.pegasus", equalTo("NOT_INSTALLED"))
+                .body(info + "'200'" + json + "withMerLabCore.value.counts.algorithms", equalTo(737));
     }
 
     @Test

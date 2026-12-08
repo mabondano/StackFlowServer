@@ -16,6 +16,8 @@
 package com.merlab.stackflow.adapter.jakarta.common;
 
 import com.merlab.stackflow.contract.common.ApiPaths;
+import com.merlab.stackflow.contract.common.CommonExamples;
+import com.merlab.stackflow.contract.common.ErrorDTO;
 import com.merlab.stackflow.contract.common.InfoDTO;
 import com.merlab.stackflow.runtime.BuildInfo;
 import com.merlab.stackflow.runtime.MonitorService;
@@ -24,6 +26,12 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
+import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.ExampleObject;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 /**
  * {@code GET /info}: version, build time and engines of this installation (DISENO_REST_UNIFICADO §5.1).
@@ -33,6 +41,7 @@ import jakarta.ws.rs.core.MediaType;
  */
 @Path(ApiPaths.Info.RESOURCE)
 @Produces(MediaType.APPLICATION_JSON)
+@Tag(name = "Info", description = "What this installation is and offers.")
 public class InfoResource {
 
     private final MonitorService monitor;
@@ -43,6 +52,20 @@ public class InfoResource {
     }
 
     @GET
+    @Operation(summary = "Version, engines and counters of this installation",
+            description = "Engines are UP, DEGRADED, DOWN or NOT_INSTALLED; clients hide what is not installed. "
+                    + "Engines and counters appear as they are added to the server.")
+    @APIResponse(responseCode = "200", description = "Information about this installation",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = InfoDTO.class),
+                    examples = @ExampleObject(name = "withMerLabCore",
+                            summary = "MerLabCore installed, optional engines not installed",
+                            value = CommonExamples.INFO)))
+    @APIResponse(responseCode = "500", description = "Unexpected error",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "internalError", summary = "Unexpected error",
+                            value = CommonExamples.ERROR_INTERNAL)))
     public InfoDTO info() {
         return HealthMapper.toInfo(BuildInfo.current(), monitor.health());
     }
