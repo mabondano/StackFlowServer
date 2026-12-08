@@ -1805,3 +1805,26 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - El log del servidor muestra las peticiones del IT, entre ellas `GET /stackflow/api/v1/health/ready -> 200 [correlationId=it-health-b51]`.
 - **Commit:** `[B5.1]`, con push de `v2`
 - **Siguiente:** B5.2 `ErrorFormatIT` (404 y JSON inválido → `ErrorDTO` con `correlationId`)
+
+### [B5.2] `ErrorFormatIT` · 08.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `host-quarkus/src/test`.
+  - **`ErrorFormatIT`**: test HTTP de caja negra (R5). Lee el cuerpo en `ErrorDTO` con Jackson por defecto (un campo de más hace fallar el test), comprueba que la respuesta es JSON y que `status` coincide con el código HTTP.
+    - ruta desconocida → **404 `NOT_FOUND`**, con mensaje, y el `correlationId` del cuerpo es el de la cabecera `X-Correlation-Id`;
+    - con `X-Correlation-Id: it-error-b52` en la petición, ese valor vuelve en el cuerpo y en la cabecera;
+    - método incorrecto (`DELETE /info`) → **405 `VALIDATION_FAILED`** (código más cercano, decisión de B2.4), con el `correlationId` de la cabecera.
+  - `AbstractStackflowIT.send(method, path, headers...)`: peticiones sin cuerpo con cualquier método. `get` ahora la usa.
+  - **JSON inválido:** el servidor todavía no tiene ningún endpoint que reciba un cuerpo (las clases `*CheckResource` solo existen en los `@QuarkusTest`). Decisión del usuario (08.12.2026): este caso se añade a `ErrorFormatIT` en **C3.2**, contra `POST /auth/login`. Queda anotado en el ROADMAP, en B5.2 y C3.2.
+  - **Observación:** Quarkus REST no envía la cabecera `Allow` con sus 405. `WebApplicationExceptionMapper` la conservaría si viniera. El diseño no la pide, así que el IT no la comprueba.
+- **Clases / archivos:**
+  - `stackflow-host-quarkus/src/test/java/com/merlab/stackflow/host/ErrorFormatIT.java`;
+  - `stackflow-host-quarkus/src/test/java/com/merlab/stackflow/host/AbstractStackflowIT.java`;
+  - `docs/v2/ROADMAP.md` (B5.2 y C3.2).
+- **Verificación:**
+  - `mvn -P!pegasus,!modelforge clean verify`: BUILD SUCCESS.
+  - Con `quarkus:dev` en marcha, `mvn -Pit,!pegasus,!modelforge verify`: BUILD SUCCESS. Failsafe en `host-quarkus`: `ErrorFormatIT` 3 tests, `HealthIT` 3 e `IndexIT` 1.
+  - En el log del servidor: `GET …/no-such-endpoint -> 404 [correlationId=it-error-b52]` y `DELETE /stackflow/api/v1/info -> 405`.
+  - El primer intento falló porque el IT esperaba la cabecera `Allow` (ver la observación).
+- **Hito B5 · ITs base completo** (2/2). **Grupo B completo.**
+- **Commit:** `[B5.2]`, con push de `v2`
+- **Siguiente:** C1.1 crear `stackflow-storage`; Flyway con `quarkus-flyway` (`migrate-at-start`)

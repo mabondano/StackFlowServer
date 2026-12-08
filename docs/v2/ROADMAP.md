@@ -347,7 +347,7 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
 | B5.1 | `HealthIT`. | `*IT` | verde |
-| B5.2 | `ErrorFormatIT` (404 y JSON inválido → `ErrorDTO` con `correlationId`). | `*IT` | verde |
+| B5.2 | `ErrorFormatIT` (404 y JSON inválido → `ErrorDTO` con `correlationId`). El JSON inválido se prueba en C3.2 (primer endpoint con cuerpo). | `*IT` | verde |
 
 **DoD del grupo B:** base web probada.
 
@@ -383,7 +383,7 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
 | C3.1 | `JwtServiceBean` (HS256, secreto y caducidad de la config). | `security` | unit tests |
-| C3.2 | `AuthResource` (`POST /auth/login`, `GET /auth/me`). | `adapter-jakarta` | IT |
+| C3.2 | `AuthResource` (`POST /auth/login`, `GET /auth/me`). Añadir a `ErrorFormatIT` el caso de JSON inválido contra `POST /auth/login` (pendiente de B5.2: antes no había endpoint con cuerpo). | `adapter-jakarta`, `ErrorFormatIT` | IT; JSON inválido → 400 `ErrorDTO` con `correlationId` |
 | C3.3 | `AuthFilter` (Bearer o `X-API-Key` → `SecurityContext`); rutas públicas: health, login, openapi. | `adapter-jakarta` | 401 |
 | C3.4 | `@RolesAllowed` activo y aplicado a los resources existentes. | resources | 403 |
 | C3.5 | API keys: entidad `ApiKeys`, DAO, `ApiKeyServiceBean` (hash SHA-256) y `ApiKeyResource`. | `storage`, `security`, `adapter-jakarta` | IT |

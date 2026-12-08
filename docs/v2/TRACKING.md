@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **B5.2**   |
-| Último terminado     | B5.1       |
+| Siguiente micropaso  | **C1.1**   |
+| Último terminado     | B5.2       |
 | Última actualización | 08.12.2026 |
 
 ## Resumen por milestone
@@ -38,7 +38,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | B     | B2        | Modelo de errores                        | 4/4   | Terminado  |
 | B     | B3        | Filtros                                  | 3/3   | Terminado  |
 | B     | B4        | Health, info y OpenAPI                   | 4/4   | Terminado  |
-| B     | B5        | ITs base                                 | 1/2   | En proceso |
+| B     | B5        | ITs base                                 | 2/2   | Terminado  |
 | C     | C1        | Base de datos y migraciones              | 0/7   | Pendiente  |
 | C     | C2        | Usuarios y roles                         | 0/3   | Pendiente  |
 | C     | C3        | Autenticación                            | 0/5   | Pendiente  |
@@ -315,7 +315,7 @@ Total: 70 milestones, 278 micropasos.
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | B5.1 | HealthIT. |  | Terminado | 08.12.2026 | [B5.1] | HealthIT: live, reglas de ready (503 sii DOWN sii BD DOWN), correlationId; DTO del contrato |
-| B5.2 | ErrorFormatIT (404 y JSON inválido → ErrorDTO con correlationId). |  | Pendiente |  |  |  |
+| B5.2 | ErrorFormatIT (404 y JSON inválido → ErrorDTO con correlationId). |  | Terminado | 08.12.2026 | [B5.2] | ErrorFormatIT: 404 y 405 como ErrorDTO con correlationId; JSON inválido pasa a C3.2 (decisión del usuario) |
 
 ## Grupo C · Storage, seguridad y administración
 
@@ -344,7 +344,7 @@ Total: 70 milestones, 278 micropasos.
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | C3.1 | JwtServiceBean (HS256, secreto y caducidad de la config). |  | Pendiente |  |  |  |
-| C3.2 | AuthResource (POST /auth/login, GET /auth/me). |  | Pendiente |  |  |  |
+| C3.2 | AuthResource (POST /auth/login, GET /auth/me). |  | Pendiente |  |  | Incluye el caso de JSON inválido de ErrorFormatIT (de B5.2) |
 | C3.3 | AuthFilter (Bearer o X-API-Key → SecurityContext); rutas públicas: health, login, openapi. |  | Pendiente |  |  |  |
 | C3.4 | @RolesAllowed activo y aplicado a los resources existentes. |  | Pendiente |  |  |  |
 | C3.5 | API keys: entidad ApiKeys, DAO, ApiKeyServiceBean (hash SHA-256) y ApiKeyResource. |  | Pendiente |  |  |  |
