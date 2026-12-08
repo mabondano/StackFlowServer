@@ -5,23 +5,24 @@
   RULE (docs/v2/ROADMAP.md, step 0.2.6): a module is added to <modules> in the roadmap step
   that first needs it, never earlier. No empty modules.
 
-  Module                          Created in step   Style (DA-001)
+  Module                          Created in step   Style (DA-006: CDI, no EJB)
   ==============================  ================  =======================================
   stackflow-domain                0.2.2  (done)     pure Java
   stackflow-ports                 0.2.2  (done)     pure Java
   stackflow-api-contract          0.2.2  (done)     DTO records + jakarta.validation
   stackflow-adapter-jakarta       0.2.3  (done)     Jakarta (resources, mappers, filters)
-  stackflow-host-wildfly          0.2.4  (done)     WAR
+  stackflow-host-wildfly          0.2.4  (done)     WAR; replaced by stackflow-host-quarkus (B0.2), removed in B0.3
+  stackflow-host-quarkus          B0.2              Quarkus application (host)
   stackflow-architecture-tests    0.4.1  (done)     ArchUnit tests only
-  stackflow-runtime               B4.1              EJB (MonitorServiceBean, ResourceManagerBean)
-  stackflow-storage               C1.1              EJB + JPA (entities, *DaoBean)
-  stackflow-security              C2.2              EJB
-  stackflow-application           C4.2              EJB
-  stackflow-jobs                  D3.1              EJB (Orchestrator, Worker)
+  stackflow-runtime               B4.1              CDI (MonitorServiceBean, ResourceManagerBean)
+  stackflow-storage               C1.1              CDI + JPA (entities, *DaoBean)
+  stackflow-security              C2.2              CDI
+  stackflow-application           C4.2              CDI
+  stackflow-jobs                  D3.1              CDI (Orchestrator, Worker)
   stackflow-adapter-merlabcore    E1.2              pure Java + CDI producer
   stackflow-rpn                   E2.1              pure Java + RPNStackServiceBean
-  stackflow-registry              E3.1              EJB (OperationRegistryBean)
-  stackflow-pipeline              G1.1              EJB + pure Java engine
+  stackflow-registry              E3.1              CDI (OperationRegistryBean)
+  stackflow-pipeline              G1.1              CDI + pure Java engine
   stackflow-adapter-modelforge    H3.3              profile modelforge
   stackflow-adapter-pegasus       J2.2              profile pegasus
   stackflow-plugin-api            L1.1              pure Java SPI
@@ -38,7 +39,7 @@
     <packaging>pom</packaging>
 
     <name>StackFlowServer</name>
-    <description>Runtime of the MerLab platform: MerLabCore RPN stack, signal processing and ML as a Jakarta EE REST server.</description>
+    <description>Runtime of the MerLab platform: MerLabCore RPN stack, signal processing and ML as a REST server (Quarkus, DA-006).</description>
 
     <modules>
         <module>stackflow-domain</module>
@@ -57,22 +58,22 @@
     </licenses>
 
     <properties>
-        <maven.compiler.release>17</maven.compiler.release>
+        <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
-        <!-- Platform -->
+        <!--
+          Platform (DA-006): Quarkus 3.40 LTS. Its BOM fixes the versions of Jakarta Validation, Jakarta REST,
+          Jackson, Hibernate Validator, Expressly, JUnit and Mockito for every module (step B0.1).
+        -->
+        <quarkus.platform.group-id>io.quarkus.platform</quarkus.platform.group-id>
+        <quarkus.platform.artifact-id>quarkus-bom</quarkus.platform.artifact-id>
+        <quarkus.platform.version>3.40.2</quarkus.platform.version>
+        <!-- Only for stackflow-host-wildfly and its old wiring, until it is removed in step B0.3 -->
         <jakartaee.version>10.0.0</jakartaee.version>
-        <jakarta.validation.version>3.0.2</jakarta.validation.version>
 
-        <!-- Test libraries -->
-        <junit.version>5.11.4</junit.version>
-        <mockito.version>5.14.2</mockito.version>
+        <!-- Test libraries not managed by the Quarkus BOM -->
         <archunit.version>1.3.0</archunit.version>
-        <!-- DTO tests (stackflow-api-contract): same families WildFly 36 / Jakarta EE 10 use at runtime -->
-        <jackson.version>2.18.2</jackson.version>
-        <hibernate.validator.version>8.0.2.Final</hibernate.validator.version>
-        <expressly.version>5.0.0</expressly.version>
 
         <!-- Maven plugins -->
         <maven.compiler.plugin.version>3.13.0</maven.compiler.plugin.version>
@@ -100,56 +101,18 @@
     <dependencyManagement>
         <dependencies>
             <dependency>
-                <groupId>jakarta.platform</groupId>
-                <artifactId>jakarta.jakartaee-api</artifactId>
-                <version>${jakartaee.version}</version>
-                <scope>provided</scope>
-            </dependency>
-            <dependency>
-                <!-- Bean Validation 3.0 = the version in Jakarta EE 10 (WildFly provides it) -->
-                <groupId>jakarta.validation</groupId>
-                <artifactId>jakarta.validation-api</artifactId>
-                <version>${jakarta.validation.version}</version>
-                <scope>provided</scope>
-            </dependency>
-            <dependency>
-                <groupId>org.junit</groupId>
-                <artifactId>junit-bom</artifactId>
-                <version>${junit.version}</version>
+                <!-- Quarkus platform BOM: first import, so its versions win (DA-006, step B0.1) -->
+                <groupId>${quarkus.platform.group-id}</groupId>
+                <artifactId>${quarkus.platform.artifact-id}</artifactId>
+                <version>${quarkus.platform.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
             <dependency>
-                <groupId>org.mockito</groupId>
-                <artifactId>mockito-core</artifactId>
-                <version>${mockito.version}</version>
-                <scope>test</scope>
-            </dependency>
-            <dependency>
-                <groupId>org.mockito</groupId>
-                <artifactId>mockito-junit-jupiter</artifactId>
-                <version>${mockito.version}</version>
-                <scope>test</scope>
-            </dependency>
-            <dependency>
-                <groupId>com.fasterxml.jackson.core</groupId>
-                <artifactId>jackson-databind</artifactId>
-                <version>${jackson.version}</version>
-                <scope>test</scope>
-            </dependency>
-            <dependency>
-                <!-- Bean Validation 3.0 implementation (reference implementation used by WildFly) -->
-                <groupId>org.hibernate.validator</groupId>
-                <artifactId>hibernate-validator</artifactId>
-                <version>${hibernate.validator.version}</version>
-                <scope>test</scope>
-            </dependency>
-            <dependency>
-                <!-- Expression Language 5.0, needed by Hibernate Validator for messages -->
-                <groupId>org.glassfish.expressly</groupId>
-                <artifactId>expressly</artifactId>
-                <version>${expressly.version}</version>
-                <scope>test</scope>
+                <groupId>jakarta.platform</groupId>
+                <artifactId>jakarta.jakartaee-api</artifactId>
+                <version>${jakartaee.version}</version>
+                <scope>provided</scope>
             </dependency>
             <dependency>
                 <groupId>com.tngtech.archunit</groupId>
@@ -286,8 +249,8 @@
                         <configuration>
                             <rules>
                                 <requireJavaVersion>
-                                    <version>[17,)</version>
-                                    <message>StackFlowServer v2 needs Java 17 or newer.</message>
+                                    <version>[21,)</version>
+                                    <message>StackFlowServer v2 needs Java 21 or newer (DA-006).</message>
                                 </requireJavaVersion>
                                 <requireMavenVersion>
                                     <version>[3.9,)</version>

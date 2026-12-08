@@ -22,9 +22,11 @@
         <dependency>
             <groupId>jakarta.validation</groupId>
             <artifactId>jakarta.validation-api</artifactId>
+            <!-- version from the Quarkus BOM; the runtime provides it -->
+            <scope>provided</scope>
         </dependency>
 
-        <!-- Tests: JSON round-trip (Jackson, as RESTEasy in WildFly) and Bean Validation -->
+        <!-- Tests: JSON round-trip (Jackson, as Quarkus REST) and Bean Validation; versions from the Quarkus BOM -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
@@ -33,14 +35,17 @@
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
+            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.hibernate.validator</groupId>
             <artifactId>hibernate-validator</artifactId>
+            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.glassfish.expressly</groupId>
             <artifactId>expressly</artifactId>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 </project>

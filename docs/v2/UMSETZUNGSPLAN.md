@@ -1324,3 +1324,31 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Uso:** solo como punto de retorno. No se desarrollan las dos versiones en paralelo.
 - **Clases / archivos:** `design/DECISIONES.md` (nota en DA-006)
 - **Commit:** `[Q0.8] Nota: rama v2-wildfly como punto de retorno`, con push de `v2`
+
+### [B0.1] Java 21 y el BOM de Quarkus en el parent · 08.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** primer paso de código con Quarkus (DA-006; la usuaria dijo «vamos con Quarkus, ROGER»).
+  - **POM padre:**
+    - `maven.compiler.release` pasa a **21** y el enforcer exige Java 21 o superior;
+    - se importa **`io.quarkus.platform:quarkus-bom:3.40.2`**, como primer import, para que sus versiones manden;
+    - se quitan las versiones propias de Jakarta Validation, JUnit, Mockito, Jackson, Hibernate Validator y Expressly: ahora salen del BOM;
+    - `jakartaee-api` 10 se queda solo para el host WildFly, hasta B0.3; ArchUnit sigue con versión propia, porque no está en el BOM;
+    - el comentario de la tabla de módulos pasa a CDI (DA-006) y añade `stackflow-host-quarkus` (B0.2).
+  - **`stackflow-api-contract`:** declara los scopes él mismo (`provided` para Validation y `test` para Jackson, Hibernate Validator y Expressly), porque el parent ya no los gestiona.
+- **Versiones que se resuelven ahora:**
+
+  | Librería | Antes | Ahora (BOM de Quarkus) |
+  |---|---|---|
+  | Jakarta Validation | 3.0.2 | 3.1.1 |
+  | Hibernate Validator | 8.0.2 | 9.1.5 |
+  | Expressly | 5.0.0 | 6.0.0 |
+  | Jackson | 2.18.2 | 2.21.8 |
+  | JUnit Jupiter | 5.11.4 | **6.1.3** |
+  | Mockito | 5.14.2 | 5.21.0 |
+
+- **Código:** ningún cambio. Las clases compilan como Java 21 (class file 65).
+- **Aviso:** el WAR del host WildFly también se compila ahora para Java 21. Ya no arranca en el WildFly configurado con JDK 17. Es lo esperado: ese host deja de desarrollarse y se retira en B0.3. La rama `v2-wildfly` conserva el estado anterior.
+- **Clases / archivos:** `pom.xml`, `stackflow-api-contract/pom.xml`
+- **Verificación:** `mvn -P!pegasus,!modelforge clean verify`: BUILD SUCCESS, con 320 tests del contrato y 8 de ArchUnit, los mismos 328 que antes, todos verdes. `dependency:list` confirma las versiones del BOM.
+- **Commit:** `[B0.1]`, con push de `v2`
+- **Siguiente:** B0.2 crear `stackflow-host-quarkus` a partir de `poc/quarkus`
