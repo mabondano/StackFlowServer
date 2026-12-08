@@ -20,15 +20,53 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.merlab.stackflow.domain.health.EngineHealth;
 import com.merlab.stackflow.domain.health.HealthState;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.eclipse.microprofile.health.HealthCheck;
+import org.eclipse.microprofile.health.HealthCheckResponse;
 import org.junit.jupiter.api.Test;
 
+/** {@link MonitorServiceBean} with simulated readiness checks (the real one is tested in the host). */
 class MonitorServiceBeanTest {
 
+    private static HealthCheck check(String name, HealthCheckResponse.Status status) {
+        return () -> new HealthCheckResponse(name, status, Optional.of(Map.of("<default>", status.name())));
+    }
+
+    private static final HealthCheck OTHER_UP = check("Some other check", HealthCheckResponse.Status.UP);
+
     @Test
-    void withoutComponentsYetTheServerIsUp() {
-        EngineHealth health = new MonitorServiceBean().health();
+    void withoutTheDataSourceCheckTheServerIsUpWithoutComponents() {
+        EngineHealth health = new MonitorServiceBean(List.of(OTHER_UP)).health();
         assertEquals("stackflow", health.engine());
         assertEquals(HealthState.UP, health.state());
         assertTrue(health.components().isEmpty());
+    }
+
+    @Test
+    void databaseUpIsAComponent() {
+        EngineHealth health = new MonitorServiceBean(List.of(OTHER_UP,
+                check(DatabaseHealth.DATASOURCE_CHECK, HealthCheckResponse.Status.UP))).health();
+        assertEquals(HealthState.UP, health.state());
+        assertEquals(Map.of("database", HealthState.UP), health.components());
+    }
+
+    @Test
+    void databaseDownBringsTheServerDown() {
+        EngineHealth health = new MonitorServiceBean(List.of(
+                check(DatabaseHealth.DATASOURCE_CHECK, HealthCheckResponse.Status.DOWN))).health();
+        assertEquals(HealthState.DOWN, health.state());
+        assertEquals(Map.of("database", HealthState.DOWN), health.components());
+    }
+
+    @Test
+    void aFailingOtherCheckIsSkipped() {
+        HealthCheck broken = () -> {
+            throw new IllegalStateException("broken check");
+        };
+        EngineHealth health = new MonitorServiceBean(List.of(broken,
+                check(DatabaseHealth.DATASOURCE_CHECK, HealthCheckResponse.Status.UP))).health();
+        assertEquals(Map.of("database", HealthState.UP), health.components());
     }
 }

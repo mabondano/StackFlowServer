@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **C1.6**   |
-| Último terminado     | C1.5       |
+| Siguiente micropaso  | **C1.7**   |
+| Último terminado     | C1.6       |
 | Última actualización | 08.12.2026 |
 
 ## Resumen por milestone
@@ -39,7 +39,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | B     | B3        | Filtros                                  | 3/3   | Terminado  |
 | B     | B4        | Health, info y OpenAPI                   | 4/4   | Terminado  |
 | B     | B5        | ITs base                                 | 2/2   | Terminado  |
-| C     | C1        | Base de datos y migraciones              | 5/7   | En proceso |
+| C     | C1        | Base de datos y migraciones              | 6/7   | En proceso |
 | C     | C2        | Usuarios y roles                         | 0/3   | Pendiente  |
 | C     | C3        | Autenticación                            | 0/5   | Pendiente  |
 | C     | C4        | Ajustes y proyectos                      | 0/4   | Pendiente  |
@@ -328,7 +328,7 @@ Total: 70 milestones, 278 micropasos.
 | C1.3 | V002__jobs.sql (job_queue ampliada + job_events). |  | Terminado | 08.12.2026 | [C1.3] | V002__jobs.sql: job_queue con UUID como el ER (decisión del usuario; filas antiguas borradas) + job_events; aplicada en stackflowdb |
 | C1.4 | V003__security.sql (api_keys + roles ADMIN, ANALYST, VIEWER, AUDITOR). |  | Terminado | 08.12.2026 | [C1.4] | V003__security.sql: api_keys (hash SHA-256, columnas del contrato) + roles VIEWER/ANALYST/AUDITOR/ADMIN; stackflowdb conserva ROLE_NORMAL y ROLE_SUPERADMIN de v1 |
 | C1.5 | V004__files.sql (stored_files). |  | Terminado | 08.12.2026 | [C1.5] | V004__files.sql: stored_files (metadatos de StoredFile + owner, índice sha256); aplicada en stackflowdb |
-| C1.6 | Hibernate ORM en application.properties (entidades de storage indexadas con Jandex) + health de la BD agregado en MonitorServiceBean. |  | Pendiente |  |  |  |
+| C1.6 | Hibernate ORM en application.properties (entidades de storage indexadas con Jandex) + health de la BD agregado en MonitorServiceBean. |  | Terminado | 08.12.2026 | [C1.6] | Hibernate ORM activo (schema-management none, Flyway gestiona el esquema); componente database en /health/ready desde el health check del DataSource |
 | C1.7 | Admin inicial desde STACKFLOW_ADMIN_PASSWORD (AdminBootstrapBean). | 👤 | Pendiente |  |  | Decidir con el usuario qué hacer con los roles v1 ROLE_NORMAL y ROLE_SUPERADMIN de stackflowdb (de C1.4) |
 
 ### C2 · Usuarios y roles

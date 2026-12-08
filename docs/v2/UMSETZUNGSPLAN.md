@@ -1973,3 +1973,26 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - Totales: dominio 38 tests, `runtime` 9, contrato 323, `adapter-jakarta` 57, host 44 y ArchUnit 9.
 - **Commit:** `[C1.5]`, con push de `v2`
 - **Siguiente:** C1.6 Hibernate ORM (entidades de `storage` indexadas con Jandex) + health de la BD en `MonitorServiceBean`
+
+### [C1.6] Hibernate ORM + health de la BD en `MonitorServiceBean` · 08.12.2026
+- **Agente:** Claude
+- **Qué se hizo:**
+  - **Hibernate ORM**: `quarkus-hibernate-orm` en el host y `quarkus.hibernate-orm.schema-management.strategy=none`, porque el esquema lo gestiona Flyway. Las entidades de `stackflow-storage` se encuentran por su índice Jandex. Aún no hay entidades: el primer `@Entity` llega en C2, y entonces se confirma que se detecta. Hibernate ORM ya arranca («HHH008540», PU `<default>`) y `hibernate-orm` aparece entre las features instaladas.
+  - **Health de la BD** (Revisión 3 §11.1: sustituye a `DatabaseHealthBean`): la nueva clase `DatabaseHealth` (Java puro) lee el health check de readiness del DataSource de Quarkus («Database connections health check»). Lo convierte en el componente `database` con estado `UP` o `DOWN`. Si otro check lanza una excepción, se omite.
+  - `MonitorServiceBean` recibe por constructor los checks `@Readiness` (`Instance<HealthCheck>`) y añade ese componente. `HealthAggregator` no cambia: si la BD está `DOWN`, el servidor está `DOWN` y `/health/ready` responde 503.
+  - `microprofile-health-api` (provided) en `stackflow-runtime`.
+- **Clases / archivos:**
+  - `stackflow-runtime/src/main/java/com/merlab/stackflow/runtime/DatabaseHealth.java` (nuevo);
+  - `stackflow-runtime/src/main/java/com/merlab/stackflow/runtime/MonitorServiceBean.java`;
+  - `stackflow-runtime/pom.xml`, `stackflow-host-quarkus/pom.xml`;
+  - `stackflow-host-quarkus/src/main/resources/application.properties`;
+  - tests: `MonitorServiceBeanTest` (4 tests, con checks simulados) y `HealthInfoTest.readyShowsTheDatabase`.
+- **Verificación:**
+  - `mvn -P!pegasus,!modelforge clean verify`: BUILD SUCCESS. Totales: dominio 38 tests, `runtime` 12, contrato 323, `adapter-jakarta` 57, host 44 y ArchUnit 9.
+  - `quarkus:dev` contra `stackflowdb` (esquema 004):
+    - `GET /api/v1/health/ready` responde 200 con `{"status":"UP","components":[{"name":"database","status":"UP"}]}`;
+    - `/api/v1/info` responde 200;
+    - `/q/health/ready` muestra «Database connections health check» UP.
+  - `mvn -Pit verify` con el servidor en marcha: `ErrorFormatIT`, `HealthIT` e `IndexIT` 7/7.
+- **Commit:** `[C1.6]`, con push de `v2`
+- **Siguiente:** C1.7 👤 Admin inicial desde `STACKFLOW_ADMIN_PASSWORD` (`AdminBootstrapBean`)

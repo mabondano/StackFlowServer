@@ -40,13 +40,16 @@ class HealthInfoTest {
                 .header("X-Correlation-Id", notNullValue());
     }
 
+    /** C1.6: the database (stackflowdb_test) is a component, read from the Quarkus DataSource health check. */
     @Test
-    void readyIsUpWhileThereAreNoComponents() {
+    void readyShowsTheDatabase() {
         given().when().get("/api/v1/health/ready")
                 .then()
                 .statusCode(200)
                 .body("status", equalTo("UP"))
-                .body("components", empty());
+                .body("components.size()", equalTo(1))
+                .body("components[0].name", equalTo("database"))
+                .body("components[0].status", equalTo("UP"));
     }
 
     @Test
