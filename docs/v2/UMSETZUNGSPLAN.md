@@ -2072,3 +2072,40 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - Totales: dominio 38 tests, `runtime` 12, `storage` 8, contrato 323, `adapter-jakarta` 57, host 53 y ArchUnit 9.
 - **Commit:** `[C2.1]`, con push de `v2`
 - **Siguiente:** C2.2 Crear `stackflow-security`; `UserService`/`UserServiceBean` (BCrypt; 409 por duplicados)
+
+### [C2.2] `stackflow-security`; `UserService`/`UserServiceBean` (BCrypt; 409 por duplicados) · 08.12.2026
+- **Agente:** Claude
+- **Qué se hizo:**
+  - **Módulo nuevo `stackflow-security`** (Revisión 3 §2), con:
+    - dependencias: `domain`, `storage`, `jakartaee-api` y `jbcrypt`;
+    - Jandex y `nb-configuration.xml`;
+    - entrada en los módulos del padre, en `architecture-tests` (test) y en el host.
+  - **`UserService`/`UserServiceBean`**: traducción del `UserServiceLocal`/`UserServiceBean` de v1. Mismos métodos y misma lógica (`registerUser`, `getUserById`, `getUserByUsername`, `listUsers`, `updateUser`, `deleteUser`, `authenticate`). Cambios respecto a v1:
+    - `@Stateless` + `@EJB` pasan a `@ApplicationScoped` + `@Transactional`, con inyección por constructor;
+    - los errores pasan a los códigos de la API (B2):
+      - nombre ocupado: de `IllegalArgumentException` a **`ConflictException` (409 `CONFLICT`)**;
+      - usuario inexistente en `getUserById` y `updateUser`: de `jakarta.ws.rs.NotFoundException` / `IllegalArgumentException` a **`NotFoundException` (404)**;
+    - **«409 por duplicados» incluye el email**. `users.email` es `UNIQUE`; sin esta comprobación, un email repetido daría un error de la BD (500). Para ello `UserDao` gana **`findByEmail`**, que usa la named query `Users.findByEmail` de v1;
+    - `authenticate` con contraseña `null` devuelve `null` en lugar de lanzar una excepción;
+    - no se traduce `authenticate2`: en v1 no estaba en la interfaz y comparaba la contraseña en texto plano.
+  - **Salida limpia**: Mockito se carga como agente Java (`maven-dependency-plugin:properties` + `-javaagent` en surefire). Así no aparecen los avisos «self-attaching» y «A Java agent has been loaded dynamically».
+- **Clases / archivos:**
+  - `stackflow-security/pom.xml`, `nb-configuration.xml` y `package-info.java`;
+  - `stackflow-security/src/main/java/com/merlab/stackflow/security/UserService.java` y `UserServiceBean.java`;
+  - `stackflow-security/src/test/java/com/merlab/stackflow/security/UserServiceBeanTest.java`;
+  - `stackflow-storage/.../dao/UserDao.java` y `UserDaoBean.java` (`findByEmail`);
+  - `pom.xml` (módulo, `maven-dependency-plugin`), `stackflow-architecture-tests/pom.xml`, `stackflow-host-quarkus/pom.xml`.
+- **Verificación:**
+  - `mvn -P!pegasus,!modelforge clean verify`: BUILD SUCCESS, 0 líneas `SEVERE` y sin avisos de Mockito.
+  - **`UserServiceBeanTest`** (JUnit + Mockito, 10 tests):
+    - registrar guarda un hash BCrypt;
+    - nombre y email ocupados dan 409 y no se guarda nada;
+    - un id inexistente da 404;
+    - get, list y búsqueda por nombre;
+    - `update` mantiene el nombre y el hash si no llega contraseña, y cifra una contraseña nueva;
+    - `update` con el email de otro usuario da 409;
+    - `delete` de un usuario existente lo borra, y de uno inexistente no hace nada;
+    - `authenticate` comprueba el hash.
+  - Totales: dominio 38 tests, `runtime` 12, `storage` 8, `security` 10, contrato 323, `adapter-jakarta` 57, host 53 y ArchUnit 9.
+- **Commit:** `[C2.2]`, con push de `v2`
+- **Siguiente:** C2.3 `UserMapper` + `UserResource` (`/users` CRUD, `/users/{id}/roles`)

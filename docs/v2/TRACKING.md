@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **C2.2**   |
-| Último terminado     | C2.1       |
+| Siguiente micropaso  | **C2.3**   |
+| Último terminado     | C2.2       |
 | Última actualización | 08.12.2026 |
 
 ## Resumen por milestone
@@ -40,7 +40,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | B     | B4        | Health, info y OpenAPI                   | 4/4   | Terminado  |
 | B     | B5        | ITs base                                 | 2/2   | Terminado  |
 | C     | C1        | Base de datos y migraciones              | 7/7   | Terminado  |
-| C     | C2        | Usuarios y roles                         | 1/3   | En proceso |
+| C     | C2        | Usuarios y roles                         | 2/3   | En proceso |
 | C     | C3        | Autenticación                            | 0/5   | Pendiente  |
 | C     | C4        | Ajustes y proyectos                      | 0/4   | Pendiente  |
 | C     | C5        | Configuración e historial                | 0/4   | Pendiente  |
@@ -336,7 +336,7 @@ Total: 70 milestones, 278 micropasos.
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | C2.1 | Entidades Users, Roles, UserRoles; UserDao/UserDaoBean, RoleDao/RoleDaoBean. |  | Terminado | 08.12.2026 | [C2.1] | user_roles como @ManyToMany de Users (como v1, sin entidad propia; decidido con el usuario); createdAt Instant puesto por la BD |
-| C2.2 | Crear stackflow-security; UserService/UserServiceBean (BCrypt; 409 por duplicados). |  | Pendiente |  |  |  |
+| C2.2 | Crear stackflow-security; UserService/UserServiceBean (BCrypt; 409 por duplicados). |  | Terminado | 08.12.2026 | [C2.2] | Modulo stackflow-security; 409 para username y email repetidos (UserDao.findByEmail); Mockito como agente (salida limpia) |
 | C2.3 | UserMapper + UserResource (/users CRUD, /users/{id}/roles). |  | Pendiente |  |  |  |
 
 ### C3 · Autenticación

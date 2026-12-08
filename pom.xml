@@ -45,6 +45,7 @@
         <module>stackflow-ports</module>
         <module>stackflow-runtime</module>
         <module>stackflow-storage</module>
+        <module>stackflow-security</module>
         <module>stackflow-api-contract</module>
         <module>stackflow-adapter-jakarta</module>
         <module>stackflow-host-quarkus</module>
@@ -86,6 +87,7 @@
         <maven.failsafe.plugin.version>3.5.3</maven.failsafe.plugin.version>
         <maven.war.plugin.version>3.4.0</maven.war.plugin.version>
         <maven.enforcer.plugin.version>3.5.0</maven.enforcer.plugin.version>
+        <maven.dependency.plugin.version>3.8.1</maven.dependency.plugin.version>
 
         <!-- Integration tests (profile "it"): the deployed application they call -->
         <stackflow.baseUrl>http://localhost:8090/stackflow</stackflow.baseUrl>
@@ -241,6 +243,12 @@
                             <include>**/*Test.java</include>
                         </includes>
                     </configuration>
+                </plugin>
+                <plugin>
+                    <!-- Goal "properties": ${group:artifact:jar} paths, e.g. for the Mockito agent (C2.2) -->
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-dependency-plugin</artifactId>
+                    <version>${maven.dependency.plugin.version}</version>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>

@@ -63,4 +63,13 @@ public class UserDaoBean implements UserDao {
                 .findFirst()
                 .orElse(null);
     }
+
+    @Override
+    public Users findByEmail(String email) {
+        return em.createNamedQuery("Users.findByEmail", Users.class)
+                .setParameter("email", email)
+                .getResultStream()
+                .findFirst()
+                .orElse(null);
+    }
 }

@@ -31,6 +31,12 @@
             <artifactId>stackflow-storage</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- Users and authentication: UserServiceBean (step C2.2), JWT and API keys (C3) -->
+        <dependency>
+            <groupId>com.merlab</groupId>
+            <artifactId>stackflow-security</artifactId>
+            <version>${project.version}</version>
+        </dependency>
 
         <!-- Jakarta REST (Quarkus REST): the API under /stackflow/api/v1 (StackflowApplication, step B1.1) -->
         <dependency>

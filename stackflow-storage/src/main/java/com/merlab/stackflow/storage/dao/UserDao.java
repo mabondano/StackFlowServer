@@ -38,4 +38,10 @@ public interface UserDao {
 
     /** The user with this name, or {@code null}. */
     Users findByUsername(String username);
+
+    /**
+     * The user with this e-mail, or {@code null}. Added in C2.2 (not in v1): {@code users.email} is unique, and
+     * {@code UserServiceBean} answers a duplicate with 409 instead of a database error.
+     */
+    Users findByEmail(String email);
 }
