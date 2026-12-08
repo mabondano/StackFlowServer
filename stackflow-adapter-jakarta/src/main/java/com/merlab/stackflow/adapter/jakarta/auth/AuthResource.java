@@ -1,0 +1,110 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.adapter.jakarta.auth;
+
+import com.merlab.stackflow.contract.auth.AuthExamples;
+import com.merlab.stackflow.contract.auth.LoginDTO;
+import com.merlab.stackflow.contract.auth.MeDTO;
+import com.merlab.stackflow.contract.auth.TokenDTO;
+import com.merlab.stackflow.contract.common.ApiPaths;
+import com.merlab.stackflow.contract.common.ErrorDTO;
+import com.merlab.stackflow.security.AuthService;
+import jakarta.inject.Inject;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.HeaderParam;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.HttpHeaders;
+import jakarta.ws.rs.core.MediaType;
+import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.ExampleObject;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
+import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
+import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
+import org.eclipse.microprofile.openapi.annotations.tags.Tag;
+
+/**
+ * {@code /auth} (C3.2): login with user name and password, and the user behind a token. Open to everyone; from
+ * C3.3 the AuthFilter reads the token for every other endpoint. Thin: {@link AuthService} does the work,
+ * {@link AuthMapper} converts.
+ */
+@Path(ApiPaths.Auth.RESOURCE)
+@Produces(MediaType.APPLICATION_JSON)
+@Tag(name = "Auth", description = "Login: user name and password give a JWT, sent back as "
+        + "'Authorization: Bearer <token>'.")
+public class AuthResource {
+
+    private final AuthService auth;
+
+    @Inject
+    public AuthResource(AuthService auth) {
+        this.auth = auth;
+    }
+
+    @POST
+    @Path(ApiPaths.Auth.LOGIN)
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Operation(summary = "Log in",
+            description = "Checks user name and password and returns a signed token (JWT, valid 8 hours by "
+                    + "default) with the roles of the user.")
+    @RequestBody(required = true, content = @Content(mediaType = MediaType.APPLICATION_JSON,
+            schema = @Schema(implementation = LoginDTO.class),
+            examples = @ExampleObject(name = "login", summary = "Analyst grace", value = AuthExamples.LOGIN)))
+    @APIResponse(responseCode = "200", description = "Logged in: the token",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = TokenDTO.class),
+                    examples = @ExampleObject(name = "token", summary = "Token of an analyst",
+                            value = AuthExamples.TOKEN)))
+    @APIResponse(responseCode = "400", description = "The body is not valid JSON or breaks the rules of LoginDTO",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = {
+                        @ExampleObject(name = "invalid", summary = "Empty password",
+                                value = AuthExamples.ERROR_VALIDATION),
+                        @ExampleObject(name = "badJson", summary = "Broken JSON",
+                                value = AuthExamples.ERROR_INVALID_JSON)}))
+    @APIResponse(responseCode = "401", description = "Unknown user or wrong password (the same answer for both)",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "loginFailed", summary = "Login failed",
+                            value = AuthExamples.ERROR_LOGIN_FAILED)))
+    public TokenDTO login(@Valid @NotNull LoginDTO body) {
+        return AuthMapper.toToken(auth.login(body.username(), body.password()));
+    }
+
+    @GET
+    @Path(ApiPaths.Auth.ME)
+    @Operation(summary = "Who am I", description = "The user behind the token of the Authorization header.")
+    @APIResponse(responseCode = "200", description = "The user of the token",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = MeDTO.class),
+                    examples = @ExampleObject(name = "me", summary = "Analyst grace", value = AuthExamples.ME)))
+    @APIResponse(responseCode = "401", description = "No token, or an invalid or expired one",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "tokenInvalid", summary = "Missing or invalid token",
+                            value = AuthExamples.ERROR_TOKEN_INVALID)))
+    public MeDTO me(@Parameter(description = "'Bearer ' followed by the token of POST /auth/login",
+            example = "Bearer eyJhbGciOiJIUzI1NiJ9...") @HeaderParam(HttpHeaders.AUTHORIZATION) String authorization) {
+        return AuthMapper.toMe(auth.currentUser(AuthMapper.bearerToken(authorization)));
+    }
+}

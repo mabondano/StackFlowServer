@@ -2184,3 +2184,33 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pendiente del usuario (antes de C3.2):** añadir `stackflow.jwt.secret` a `config/stackflow.local.properties`.
 - **Commit:** `[C3.1]`, con push de `v2`
 - **Siguiente:** C3.2 `AuthResource` (`POST /auth/login`, `GET /auth/me`) + caso de JSON inválido en `ErrorFormatIT`
+
+### [C3.2] `AuthResource` (`POST /auth/login`, `GET /auth/me`) + JSON inválido en `ErrorFormatIT` · 08.12.2026
+- **Agente:** Claude
+- **Qué se hizo:**
+  - **`UnauthorizedException`** (dominio): `ErrorCode.UNAUTHORIZED`, es decir 401, como `ErrorDTO`.
+  - **`AuthService`/`AuthServiceBean`** (`security`):
+    - `login(username, password)` comprueba el hash BCrypt con `UserService.authenticate` y emite el JWT con `JwtService`. Los roles van ordenados.
+    - Un usuario desconocido y una contraseña incorrecta dan **el mismo 401** («Invalid user name or password»).
+    - El log anota el login fallido con el nombre de usuario solamente (INFO), nunca con la contraseña.
+    - `currentUser(token)` devuelve 401 («Missing, invalid or expired token») si falta el token, si es inválido o caducado, o si su usuario ya no existe.
+    - `LoginResult` es un record (token + usuario).
+  - **`AuthResource`** (`/auth`, tag «Auth»): `POST /login` (`@Valid LoginDTO`, devuelve `TokenDTO`) y `GET /me` (cabecera `Authorization: Bearer …`, devuelve `MeDTO`). Lleva OpenAPI completo, con ejemplos 200, 400 y 401. **`AuthMapper`** (Java puro, R8) convierte a DTO y extrae el token Bearer (sin distinguir mayúsculas; otro esquema da `null`).
+  - **`AuthExamples`** (contrato), ejemplos reales para Swagger:
+    - el token es un JWT auténtico, generado con `JwtCodec` y una clave de documentación que no firma nada más;
+    - el 400 de JSON roto es la respuesta que da el servidor (`VALIDATION_FAILED`, «HTTP 400 Bad Request», vista en `AuthResourceTest`).
+  - **`ErrorFormatIT`**: el caso de JSON inválido contra `POST /auth/login` pendiente de B5.2. Comprueba el 400 `ErrorDTO` con el `correlationId` de la cabecera.
+  - `GET /auth/me` lee la cabecera él mismo de momento. En C3.3, el `AuthFilter` pasa el usuario por el `SecurityContext`.
+- **Clases / archivos:**
+  - `stackflow-domain/.../error/UnauthorizedException.java`, más un caso en `StackflowExceptionTest`;
+  - `stackflow-security/.../AuthService.java`, `AuthServiceBean.java` y `LoginResult.java`;
+  - `stackflow-adapter-jakarta/.../auth/AuthResource.java` y `AuthMapper.java`;
+  - `stackflow-api-contract/.../auth/AuthExamples.java`;
+  - tests: `AuthServiceBeanTest` (4, Mockito), `AuthMapperTest` (3), `AuthExamplesTest` (2), `AuthResourceTest` (4, `@QuarkusTest`), `AuthIT` (nuevo) y `ErrorFormatIT` (+1).
+- **Verificación:**
+  - `mvn -P!pegasus,!modelforge clean install`: BUILD SUCCESS, 0 líneas `SEVERE`, ningún aviso nuevo.
+  - Totales: dominio 39 tests, `runtime` 12, `storage` 8, `security` 28, contrato 328, `adapter-jakarta` 63, host 65 y ArchUnit 9.
+  - ITs (`-Pit`, contra `quarkus:dev`): 10 de 10 en verde (`AuthIT`, `ErrorFormatIT` 4, `HealthIT` 3, `IndexIT` y `UsersIT`). Log del servidor limpio.
+  - `AuthIT` pasó después de que el usuario añadiera `stackflow.jwt.secret` en `config/stackflow.local.properties`; sin la clave, el login da 500 con un mensaje que nombra la clave y el archivo.
+- **Commit:** `[C3.2]`, con push de `v2`
+- **Siguiente:** C3.3 `AuthFilter` (Bearer o `X-API-Key`, luego `SecurityContext`)

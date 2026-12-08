@@ -38,6 +38,7 @@ class StackflowExceptionTest {
         return Stream.of(
                 Arguments.of(new ValidationFailedException("Request is invalid"), ErrorCode.VALIDATION_FAILED, 400),
                 Arguments.of(new NotFoundException("Job 4711 does not exist"), ErrorCode.NOT_FOUND, 404),
+                Arguments.of(new UnauthorizedException("Invalid user name or password"), ErrorCode.UNAUTHORIZED, 401),
                 Arguments.of(new ConflictException("A pipeline named 'eurusd-daily' already exists"),
                         ErrorCode.CONFLICT, 409),
                 Arguments.of(new JobNotFinishedException("Job 4711 is still RUNNING"), ErrorCode.JOB_NOT_FINISHED, 409),
