@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **C1.2**   |
-| Último terminado     | C1.1       |
+| Siguiente micropaso  | **C1.3**   |
+| Último terminado     | C1.2       |
 | Última actualización | 08.12.2026 |
 
 ## Resumen por milestone
@@ -39,7 +39,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | B     | B3        | Filtros                                  | 3/3   | Terminado  |
 | B     | B4        | Health, info y OpenAPI                   | 4/4   | Terminado  |
 | B     | B5        | ITs base                                 | 2/2   | Terminado  |
-| C     | C1        | Base de datos y migraciones              | 1/7   | En proceso |
+| C     | C1        | Base de datos y migraciones              | 2/7   | En proceso |
 | C     | C2        | Usuarios y roles                         | 0/3   | Pendiente  |
 | C     | C3        | Autenticación                            | 0/5   | Pendiente  |
 | C     | C4        | Ajustes y proyectos                      | 0/4   | Pendiente  |
@@ -324,7 +324,7 @@ Total: 70 milestones, 278 micropasos.
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | C1.1 | Crear stackflow-storage; Flyway con quarkus-flyway (migrate-at-start). |  | Terminado | 08.12.2026 | [C1.1] | stackflow-storage + quarkus-flyway (migrate-at-start); baseline-on-migrate adelantado (stackflowdb tiene el esquema v1; decisión del usuario) |
-| C1.2 | V001__baseline.sql desde docs/v1/sqlscript_stackflowdb.sql (InnoDB, utf8mb4, FKs, índices; baselineOnMigrate). |  | Pendiente |  |  |  |
+| C1.2 | V001__baseline.sql desde docs/v1/sqlscript_stackflowdb.sql (InnoDB, utf8mb4, FKs, índices; baselineOnMigrate). |  | Terminado | 08.12.2026 | [C1.2] | V001__baseline.sql: 27 tablas v1, InnoDB/utf8mb4, 29 FK con nombre; SchemaMigrationTest; no se ejecuta en stackflowdb (baseline) |
 | C1.3 | V002__jobs.sql (job_queue ampliada + job_events). |  | Pendiente |  |  |  |
 | C1.4 | V003__security.sql (api_keys + roles ADMIN, ANALYST, VIEWER, AUDITOR). |  | Pendiente |  |  |  |
 | C1.5 | V004__files.sql (stored_files). |  | Pendiente |  |  |  |

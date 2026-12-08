@@ -1860,3 +1860,28 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - Después de `mvn install -DskipTests`, `quarkus:dev` arranca también desde el módulo.
 - **Commit:** `[C1.1]`, con push de `v2`
 - **Siguiente:** C1.2 `V001__baseline.sql` desde `docs/v1/sqlscript_stackflowdb.sql` (27 tablas)
+
+### [C1.2] `V001__baseline.sql`: las 27 tablas de v1 · 08.12.2026
+- **Agente:** Claude
+- **Qué se hizo:**
+  - **`stackflow-storage/src/main/resources/db/migration/V001__baseline.sql`**: traducción de `docs/v1/sqlscript_stackflowdb.sql`, con las mismas 27 tablas y columnas:
+    - todas `ENGINE=InnoDB`, `utf8mb4`, `utf8mb4_unicode_ci`;
+    - PK, `UNIQUE` y las **29** FK de v1; las FK con nombre explícito `fk_<tabla>_<columna>`, para que las migraciones siguientes puedan referirse a ellas;
+    - índices: los de v1 (PK y `UNIQUE`); InnoDB indexa cada FK. El diseño no pide más, así que no se añadió ninguno;
+    - `finished_at`, `last_run_at` y `next_run_at` como `TIMESTAMP NULL` (opcionales, como en v1);
+    - la columna `user` de `db_connections` entre comillas invertidas.
+  - En `stackflowdb` (baseline versión 1, C1.1) Flyway **no** ejecuta V001: `001` = `1`. Se aplica solo en bases vacías: `stackflowdb_test` e instalaciones nuevas.
+  - Flyway guarda la versión como `001` y el script con su ruta (`db/migration/V001__baseline.sql`).
+- **Clases / archivos:**
+  - `stackflow-storage/src/main/resources/db/migration/V001__baseline.sql`;
+  - `stackflow-host-quarkus/src/test/java/com/merlab/stackflow/host/SchemaMigrationTest.java`.
+- **Verificación:** `mvn -P!pegasus,!modelforge clean verify`: BUILD SUCCESS.
+  - En el build, Flyway sobre `stackflowdb_test`: «Migrating schema to version "001 - baseline"» y «Successfully applied 1 migration».
+  - **`SchemaMigrationTest`** (`@QuarkusTest`, 3 tests). Lee los nombres de tablas y FK del propio `V001` (en el jar de `storage`), así que test y migración no pueden separarse:
+    - el historial de Flyway tiene `001 | db/migration/V001__baseline.sql | SQL | true`;
+    - las **27 tablas** existen en `stackflowdb_test` con InnoDB y `utf8mb4_unicode_ci`;
+    - las **29 FK** existen.
+  - `quarkus:dev` contra `stackflowdb`: «Successfully validated 2 migrations», «Current version of schema `stackflowdb`: 1», «up to date. No migration necessary». V001 no se ejecutó y `/health/ready` → 200.
+  - Totales: dominio 38 tests, `runtime` 9, contrato 323, `adapter-jakarta` 57, host 34 y ArchUnit 9.
+- **Commit:** `[C1.2]`, con push de `v2`
+- **Siguiente:** C1.3 `V002__jobs.sql` (`job_queue` ampliada + `job_events`)
