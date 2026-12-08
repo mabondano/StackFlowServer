@@ -20,6 +20,8 @@ mvn -P!pegasus,!modelforge clean verify
 
 Run (port 8090, base URL `http://localhost:8090/stackflow/api/v1`): NetBeans "Run" on `stackflow-host-quarkus`, or `mvn quarkus:dev` in that module.
 
+API documentation of the running server: Swagger UI at `http://localhost:8090/stackflow/q/swagger-ui`, OpenAPI document at `http://localhost:8090/stackflow/q/openapi`.
+
 ## Documentation
 
 All working documentation lives in [`docs/v2/`](docs/v2/README.md):

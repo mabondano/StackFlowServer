@@ -50,6 +50,11 @@
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-smallrye-health</artifactId>
         </dependency>
+        <!-- OpenAPI document (/stackflow/q/openapi) and Swagger UI (/stackflow/q/swagger-ui), step B4.3 -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-smallrye-openapi</artifactId>
+        </dependency>
 
         <!-- Tests: @QuarkusTest starts the app in the test JVM; REST Assured calls it over HTTP -->
         <dependency>

@@ -1722,3 +1722,29 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - Totales: dominio 38 tests, `runtime` 9, contrato 320, `adapter-jakarta` 57, host 28 y ArchUnit 9.
 - **Commit:** `[B4.2]`, con push de `v2`
 - **Siguiente:** B4.3 OpenAPI con `quarkus-smallrye-openapi` y Swagger UI en `/stackflow/q/swagger-ui`
+
+### [B4.3] OpenAPI y Swagger UI · 08.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `host-quarkus`.
+  - **`quarkus-smallrye-openapi`**:
+    - documento OpenAPI 3.1 en **`/stackflow/q/openapi`** (YAML; JSON con `?format=json`);
+    - Swagger UI en **`/stackflow/q/swagger-ui`**.
+  - `application.properties`:
+    - `info`: título "StackFlowServer API", versión = versión de la aplicación, descripción y licencia Apache 2.0;
+    - `quarkus.swagger-ui.always-include=true`, para que Swagger UI también esté en la aplicación empaquetada (Quarkus solo lo incluye en dev y test por defecto) y sea la herramienta para probar los ejemplos.
+  - Las rutas del documento llevan el root-path (`/stackflow/api/v1/...`), así que "Try it out" en Swagger llama a la URL correcta.
+  - README: URLs de Swagger UI y del documento OpenAPI.
+  - Los ejemplos reales (`@ExampleObject`) llegan en B4.4.
+- **Clases / archivos:**
+  - `stackflow-host-quarkus/pom.xml`;
+  - `stackflow-host-quarkus/src/main/resources/application.properties`;
+  - `stackflow-host-quarkus/src/test/java/com/merlab/stackflow/host/OpenApiTest.java`;
+  - `README.md`.
+- **Verificación:** `mvn -P!pegasus,!modelforge clean verify`: BUILD SUCCESS.
+  - `OpenApiTest` (`@QuarkusTest`, 2 tests): título y licencia, las tres rutas de B4.2, y Swagger UI responde 200 `text/html`.
+  - Con `quarkus:dev` y `curl` en el puerto 8090:
+    - `GET /stackflow/q/openapi` → 200, OpenAPI `3.1.0`, `info.version` `2.0.0-SNAPSHOT`, rutas `/stackflow/api/v1/health/live`, `/stackflow/api/v1/health/ready` y `/stackflow/api/v1/info`;
+    - `GET /stackflow/q/swagger-ui/` → 200 `text/html`; sin la barra final redirige (302) a la URL con barra.
+  - Totales: dominio 38 tests, `runtime` 9, contrato 320, `adapter-jakarta` 57, host 30 y ArchUnit 9.
+- **Commit:** `[B4.3]`, con push de `v2`
+- **Siguiente:** B4.4 anotaciones OpenAPI con ejemplos reales (`@ExampleObject`) en los resources existentes
