@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo | Valor |
 |---|---|
-| Siguiente micropaso | **B0.5** |
-| Último terminado | B0.4 |
+| Siguiente micropaso | **B1.1** |
+| Último terminado | B0.5 |
 | Última actualización | 08.12.2026 |
 
 ## Resumen por milestone
@@ -33,7 +33,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | A | A9 | PegasusRAG | 6/6 | Terminado |
 | A | A10 | Administración y plugins | 2/2 | Terminado |
 | Q | Q0 | PoC Quarkus frente a WildFly | 8/8 | Terminado |
-| B | B0 | Base Quarkus | 4/5 | En proceso |
+| B | B0 | Base Quarkus | 5/5 | Terminado |
 | B | B1 | Aplicación JAX-RS | 0/2 | Pendiente |
 | B | B2 | Modelo de errores | 0/4 | Pendiente |
 | B | B3 | Filtros | 0/3 | Pendiente |
@@ -275,7 +275,7 @@ Total: 70 milestones, 278 micropasos.
 | B0.2 | Crear stackflow-host-quarkus a partir de poc/quarkus: application.properties, puerto 8090, root-path /stackflow, DataSource, health, index.html. |  | Terminado | 08.12.2026 | [B0.2] | Host Quarkus: 8090, /stackflow, DataSource, health; IndexIT verde |
 | B0.3 | Quitar stackflow-host-wildfly, poc/quarkus, scripts/deploy.ps1 y scripts/wildfly/*.cli; mover la base de ITs al host nuevo y el fichero local de credenciales a config/stackflow.local.properties (lo mueve la usuaria). | 👤 | Terminado | 08.12.2026 | [B0.3] | WildFly y PoC retirados; ITs y config/stackflow.local.properties en host Quarkus; IndexIT verde |
 | B0.4 | jandex-maven-plugin en adapter-jakarta; reglas ArchUnit de R3 §13 (nadie usa jakarta.ejb, host Quarkus). |  | Terminado | 08.12.2026 | [B0.4] | jandex.idx en adapter-jakarta; ArchUnit 9 reglas (sin jakarta.ejb), comprobada en rojo |
-| B0.5 | NetBeans: acción «Quarkus Dev» (nbactions.xml, git-ignored) y Run/Debug con el puerto 5005. | 👤 | Pendiente |  |  |  |
+| B0.5 | NetBeans: acción «Quarkus Dev» (nbactions.xml, git-ignored) y Run/Debug con el puerto 5005. | 👤 | Terminado | 08.12.2026 | [B0.5] | Run en NetBeans con JDK 21 (nb-configuration); debug 5005; sin extensions del plugin |
 
 ### B1 · Aplicación JAX-RS
 

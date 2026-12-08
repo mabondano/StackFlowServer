@@ -1414,3 +1414,23 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - prueba de que la regla funciona: con una clase temporal `@jakarta.ejb.Stateless` en `adapter-jakarta`, `noClassUsesEjb` falla y nombra esa clase. Después se borró la clase y el build volvió a verde.
 - **Commit:** `[B0.4]`, con push de `v2`
 - **Siguiente:** B0.5 👤 acción «Quarkus Dev» en NetBeans
+
+### [B0.5] 👤 NetBeans: Run, Debug y «Quarkus Dev» · 08.12.2026
+- **Agente:** Claude, con la usuaria en NetBeans 25
+- **Qué se hizo:**
+  - **`stackflow-host-quarkus/nbactions.xml`** (git-ignored, solo en este PC): Run, Debug y la acción personalizada «Quarkus Dev» lanzan `quarkus:dev` con `debug=5005` y `suspend=n`. Para depurar: *Debug → Attach Debugger → Socket Attach, localhost:5005*. Se para con el cuadrado rojo de *Output*.
+  - **Módulo `[unloadable]` en NetBeans:** según `messages.log`, el Maven interno de NetBeans 25 no carga el `quarkus-maven-plugin` declarado como extensión (`OutOfScopeException` en `BootstrapSessionListener`). Se quitó `<extensions>true</extensions>`. Quarkus funciona igual; solo aparece un aviso de Maven que recomienda las extensiones.
+  - **Java 21 en NetBeans:**
+    - NetBeans lanzaba Maven con su JDK 17, y el enforcer lo paraba («needs Java 21», DA-006);
+    - la usuaria registró **JDK 21** en *Tools → Java Platforms*, apuntando a Temurin 21;
+    - cada proyecto (el raíz y los 6 módulos) lleva un `nb-configuration.xml` con `netbeans.hint.jdkPlatform=JDK_21`, en git como antes el del host WildFly;
+    - la misma clave puesta como propiedad del pom padre no la leía NetBeans, así que se quitó de allí.
+- **Clases / archivos:** `stackflow-host-quarkus/pom.xml`, `nb-configuration.xml` (raíz y en `stackflow-domain`, `stackflow-ports`, `stackflow-api-contract`, `stackflow-adapter-jakarta`, `stackflow-host-quarkus` y `stackflow-architecture-tests`); `stackflow-host-quarkus/nbactions.xml` es local y no va a git.
+- **Verificación:**
+  - la usuaria arrancó la aplicación con **Run** en NetBeans y vio `http://localhost:8090/stackflow/` («StackFlowServer … /stackflow/api/v1»);
+  - `quarkus:dev` con las mismas propiedades escucha el depurador en el **5005** («Listening for transport dt_socket at address: 5005»), comprobado por Claude;
+  - la usuaria no probó todavía *Attach Debugger*;
+  - `mvn -P!pegasus,!modelforge clean verify` en verde (320 + 2 + 9 tests).
+- **Hito B0 · Base Quarkus completo** (5/5).
+- **Commit:** `[B0.5]`, con push de `v2`
+- **Siguiente:** B1.1 `StackflowApplication` (`@ApplicationPath("api/v1")`) en `host-quarkus`

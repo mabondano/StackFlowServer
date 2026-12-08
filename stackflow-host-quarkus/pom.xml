@@ -58,7 +58,8 @@
             <plugin>
                 <groupId>io.quarkus.platform</groupId>
                 <artifactId>quarkus-maven-plugin</artifactId>
-                <extensions>true</extensions>
+                <!-- No <extensions>true</extensions>: the Maven embedded in NetBeans 25 cannot load the module
+                     with it (OutOfScopeException in BootstrapSessionListener). Quarkus works without it. -->
                 <configuration>
                     <!-- The build runs from wherever Maven starts (often the repo root): give it an absolute path
                          to the local config, so the relative one in application.properties does not warn there. -->
