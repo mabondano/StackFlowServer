@@ -1949,3 +1949,27 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - Totales: dominio 38 tests, `runtime` 9, contrato 323, `adapter-jakarta` 57, host 41 y ArchUnit 9.
 - **Commit:** `[C1.4]`, con push de `v2`
 - **Siguiente:** C1.5 `V004__files.sql` (`stored_files`)
+
+### [C1.5] `V004__files.sql`: `stored_files` · 08.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** `stackflow-storage/src/main/resources/db/migration/V004__files.sql`.
+  - **`stored_files`** (nueva): solo los metadatos. Los bytes van a disco, bajo `stackflow.storage.dir` (Revisión 3 §6: la BD nunca guarda archivos grandes). Columnas:
+    - los campos de `StoredFile` (Revisión 3 §6): `id`, `file_name VARCHAR(255)`, `media_type VARCHAR(255)`, `size_bytes`, `sha256 CHAR(64)` y `origin VARCHAR(16)` (`UPLOAD`, `EXPORT` o `JOB`);
+    - `created_at`, del contrato `StoredFileDTO`;
+    - `owner_id` (FK a `users`, opcional), por el `owner` de `FileStorageServiceBean.store(…, owner)`. Un archivo escrito por un job puede no tener usuario.
+  - Índice `idx_stored_files_sha256`: el contrato usa `sha256` para detectar duplicados.
+  - TRACKING C1.7: queda anotado decidir con el usuario qué pasa con los roles v1 `ROLE_NORMAL` y `ROLE_SUPERADMIN` (observación de C1.4).
+- **Clases / archivos:**
+  - `stackflow-storage/src/main/resources/db/migration/V004__files.sql`;
+  - `stackflow-host-quarkus/src/test/java/com/merlab/stackflow/host/FilesMigrationTest.java`;
+  - `docs/v2/TRACKING.md` (nota en C1.7).
+- **Verificación:**
+  - `mvn -P!pegasus,!modelforge clean verify`: BUILD SUCCESS. Flyway en `stackflowdb_test`: «Migrating schema to version "004 - files"».
+  - **`FilesMigrationTest`** (`@QuarkusTest`, 3 tests):
+    - `stored_files` tiene exactamente las columnas y tipos indicados;
+    - existe el índice sobre `sha256`;
+    - un archivo sin `owner_id` se acepta y uno con un `owner_id` inexistente se rechaza (dentro de una transacción que se deshace al final).
+  - **`stackflowdb`**: «Migrating schema `stackflowdb` to version "004 - files"», y `FilesMigrationTest`, `JobsMigrationTest` y `SecurityMigrationTest` contra ella: 10/10.
+  - Totales: dominio 38 tests, `runtime` 9, contrato 323, `adapter-jakarta` 57, host 44 y ArchUnit 9.
+- **Commit:** `[C1.5]`, con push de `v2`
+- **Siguiente:** C1.6 Hibernate ORM (entidades de `storage` indexadas con Jandex) + health de la BD en `MonitorServiceBean`
