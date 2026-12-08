@@ -1783,3 +1783,25 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Hito B4 · Health, info y OpenAPI completo** (4/4).
 - **Commit:** `[B4.4]`, con push de `v2`
 - **Siguiente:** B5.1 `HealthIT`
+
+### [B5.1] `HealthIT` · 08.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `host-quarkus/src/test`.
+  - **`HealthIT`**: test HTTP de caja negra (R5) contra el servidor en marcha. Lee las respuestas en los DTO del contrato con Jackson por defecto, así que un campo de más o de menos hace fallar el test.
+    - `/health/live` → 200 JSON, con `X-Correlation-Id`, y `{"status":"UP","components":[]}`;
+    - `/health/ready` comprueba las reglas y no un estado fijo, porque depende de la instalación:
+      - estado global UP, DEGRADED o DOWN;
+      - 503 si y solo si es DOWN;
+      - DOWN si y solo si la base de datos está DOWN;
+      - cada componente tiene un estado válido;
+    - si se envía `X-Correlation-Id: it-health-b51`, la respuesta lo devuelve igual.
+  - `AbstractStackflowIT.get(path, headers...)`: GET con cabeceras opcionales. Las llamadas anteriores no cambian.
+- **Clases / archivos:**
+  - `stackflow-host-quarkus/src/test/java/com/merlab/stackflow/host/HealthIT.java`;
+  - `stackflow-host-quarkus/src/test/java/com/merlab/stackflow/host/AbstractStackflowIT.java`.
+- **Verificación:**
+  - `mvn -P!pegasus,!modelforge clean verify`: BUILD SUCCESS. Sin `-Pit` no se ejecutan ITs.
+  - Con `quarkus:dev` en marcha, `mvn -Pit,!pegasus,!modelforge verify`: BUILD SUCCESS. Failsafe en `host-quarkus`: `HealthIT` 3 tests y `IndexIT` 1.
+  - El log del servidor muestra las peticiones del IT, entre ellas `GET /stackflow/api/v1/health/ready -> 200 [correlationId=it-health-b51]`.
+- **Commit:** `[B5.1]`, con push de `v2`
+- **Siguiente:** B5.2 `ErrorFormatIT` (404 y JSON inválido → `ErrorDTO` con `correlationId`)

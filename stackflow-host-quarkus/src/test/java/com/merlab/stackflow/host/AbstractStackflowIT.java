@@ -61,12 +61,19 @@ public abstract class AbstractStackflowIT {
         }
     }
 
-    /** GET {@code baseUrl + path} and return the response with its body as text. */
-    protected static HttpResponse<String> get(String path) throws IOException {
-        HttpRequest request = HttpRequest.newBuilder(URI.create(baseUrl + path))
+    /**
+     * GET {@code baseUrl + path} and return the response with its body as text.
+     *
+     * @param headers optional request headers as name/value pairs, for example {@code "X-Correlation-Id", "it-1"}
+     */
+    protected static HttpResponse<String> get(String path, String... headers) throws IOException {
+        HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(baseUrl + path))
                 .timeout(TIMEOUT)
-                .GET()
-                .build();
+                .GET();
+        if (headers.length > 0) {
+            builder.headers(headers);
+        }
+        HttpRequest request = builder.build();
         try {
             return http.send(request, HttpResponse.BodyHandlers.ofString());
         } catch (InterruptedException e) {

@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **B5.1**   |
-| Último terminado     | B4.4       |
+| Siguiente micropaso  | **B5.2**   |
+| Último terminado     | B5.1       |
 | Última actualización | 08.12.2026 |
 
 ## Resumen por milestone
@@ -38,7 +38,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | B     | B2        | Modelo de errores                        | 4/4   | Terminado  |
 | B     | B3        | Filtros                                  | 3/3   | Terminado  |
 | B     | B4        | Health, info y OpenAPI                   | 4/4   | Terminado  |
-| B     | B5        | ITs base                                 | 0/2   | Pendiente  |
+| B     | B5        | ITs base                                 | 1/2   | En proceso |
 | C     | C1        | Base de datos y migraciones              | 0/7   | Pendiente  |
 | C     | C2        | Usuarios y roles                         | 0/3   | Pendiente  |
 | C     | C3        | Autenticación                            | 0/5   | Pendiente  |
@@ -314,7 +314,7 @@ Total: 70 milestones, 278 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| B5.1 | HealthIT. |  | Pendiente |  |  |  |
+| B5.1 | HealthIT. |  | Terminado | 08.12.2026 | [B5.1] | HealthIT: live, reglas de ready (503 sii DOWN sii BD DOWN), correlationId; DTO del contrato |
 | B5.2 | ErrorFormatIT (404 y JSON inválido → ErrorDTO con correlationId). |  | Pendiente |  |  |  |
 
 ## Grupo C · Storage, seguridad y administración
