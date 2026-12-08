@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo | Valor |
 |---|---|
-| Siguiente micropaso | **B1.1** |
-| Último terminado | B0.5 |
+| Siguiente micropaso | **B1.2** |
+| Último terminado | B1.1 |
 | Última actualización | 08.12.2026 |
 
 ## Resumen por milestone
@@ -34,7 +34,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | A | A10 | Administración y plugins | 2/2 | Terminado |
 | Q | Q0 | PoC Quarkus frente a WildFly | 8/8 | Terminado |
 | B | B0 | Base Quarkus | 5/5 | Terminado |
-| B | B1 | Aplicación JAX-RS | 0/2 | Pendiente |
+| B | B1 | Aplicación JAX-RS | 1/2 | En proceso |
 | B | B2 | Modelo de errores | 0/4 | Pendiente |
 | B | B3 | Filtros | 0/3 | Pendiente |
 | B | B4 | Health, info y OpenAPI | 0/4 | Pendiente |
@@ -281,7 +281,7 @@ Total: 70 milestones, 278 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| B1.1 | StackflowApplication (@ApplicationPath("api/v1"), una sola) en host-quarkus. |  | Pendiente |  |  |  |
+| B1.1 | StackflowApplication (@ApplicationPath("api/v1"), una sola) en host-quarkus. |  | Terminado | 08.12.2026 | [B1.1] | StackflowApplication @ApplicationPath(ApiPaths.API_BASE); quarkus-rest; arranca |
 | B1.2 | JSON con quarkus.jackson.* en application.properties (records, NON_NULL, campo desconocido → 400, locale en) + test de serialización. |  | Pendiente |  |  |  |
 
 ### B2 · Modelo de errores

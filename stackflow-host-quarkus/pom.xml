@@ -26,6 +26,12 @@
             <version>${project.version}</version>
         </dependency>
 
+        <!-- Jakarta REST (Quarkus REST): the API under /stackflow/api/v1 (StackflowApplication, step B1.1) -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-rest</artifactId>
+        </dependency>
+
         <!-- DataSource (Agroal pool) + MariaDB driver; health includes the DataSource check -->
         <dependency>
             <groupId>io.quarkus</groupId>

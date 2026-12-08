@@ -1434,3 +1434,19 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Hito B0 · Base Quarkus completo** (5/5).
 - **Commit:** `[B0.5]`, con push de `v2`
 - **Siguiente:** B1.1 `StackflowApplication` (`@ApplicationPath("api/v1")`) en `host-quarkus`
+
+### [B1.1] `StackflowApplication` en `host-quarkus` · 08.12.2026
+- **Agente:** Claude
+- **Qué se hizo:**
+  - **`StackflowApplication`:** la única aplicación Jakarta REST, con `@ApplicationPath(ApiPaths.API_BASE)`. Usa la constante `/api/v1` que ya existe en el contrato, sin repetirla. La ruta completa queda en `/stackflow/api/v1`: `/stackflow` viene de `quarkus.http.root-path`. La clase está vacía, porque Quarkus encuentra los resources por sí solo (del host y del índice Jandex de `adapter-jakarta`).
+  - **`quarkus-rest`** (Jakarta REST de Quarkus) en el pom del host.
+  - **`StackflowApplicationTest`** (unitario): comprueba que la ruta es `/api/v1`.
+  - **`stackflow-architecture-tests`:** surefire con `java.util.logging.manager=org.jboss.logmanager.LogManager`, como el host. Así desaparece el mensaje «LogManager accessed before…», que salía desde que ArchUnit ve las librerías de Quarkus.
+- **Clases / archivos:** `stackflow-host-quarkus/src/main/java/com/merlab/stackflow/host/StackflowApplication.java`, `stackflow-host-quarkus/src/test/java/com/merlab/stackflow/host/StackflowApplicationTest.java`, `stackflow-host-quarkus/pom.xml`, `stackflow-architecture-tests/pom.xml`
+- **Verificación:**
+  - `mvn -P!pegasus,!modelforge clean verify`: BUILD SUCCESS, con 320 tests del contrato, 3 del host y 9 de ArchUnit, sin mensajes de error;
+  - `quarkus:dev` arranca en unos 3 s con «Installed features: […, rest, …]»;
+  - `IndexIT` en verde contra 8090;
+  - después se paró el servidor.
+- **Commit:** `[B1.1]`, con push de `v2`
+- **Siguiente:** B1.2 JSON con `quarkus.jackson.*` (records, `NON_NULL`, campo desconocido → 400, locale `en`) y test de serialización
