@@ -15,6 +15,7 @@
  */
 package com.merlab.stackflow.adapter.jakarta.error;
 
+import com.merlab.stackflow.adapter.jakarta.filter.CorrelationIds;
 import com.merlab.stackflow.contract.common.ErrorDTO;
 import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
@@ -23,18 +24,15 @@ import jakarta.ws.rs.core.Response;
 /** Small helpers shared by the exception mappers. */
 final class ErrorResponses {
 
-    /** Header with the id that ties a request to its log lines (filled by {@code CorrelationIdFilter}, B3.1). */
-    static final String CORRELATION_HEADER = "X-Correlation-Id";
-
     private ErrorResponses() {
     }
 
-    /** The correlation id of the request, or {@code null} if there is none. */
+    /** The correlation id of the request (set by {@code CorrelationIdFilter}), or {@code null} if there is none. */
     static String correlationId(HttpHeaders headers) {
         if (headers == null) {
             return null;
         }
-        String value = headers.getHeaderString(CORRELATION_HEADER);
+        String value = headers.getHeaderString(CorrelationIds.HEADER);
         return value == null || value.isBlank() ? null : value;
     }
 

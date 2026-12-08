@@ -1587,3 +1587,28 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Hito B2 · Modelo de errores completo** (4/4).
 - **Commit:** `[B2.4]`, con push de `v2`
 - **Siguiente:** B3.1 `CorrelationIdFilter` (cabecera, MDC y respuesta)
+
+### [B3.1] `CorrelationIdFilter`: cabecera, MDC y respuesta · 08.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `adapter-jakarta`, paquete nuevo `adapter.jakarta.filter`, según `DISENO_CLASES_REST` §4.5.
+  - **`CorrelationIdFilter`:** es filtro de petición y de respuesta a la vez, y el primero de todos (`@PreMatching`, prioridad antes de la autenticación). Así también corre en rutas que no existen (404).
+    - Petición: decide el id, lo vuelve a escribir en la cabecera de la petición (así los mappers lo ponen en el `ErrorDTO`) y lo pone en el MDC con la clave `correlationId` (Revisión 3 §15), usando el MDC de SLF4J, que Quarkus conecta con su log.
+    - Respuesta: devuelve `X-Correlation-Id` en toda respuesta, también en los errores, y quita la clave del MDC.
+  - **`CorrelationIds`** (Java puro, R8), que decide el id:
+    - el del cliente se acepta si es corto e inofensivo (letras, dígitos y `. _ -`, como máximo 64 caracteres);
+    - si falta o no cumple, se crea un UUID nuevo;
+    - motivo: el id se escribe en el log, así que no pueden colarse saltos de línea ni textos largos.
+  - **`ErrorResponses`:** usa ahora `CorrelationIds.HEADER`; ya no tiene una constante propia.
+  - **`adapter-jakarta/pom.xml`:** `slf4j-api` como `provided`, porque la aplicación Quarkus lo trae.
+- **Clases / archivos:**
+  - `stackflow-adapter-jakarta/pom.xml`;
+  - en `stackflow-adapter-jakarta/src/main/java/com/merlab/stackflow/adapter/jakarta/filter/`: `CorrelationIdFilter`, `CorrelationIds` y `package-info`;
+  - `stackflow-adapter-jakarta/src/main/java/com/merlab/stackflow/adapter/jakarta/error/ErrorResponses.java`;
+  - `stackflow-adapter-jakarta/src/test/java/com/merlab/stackflow/adapter/jakarta/filter/CorrelationIdsTest.java`;
+  - en `stackflow-host-quarkus/src/test/java/com/merlab/stackflow/host/`: `CorrelationCheckResource` (solo de test) y `CorrelationIdTest`.
+- **Verificación:** `mvn -P!pegasus,!modelforge clean verify`: BUILD SUCCESS.
+  - `CorrelationIdsTest` (unitario, 11 tests): se conservan los ids válidos; los que faltan, los vacíos y los peligrosos (salto de línea, espacio, `;`, `ü`) se cambian por un UUID; el límite es de 64 caracteres; cada id nuevo es distinto.
+  - `CorrelationIdTest` (`@QuarkusTest`, 5 tests): el id del cliente vuelve en la respuesta y está en el MDC; sin id se crea un UUID, el mismo en la cabecera y en el MDC; un id peligroso se reemplaza; en un 404 de ruta desconocida, la cabecera y el `correlationId` del `ErrorDTO` coinciden; un error de la aplicación lleva el id del cliente.
+  - Totales: `adapter-jakarta` 32 tests, host 18, dominio 35, contrato 320 y ArchUnit 9.
+- **Commit:** `[B3.1]`, con push de `v2`
+- **Siguiente:** B3.2 `RequestLoggingFilter` (sin cuerpos ni secretos)

@@ -47,6 +47,13 @@
             <scope>provided</scope>
         </dependency>
 
+        <!-- MDC of the CorrelationIdFilter (SLF4J; Quarkus connects it to its log) -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
         <!-- Unit tests of the pure Java helpers (R8) -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
