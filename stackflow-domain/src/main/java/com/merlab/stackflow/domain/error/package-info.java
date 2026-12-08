@@ -14,7 +14,8 @@
  * limitations under the License.
  */
 /**
- * Error model of the domain: {@link com.merlab.stackflow.domain.error.ErrorCode} and, from step B2.2,
- * the exception hierarchy. Pure Java.
+ * Error model of the domain: {@link com.merlab.stackflow.domain.error.ErrorCode}, the exception hierarchy
+ * under {@link com.merlab.stackflow.domain.error.StackflowException} and
+ * {@link com.merlab.stackflow.domain.error.ErrorDetail}. Pure Java.
  */
 package com.merlab.stackflow.domain.error;

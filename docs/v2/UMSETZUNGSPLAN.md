@@ -1495,3 +1495,35 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Verificación:** `mvn -P!pegasus,!modelforge clean verify`: BUILD SUCCESS. `ErrorCodeTest` tiene 17 tests (los 14 estados, que la lista está completa, que todos los estados van de 400 a 599 y que ya no existe `RAG_NOT_INSTALLED`). Además, 320 del contrato, 6 del host y 9 de ArchUnit.
 - **Commit:** `[B2.1]`, con push de `v2`
 - **Siguiente:** B2.2 `StackflowException` y sus subclases
+
+### [B2.2] `StackflowException` y subclases · 08.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** la jerarquía de excepciones de `DISENO_CLASES_REST` §3.8, en `stackflow-domain`, paquete `domain.error`, en Java puro. Cada excepción lleva su `ErrorCode`, y de él sale el estado HTTP.
+  - **`StackflowException`** (abstracta, `RuntimeException`): `code()` y `details()`; la lista de detalles nunca es null y no se puede cambiar.
+  - **`ErrorDetail(field, message)`:** record del dominio, porque el dominio no puede usar `ErrorDetailDTO` del contrato (R1). El mapper de B2.4 lo convierte.
+  - **Subclases:**
+
+    | Excepción | Código | HTTP |
+    |---|---|---|
+    | `ValidationFailedException` (con detalles por campo) | VALIDATION_FAILED | 400 |
+    | `NotFoundException` | NOT_FOUND | 404 |
+    | `ConflictException` | CONFLICT | 409 |
+    | `JobNotFinishedException` (hereda de Conflict) | JOB_NOT_FINISHED | 409 |
+    | `AlgorithmNotExecutableException` (hereda de Conflict) | ALGORITHM_NOT_EXECUTABLE | 409 |
+    | `CapabilityNotSupportedException` (hereda de Conflict) | CAPABILITY_NOT_SUPPORTED | 409 |
+    | `UnprocessableResultException` (lleva el resultado completo) | UNPROCESSABLE_RESULT | 422 |
+    | `EngineUnavailableException` (detalle `engine`) | ENGINE_UNAVAILABLE | 503 |
+    | `EngineNotInstalledException` (hereda de EngineUnavailable) | ENGINE_NOT_INSTALLED | 503 |
+    | `UpstreamTimeoutException` (`upstream` y la causa) | UPSTREAM_TIMEOUT | 504 |
+
+  - **Traducciones:**
+    - `RagNotInstalledException` pasa a **`EngineNotInstalledException`** (Revisión 3 §8, con el detalle `engine=pegasus`);
+    - el `RagResult` de `UnprocessableResultException` pasa a `Object`, porque el dominio no conoce los DTOs;
+    - `AlgorithmNotExecutable` y `CapabilityNotSupported` no estaban en la lista del roadmap, pero sí en el árbol del diseño §3.8, y sus códigos ya existían desde B2.1. Se incluyen.
+  - **`ConflictException(ErrorCode, message)`:** acepta solo códigos 409. Con él se usa `OPERATION_NOT_ALLOWED` (decidido en B2.1) sin crear una clase nueva.
+- **Clases / archivos:** carpeta `stackflow-domain/src/main/java/com/merlab/stackflow/domain/error/`: `StackflowException`, `ErrorDetail`, `ValidationFailedException`, `NotFoundException`, `ConflictException`, `JobNotFinishedException`, `AlgorithmNotExecutableException`, `CapabilityNotSupportedException`, `UnprocessableResultException`, `EngineUnavailableException`, `EngineNotInstalledException`, `UpstreamTimeoutException` y `package-info`; el test `stackflow-domain/src/test/java/com/merlab/stackflow/domain/error/StackflowExceptionTest.java`
+- **Verificación:** `mvn -P!pegasus,!modelforge clean verify`: BUILD SUCCESS.
+  - `StackflowExceptionTest` tiene 18 tests: código y estado de las 10 excepciones; los detalles se copian, no se pueden cambiar y nunca son null; las subclases de Conflict; un código que no es 409 se rechaza; el motor no instalado aparece en el mensaje y en el detalle; la causa se conserva; el resultado del 422 viaja con la excepción; `ErrorDetail` exige el mensaje.
+  - Resto de tests: 35 del dominio, 320 del contrato, 6 del host y 9 de ArchUnit (el dominio sigue sin `jakarta.*`).
+- **Commit:** `[B2.2]`, con push de `v2`
+- **Siguiente:** B2.3 `ErrorDTOFactory` (Java puro, política de detalle dev/prod) en `adapter-jakarta`
