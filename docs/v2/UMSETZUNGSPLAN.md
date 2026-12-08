@@ -1547,3 +1547,43 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - Resto de tests: 35 del dominio, 320 del contrato, 6 del host y 9 de ArchUnit.
 - **Commit:** `[B2.3]`, con push de `v2`
 - **Siguiente:** B2.4 `StackflowExceptionMapper`, `ConstraintViolationExceptionMapper` y `WebApplicationExceptionMapper`
+
+### [B2.4] Exception mappers: todo error sale como `ErrorDTO` · 08.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `adapter-jakarta`, paquete `adapter.jakarta.error`; toda la lógica está en `ErrorDTOFactory` (R8).
+  - **`StackflowExceptionMapper`** (`ExceptionMapper<Throwable>`, como en `DISENO_CLASES_REST` §3.8):
+    - una `StackflowException` da un `ErrorDTO` con el estado de su código;
+    - `UnprocessableResultException` da 422 con el resultado completo como cuerpo;
+    - cualquier otra excepción da 500 `INTERNAL_ERROR` y se registra en el log (`java.util.logging`, nivel SEVERE, con el correlationId).
+  - **`ConstraintViolationExceptionMapper`:** 400 `VALIDATION_FAILED`, con un detalle por campo (el último nombre de la ruta), ordenados.
+  - **`WebApplicationExceptionMapper`:** errores del propio Jakarta REST (ruta desconocida 404, 405, 415…). **Decisión de la usuaria (08.12.2026):** se mantiene el estado real; el código es el del estado si existe, si no `VALIDATION_FAILED` para 4xx e `INTERNAL_ERROR` para 5xx. En un 405 se conserva la cabecera `Allow`.
+  - **`JsonMappingExceptionMapper`** (cuarto mapper, **añadido con la aprobación de la usuaria**):
+    - Quarkus trae su propio mapper para el `MismatchedInputException` de Jackson (campo desconocido o tipo equivocado), y ese no responde con `ErrorDTO`;
+    - este lo sustituye: 400 `VALIDATION_FAILED`, con el campo como detalle (`role` / `unknown field`);
+    - el JSON roto ya salía como `ErrorDTO` gracias a `WebApplicationExceptionMapper`.
+  - **`ErrorDTOFactory`** gana `validationFailed(...)`, `forStatus(...)`/`codeForStatus(...)` e `invalidJson(...)`. **`ErrorResponses`** (de uso interno del paquete) lee `X-Correlation-Id` y construye la respuesta JSON.
+  - **`ErrorHandlingProducer`** (host): produce el `ErrorDTOFactory`, con `DEV` en `quarkus:dev` y `PROD` en todo lo demás (también en los tests, que así ven lo mismo que un cliente). Los mappers lo reciben por inyección en el constructor.
+  - **Dependencias de `adapter-jakarta`:**
+    - `jakarta.validation-api` con scope normal: la aplicación lo necesita en tiempo de ejecución; sin él, Quarkus no arrancaba;
+    - `jackson-databind` como `provided` (lo trae el host);
+    - para los tests: `resteasy-reactive` (una implementación de `Response`), `hibernate-validator` y `expressly`.
+  - **Tests de host solo de test:** `ErrorCheckResource` lanza los errores y `ErrorMappingTest` (`@QuarkusTest`) los comprueba. `JsonSettingsTest` comprueba ahora también el cuerpo `ErrorDTO` del campo desconocido y del JSON roto.
+  - **TRACKING:**
+    - un editor alineó con espacios las tablas «Paso actual» y «Resumen por milestone»;
+    - por eso, en B2.3 el script no actualizó «Siguiente micropaso» (se quedó en B2.3); se corrige aquí;
+    - el script ya acepta tablas alineadas y conserva el formato;
+    - el formato alineado de la usuaria se queda.
+- **Clases / archivos:**
+  - `stackflow-adapter-jakarta/pom.xml`;
+  - en `stackflow-adapter-jakarta/src/main/java/com/merlab/stackflow/adapter/jakarta/error/`: `StackflowExceptionMapper`, `ConstraintViolationExceptionMapper`, `WebApplicationExceptionMapper`, `JsonMappingExceptionMapper`, `ErrorResponses` y `ErrorDTOFactory`;
+  - en `stackflow-adapter-jakarta/src/test/java/com/merlab/stackflow/adapter/jakarta/error/`: `ExceptionMappersTest` y `ErrorDTOFactoryTest`;
+  - `stackflow-host-quarkus/src/main/java/com/merlab/stackflow/host/ErrorHandlingProducer.java`;
+  - en `stackflow-host-quarkus/src/test/java/com/merlab/stackflow/host/`: `ErrorCheckResource`, `ErrorMappingTest` y `JsonSettingsTest`;
+  - `docs/v2/TRACKING.md`.
+- **Verificación:** `mvn -P!pegasus,!modelforge clean verify`: BUILD SUCCESS.
+  - `adapter-jakarta`: 21 tests (`ExceptionMappersTest` 10, `ErrorDTOFactoryTest` 11).
+  - Host: 13 tests. `ErrorMappingTest` comprueba con Quarkus de verdad: 404 con correlationId, 503 con el motor, 422 con el resultado, 500 sin datos internos, ruta desconocida 404 y método equivocado 405, todos como `ErrorDTO`.
+  - Además: 35 tests del dominio, 320 del contrato y 9 de ArchUnit.
+- **Hito B2 · Modelo de errores completo** (4/4).
+- **Commit:** `[B2.4]`, con push de `v2`
+- **Siguiente:** B3.1 `CorrelationIdFilter` (cabecera, MDC y respuesta)

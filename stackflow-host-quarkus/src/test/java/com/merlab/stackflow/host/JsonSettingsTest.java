@@ -63,6 +63,23 @@ class JsonSettingsTest {
                 .body("{\"username\":\"merly\",\"password\":\"s3cret-Pass\",\"role\":\"ADMIN\"}")
                 .when().post("/api/v1/json-check/login")
                 .then()
-                .statusCode(400);
+                .statusCode(400)
+                .contentType(ContentType.JSON)
+                .body("code", equalTo("VALIDATION_FAILED"))
+                .body("details[0].field", equalTo("role"))
+                .body("details[0].message", equalTo("unknown field"));
+    }
+
+    @Test
+    void brokenJsonGivesErrorDto400() {
+        given()
+                .contentType(ContentType.JSON)
+                .body("{\"username\":")
+                .when().post("/api/v1/json-check/login")
+                .then()
+                .statusCode(400)
+                .contentType(ContentType.JSON)
+                .body("code", equalTo("VALIDATION_FAILED"))
+                .body("status", equalTo(400));
     }
 }

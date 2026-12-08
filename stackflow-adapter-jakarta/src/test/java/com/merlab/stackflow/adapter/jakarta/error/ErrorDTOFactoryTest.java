@@ -126,6 +126,23 @@ class ErrorDTOFactoryTest {
     }
 
     @Test
+    void statusWithOwnCodeUsesThatCode() {
+        assertEquals(ErrorCode.NOT_FOUND, ErrorDTOFactory.codeForStatus(404));
+        assertEquals(ErrorCode.UNAUTHORIZED, ErrorDTOFactory.codeForStatus(401));
+        assertEquals(ErrorCode.UPSTREAM_TIMEOUT, ErrorDTOFactory.codeForStatus(504));
+    }
+
+    @Test
+    void statusWithoutOwnCodeKeepsTheStatus() {
+        ErrorDTO methodNotAllowed = prod.forStatus(405, "HTTP 405 Method Not Allowed", CORRELATION_ID);
+        ErrorDTO badGateway = prod.forStatus(502, null, CORRELATION_ID);
+
+        assertEquals(new ErrorDTO("VALIDATION_FAILED", 405, "HTTP 405 Method Not Allowed", CORRELATION_ID, List.of()),
+                methodNotAllowed);
+        assertEquals(new ErrorDTO("INTERNAL_ERROR", 502, "INTERNAL_ERROR", CORRELATION_ID, List.of()), badGateway);
+    }
+
+    @Test
     void policyFlags() {
         assertFalse(ErrorDetailPolicy.PROD.includeDetails());
         assertTrue(ErrorDetailPolicy.DEV.includeDetails());
