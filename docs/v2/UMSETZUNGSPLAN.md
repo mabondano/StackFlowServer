@@ -1471,3 +1471,27 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Hito B1 · Aplicación JAX-RS completo** (2/2).
 - **Commit:** `[B1.2]`, con push de `v2`
 - **Siguiente:** B2.1 `ErrorCode` (con estado HTTP) en `stackflow-domain`
+
+### [B2.1] `ErrorCode` con estado HTTP · 08.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** el enum **`ErrorCode`** en `stackflow-domain`, paquete nuevo `com.merlab.stackflow.domain.error`, en Java puro. Cada código lleva su estado HTTP (`httpStatus()`). La lista es la de `DISENO_CLASES_REST` §3.8, con dos ajustes:
+  - `RAG_NOT_INSTALLED` pasa a **`ENGINE_NOT_INSTALLED`** (503), un solo código para todos los motores opcionales, como dicen la Revisión 2 §8 y la Revisión 3 §8;
+  - **`OPERATION_NOT_ALLOWED` (409)**: el roadmap lo pedía, pero el diseño no daba estado HTTP ni uso. **Lo decidió la usuaria el 08.12.2026: 409**, igual que `ALGORITHM_NOT_EXECUTABLE` y `CAPABILITY_NOT_SUPPORTED`.
+
+  | Código | HTTP |
+  |---|---|
+  | VALIDATION_FAILED | 400 |
+  | UNAUTHORIZED | 401 |
+  | FORBIDDEN | 403 |
+  | NOT_FOUND | 404 |
+  | CONFLICT, JOB_NOT_FINISHED, ALGORITHM_NOT_EXECUTABLE, CAPABILITY_NOT_SUPPORTED, OPERATION_NOT_ALLOWED | 409 |
+  | UNPROCESSABLE_RESULT | 422 |
+  | INTERNAL_ERROR | 500 |
+  | ENGINE_UNAVAILABLE, ENGINE_NOT_INSTALLED | 503 |
+  | UPSTREAM_TIMEOUT | 504 |
+
+  - **`stackflow-domain/pom.xml`:** JUnit como dependencia de test (primer test del módulo); el comentario pasa de DA-001 a DA-006.
+- **Clases / archivos:** `stackflow-domain/pom.xml`, `stackflow-domain/src/main/java/com/merlab/stackflow/domain/package-info.java`, `stackflow-domain/src/main/java/com/merlab/stackflow/domain/error/ErrorCode.java`, `stackflow-domain/src/main/java/com/merlab/stackflow/domain/error/package-info.java`, `stackflow-domain/src/test/java/com/merlab/stackflow/domain/error/ErrorCodeTest.java`
+- **Verificación:** `mvn -P!pegasus,!modelforge clean verify`: BUILD SUCCESS. `ErrorCodeTest` tiene 17 tests (los 14 estados, que la lista está completa, que todos los estados van de 400 a 599 y que ya no existe `RAG_NOT_INSTALLED`). Además, 320 del contrato, 6 del host y 9 de ArchUnit.
+- **Commit:** `[B2.1]`, con push de `v2`
+- **Siguiente:** B2.2 `StackflowException` y sus subclases

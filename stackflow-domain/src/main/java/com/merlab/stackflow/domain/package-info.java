@@ -18,6 +18,6 @@
  * Domain model of StackFlowServer: stack elements, operation descriptors, jobs,
  * pipeline definitions and scenarios.
  *
- * <p>Pure Java (decision DA-001, rule R1): no {@code jakarta.*} imports.</p>
+ * <p>Pure Java (decisions DA-002 and DA-006, rule R1): no {@code jakarta.*} imports.</p>
  */
 package com.merlab.stackflow.domain;

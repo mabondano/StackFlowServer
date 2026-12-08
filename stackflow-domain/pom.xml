@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   stackflow-domain: domain model of StackFlowServer (StackElement, OperationDescriptor, Job, PipelineDefinition...).
-  Pure Java: no jakarta.* dependencies (DA-001, rule R1).
+  Pure Java: no jakarta.* dependencies (DA-006, rule R1).
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -17,4 +17,12 @@
     <artifactId>stackflow-domain</artifactId>
     <packaging>jar</packaging>
     <name>StackFlowServer :: Domain</name>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
 </project>
