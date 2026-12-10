@@ -2566,3 +2566,15 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Verificación:** `JobLimitsBeanTest` (12), 6 casos nuevos en `WorkerServiceBeanTest` y 1 en `OrchestratorTest` (job sin fin parado al segundo, con base de datos real). `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS, 787 tests. ITs 17/17, log sin avisos ni errores. Los ajustes salen descritos en Swagger (`/admin/config`) y en `stackflow.local.properties.example`.
 - **Commit:** `[D3.5] Time limit and retries …`, con push de `v2`
 - **Siguiente:** D3.6 `JobRecoveryBean`
+
+### [D3.6] `JobRecoveryBean` · 10.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** al arrancar, después de Flyway y antes de la primera petición, el servidor revisa los jobs que dejó el último apagado:
+  - **`RUNNING` y `CANCELLING` → `FAILED`** con `SERVER_RESTART` (CL §4.1). No se repiten: nadie sabe hasta dónde llegaron.
+  - **`PENDING` → se ponen en marcha**, por orden de creación. El diseño no los menciona, pero no habían empezado, no pueden pasar a `FAILED` (tabla de estados) y sin esto esperarían para siempre.
+  - Un problema aquí no impide arrancar; queda en el log. Si no había nada pendiente, el log no dice nada.
+  - `JobRecoveryBean` está en `stackflow-jobs`; `JobRecoveryStartup` (host) observa el `StartupEvent`, como `ConfigStartup`, para que `jobs` no dependa de Quarkus.
+- **REGLA: un solo servidor por base de datos.** Un segundo servidor contra la misma base marcaría como fallidos los jobs en marcha del primero. Vale también para los servidores temporales de las ITs: no arrancarlos contra `stackflowdb` mientras el de la usuaria ejecuta jobs.
+- **Verificación:** `JobRecoveryBeanTest` (4) y `JobRecoveryTest` (1, `stackflowdb_test`). Prueba real con el servidor empaquetado contra `stackflowdb_test`: un job a medias acabó en `SERVER_RESTART` y uno en espera se puso en marcha. `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs 17/17, log sin avisos ni errores.
+- **Commit:** `[D3.6] JobRecoveryBean …`, con push de `v2`
+- **Siguiente:** D3.7 `TestEchoJobHandler`
