@@ -8,9 +8,9 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **D6.2**   |
-| Último terminado     | D6.1       |
-| Última actualización | 10.12.2026 |
+| Siguiente micropaso  | **D6.3**   |
+| Último terminado     | D6.2       |
+| Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
 
@@ -49,7 +49,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | D     | D3        | Ejecución                                | 7/7   | Terminado  |
 | D     | D4        | REST de jobs                             | 2/2   | Terminado  |
 | D     | D5        | Eventos en tiempo real                   | 1/1   | Terminado  |
-| D     | D6        | Post-proceso y schedules                 | 1/4   | En proceso |
+| D     | D6        | Post-proceso y schedules                 | 2/4   | En proceso |
 | E     | E1        | Integración de MerLabCore                | 0/5   | Pendiente  |
 | E     | E2        | Motor RPN y sesiones                     | 0/5   | Pendiente  |
 | E     | E3        | Registry de operaciones                  | 0/4   | Pendiente  |
@@ -413,7 +413,7 @@ Total: 70 milestones, 279 micropasos.
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | D6.1 | Post-proceso: entidad, DAO, PostProcessServiceBean (@Observes JobFinishedEvent) y /jobs/{id}/post-process-t… |  | Terminado | 10.12.2026 | [D6.1] | Tareas tras un job; V010; ITs 21/21 |
-| D6.2 | Schedules: entidad, DAO y validación de cron (cron-utils). |  | Pendiente |  |  |  |
+| D6.2 | Schedules: entidad, DAO y validación de cron (cron-utils). |  | Terminado | 11.12.2026 | [D6.2] | Schedule, ScheduleDao, CronTimes; V011; ITs 21/21 |
 | D6.3 | ScheduleServiceBean con quarkus-scheduler (programático; timers reconstruidos desde schedules al arrancar; SKIP si se solapan). |  | Pendiente |  |  |  |
 | D6.4 | ScheduleResource (CRUD, pause, resume). |  | Pendiente |  |  |  |
 

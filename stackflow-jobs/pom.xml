@@ -41,6 +41,18 @@
             <artifactId>microprofile-context-propagation-api</artifactId>
             <scope>provided</scope>
         </dependency>
+        <!-- The times of a schedule (D6.2); the library that quarkus-scheduler uses too, version from the Quarkus BOM -->
+        <dependency>
+            <groupId>com.cronutils</groupId>
+            <artifactId>cron-utils</artifactId>
+            <exclusions>
+                <!-- Only for its validation annotation; old javax classes -->
+                <exclusion>
+                    <groupId>org.glassfish</groupId>
+                    <artifactId>jakarta.el</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
         <!-- MDC: the correlationId in the log of a job (D3.2); Quarkus connects it to its log -->
         <dependency>
             <groupId>org.slf4j</groupId>

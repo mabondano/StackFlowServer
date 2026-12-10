@@ -26,9 +26,11 @@ import com.merlab.stackflow.domain.job.JobId;
 import com.merlab.stackflow.domain.job.JobStatus;
 import com.merlab.stackflow.domain.job.JobType;
 import com.merlab.stackflow.domain.job.PostProcessTask;
+import com.merlab.stackflow.domain.job.Schedule;
 import com.merlab.stackflow.storage.entity.JobEvents;
 import com.merlab.stackflow.storage.entity.JobQueue;
 import com.merlab.stackflow.storage.entity.PostProcessTasks;
+import com.merlab.stackflow.storage.entity.Schedules;
 import com.merlab.stackflow.storage.entity.Users;
 import java.util.Map;
 
@@ -43,6 +45,9 @@ final class JobEntityMapper {
 
     private static final TypeReference<Map<String, Object>> OBJECT = new TypeReference<>() {
     };
+
+    /** {@code schedules.status} of a schedule that is not paused. */
+    static final String ACTIVE = "ACTIVE";
 
     private JobEntityMapper() {
     }
@@ -85,6 +90,29 @@ final class JobEntityMapper {
                 JobType.valueOf(entity.getType()), payload == null ? Map.of() : payload,
                 JobStatus.valueOf(entity.getOnStatus()), PostProcessTask.State.valueOf(entity.getStatus()),
                 entity.getStartedJobId() == null ? null : JobId.parse(entity.getStartedJobId()), entity.getCreatedAt());
+    }
+
+    static Schedule toDomain(Schedules entity) {
+        return new Schedule(entity.getId(), entity.getDescription(), entity.getCronExpression(),
+                JobType.valueOf(entity.getJobType()), payload(entity.getPayloadJson()),
+                ACTIVE.equals(entity.getStatus()), entity.getUser() == null ? null : entity.getUser().getUsername(),
+                entity.getJobId() == null ? null : JobId.parse(entity.getJobId()), entity.getLastRunAt(),
+                entity.getNextRunAt(), entity.getCreatedAt());
+    }
+
+    static void copy(Schedule schedule, Schedules entity) {
+        entity.setDescription(schedule.name());
+        entity.setCronExpression(schedule.cron());
+        entity.setJobType(schedule.jobType().name());
+        entity.setPayloadJson(write(schedule.payload()));
+        entity.setStatus(status(schedule));
+        entity.setJobId(schedule.lastJobId() == null ? null : schedule.lastJobId().toString());
+        entity.setLastRunAt(schedule.lastFireAt());
+        entity.setNextRunAt(schedule.nextFireAt());
+    }
+
+    static String status(Schedule schedule) {
+        return schedule.enabled() ? ACTIVE : "PAUSED";
     }
 
     static String write(Object value) {

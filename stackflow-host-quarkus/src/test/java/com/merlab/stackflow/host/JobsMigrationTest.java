@@ -65,6 +65,14 @@ class JobsMigrationTest {
         assertEquals("varchar(36)", describe("schedules").get("job_id"));
     }
 
+    /** V011 (D6.2). */
+    @Test
+    void schedulesKnowWhatTheyStart() throws SQLException {
+        Map<String, String> columns = describe("schedules");
+        assertEquals("varchar(32)", columns.get("job_type"));
+        assertEquals("longtext", columns.get("payload_json"));
+    }
+
     /** V010 (D6.1). */
     @Test
     void followUpsKnowTheirTriggerAndTheirJob() throws SQLException {

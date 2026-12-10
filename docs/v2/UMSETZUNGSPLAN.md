@@ -2654,3 +2654,18 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Verificación:** `PostProcessServiceBeanTest` (8), `PostProcessTaskResourceTest` (7; uno cuelga 40 tareas mientras terminan sus jobs: todas arrancan, ninguna dos veces), `JobsMigrationTest` (+1), `JobExamplesTest` (+4). `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs 21/21, con `PostProcessTasksIT` nueva, log sin avisos ni errores. En Swagger UI: los dos formularios editables, sin `jobId` prerrellenado; *Execute* no se pulsó allí.
 - **Commit:** `[D6.1] Follow-up jobs …`, con push de `v2`
 - **Siguiente:** D6.2 `Schedules`. Por decidir antes: qué pasa con las programaciones de un usuario borrado.
+
+### [D6.2] Schedules: entidad, DAO y validación de cron · 11.12.2026
+- **Agente:** Claude
+- **Decisión del usuario (11.12.2026):** al borrar a un usuario, sus programaciones **se borran**. Los jobs que ya lanzaron se conservan sin dueño, como se decidió en D2.1.
+- **Qué se hizo:** la base para los trabajos programados; todavía no se lanza nada.
+  - **Migración `V011`:** en v1 una programación repetía un job ya existente (`job_id`); ahora crea uno nuevo cada vez, como pide `ScheduleDTO`. Columnas nuevas `job_type` y `payload_json`; `job_id` pasa a ser el último job lanzado (`NULL` al principio); `description` guarda el nombre; `status` es `ACTIVE` o `PAUSED`; `user_id` con `ON DELETE CASCADE`.
+  - **`Schedule`** (dominio), **`Schedules`** (entidad) y **`ScheduleDao`**: guardar, buscar, listar (de un usuario o todas), cambiar, borrar, las activas (para el arranque) y `fired`, que anota el último job sin tocar lo demás.
+  - **`CronTimes`** (Java puro, `jobs`, con `cron-utils` 9.2.1 del BOM de Quarkus): comprueba los cinco campos Unix y calcula la próxima vez en una zona horaria. Un valor incorrecto da 400 en el campo `cron`, con el motivo; también una fecha que no llega nunca (`0 0 30 2 *`, 30 de febrero).
+- **Para D6.3:**
+  - `job_id` sirve para saltarse una ejecución si el job anterior no ha terminado;
+  - `quarkus-scheduler` debe usar el formato Unix (`quarkus.scheduler.cron-type=unix`) y la misma zona horaria que `CronTimes`.
+- **Límite conocido:** la noche en que se adelanta el reloj no existen las horas de 02:00 a 02:59, y una programación de esa hora se salta ese día (comportamiento de `cron-utils`). Al atrasarlo se lanza una sola vez.
+- **Verificación:** `CronTimesTest` (24), `ScheduleDaoTest` (5), `JobsMigrationTest` (+1). `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs 21/21 con la migración aplicada a `stackflowdb`, log sin avisos ni errores.
+- **Commit:** `[D6.2] Schedules …`, con push de `v2`
+- **Siguiente:** D6.3 `ScheduleServiceBean`
