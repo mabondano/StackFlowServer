@@ -33,6 +33,7 @@ import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.storage.dao.ApiKeyDao;
 import com.merlab.stackflow.storage.dao.RoleDao;
 import com.merlab.stackflow.storage.dao.UserDao;
+import com.merlab.stackflow.storage.dao.UserSettingDao;
 import com.merlab.stackflow.storage.entity.Roles;
 import com.merlab.stackflow.storage.entity.Users;
 import java.util.List;
@@ -58,11 +59,14 @@ class UserServiceBeanTest {
     @Mock
     ApiKeyDao apiKeyDao;
 
+    @Mock
+    UserSettingDao settingDao;
+
     UserServiceBean service;
 
     @BeforeEach
     void setUp() {
-        service = new UserServiceBean(userDao, roleDao, apiKeyDao);
+        service = new UserServiceBean(userDao, roleDao, apiKeyDao, settingDao);
     }
 
     private Roles role(long id, String name) {
@@ -197,6 +201,7 @@ class UserServiceBeanTest {
         when(userDao.findById(3L)).thenReturn(ada);
         service.deleteUser(3L);
         verify(apiKeyDao).deleteByUser(3L);
+        verify(settingDao).deleteByUser(3L);
         verify(userDao).delete(ada);
         service.deleteUser(99L);
         verify(userDao, never()).delete(new Users(99L));

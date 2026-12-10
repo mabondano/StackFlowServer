@@ -2333,3 +2333,17 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Qué se hizo:** `quarkus.swagger-ui.try-it-out-enabled=true`. Campos, editor del JSON y **Execute** salen abiertos, sin pulsar «Try it out».
 - **Verificación:** en el navegador, los 14 endpoints; `OpenApiTest.swaggerUiIsServed` lo comprueba.
 - **Commit:** `[C3.5] Swagger UI: editor …`, con push de `v2`
+
+### [C4.1] Ajustes personales: `/users/me/settings` · 10.12.2026
+- **Agente:** Claude
+- **Qué se hizo:**
+  - **Storage:** entidad `UserSettings` (tabla `user_settings` de v1, sin cambios de esquema), `UserSettingDao` + `UserSettingDaoBean`.
+  - **Servicio:** `UserSettingService(Bean)` en `stackflow-security`, junto a los usuarios (`stackflow-application` nace en C4.2). Crea o sustituye cada clave recibida; las demás quedan igual. Un valor que no cabe en la columna (65 535 bytes) da 400. Al borrar un usuario se borran sus ajustes.
+  - **REST (`UserSettingResource`, VIEWER):** `GET` y `PUT /users/me/settings`, siempre del usuario conectado. Si una entrada es incorrecta, no se guarda ninguna.
+  - Ejemplos reales (`UserSettingExamples`), uno de cada tipo.
+- **Límites conocidos:** el diseño no tiene `DELETE`, así que una clave guardada se puede cambiar, pero no quitar. La tabla no tiene índice único (usuario, clave): dos `PUT` simultáneos de una clave nueva podrían crear dos filas.
+- **Verificación:**
+  - `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS (security 40, contract 330, adapter 96, host 95, ArchUnit 9).
+  - ITs: 13 de 13, con `UserSettingsIT` nueva. Log del servidor sin avisos.
+- **Commit:** `[C4.1] User settings …`, con push de `v2`
+- **Siguiente:** C4.2 `stackflow-application` y proyectos

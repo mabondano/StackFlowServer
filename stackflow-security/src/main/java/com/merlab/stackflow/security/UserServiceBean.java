@@ -21,6 +21,7 @@ import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.storage.dao.ApiKeyDao;
 import com.merlab.stackflow.storage.dao.RoleDao;
 import com.merlab.stackflow.storage.dao.UserDao;
+import com.merlab.stackflow.storage.dao.UserSettingDao;
 import com.merlab.stackflow.storage.entity.Roles;
 import com.merlab.stackflow.storage.entity.Users;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -46,12 +47,15 @@ public class UserServiceBean implements UserService {
     private final UserDao userDao;
     private final RoleDao roleDao;
     private final ApiKeyDao apiKeyDao;
+    private final UserSettingDao settingDao;
 
     @Inject
-    public UserServiceBean(UserDao userDao, RoleDao roleDao, ApiKeyDao apiKeyDao) {
+    public UserServiceBean(UserDao userDao, RoleDao roleDao, ApiKeyDao apiKeyDao,
+            UserSettingDao settingDao) {
         this.userDao = userDao;
         this.roleDao = roleDao;
         this.apiKeyDao = apiKeyDao;
+        this.settingDao = settingDao;
     }
 
     @Override
@@ -123,6 +127,7 @@ public class UserServiceBean implements UserService {
         Users existing = userDao.findById(id);
         if (existing != null) {
             apiKeyDao.deleteByUser(id); // C3.5: the keys of the user go with the user
+            settingDao.deleteByUser(id); // C4.1: and so do the settings
             userDao.delete(existing);
         }
     }
