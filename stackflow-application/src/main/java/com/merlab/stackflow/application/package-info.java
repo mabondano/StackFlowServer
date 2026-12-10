@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 /**
- * Application services of StackFlowServer that belong to no other module (DISENO_REVISION_3 §2): projects (C4.2); config
- * and history follow in C5. Data only through the {@code XDao} of stackflow-storage (R4).
+ * Application services of StackFlowServer that belong to no other module (DISENO_REVISION_3 §2): projects (C4.2) and
+ * config (C5.1); history follows in C5.3. Data only through the {@code XDao} of stackflow-storage (R4).
  */
 package com.merlab.stackflow.application;

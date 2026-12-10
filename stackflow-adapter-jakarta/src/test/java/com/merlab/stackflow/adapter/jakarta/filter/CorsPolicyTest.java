@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test;
 
 class CorsPolicyTest {
 
-    private final CorsPolicy policy = CorsPolicy.flowScopeDev();
+    private final CorsPolicy policy = CorsPolicy.of("http://localhost:5173");
 
     @Test
     void flowScopeDevIsAllowedByDefault() {
@@ -76,5 +76,15 @@ class CorsPolicyTest {
 
         assertTrue(custom.allows("https://flowscope.merlab.local"));
         assertFalse(custom.allows("http://localhost:5173"));
+    }
+
+    /** C5.1: the setting is a list with commas. */
+    @Test
+    void theOriginsComeAsAListWithCommas() {
+        CorsPolicy two = CorsPolicy.of(" http://localhost:5173 , https://flowscope.merlab.local,");
+        assertTrue(two.allows("http://localhost:5173"));
+        assertTrue(two.allows("https://flowscope.merlab.local"));
+        assertFalse(two.allows(""));
+        assertFalse(two.allows("https://evil.example"));
     }
 }

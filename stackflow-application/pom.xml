@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   stackflow-application: application services of StackFlowServer that belong to no other module (DISENO_REVISION_3 §2):
-  ProjectServiceBean (C4.2), later ConfigServiceBean and HistoryServiceBean (C5), MLCoreServiceBean,
+  ProjectServiceBean (C4.2), ConfigServiceBean (C5.1), later HistoryServiceBean (C5.3), MLCoreServiceBean,
   ModelServiceBean and PegasusRagServiceBean. CDI (DA-006); data only through the XDao of stackflow-storage (R4).
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
@@ -34,6 +34,12 @@
         <dependency>
             <groupId>jakarta.platform</groupId>
             <artifactId>jakarta.jakartaee-api</artifactId>
+        </dependency>
+        <!-- Environment, system properties and properties files for ConfigServiceBean (C5.1); provided by the host -->
+        <dependency>
+            <groupId>org.eclipse.microprofile.config</groupId>
+            <artifactId>microprofile-config-api</artifactId>
+            <scope>provided</scope>
         </dependency>
 
         <dependency>

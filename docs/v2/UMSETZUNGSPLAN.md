@@ -2383,3 +2383,15 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Verificación:** `ProjectAccessPolicyTest` (7 casos) y `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS (application 18, host 103, ArchUnit 9). Sin ITs nuevas: no cambia ningún endpoint.
 - **Commit:** `[C4.4] ProjectAccessPolicy`, con push de `v2`
 - **Milestone C4 terminado.** **Siguiente:** C5.1 `ConfigProvider`
+
+### [C5.1] `ConfigProvider`, `ConfigKeys` y `ConfigServiceBean` · 10.12.2026
+- **Agente:** Claude
+- **Qué se hizo:**
+  - **`ConfigProvider`** (en `stackflow-application`): `find(key)` y `get(key)`. Gana el primer sitio que tenga la clave: entorno, sistema, `stackflow.local.properties` y `application.properties`; después, la tabla `config`; al final, el valor por defecto de `ConfigKeys`. Un valor vacío cuenta como ausente.
+  - **`ConfigServiceBean`**: guarda la tabla en memoria y la vuelve a leer con `reload()`. `ConfigStartup` (host) la carga al arrancar, para que los filtros, que corren en el hilo de red, nunca esperen a la base de datos.
+  - **Storage:** entidad `Config` (tabla de v1, sin cambios) y `ConfigDao(Bean)`, solo lectura; los cambios llegan en C5.2.
+  - **Primer uso: CORS**, pendiente desde B4. `stackflow.cors.origins` (lista con comas) decide qué páginas web pueden llamar a la API. Por defecto, solo FlowScope en desarrollo, como antes. Un cambio funciona sin reiniciar.
+- **Fuera de `ConfigProvider`, a propósito:** los secretos (`stackflow.jwt.secret`, `stackflow.admin.password`), la duración de los tokens y el acceso a la base de datos se leen una vez al arrancar, solo del archivo local o del entorno, nunca de la tabla.
+- **Verificación:** `ConfigServiceBeanTest` (4), `CorsPolicyTest` (+1) y `ConfigProviderTest` (2, aplicación en marcha con la tabla real). `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. Sin ITs nuevas: ningún endpoint nuevo.
+- **Commit:** `[C5.1] ConfigProvider …`, con push de `v2`
+- **Siguiente:** C5.2 `ConfigResource` (`/admin/config`)

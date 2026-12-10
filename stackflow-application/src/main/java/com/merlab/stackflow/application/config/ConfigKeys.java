@@ -1,0 +1,44 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.application.config;
+
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * Names and default values of the settings read with {@link ConfigProvider} (C5.1, rule R6). A new setting is added here
+ * first, so there is one list of everything that can be configured.
+ *
+ * <p>Not here: the values the server needs before this class can work (database) and the secrets
+ * ({@code stackflow.jwt.secret}, {@code stackflow.admin.password}). They are read once at start, only from
+ * {@code config/stackflow.local.properties} or the environment, and never from the database.</p>
+ */
+public final class ConfigKeys {
+
+    /** Browser origins that may call the API (CORS), separated by commas. Default: FlowScope in development. */
+    public static final String CORS_ORIGINS = "stackflow.cors.origins";
+
+    private static final Map<String, String> DEFAULTS = Map.of(
+            CORS_ORIGINS, "http://localhost:5173");
+
+    private ConfigKeys() {
+    }
+
+    /** The default value of a key, if it has one. */
+    public static Optional<String> defaultValue(String key) {
+        return Optional.ofNullable(DEFAULTS.get(key));
+    }
+}

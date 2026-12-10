@@ -15,7 +15,10 @@
  */
 package com.merlab.stackflow.adapter.jakarta.filter;
 
+import com.merlab.stackflow.application.config.ConfigKeys;
+import com.merlab.stackflow.application.config.ConfigProvider;
 import jakarta.annotation.Priority;
+import jakarta.inject.Inject;
 import jakarta.ws.rs.Priorities;
 import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.container.ContainerRequestFilter;
@@ -48,13 +51,23 @@ public class CorsFilter implements ContainerRequestFilter, ContainerResponseFilt
     static final String ORIGIN = "Origin";
     static final String REQUEST_METHOD = "Access-Control-Request-Method";
 
-    private final CorsPolicy policy = CorsPolicy.flowScopeDev();
+    private final ConfigProvider config;
+
+    @Inject
+    public CorsFilter(ConfigProvider config) {
+        this.config = config;
+    }
+
+    /** Read for every request, so a changed setting works without a restart. */
+    private CorsPolicy policy() {
+        return CorsPolicy.of(config.get(ConfigKeys.CORS_ORIGINS));
+    }
 
     @Override
     public void filter(ContainerRequestContext request) {
         if (CorsPolicy.isPreflight(request.getMethod(), request.getHeaderString(REQUEST_METHOD))) {
             Response.ResponseBuilder answer = Response.noContent();
-            policy.preflightHeaders(request.getHeaderString(ORIGIN)).forEach(answer::header);
+            policy().preflightHeaders(request.getHeaderString(ORIGIN)).forEach(answer::header);
             request.abortWith(answer.build());
         }
     }
@@ -64,7 +77,7 @@ public class CorsFilter implements ContainerRequestFilter, ContainerResponseFilt
         if (CorsPolicy.isPreflight(request.getMethod(), request.getHeaderString(REQUEST_METHOD))) {
             return; // headers already set by the preflight answer
         }
-        Map<String, String> headers = policy.responseHeaders(request.getHeaderString(ORIGIN));
+        Map<String, String> headers = policy().responseHeaders(request.getHeaderString(ORIGIN));
         headers.forEach((name, value) -> {
             if ("Vary".equals(name)) {
                 response.getHeaders().add(name, value); // keep other Vary values

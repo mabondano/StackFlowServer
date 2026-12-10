@@ -15,21 +15,20 @@
  */
 package com.merlab.stackflow.adapter.jakarta.filter;
 
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * CORS rules, pure Java (rule R8): which browser origins may call the API and which headers they get.
  *
- * <p>Default: only FlowScope in development, {@value #FLOWSCOPE_DEV}. The token travels in the
- * {@code Authorization} header (no cookies), so credentials are not allowed. Making the origins
- * configurable belongs to the {@code ConfigProvider} of step C5.1 (rule R6).</p>
+ * <p>The origins are the setting {@code stackflow.cors.origins} (C5.1); by default only FlowScope in development,
+ * {@code http://localhost:5173}. The token travels in the {@code Authorization} header (no cookies), so credentials
+ * are not allowed.</p>
  */
 public final class CorsPolicy {
-
-    /** FlowScope dev server (Vite). */
-    public static final String FLOWSCOPE_DEV = "http://localhost:5173";
 
     static final String ALLOW_METHODS = "GET, POST, PUT, PATCH, DELETE, OPTIONS";
     static final String ALLOW_HEADERS = "Authorization, Content-Type, X-API-Key, " + CorrelationIds.HEADER;
@@ -41,9 +40,12 @@ public final class CorsPolicy {
         this.allowedOrigins = Set.copyOf(allowedOrigins);
     }
 
-    /** The default policy: FlowScope dev only. */
-    public static CorsPolicy flowScopeDev() {
-        return new CorsPolicy(Set.of(FLOWSCOPE_DEV));
+    /** The policy for a list of origins separated by commas, such as {@code http://localhost:5173, https://a.b}. */
+    public static CorsPolicy of(String origins) {
+        return new CorsPolicy(Arrays.stream(origins.split(","))
+                .map(String::trim)
+                .filter(origin -> !origin.isEmpty())
+                .collect(Collectors.toSet()));
     }
 
     /** {@code true} if a browser page from this origin may call the API. */

@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **C5.1**   |
-| Último terminado     | C4.4       |
+| Siguiente micropaso  | **C5.2**   |
+| Último terminado     | C5.1       |
 | Última actualización | 10.12.2026 |
 
 ## Resumen por milestone
@@ -43,7 +43,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | C     | C2        | Usuarios y roles                         | 3/3   | Terminado  |
 | C     | C3        | Autenticación                            | 5/5   | Terminado  |
 | C     | C4        | Ajustes y proyectos                      | 4/4   | Terminado  |
-| C     | C5        | Configuración e historial                | 0/4   | Pendiente  |
+| C     | C5        | Configuración e historial                | 1/4   | En proceso |
 | D     | D1        | Dominio de jobs                          | 0/2   | Pendiente  |
 | D     | D2        | Persistencia                             | 0/2   | Pendiente  |
 | D     | D3        | Ejecución                                | 0/7   | Pendiente  |
@@ -362,7 +362,7 @@ Total: 70 milestones, 278 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| C5.1 | ConfigProvider (MicroProfile Config: entorno, sistema y application.properties > tabla config > defaults) + ConfigKeys + ConfigServiceBean con caché y reload. |  | Pendiente |  |  |  |
+| C5.1 | ConfigProvider (MicroProfile Config: entorno, sistema y application.properties > tabla config > defaults) + ConfigKeys + ConfigServiceBean con caché y reload. |  | Terminado | 10.12.2026 | [C5.1] | ConfigProvider: propiedades > tabla config > defaults; caché y reload; CORS configurable |
 | C5.2 | ConfigResource (/admin/config, claves secretas ocultas). |  | Pendiente |  |  |  |
 | C5.3 | Historial: evento CDI EntityChangedEvent → HistoryServiceBean (@Observes) → tabla history. |  | Pendiente |  |  |  |
 | C5.4 | HistoryResource (/history, AUDITOR). |  | Pendiente |  |  |  |
