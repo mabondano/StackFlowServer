@@ -2459,3 +2459,14 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Verificación:** `JobTest` (4) y `JobRecordsTest` (3). `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. Sin ITs: ningún endpoint cambia.
 - **Commit:** `[D1.2] Job …`, con push de `v2`
 - **Milestone D1 terminado.** **Siguiente:** D2.1 entidades `JobQueue` y `JobEvents`
+
+### [D2.1] Entidades `JobQueue` y `JobEvents` · 10.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `stackflow-storage`.
+  - **`JobQueue`** (tabla `job_queue`, `JobEntity` en CL §3.7): id UUID puesto por la aplicación, columnas del sistema de jobs y las tres opcionales de v1 (`entity_type`, `entity_id`, `priority`). `@Version`: si dos hilos cambian el mismo job a la vez, el segundo recibe un error.
+  - **`JobEvents`** (tabla `job_events`): mensajes de progreso; solo se añaden.
+  - **`V008__job_event_seq.sql`**: columna `job_queue.event_seq`, prevista en el ROADMAP pero ausente en V002. Será el contador de eventos de cada job (D2.2). Aplicada a `stackflowdb_test` y a `stackflowdb`.
+- **Pendiente de decidir con el usuario (antes de D4):** `job_queue.created_by` apunta a `users`. ¿Qué pasa con los jobs de un usuario al borrarlo? Hoy la base de datos rechazaría el borrado.
+- **Verificación:** `JobEntitiesTest` (2: guardar y leer, hora en UTC, dos cambios a la vez) y `JobsMigrationTest` ampliado. `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs 17/17 con la migración aplicada, log sin avisos ni errores.
+- **Commit:** `[D2.1] JobQueue and JobEvents …`, con push de `v2`
+- **Siguiente:** D2.2 `JobQueueDao`/`JobQueueDaoBean`

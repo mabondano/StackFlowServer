@@ -52,7 +52,7 @@ class JobsMigrationTest {
         assertEquals("varchar(36)", columns.get("id"));
         for (String column : new String[] {"type", "status", "payload_json", "result_json", "error_code",
             "error_message", "engine_run_id", "correlation_id", "created_by", "created_at", "started_at",
-            "finished_at", "version", "entity_type", "entity_id", "priority"}) {
+            "finished_at", "version", "event_seq", "entity_type", "entity_id", "priority"}) {
             assertTrue(columns.containsKey(column), "job_queue." + column + " in " + columns.keySet());
         }
         assertTrue(!columns.containsKey("user_id") && !columns.containsKey("payload"),
