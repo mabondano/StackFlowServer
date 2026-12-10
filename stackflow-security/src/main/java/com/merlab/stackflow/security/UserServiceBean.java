@@ -19,6 +19,7 @@ import com.merlab.stackflow.domain.error.ConflictException;
 import com.merlab.stackflow.domain.error.NotFoundException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.storage.dao.ApiKeyDao;
+import com.merlab.stackflow.storage.dao.ProjectDao;
 import com.merlab.stackflow.storage.dao.RoleDao;
 import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.dao.UserSettingDao;
@@ -48,14 +49,16 @@ public class UserServiceBean implements UserService {
     private final RoleDao roleDao;
     private final ApiKeyDao apiKeyDao;
     private final UserSettingDao settingDao;
+    private final ProjectDao projectDao;
 
     @Inject
     public UserServiceBean(UserDao userDao, RoleDao roleDao, ApiKeyDao apiKeyDao,
-            UserSettingDao settingDao) {
+            UserSettingDao settingDao, ProjectDao projectDao) {
         this.userDao = userDao;
         this.roleDao = roleDao;
         this.apiKeyDao = apiKeyDao;
         this.settingDao = settingDao;
+        this.projectDao = projectDao;
     }
 
     @Override
@@ -126,6 +129,11 @@ public class UserServiceBean implements UserService {
     public void deleteUser(Long id) {
         Users existing = userDao.findById(id);
         if (existing != null) {
+            long owned = projectDao.countByOwner(id);
+            if (owned > 0) { // C4.2: a project needs an owner
+                throw new ConflictException("User " + id + " still owns " + owned + " project(s)");
+            }
+            projectDao.removeMember(id);
             apiKeyDao.deleteByUser(id); // C3.5: the keys of the user go with the user
             settingDao.deleteByUser(id); // C4.1: and so do the settings
             userDao.delete(existing);

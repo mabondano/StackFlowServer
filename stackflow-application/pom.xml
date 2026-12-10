@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  stackflow-application: application services of StackFlowServer that belong to no other module (DISENO_REVISION_3 §2):
+  ProjectServiceBean (C4.2), later ConfigServiceBean and HistoryServiceBean (C5), MLCoreServiceBean,
+  ModelServiceBean and PegasusRagServiceBean. CDI (DA-006); data only through the XDao of stackflow-storage (R4).
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.merlab</groupId>
+        <artifactId>stackflow-parent</artifactId>
+        <version>2.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>stackflow-application</artifactId>
+    <packaging>jar</packaging>
+    <name>StackFlowServer :: Application</name>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.merlab</groupId>
+            <artifactId>stackflow-domain</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.merlab</groupId>
+            <artifactId>stackflow-storage</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!-- CDI and JTA annotations; the Quarkus host provides the container -->
+        <dependency>
+            <groupId>jakarta.platform</groupId>
+            <artifactId>jakarta.jakartaee-api</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <!-- Versions from the Quarkus BOM -->
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <!-- Mockito as a Java agent: no "self-attaching" warnings in the test output (clean log, C2.2) -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>properties</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <argLine>-javaagent:${org.mockito:mockito-core:jar} -Xshare:off</argLine>
+                </configuration>
+            </plugin>
+            <plugin>
+                <!-- META-INF/jandex.idx: Quarkus finds the CDI beans of this jar at build time -->
+                <groupId>io.smallrye</groupId>
+                <artifactId>jandex-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+</project>

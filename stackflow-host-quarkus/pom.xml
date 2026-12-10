@@ -37,6 +37,12 @@
             <artifactId>stackflow-security</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- Application services: ProjectServiceBean (step C4.2) -->
+        <dependency>
+            <groupId>com.merlab</groupId>
+            <artifactId>stackflow-application</artifactId>
+            <version>${project.version}</version>
+        </dependency>
 
         <!-- Jakarta REST (Quarkus REST): the API under /stackflow/api/v1 (StackflowApplication, step B1.1) -->
         <dependency>

@@ -222,6 +222,11 @@ public class UserResource {
     @Path(ApiPaths.Users.BY_ID)
     @Operation(summary = "Delete a user", description = "An unknown id changes nothing and also answers 204.")
     @APIResponse(responseCode = "204", description = "Deleted (or did not exist)")
+    @APIResponse(responseCode = "409", description = "The user still owns projects",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "ownsProjects", summary = "Delete the projects first",
+                            value = UserExamples.ERROR_OWNS_PROJECTS)))
     public Response delete(@Parameter(description = CHANGED_ID) @PathParam(ApiPaths.Params.ID) long id) {
         users.deleteUser(id);
         return Response.noContent().build();

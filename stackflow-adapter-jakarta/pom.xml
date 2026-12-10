@@ -42,6 +42,12 @@
             <artifactId>stackflow-security</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- ProjectService for /projects (step C4.2) -->
+        <dependency>
+            <groupId>com.merlab</groupId>
+            <artifactId>stackflow-application</artifactId>
+            <version>${project.version}</version>
+        </dependency>
         <dependency>
             <groupId>jakarta.platform</groupId>
             <artifactId>jakarta.jakartaee-api</artifactId>

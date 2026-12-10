@@ -53,6 +53,7 @@ class UserExamplesTest {
         assertEquals(404, valid(UserExamples.ERROR_NOT_FOUND, ErrorDTO.class).status());
         assertEquals("CONFLICT", valid(UserExamples.ERROR_USERNAME_TAKEN, ErrorDTO.class).code());
         assertEquals("CONFLICT", valid(UserExamples.ERROR_EMAIL_TAKEN, ErrorDTO.class).code());
+        assertEquals("CONFLICT", valid(UserExamples.ERROR_OWNS_PROJECTS, ErrorDTO.class).code());
         assertEquals(2, valid(UserExamples.ERROR_VALIDATION, ErrorDTO.class).details().size());
     }
 

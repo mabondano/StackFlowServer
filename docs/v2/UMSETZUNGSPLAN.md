@@ -2347,3 +2347,18 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - ITs: 13 de 13, con `UserSettingsIT` nueva. Log del servidor sin avisos.
 - **Commit:** `[C4.1] User settings …`, con push de `v2`
 - **Siguiente:** C4.2 `stackflow-application` y proyectos
+
+### [C4.2] `stackflow-application` y proyectos: `/projects` · 10.12.2026
+- **Agente:** Claude
+- **Decisión del usuario (10.12.2026):** los proyectos son **privados**. Los ven el dueño, los miembros y un ADMIN; solo el dueño y un ADMIN los cambian o borran.
+- **Qué se hizo:**
+  - **Módulo `stackflow-application`** (CDI), añadido también a los tests de arquitectura.
+  - **Storage:** entidad `Projects` (tabla de v1, sin cambios de esquema; miembros por `project_users`), `ProjectDao` + `ProjectDaoBean`.
+  - **Servicio:** `ProjectService(Bean)`. Un proyecto que el usuario no puede ver responde 404, sin revelar que existe; un miembro que intenta cambiarlo, 403 (`ForbiddenException`, nueva en el dominio). Las reglas pasarán a `ProjectAccessPolicy` en C4.4.
+  - **REST (`ProjectResource`, ANALYST):** `GET` (lista), `GET /{id}`, `POST`, `PUT /{id}` (sustituye nombre y descripción) y `DELETE /{id}`. Ejemplos reales (`ProjectExamples`); ningún id de ejemplo.
+  - **Borrados protegidos:** un proyecto con señales responde 409. Un usuario con proyectos propios también responde 409; al borrar a un miembro se le quita antes de los proyectos.
+- **Verificación:**
+  - `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS (domain 40, security 41, application 8, contract 331, adapter 97, host 101, ArchUnit 9).
+  - ITs: 14 de 14, con `ProjectsIT` nueva. Log del servidor sin avisos.
+- **Commit:** `[C4.2] Projects …`, con push de `v2`
+- **Siguiente:** C4.3 miembros (`/projects/{id}/members`)

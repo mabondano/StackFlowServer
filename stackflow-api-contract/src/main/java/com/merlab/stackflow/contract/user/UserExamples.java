@@ -72,6 +72,11 @@ public final class UserExamples {
             {"code":"CONFLICT","status":409,"message":"E-mail already in use: grace.hopper@merlab.local",
              "correlationId":"c27b5f80-6e1d-4a93-8f0c-4d2b9e6a1f35","details":[]}""";
 
+    /** 409: the user cannot be deleted, because a project needs an owner (C4.2). */
+    public static final String ERROR_OWNS_PROJECTS = """
+            {"code":"CONFLICT","status":409,"message":"User 6 still owns 2 project(s)",
+             "correlationId":"71d0c6ae-3f58-4e29-a9b4-c82e6d1f7053","details":[]}""";
+
     /** 400: the body breaks the rules of the DTO (one detail per field). */
     public static final String ERROR_VALIDATION = """
             {"code":"VALIDATION_FAILED","status":400,"message":"Request is invalid",

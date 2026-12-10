@@ -71,7 +71,12 @@ public interface UserService {
      */
     Users assignRoles(Long id, Collection<String> roleNames);
 
-    /** Deletes the user with its API keys (C3.5) and settings (C4.1); an unknown id changes nothing (as in v1). */
+    /**
+     * Deletes the user with its API keys (C3.5), settings (C4.1) and memberships in projects (C4.2); an unknown id
+     * changes nothing (as in v1).
+     *
+     * @throws com.merlab.stackflow.domain.error.ConflictException (409) if the user still owns projects
+     */
     void deleteUser(Long id);
 
     /** The user if name and password match, otherwise {@code null}. */

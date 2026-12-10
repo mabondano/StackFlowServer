@@ -31,6 +31,7 @@ import com.merlab.stackflow.domain.error.ErrorCode;
 import com.merlab.stackflow.domain.error.NotFoundException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.storage.dao.ApiKeyDao;
+import com.merlab.stackflow.storage.dao.ProjectDao;
 import com.merlab.stackflow.storage.dao.RoleDao;
 import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.dao.UserSettingDao;
@@ -62,11 +63,14 @@ class UserServiceBeanTest {
     @Mock
     UserSettingDao settingDao;
 
+    @Mock
+    ProjectDao projectDao;
+
     UserServiceBean service;
 
     @BeforeEach
     void setUp() {
-        service = new UserServiceBean(userDao, roleDao, apiKeyDao, settingDao);
+        service = new UserServiceBean(userDao, roleDao, apiKeyDao, settingDao, projectDao);
     }
 
     private Roles role(long id, String name) {
@@ -202,9 +206,20 @@ class UserServiceBeanTest {
         service.deleteUser(3L);
         verify(apiKeyDao).deleteByUser(3L);
         verify(settingDao).deleteByUser(3L);
+        verify(projectDao).removeMember(3L);
         verify(userDao).delete(ada);
         service.deleteUser(99L);
         verify(userDao, never()).delete(new Users(99L));
+    }
+
+    @Test
+    void aUserWhoOwnsProjectsIsNotDeleted() {
+        Users ada = stored(3, "ada", "x");
+        when(userDao.findById(3L)).thenReturn(ada);
+        when(projectDao.countByOwner(3L)).thenReturn(2L);
+        assertThrows(ConflictException.class, () -> service.deleteUser(3L));
+        verify(userDao, never()).delete(ada);
+        verify(apiKeyDao, never()).deleteByUser(3L);
     }
 
     @Test
