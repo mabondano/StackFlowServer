@@ -2519,3 +2519,16 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Verificación:** `WorkerServiceBeanTest` (13) y `WorkerTest` (2, con hilos de Quarkus y `stackflowdb_test`: hilo y transacciones propias, cancelación en marcha). `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs 17/17, log del servidor sin avisos ni errores.
 - **Commit:** `[D3.2] WorkerServiceBean …`, con push de `v2`
 - **Siguiente:** D3.3 `SerialExecutionBean`
+
+### [D3.3] `SerialExecutionBean` · 10.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `stackflow-jobs`:
+  - **`SerialExecutionBean`:** un solo hilo (`stackflow-serial`), por orden de llegada. Al parar el servidor, lo que espera ya no empieza y lo que corre no lo retiene.
+  - **`ExecutionLane`** (`PARALLEL`, `SERIAL`) y **`JobHandler.lane()`** (CL §3.5), sin valor por defecto: cada handler tiene que declarar su carril.
+  - **`WorkerServiceBean`** elige el carril según el handler. Mientras un job espera su turno, sigue en `PENDING`, y se puede cancelar.
+- **Regla:** un trabajo del carril serie no puede esperar a otro del mismo carril; no terminaría nunca.
+- **Carriles ya decididos en CL §3.5:** `SERIAL` para algoritmos y ejemplos de MerLabCore y para la indexación RAG. El de las consultas RAG sigue abierto hasta probar la concurrencia de Pegasus.
+- **Para D3.6:** los jobs que esperaban al parar el servidor quedan en `PENDING` en la base de datos.
+- **Verificación:** `SerialExecutionBeanTest` (2), 2 casos nuevos en `WorkerServiceBeanTest` y 1 en `WorkerTest` (3 jobs en serie, nunca dos a la vez). `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs 17/17, log sin avisos ni errores.
+- **Commit:** `[D3.3] SerialExecutionBean …`, con push de `v2`
+- **Siguiente:** D3.4 `OrchestratorServiceBean`

@@ -24,7 +24,7 @@ public interface WorkerService {
 
     /**
      * Runs a stored job that is {@code PENDING} and returns at once. The job must already be committed, because another
-     * thread reads it.
+     * thread reads it. Until its {@link ExecutionLane} has a free thread, it stays {@code PENDING}.
      *
      * <p>The end of the job is always stored; the future is for callers that want to wait for it.</p>
      *

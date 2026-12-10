@@ -31,6 +31,9 @@ public interface JobHandler {
     /** The kind of work this handler does. */
     JobType type();
 
+    /** {@link ExecutionLane#SERIAL} if two of these jobs must never run at the same time. */
+    ExecutionLane lane();
+
     /**
      * Does the work, in its own thread and without a transaction.
      *

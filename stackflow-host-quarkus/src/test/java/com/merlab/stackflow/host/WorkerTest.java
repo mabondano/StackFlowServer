@@ -58,7 +58,11 @@ class WorkerTest {
     private final List<JobId> created = new ArrayList<>();
 
     private JobId stored(Map<String, Object> payload) {
-        Job job = Job.create(JobType.TEST_ECHO, payload, "c0ffee", null, Instant.now());
+        return stored(JobType.TEST_ECHO, payload);
+    }
+
+    private JobId stored(JobType type, Map<String, Object> payload) {
+        Job job = Job.create(type, payload, "c0ffee", null, Instant.now());
         QuarkusTransaction.requiringNew().run(() -> jobs.save(job));
         created.add(job.id());
         return job.id();
@@ -95,6 +99,20 @@ class WorkerTest {
         assertTrue(job.startedAt() != null && job.finishedAt() != null);
         assertEquals(result, jobs.result(id).orElseThrow());
         assertEquals(List.of("STARTED"), jobs.events(id, 0).stream().map(JobEvent::status).toList());
+    }
+
+    /** The first one runs, the others wait as {@code PENDING}. */
+    @Test
+    void jobsOfTheSerialLaneRunOneAfterTheOther() throws Exception {
+        List<CompletableFuture<JobResult>> results = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            results.add(worker.execute(stored(JobType.ML_EXAMPLE, Map.of())));
+        }
+        assertEquals(JobStatus.PENDING, jobs.find(created.get(2)).orElseThrow().status());
+        for (CompletableFuture<JobResult> result : results) {
+            assertEquals(Map.of("atOnce", 1, "thread", "stackflow-serial", "classLoader", true),
+                    result.get(20, TimeUnit.SECONDS).value());
+        }
     }
 
     @Test

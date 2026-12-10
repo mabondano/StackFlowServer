@@ -53,6 +53,11 @@ class DefaultJobContextTest {
         }
 
         @Override
+        public ExecutionLane lane() {
+            return ExecutionLane.PARALLEL;
+        }
+
+        @Override
         public JobResult execute(Map<String, Object> payload, JobContext context) {
             context.emit(JobEvent.of(NOW, "loop", "STARTED", null));
             started.countDown();

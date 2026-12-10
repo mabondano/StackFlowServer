@@ -40,11 +40,14 @@ import com.merlab.stackflow.domain.job.JobStatus;
 import com.merlab.stackflow.domain.job.JobType;
 import com.merlab.stackflow.storage.dao.JobQueueDao;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.Executor;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.junit.jupiter.api.AfterEach;
@@ -68,16 +71,23 @@ class WorkerServiceBeanTest {
     private Job job = Job.create(JobType.TEST_ECHO, Map.of("text", "hola"), "c0ffee", "ana", NOW);
     private final JobId id = job.id();
     private WorkerServiceBean worker;
+    private ExecutionLane lane = ExecutionLane.PARALLEL;
+    private final List<String> usedLanes = new ArrayList<>();
 
     private interface Work {
         JobResult run(Map<String, Object> payload, JobContext context) throws Exception;
     }
 
-    private static JobHandler handler(Work work) {
+    private JobHandler handler(Work work) {
         return new JobHandler() {
             @Override
             public JobType type() {
                 return JobType.TEST_ECHO;
+            }
+
+            @Override
+            public ExecutionLane lane() {
+                return lane;
             }
 
             @Override
@@ -88,7 +98,7 @@ class WorkerServiceBeanTest {
     }
 
     private CompletableFuture<JobResult> execute(Work work) {
-        worker = new WorkerServiceBean(List.of(handler(work)), new JobLifecycleBean(jobs), Runnable::run);
+        worker = new WorkerServiceBean(List.of(handler(work)), new JobLifecycleBean(jobs), in("parallel"), in("serial"));
         return worker.execute(id);
     }
 
@@ -126,6 +136,26 @@ class WorkerServiceBeanTest {
         verify(jobs).appendEvent(id, event);
         verify(jobs).saveResult(id, JobResult.success("hola"));
         assertFalse(worker.requestCancel(id), "it is not running any more");
+    }
+
+    @Test
+    void theHandlerDecidesTheLane() {
+        execute((payload, context) -> JobResult.success(null)).join();
+        job = waitingAgain();
+        lane = ExecutionLane.SERIAL;
+        execute((payload, context) -> JobResult.success(null)).join();
+        assertEquals(List.of("parallel", "serial"), usedLanes);
+    }
+
+    /** The server is stopping: the job waits for the next start. */
+    @Test
+    void aJobWithoutThreadStaysPending() {
+        Executor closed = work -> {
+            throw new RejectedExecutionException("closed");
+        };
+        worker = new WorkerServiceBean(List.of(), new JobLifecycleBean(jobs), closed, closed);
+        assertThrows(CompletionException.class, worker.execute(id)::join);
+        assertEquals(JobStatus.PENDING, job.status());
     }
 
     @Test
@@ -177,7 +207,7 @@ class WorkerServiceBeanTest {
 
     @Test
     void aTypeWithoutHandlerFailsTheJob() {
-        worker = new WorkerServiceBean(List.of(), new JobLifecycleBean(jobs), Runnable::run);
+        worker = new WorkerServiceBean(List.of(), new JobLifecycleBean(jobs), in("parallel"), in("serial"));
         JobResult result = worker.execute(id).join();
         assertEquals("CAPABILITY_NOT_SUPPORTED", result.errorCode());
         assertEquals("This server cannot run jobs of type TEST_ECHO", result.errorMessage());
@@ -253,7 +283,18 @@ class WorkerServiceBeanTest {
         JobHandler handler = handler((payload, context) -> null);
         JobLifecycleBean lifecycle = new JobLifecycleBean(jobs);
         assertThrows(IllegalStateException.class,
-                () -> new WorkerServiceBean(List.of(handler, handler), lifecycle, Runnable::run));
+                () -> new WorkerServiceBean(List.of(handler, handler), lifecycle, in("parallel"), in("serial")));
+    }
+
+    private Job waitingAgain() {
+        return new Job(id, JobType.TEST_ECHO, JobStatus.PENDING, Map.of(), null, null, null, NOW, null, null);
+    }
+
+    private Executor in(String name) {
+        return work -> {
+            usedLanes.add(name);
+            work.run();
+        };
     }
 
     private void cancel() {

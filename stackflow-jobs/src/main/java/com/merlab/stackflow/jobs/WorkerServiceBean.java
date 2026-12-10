@@ -54,15 +54,18 @@ public class WorkerServiceBean implements WorkerService {
 
     private final Map<JobType, JobHandler> handlers = new EnumMap<>(JobType.class);
     private final JobLifecycleBean lifecycle;
-    private final Executor executor;
+    private final Executor parallel;
+    private final Executor serial;
     private final Map<JobId, DefaultJobContext> running = new ConcurrentHashMap<>();
 
     @Inject
-    public WorkerServiceBean(@Any Instance<JobHandler> handlers, JobLifecycleBean lifecycle) {
-        this(handlers, lifecycle, ownThreads());
+    public WorkerServiceBean(@Any Instance<JobHandler> handlers, JobLifecycleBean lifecycle,
+            SerialExecutionBean serial) {
+        this(handlers, lifecycle, ownThreads(), serial::execute);
     }
 
-    WorkerServiceBean(Iterable<JobHandler> handlers, JobLifecycleBean lifecycle, Executor executor) {
+    WorkerServiceBean(Iterable<JobHandler> handlers, JobLifecycleBean lifecycle, Executor parallel,
+            Executor serial) {
         for (JobHandler handler : handlers) {
             JobHandler other = this.handlers.put(handler.type(), handler);
             if (other != null) {
@@ -71,7 +74,8 @@ public class WorkerServiceBean implements WorkerService {
             }
         }
         this.lifecycle = lifecycle;
-        this.executor = executor;
+        this.parallel = parallel;
+        this.serial = serial;
     }
 
     /**
@@ -84,17 +88,31 @@ public class WorkerServiceBean implements WorkerService {
     @Override
     public CompletableFuture<JobResult> execute(JobId id) {
         CompletableFuture<JobResult> future = new CompletableFuture<>();
-        executor.execute(() -> {
-            try {
-                future.complete(run(id));
-            } catch (CancellationException e) {
-                future.completeExceptionally(e);
-            } catch (Throwable e) {
-                LOG.log(Level.SEVERE, "Job " + id + " could not be run or its end could not be stored", e);
-                future.completeExceptionally(e);
-            }
-        });
+        try {
+            lane(lifecycle.get(id).type()).execute(() -> {
+                try {
+                    future.complete(run(id));
+                } catch (Throwable e) {
+                    notRun(id, e, future);
+                }
+            });
+        } catch (RuntimeException e) {
+            notRun(id, e, future);
+        }
         return future;
+    }
+
+    /** Without a handler the lane does not matter: {@link #work} ends the job with an error. */
+    private Executor lane(JobType type) {
+        JobHandler handler = handlers.get(type);
+        return handler != null && handler.lane() == ExecutionLane.SERIAL ? serial : parallel;
+    }
+
+    private static void notRun(JobId id, Throwable error, CompletableFuture<JobResult> future) {
+        if (!(error instanceof CancellationException)) {
+            LOG.log(Level.SEVERE, "Job " + id + " could not be run or its end could not be stored", error);
+        }
+        future.completeExceptionally(error);
     }
 
     @Override

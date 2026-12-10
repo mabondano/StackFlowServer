@@ -45,6 +45,10 @@ public class JobLifecycleBean {
         this.jobs = jobs;
     }
 
+    public Job get(JobId id) {
+        return jobs.find(id).orElseThrow(() -> new NotFoundException("Job not found: " + id));
+    }
+
     /**
      * {@code PENDING} → {@code RUNNING}. Only one thread can do it.
      *
@@ -52,7 +56,7 @@ public class JobLifecycleBean {
      */
     public Job start(JobId id) {
         boolean started = jobs.updateStatus(id, JobStatus.RUNNING, Instant.now());
-        Job job = jobs.find(id).orElseThrow(() -> new NotFoundException("Job not found: " + id));
+        Job job = get(id);
         if (started) {
             return job;
         }

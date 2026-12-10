@@ -19,6 +19,7 @@ import com.merlab.stackflow.domain.job.JobContext;
 import com.merlab.stackflow.domain.job.JobEvent;
 import com.merlab.stackflow.domain.job.JobResult;
 import com.merlab.stackflow.domain.job.JobType;
+import com.merlab.stackflow.jobs.ExecutionLane;
 import com.merlab.stackflow.jobs.JobHandler;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -38,6 +39,11 @@ public class JobCheckHandler implements JobHandler {
     @Override
     public JobType type() {
         return JobType.TEST_ECHO;
+    }
+
+    @Override
+    public ExecutionLane lane() {
+        return ExecutionLane.PARALLEL;
     }
 
     @Override
