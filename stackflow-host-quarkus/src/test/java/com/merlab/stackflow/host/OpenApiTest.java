@@ -153,7 +153,9 @@ class OpenApiTest {
                 .statusCode(200)
                 .contentType(containsString("text/html"))
                 .body(containsString("/stackflow/swagger-login.js"))
-                .body(containsString("stackflowLogin(ui)"));
+                .body(containsString("stackflowLogin(ui)"))
+                // the JSON editor is open from the start, without "Try it out"
+                .body(containsString("tryItOutEnabled: true"));
         // the login box is served without login
         given().when().get("/swagger-login.js").then().statusCode(200).body(containsString("function stackflowLogin(ui)"));
     }

@@ -2326,3 +2326,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - ITs: 12 de 12, con `ApiKeysIT` nueva (crear, usar como máquina, listar, borrar, 401). Log del servidor sin avisos.
 - **Commit:** `[C3.5] API keys …`, con push de `v2`
 - **Siguiente:** C4.1 Ajustes (`/users/me/settings`)
+
+### [C3.5] Mejora: editor abierto en todos los endpoints de Swagger UI · 10.12.2026
+- **Agente:** Claude
+- **Petición del usuario:** editar el JSON directamente en cada endpoint, sin un ejemplo de solo lectura.
+- **Qué se hizo:** `quarkus.swagger-ui.try-it-out-enabled=true`. Campos, editor del JSON y **Execute** salen abiertos, sin pulsar «Try it out».
+- **Verificación:** en el navegador, los 14 endpoints; `OpenApiTest.swaggerUiIsServed` lo comprueba.
+- **Commit:** `[C3.5] Swagger UI: editor …`, con push de `v2`
