@@ -2479,3 +2479,17 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Para D6.2:** `schedules.user_id` también apunta a `users`; habrá que decidir lo mismo para las programaciones.
 - **Verificación:** `JobEntitiesTest` (+1: se borra el usuario y el job sigue). `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs 17/17, log sin avisos ni errores.
 - **Siguiente:** D2.2 `JobQueueDao`/`JobQueueDaoBean`
+
+### [D2.2] `JobQueueDao` y `JobQueueDaoBean` · 10.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `stackflow-storage`, los métodos de `JobRepository` (CL §3.7) más `count`, necesario para `PageDTO.total`.
+  - Habla con las clases de `domain.job`; las entidades no salen de `storage` (`JobEntityMapper`).
+  - **`updateStatus`**: bloquea la fila, así dos cambios a la vez van uno detrás de otro. Devuelve `false`, sin cambiar nada, si la tabla de estados no lo permite.
+  - **`appendEvent`**: toma el número con un `UPDATE` atómico de `event_seq`, sin huecos ni repetidos con varios hilos. No toca `version`, así que el progreso no choca con un cambio de estado.
+  - **Textos largos** (nodo, estado y mensaje de un evento; mensaje de error): se cortan a su columna, para que un mensaje largo no pare el job.
+  - **`result`**: solo para `COMPLETED` y `FAILED`. El valor vuelve como datos JSON (mapas, listas, textos y números).
+  - `payload` y resultado se guardan como JSON con Jackson, que ya trae el host (`provided`).
+- **Para D3.2:** `saveResult` y el cambio al estado final van en la misma transacción. `engineRunId` solo se guarda al crear el job; guardarlo durante la ejecución llegará con el primer motor que lo use.
+- **Verificación:** `JobQueueDaoTest` (7, en `stackflowdb_test`): 4 hilos con 100 eventos mientras otro cambia el estado, y 5 cambios finales a la vez de los que solo gana uno. `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs no ejecutadas: ningún endpoint cambia.
+- **Commit:** `[D2.2] JobQueueDao …`, con push de `v2`
+- **Milestone D2 terminado.** **Siguiente:** D3.1 módulo `stackflow-jobs`, `JobHandler` y `DefaultJobContext`

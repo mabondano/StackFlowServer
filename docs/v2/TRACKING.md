@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **D2.2**   |
-| Último terminado     | D2.1       |
+| Siguiente micropaso  | **D3.1**   |
+| Último terminado     | D2.2       |
 | Última actualización | 10.12.2026 |
 
 ## Resumen por milestone
@@ -45,7 +45,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | C     | C4        | Ajustes y proyectos                      | 4/4   | Terminado  |
 | C     | C5        | Configuración e historial                | 4/4   | Terminado  |
 | D     | D1        | Dominio de jobs                          | 2/2   | Terminado  |
-| D     | D2        | Persistencia                             | 1/2   | En proceso |
+| D     | D2        | Persistencia                             | 2/2   | Terminado  |
 | D     | D3        | Ejecución                                | 0/7   | Pendiente  |
 | D     | D4        | REST de jobs                             | 0/2   | Pendiente  |
 | D     | D5        | Eventos en tiempo real                   | 0/1   | Pendiente  |
@@ -381,7 +381,7 @@ Total: 70 milestones, 278 micropasos.
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | D2.1 | Entidades JobQueue (@Version, event_seq) y JobEvents. |  | Terminado | 10.12.2026 | [D2.1] | Entidades con @Version; V008 añade event_seq |
-| D2.2 | JobQueueDao/JobQueueDaoBean (transiciones válidas, appendEvent atómico, findByStatus). |  | Pendiente |  |  |  |
+| D2.2 | JobQueueDao/JobQueueDaoBean (transiciones válidas, appendEvent atómico, findByStatus). |  | Terminado | 10.12.2026 | [D2.2] | Estados con bloqueo de fila; eventos numerados de forma atómica; probado con varios hilos |
 
 ### D3 · Ejecución
 
