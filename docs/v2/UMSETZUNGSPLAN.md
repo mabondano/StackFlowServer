@@ -2263,3 +2263,29 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Nota:** la recarga en caliente del modo dev falla si otro build reemplaza los JAR de los módulos mientras corre («AuthFilter class reading failed»). Se arregla reiniciando el servidor.
 - **Commit:** `[C3.3]`, con push de `v2`
 - **Siguiente:** C3.4 `@RolesAllowed` activo y aplicado a los resources existentes (403)
+
+### [C3.4] `@RolesAllowed` activo y aplicado a los resources existentes · 10.12.2026
+- **Agente:** Claude
+- **Qué se hizo:**
+  - **`quarkus-security`** en el host. Sin esta extensión, Quarkus **ignora `@RolesAllowed` en silencio**. El login sigue siendo el `AuthFilter` propio; no se usa ningún mecanismo de autenticación de Quarkus.
+  - **Roles por endpoint** (DISENO_REST_UNIFICADO §5.1 y Anexo A.3):
+    - `/users` completo: `ADMIN`;
+    - `/info` y `/auth/me`: `VIEWER`;
+    - `/health/*` y `/auth/login`: `@PermitAll`.
+  - **`RoleHierarchy`** (Java puro, R8), según el Anexo A.5: ANALYST y AUDITOR incluyen VIEWER; ADMIN incluye todos. Así `@RolesAllowed` nombra solo el rol mínimo, como las tablas del diseño. La usa `TokenSecurityContext.isUserInRole`.
+  - **`ForbiddenExceptionMapper`** (host, porque la excepción es de Quarkus): 403 `FORBIDDEN` como `ErrorDTO`, con `correlationId` y el mensaje «Your role does not allow this call».
+  - **Orden comprobado** (DISENO_CLASES_REST §4.5): sin token 401; rol insuficiente 403, también con un cuerpo inválido o JSON roto; después la validación (400).
+  - **OpenAPI**: `/users` documenta el 403 con ejemplo (`AuthExamples.ERROR_FORBIDDEN`).
+- **Nota:** los roles salen del token. Si se cambian los roles de un usuario, el cambio vale desde su siguiente login (el token dura 8 horas por defecto).
+- **Clases / archivos:**
+  - `stackflow-adapter-jakarta/.../auth/RoleHierarchy.java` y `TokenSecurityContext.java`;
+  - `UserResource.java`, `InfoResource.java`, `AuthResource.java` y `HealthResource.java`;
+  - `stackflow-host-quarkus/.../ForbiddenExceptionMapper.java` y `pom.xml`;
+  - `stackflow-api-contract/.../auth/AuthExamples.java`;
+  - tests: `RoleHierarchyTest`, `RolesAllowedTest` (`@QuarkusTest`), `TestAuth.givenAs(roles)`, `TokenSecurityContextTest`, `AuthExamplesTest`, `OpenApiTest` y `AuthIT` (un AUDITOR: 200 en `/info`, 403 en `/users`).
+- **Verificación:**
+  - `mvn -P!pegasus,!modelforge clean install`: BUILD SUCCESS, 0 líneas `SEVERE`, ningún aviso nuevo.
+  - Totales: dominio 39 tests, `runtime` 12, `storage` 8, `security` 28, contrato 328, `adapter-jakarta` 93, host 83 y ArchUnit 9.
+  - ITs (`-Pit`, contra `quarkus:dev`): 11 de 11 en verde. Log del servidor sin avisos ni errores.
+- **Commit:** `[C3.4]`, con push de `v2`
+- **Siguiente:** C3.5 API keys (`ApiKeys`, DAO, `ApiKeyServiceBean` con SHA-256, `ApiKeyResource`) + rama `X-API-Key` en el `AuthFilter`

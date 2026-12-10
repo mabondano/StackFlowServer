@@ -77,6 +77,12 @@
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-hibernate-validator</artifactId>
         </dependency>
+        <!-- Makes @RolesAllowed work (step C3.4): without this extension Quarkus ignores it silently. The login
+             itself stays our own AuthFilter (no Quarkus authentication mechanism). -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-security</artifactId>
+        </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-smallrye-health</artifactId>

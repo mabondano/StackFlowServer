@@ -17,6 +17,7 @@ package com.merlab.stackflow.adapter.jakarta.user;
 
 import com.merlab.stackflow.adapter.jakarta.auth.AuthResource;
 import com.merlab.stackflow.contract.auth.AuthExamples;
+import com.merlab.stackflow.contract.auth.Roles;
 import com.merlab.stackflow.contract.common.ApiPaths;
 import com.merlab.stackflow.contract.common.CommonExamples;
 import com.merlab.stackflow.contract.common.ErrorDTO;
@@ -27,6 +28,7 @@ import com.merlab.stackflow.contract.user.UserExamples;
 import com.merlab.stackflow.contract.user.UserUpdateDTO;
 import com.merlab.stackflow.security.UserService;
 import com.merlab.stackflow.storage.entity.Users;
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -56,7 +58,7 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 /**
  * {@code /users} (C2.3): the user CRUD of v1 plus {@code PUT /users/{id}/roles} (DISENO_REST_UNIFICADO §5.1 and
- * Annex A.3). Role ADMIN, enforced from C3.4 ({@code @RolesAllowed}). Thin: {@link UserService} does the work,
+ * Annex A.3). Role ADMIN ({@code @RolesAllowed}, C3.4). Thin: {@link UserService} does the work,
  * {@link UserMapper} converts.
  */
 @Path(ApiPaths.Users.RESOURCE)
@@ -70,6 +72,12 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
                 schema = @Schema(implementation = ErrorDTO.class),
                 examples = @ExampleObject(name = "tokenInvalid", summary = "Missing or invalid token",
                         value = AuthExamples.ERROR_TOKEN_INVALID)))
+@APIResponse(responseCode = "403", description = "Logged in, but without the role ADMIN (C3.4)",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                schema = @Schema(implementation = ErrorDTO.class),
+                examples = @ExampleObject(name = "forbidden", summary = "An analyst calls /users",
+                        value = AuthExamples.ERROR_FORBIDDEN)))
+@RolesAllowed(Roles.ADMIN)
 public class UserResource {
 
     private final UserService users;

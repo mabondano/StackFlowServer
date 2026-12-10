@@ -100,6 +100,8 @@ class OpenApiTest {
                 .body(paths + "users'.get.security[0]", hasKey("bearerAuth"))
                 .body(paths + "users'.post" + example, equalTo("UNAUTHORIZED"))
                 .body(paths + "users/{id}'.delete" + example, equalTo("UNAUTHORIZED"))
+                .body(paths + "users'.get.responses.'403'.content.'application/json'.examples.forbidden.value.code",
+                        equalTo("FORBIDDEN"))
                 .body(paths + "health/live'.get", not(hasKey("security")))
                 .body(paths + "health/ready'.get", not(hasKey("security")));
     }

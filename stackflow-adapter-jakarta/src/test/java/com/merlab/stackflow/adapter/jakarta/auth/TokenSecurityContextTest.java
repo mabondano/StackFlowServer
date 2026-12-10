@@ -34,6 +34,7 @@ class TokenSecurityContextTest {
         assertEquals("grace", context.getUserPrincipal().getName());
         assertTrue(context.isUserInRole("ANALYST"));
         assertTrue(context.isUserInRole("AUDITOR"));
+        assertTrue(context.isUserInRole("VIEWER"), "included in ANALYST (RoleHierarchy)");
         assertFalse(context.isUserInRole("ADMIN"));
         assertFalse(context.isUserInRole("analyst"), "roles are case-sensitive");
         assertFalse(context.isUserInRole(null));

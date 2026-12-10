@@ -18,10 +18,13 @@ package com.merlab.stackflow.adapter.jakarta.auth;
 import com.merlab.stackflow.contract.auth.AuthExamples;
 import com.merlab.stackflow.contract.auth.LoginDTO;
 import com.merlab.stackflow.contract.auth.MeDTO;
+import com.merlab.stackflow.contract.auth.Roles;
 import com.merlab.stackflow.contract.auth.TokenDTO;
 import com.merlab.stackflow.contract.common.ApiPaths;
 import com.merlab.stackflow.contract.common.ErrorDTO;
 import com.merlab.stackflow.security.AuthService;
+import jakarta.annotation.security.PermitAll;
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -74,6 +77,7 @@ public class AuthResource {
 
     @POST
     @Path(ApiPaths.Auth.LOGIN)
+    @PermitAll
     @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Log in",
             description = "Checks user name and password and returns a signed token (JWT, valid 8 hours by "
@@ -105,6 +109,7 @@ public class AuthResource {
 
     @GET
     @Path(ApiPaths.Auth.ME)
+    @RolesAllowed(Roles.VIEWER)
     @Operation(summary = "Who am I", description = "The user behind the token of the Authorization header. "
             + "In Swagger UI: log in, press 'Authorize' and paste the token.")
     @SecurityRequirement(name = BEARER_AUTH)

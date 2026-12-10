@@ -22,7 +22,7 @@ import java.util.Set;
 
 /**
  * The {@link SecurityContext} of a request with a valid token (C3.3): the user name and the roles come from the
- * token. {@code @RolesAllowed} (C3.4) asks {@link #isUserInRole(String)}. Pure Java (R8).
+ * token. {@code @RolesAllowed} (C3.4) asks {@link #isUserInRole(String)}, which follows {@link RoleHierarchy}. Pure Java (R8).
  */
 public final class TokenSecurityContext implements SecurityContext {
 
@@ -47,7 +47,7 @@ public final class TokenSecurityContext implements SecurityContext {
 
     @Override
     public boolean isUserInRole(String role) {
-        return role != null && roles.contains(role);
+        return RoleHierarchy.allows(roles, role);
     }
 
     @Override

@@ -39,6 +39,7 @@ class AuthExamplesTest {
     void errorExamplesAreValid() {
         assertEquals(401, valid(AuthExamples.ERROR_LOGIN_FAILED, ErrorDTO.class).status());
         assertEquals(401, valid(AuthExamples.ERROR_TOKEN_INVALID, ErrorDTO.class).status());
+        assertEquals(403, valid(AuthExamples.ERROR_FORBIDDEN, ErrorDTO.class).status());
         assertEquals("password", valid(AuthExamples.ERROR_VALIDATION, ErrorDTO.class).details().get(0).field());
     }
 

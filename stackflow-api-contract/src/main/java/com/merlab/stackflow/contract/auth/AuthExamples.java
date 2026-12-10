@@ -48,6 +48,11 @@ public final class AuthExamples {
             {"code":"UNAUTHORIZED","status":401,"message":"Missing, invalid or expired token",
              "correlationId":"4c2e8a1d-7f3b-4b9e-a5c6-0d9f2e7b1a38","details":[]}""";
 
+    /** 403: logged in, but the role does not allow the call (C3.4), for example an ANALYST at {@code /users}. */
+    public static final String ERROR_FORBIDDEN = """
+            {"code":"FORBIDDEN","status":403,"message":"Your role does not allow this call",
+             "correlationId":"9e4d7b2c-5a1f-4c6e-8b3d-1f7a0c9e2d56","details":[]}""";
+
     /** 400: the body breaks the rules of LoginDTO. */
     public static final String ERROR_VALIDATION = """
             {"code":"VALIDATION_FAILED","status":400,"message":"Request is invalid",

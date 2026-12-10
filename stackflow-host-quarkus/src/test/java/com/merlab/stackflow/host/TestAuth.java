@@ -59,6 +59,13 @@ final class TestAuth {
         return new JwtCodec(secret, expiry, clock);
     }
 
+    /** {@code given()} with a token that carries exactly these roles (C3.4). */
+    static RequestSpecification givenAs(String... roles) {
+        String other = codec(ConfigProvider.getConfig().getValue(JwtServiceBean.SECRET_KEY, String.class),
+                Duration.ofHours(1)).issue("test-user", List.of(roles)).token();
+        return RestAssured.given().header("Authorization", "Bearer " + other);
+    }
+
     /** {@code given()} with {@code Authorization: Bearer <token>}. */
     static RequestSpecification given() {
         return RestAssured.given().header("Authorization", "Bearer " + token());

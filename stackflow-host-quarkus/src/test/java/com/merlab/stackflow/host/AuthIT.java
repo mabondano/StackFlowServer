@@ -63,6 +63,15 @@ class AuthIT extends AbstractStackflowIT {
             assertEquals(new MeDTO(user.id(), name, name + "@merlab.local", List.of("AUDITOR")),
                     JSON.readValue(me.body(), MeDTO.class));
 
+            // C3.4: an AUDITOR reads /info, but /users is only for ADMIN
+            String[] auditor = {"Authorization", "Bearer " + token.token()};
+            assertEquals(200, get(ApiPaths.API_BASE + ApiPaths.Info.RESOURCE, auditor).statusCode());
+            HttpResponse<String> forbidden = get(USERS, auditor);
+            assertEquals(403, forbidden.statusCode(), forbidden.body());
+            ErrorDTO error = JSON.readValue(forbidden.body(), ErrorDTO.class);
+            assertEquals("FORBIDDEN", error.code());
+            assertEquals(forbidden.headers().firstValue("X-Correlation-Id").orElse(null), error.correlationId());
+
             HttpResponse<String> wrong = sendJsonAnonymous("POST", AUTH + ApiPaths.Auth.LOGIN, """
                     {"username":"%s","password":"Wrong-Password-1"}""".formatted(name));
             assertEquals(401, wrong.statusCode());

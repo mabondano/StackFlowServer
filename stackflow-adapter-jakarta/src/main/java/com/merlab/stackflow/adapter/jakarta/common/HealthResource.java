@@ -21,6 +21,7 @@ import com.merlab.stackflow.contract.common.ErrorDTO;
 import com.merlab.stackflow.contract.common.HealthDTO;
 import com.merlab.stackflow.domain.health.EngineHealth;
 import com.merlab.stackflow.runtime.MonitorService;
+import jakarta.annotation.security.PermitAll;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
@@ -41,6 +42,7 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 @Path(ApiPaths.Health.RESOURCE)
 @Produces(MediaType.APPLICATION_JSON)
 @Tag(name = "Health", description = "Is the server alive and able to work? Public, no login needed.")
+@PermitAll
 public class HealthResource {
 
     private final MonitorService monitor;

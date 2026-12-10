@@ -17,12 +17,14 @@ package com.merlab.stackflow.adapter.jakarta.common;
 
 import com.merlab.stackflow.adapter.jakarta.auth.AuthResource;
 import com.merlab.stackflow.contract.auth.AuthExamples;
+import com.merlab.stackflow.contract.auth.Roles;
 import com.merlab.stackflow.contract.common.ApiPaths;
 import com.merlab.stackflow.contract.common.CommonExamples;
 import com.merlab.stackflow.contract.common.ErrorDTO;
 import com.merlab.stackflow.contract.common.InfoDTO;
 import com.merlab.stackflow.runtime.BuildInfo;
 import com.merlab.stackflow.runtime.MonitorService;
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
@@ -40,7 +42,7 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
  * {@code GET /info}: version, build time and engines of this installation (DISENO_REST_UNIFICADO §5.1).
  * Clients such as FlowScope hide features whose engine is {@code NOT_INSTALLED}.
  *
- * <p>Needs a login (C3.3); role USER per design, {@code @RolesAllowed} comes in C3.4. The counters come in E3.4.</p>
+ * <p>Needs a login (C3.3); role USER of the design = VIEWER, so every role (C3.4). The counters come in E3.4.</p>
  */
 @Path(ApiPaths.Info.RESOURCE)
 @Produces(MediaType.APPLICATION_JSON)
@@ -51,6 +53,7 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
                 schema = @Schema(implementation = ErrorDTO.class),
                 examples = @ExampleObject(name = "tokenInvalid", summary = "Missing or invalid token",
                         value = AuthExamples.ERROR_TOKEN_INVALID)))
+@RolesAllowed(Roles.VIEWER)
 public class InfoResource {
 
     private final MonitorService monitor;
