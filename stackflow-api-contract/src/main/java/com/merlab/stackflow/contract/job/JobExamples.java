@@ -114,6 +114,27 @@ public final class JobExamples {
              "message":"Job 3f2b8c1e-5d47-4a90-8e6b-1c9d7f0a2b34 is COMPLETED and cannot be cancelled",
              "correlationId":"5b9e03d7-61fa-4c8b-92d4-e7a1f0c35d26","details":[]}""";
 
+    /** {@code POST /jobs/{jobId}/post-process-tasks}: if the job works, start this one. */
+    public static final String FOLLOW_UP = """
+            {"jobType":"TEST_ECHO","payload":{"text":"The first job has worked"},"onStatus":"COMPLETED"}""";
+
+    /** {@code POST /jobs/{jobId}/post-process-tasks}: if the job is cancelled, start this one. */
+    public static final String FOLLOW_UP_CANCELLED = """
+            {"jobType":"TEST_ECHO","payload":{"text":"The first job was cancelled"},"onStatus":"CANCELLED"}""";
+
+    /** 201: the job is still running. */
+    public static final String FOLLOW_UP_WAITING = """
+            {"id":5,"jobType":"TEST_ECHO","payload":{"text":"The first job has worked"},"onStatus":"COMPLETED",
+             "status":"WAITING","createdAt":"2026-12-10T18:30:05Z"}""";
+
+    /** {@code GET /jobs/{jobId}/post-process-tasks}, after the job has worked. */
+    public static final String FOLLOW_UPS = """
+            [{"id":5,"jobType":"TEST_ECHO","payload":{"text":"The first job has worked"},"onStatus":"COMPLETED",
+              "status":"STARTED","startedJobId":"c81f5a36-0e9d-4b72-8a4c-97d2e6b0f15a",
+              "createdAt":"2026-12-10T18:30:05Z"},
+             {"id":6,"jobType":"TEST_ECHO","payload":{"text":"The first job was cancelled"},"onStatus":"CANCELLED",
+              "status":"SKIPPED","createdAt":"2026-12-10T18:30:09Z"}]""";
+
     private JobExamples() {
     }
 }

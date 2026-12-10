@@ -99,7 +99,7 @@ public class WorkerServiceBean implements WorkerService {
     /**
      * Threads of the server that take nothing from the request: its transaction and its user end long before the job.
      */
-    private static Executor ownThreads() {
+    static Executor ownThreads() {
         return ManagedExecutor.builder().propagated().cleared(ThreadContext.ALL_REMAINING).build();
     }
 

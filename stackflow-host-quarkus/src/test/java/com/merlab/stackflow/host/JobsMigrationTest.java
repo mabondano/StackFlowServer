@@ -65,6 +65,14 @@ class JobsMigrationTest {
         assertEquals("varchar(36)", describe("schedules").get("job_id"));
     }
 
+    /** V010 (D6.1). */
+    @Test
+    void followUpsKnowTheirTriggerAndTheirJob() throws SQLException {
+        Map<String, String> columns = describe("post_process_tasks");
+        assertEquals("varchar(16)", columns.get("on_status"));
+        assertEquals("varchar(36)", columns.get("started_job_id"));
+    }
+
     /** Inside a transaction that is rolled back: nothing stays in the test database. */
     @Test
     void eventSequenceIsUniquePerJob() throws SQLException {

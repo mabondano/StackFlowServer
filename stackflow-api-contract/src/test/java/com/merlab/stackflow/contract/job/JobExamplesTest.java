@@ -58,6 +58,21 @@ class JobExamplesTest {
     }
 
     @ParameterizedTest
+    @ValueSource(strings = {JobExamples.FOLLOW_UP, JobExamples.FOLLOW_UP_CANCELLED, JobExamples.FOLLOW_UP_WAITING})
+    void followUps(String json) {
+        assertValid(fromJson(json, PostProcessTaskDTO.class));
+    }
+
+    @Test
+    void followUpList() {
+        PostProcessTaskDTO[] tasks = fromJson(JobExamples.FOLLOW_UPS, PostProcessTaskDTO[].class);
+        assertEquals(2, tasks.length);
+        for (PostProcessTaskDTO task : tasks) {
+            assertValid(task);
+        }
+    }
+
+    @ParameterizedTest
     @ValueSource(strings = {JobExamples.ERROR_PAYLOAD, JobExamples.ERROR_FILTER, JobExamples.ERROR_NOT_FOUND,
         JobExamples.ERROR_TYPE, JobExamples.ERROR_NOT_FINISHED, JobExamples.ERROR_FINISHED})
     void errors(String json) {

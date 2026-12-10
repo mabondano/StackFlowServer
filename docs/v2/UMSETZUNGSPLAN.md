@@ -2637,3 +2637,20 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Verificación:** `JobEventBusTest` (4), `JobEventStreamTest` (4), `SocketLoginTest` (2), `JobSocketTest` (7, conexiones reales). `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs 20/20, con `JobSocketIT` nueva, log sin avisos ni errores, también con un cliente cortado de golpe. No probado en un navegador real: el subprotocolo se comprueba con el cliente del JDK.
 - **Commit:** `[D5.1] JobEventBus and WebSocket …`, con push de `v2`
 - **Milestone D5 terminado.** **Siguiente:** D6.1
+
+### [D6.1] Tareas después de un job (`post_process_tasks`) · 10.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** a un job se le cuelgan tareas: «cuando termine en `onStatus`, lanza este otro job».
+  - **`POST /jobs/{jobId}/post-process-tasks`** → 201; **`GET`** en la misma dirección → la lista. Rol `ANALYST` (Anexo A.5). Job ajeno o inexistente: 404. El tipo y el `payload` se comprueban al colgarla (400/409).
+  - **Estados:** `WAITING` (el job no ha terminado), `STARTED` (con `startedJobId`), `SKIPPED` (terminó en otro estado, o su tipo está apagado ahora).
+  - **Job ya terminado:** se decide en el momento, así que da igual lo rápido que sea.
+  - **El job nuevo** es del dueño del primero, también si la tarea la cuelga un `ADMIN`, y lleva su `correlationId`.
+  - **`JobLifecycleBean`** lanza `JobFinishedEvent` al llegar a un estado final; `PostProcessServiceBean` lo atiende después del commit, en un hilo propio.
+  - **Al arrancar** se deciden las tareas que quedaron en espera porque el servidor se paró justo entonces.
+- **Migración `V010`:** `on_status` y `started_job_id` en `post_process_tasks`.
+- **Diferencia con el diagrama de R3 §7:** `PostProcessServiceBean` no llama a `OrchestratorServiceBean`. `PostProcessStarterBean` guarda el job nuevo y la decisión en una sola transacción, con la tarea bloqueada: nunca hay una decisión sin su job ni un job repetido. Con `scheduleJob`, que abre su propia transacción, MariaDB rechazaba el cambio de la tarea.
+- **MariaDB, error 1020 («Record has changed since last read»):** si una transacción lee una fila y otra la cambia, la primera ya no puede escribir nada que dependa de ella, ni siquiera insertar una fila que la señale. Bloquear o escribir primero, leer después.
+- **Límite conocido:** una tarea puede colgarse de un job creado por otra tarea, sin límite de longitud; cada eslabón hay que crearlo a mano, así que no hay bucles.
+- **Verificación:** `PostProcessServiceBeanTest` (8), `PostProcessTaskResourceTest` (7; uno cuelga 40 tareas mientras terminan sus jobs: todas arrancan, ninguna dos veces), `JobsMigrationTest` (+1), `JobExamplesTest` (+4). `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs 21/21, con `PostProcessTasksIT` nueva, log sin avisos ni errores. En Swagger UI: los dos formularios editables, sin `jobId` prerrellenado; *Execute* no se pulsó allí.
+- **Commit:** `[D6.1] Follow-up jobs …`, con push de `v2`
+- **Siguiente:** D6.2 `Schedules`. Por decidir antes: qué pasa con las programaciones de un usuario borrado.

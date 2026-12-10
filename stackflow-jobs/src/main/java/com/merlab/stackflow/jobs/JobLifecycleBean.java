@@ -42,16 +42,17 @@ import java.util.function.Consumer;
 public class JobLifecycleBean {
 
     private final JobQueueDao jobs;
-    private final Consumer<JobId> changed;
+    private final Consumer<Object> events;
 
     @Inject
-    public JobLifecycleBean(JobQueueDao jobs, Event<JobChanged> changes) {
-        this(jobs, (JobId id) -> changes.fire(new JobChanged(id)));
+    public JobLifecycleBean(JobQueueDao jobs, Event<Object> events) {
+        this(jobs, (Consumer<Object>) events::fire);
     }
 
-    JobLifecycleBean(JobQueueDao jobs, Consumer<JobId> changed) {
+    /** @param events receives every {@link JobChanged} and {@link JobFinishedEvent} */
+    JobLifecycleBean(JobQueueDao jobs, Consumer<Object> events) {
         this.jobs = jobs;
-        this.changed = changed;
+        this.events = events;
     }
 
     /** Stores a new job; after this call every thread sees it. */
@@ -72,7 +73,7 @@ public class JobLifecycleBean {
         boolean started = jobs.updateStatus(id, JobStatus.RUNNING, Instant.now());
         Job job = get(id);
         if (started) {
-            changed.accept(id);
+            changed(id);
             return job;
         }
         if (job.status() == JobStatus.CANCELLED) {
@@ -89,7 +90,7 @@ public class JobLifecycleBean {
     public JobStatus cancel(JobId id) {
         // this first call locks the job until the end of the transaction, so it cannot start or finish in between
         if (jobs.updateStatus(id, JobStatus.CANCELLING, Instant.now())) {
-            changed.accept(id);
+            changed(id);
             return JobStatus.CANCELLING;
         }
         JobStatus status = get(id).status();
@@ -107,7 +108,7 @@ public class JobLifecycleBean {
 
     public void event(JobId id, JobEvent event) {
         jobs.appendEvent(id, event);
-        changed.accept(id);
+        changed(id);
     }
 
     /** Result and final state together: {@code COMPLETED} or {@code FAILED}. */
@@ -121,10 +122,16 @@ public class JobLifecycleBean {
         change(id, JobStatus.CANCELLED);
     }
 
+    /** @param target a final state */
     private void change(JobId id, JobStatus target) {
         if (!jobs.updateStatus(id, target, Instant.now())) {
             throw new ConflictException("Job " + id + " cannot become " + target);
         }
-        changed.accept(id);
+        changed(id);
+        events.accept(new JobFinishedEvent(id, target));
+    }
+
+    private void changed(JobId id) {
+        events.accept(new JobChanged(id));
     }
 }

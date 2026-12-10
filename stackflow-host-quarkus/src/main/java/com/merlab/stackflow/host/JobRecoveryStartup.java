@@ -16,15 +16,17 @@
 package com.merlab.stackflow.host;
 
 import com.merlab.stackflow.jobs.JobRecoveryBean;
+import com.merlab.stackflow.jobs.PostProcessService;
 import io.quarkus.runtime.StartupEvent;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 
-/** Looks after the jobs of the last run at start (D3.6), after Flyway and before the first request. */
+/** Looks after the jobs of the last run (D3.6) and their follow-ups (D6.1) at start, after Flyway and before the first request. */
 @ApplicationScoped
 public class JobRecoveryStartup {
 
-    void onStart(@Observes StartupEvent event, JobRecoveryBean recovery) {
+    void onStart(@Observes StartupEvent event, JobRecoveryBean recovery, PostProcessService followUps) {
         recovery.recoverOrphans();
+        followUps.startLeftBehind();
     }
 }

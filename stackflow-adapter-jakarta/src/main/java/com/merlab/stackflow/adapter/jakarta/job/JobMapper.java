@@ -20,6 +20,7 @@ import com.merlab.stackflow.contract.job.JobDTO;
 import com.merlab.stackflow.contract.job.JobEventDTO;
 import com.merlab.stackflow.contract.job.JobEventsDTO;
 import com.merlab.stackflow.contract.job.JobResultDTO;
+import com.merlab.stackflow.contract.job.PostProcessTaskDTO;
 import com.merlab.stackflow.domain.error.ErrorCode;
 import com.merlab.stackflow.domain.error.ErrorDetail;
 import com.merlab.stackflow.domain.error.NotFoundException;
@@ -31,6 +32,7 @@ import com.merlab.stackflow.domain.job.JobQuery;
 import com.merlab.stackflow.domain.job.JobResult;
 import com.merlab.stackflow.domain.job.JobStatus;
 import com.merlab.stackflow.domain.job.JobType;
+import com.merlab.stackflow.domain.job.PostProcessTask;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
@@ -82,6 +84,12 @@ public final class JobMapper {
         boolean failed = result != null && !result.success();
         return new JobResultDTO(job.id().toString(), job.type().name(), job.status().name(),
                 result == null ? null : result.value(), failed ? toErrorDTO(job, result) : null, text(job.finishedAt()));
+    }
+
+    public static PostProcessTaskDTO toDTO(PostProcessTask task) {
+        return new PostProcessTaskDTO(task.id(), task.jobType().name(), task.payload(), task.onStatus().name(),
+                task.state().name(), task.startedJobId() == null ? null : task.startedJobId().toString(),
+                text(task.createdAt()));
     }
 
     private static JobEventDTO toEventDTO(JobEvent event) {

@@ -25,8 +25,10 @@ import com.merlab.stackflow.domain.job.JobEvent;
 import com.merlab.stackflow.domain.job.JobId;
 import com.merlab.stackflow.domain.job.JobStatus;
 import com.merlab.stackflow.domain.job.JobType;
+import com.merlab.stackflow.domain.job.PostProcessTask;
 import com.merlab.stackflow.storage.entity.JobEvents;
 import com.merlab.stackflow.storage.entity.JobQueue;
+import com.merlab.stackflow.storage.entity.PostProcessTasks;
 import com.merlab.stackflow.storage.entity.Users;
 import java.util.Map;
 
@@ -75,6 +77,14 @@ final class JobEntityMapper {
 
     static JobEvent toDomain(JobEvents entity) {
         return new JobEvent(entity.getSeq(), entity.getTs(), entity.getNode(), entity.getStatus(), entity.getMessage());
+    }
+
+    static PostProcessTask toDomain(PostProcessTasks entity) {
+        Map<String, Object> payload = payload(entity.getParams());
+        return new PostProcessTask(entity.getId(), JobId.parse(entity.getJob().getId()),
+                JobType.valueOf(entity.getType()), payload == null ? Map.of() : payload,
+                JobStatus.valueOf(entity.getOnStatus()), PostProcessTask.State.valueOf(entity.getStatus()),
+                entity.getStartedJobId() == null ? null : JobId.parse(entity.getStartedJobId()), entity.getCreatedAt());
     }
 
     static String write(Object value) {
