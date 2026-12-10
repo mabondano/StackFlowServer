@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **C4.4**   |
-| Último terminado     | C4.3       |
+| Siguiente micropaso  | **C5.1**   |
+| Último terminado     | C4.4       |
 | Última actualización | 10.12.2026 |
 
 ## Resumen por milestone
@@ -42,7 +42,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | C     | C1        | Base de datos y migraciones              | 7/7   | Terminado  |
 | C     | C2        | Usuarios y roles                         | 3/3   | Terminado  |
 | C     | C3        | Autenticación                            | 5/5   | Terminado  |
-| C     | C4        | Ajustes y proyectos                      | 3/4   | En proceso |
+| C     | C4        | Ajustes y proyectos                      | 4/4   | Terminado  |
 | C     | C5        | Configuración e historial                | 0/4   | Pendiente  |
 | D     | D1        | Dominio de jobs                          | 0/2   | Pendiente  |
 | D     | D2        | Persistencia                             | 0/2   | Pendiente  |
@@ -356,7 +356,7 @@ Total: 70 milestones, 278 micropasos.
 | C4.1 | Ajustes: entidad, DAO, UserSettingServiceBean, /users/me/settings. |  | Terminado | 10.12.2026 | [C4.1] | GET/PUT /users/me/settings, entidad UserSettings, servicio; ITs 13/13 |
 | C4.2 | Crear stackflow-application; proyectos: entidad, DAO, ProjectServiceBean, ProjectResource. |  | Terminado | 10.12.2026 | [C4.2] | stackflow-application; /projects privado (dueño, miembros, ADMIN); ITs 14/14 |
 | C4.3 | Miembros /projects/{id}/members. |  | Terminado | 10.12.2026 | [C4.3] | GET/POST/DELETE /projects/{id}/members, solo dueño y ADMIN; ITs 15/15 |
-| C4.4 | ProjectAccessPolicy (Java puro) reutilizada por F, G y H. |  | Pendiente |  |  |  |
+| C4.4 | ProjectAccessPolicy (Java puro) reutilizada por F, G y H. |  | Terminado | 10.12.2026 | [C4.4] | Java puro: maySee y mayManage; usada por ProjectServiceBean |
 
 ### C5 · Configuración e historial
 

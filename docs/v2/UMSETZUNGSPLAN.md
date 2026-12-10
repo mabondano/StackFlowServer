@@ -2375,3 +2375,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - ITs: 15 de 15. Log del servidor sin avisos.
 - **Commit:** `[C4.3] Project members …`, con push de `v2`
 - **Siguiente:** C4.4 `ProjectAccessPolicy` (Java puro)
+
+### [C4.4] `ProjectAccessPolicy` · 10.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** las reglas de acceso a un proyecto salen de `ProjectServiceBean` a `ProjectAccessPolicy`, Java puro (solo ids, sin entidades ni base de datos): `maySee` (dueño, miembros, ADMIN) y `mayManage` (dueño, ADMIN). El comportamiento no cambia. La lista de miembros solo se carga cuando hace falta.
+- **Para F, G y H:** usarán esta clase. Queda por decidir con el usuario si un **miembro** puede crear y cambiar contenido (señales, pipelines, modelos) o solo verlo.
+- **Verificación:** `ProjectAccessPolicyTest` (7 casos) y `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS (application 18, host 103, ArchUnit 9). Sin ITs nuevas: no cambia ningún endpoint.
+- **Commit:** `[C4.4] ProjectAccessPolicy`, con push de `v2`
+- **Milestone C4 terminado.** **Siguiente:** C5.1 `ConfigProvider`

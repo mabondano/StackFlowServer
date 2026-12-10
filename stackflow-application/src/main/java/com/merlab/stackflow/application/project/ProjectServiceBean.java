@@ -32,7 +32,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Comparator;
 import java.util.List;
 
-/** {@link ProjectService} (C4.2). The access rules move to {@code ProjectAccessPolicy} in C4.4. */
+/** {@link ProjectService} (C4.2). The access rules are in {@link ProjectAccessPolicy} (C4.4). */
 @ApplicationScoped
 @Transactional
 public class ProjectServiceBean implements ProjectService {
@@ -104,7 +104,7 @@ public class ProjectServiceBean implements ProjectService {
             throw new ValidationFailedException("Request is invalid",
                     List.of(new ErrorDetail("userId", "there is no user " + userId)));
         }
-        if (owns(member, project)) {
+        if (member.equals(project.getOwner())) {
             throw new ConflictException("User " + userId + " is the owner of project " + id);
         }
         if (project.getUsersList().contains(member)) {
@@ -126,7 +126,8 @@ public class ProjectServiceBean implements ProjectService {
 
     private Projects visible(Users user, boolean admin, long id) {
         Projects project = projects.findById(id);
-        if (project == null || !admin && !owns(user, project) && !project.getUsersList().contains(user)) {
+        if (project == null || !ProjectAccessPolicy.maySee(admin, user.getId(), project.getOwner().getId(),
+                userId -> project.getUsersList().stream().anyMatch(member -> member.getId() == userId))) {
             throw new NotFoundException("Project not found: " + id);
         }
         return project;
@@ -135,14 +136,10 @@ public class ProjectServiceBean implements ProjectService {
     /** The project, if the user may do with it what only the owner and an ADMIN may. */
     private Projects owned(Users user, boolean admin, long id, String action) {
         Projects project = visible(user, admin, id);
-        if (!admin && !owns(user, project)) {
+        if (!ProjectAccessPolicy.mayManage(admin, user.getId(), project.getOwner().getId())) {
             throw new ForbiddenException("Only the owner or an ADMIN may " + action + " project " + id);
         }
         return project;
-    }
-
-    private static boolean owns(Users user, Projects project) {
-        return project.getOwner().getId().equals(user.getId());
     }
 
     private Users user(String username) {
