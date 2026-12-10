@@ -2713,3 +2713,9 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Verificación:** la comparación de arriba. No se ejecutó el build de StackFlowServer: no cambia ningún código.
 - **Commit:** `[E1.1] MerLabCore version …`, con push de `v2`
 - **Siguiente:** E1.2 `stackflow-adapter-merlabcore`
+
+### [E1.1] Corrección: MerLabCore entra completo · 11.12.2026
+- **Decisión del usuario (11.12.2026):** no se excluye ninguna dependencia de MerLabCore, porque muchas clases dejarían de funcionar. Registrada como **DA-007**. Sustituye la lista «Para E1.2» de la entrada anterior, incluido JUnit.
+- **Comprobado en el jar:** sin XChart fallarían 36 clases, entre ellas `RPNParser`, `RPNOperationProfiles`, `SignalManager` y `SignalPipelineFacade`. JavaFX lo usa una (`PlotlyTestApp`).
+- **Cambiado:** `DECISIONES.md`, `DISENO_REST_UNIFICADO.md` (§3.1 y §8.2), `ROADMAP.md` y `TRACKING.md` (E1.2).
+- **Siguiente:** E1.2 `stackflow-adapter-merlabcore`

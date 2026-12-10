@@ -424,7 +424,7 @@ Total: 70 milestones, 279 micropasos.
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | E1.1 | mvn install de MerLabCore (sin cambios) y anotar la versión. | 👤 | Terminado | 11.12.2026 | [E1.1] | merlab-core 0.1.0-SNAPSHOT (01bc0fa), comprobado contra el código |
-| E1.2 | Crear stackflow-adapter-merlabcore; dependencia con exclusiones (JavaFX, XChart, waffle-jna, driver MariaDB) y prueba de arranque. |  | Pendiente |  |  |  |
+| E1.2 | Crear stackflow-adapter-merlabcore; dependencia completa, sin exclusiones (DA-007), y prueba de arranque. |  | Pendiente |  |  |  |
 | E1.3 | Spike: inventario de RPNEngine/RPNOperationProfiles (tokens, aridad, categorías; cuáles tienen efectos secu… | Spike | Pendiente |  |  |  |
 | E1.4 | StackElement, ElementType, OperationDescriptor, OperationSource (domain) y MerLabCorePort (ports). |  | Pendiente |  |  |  |
 | E1.5 | MerLabCoreAdapter (Java puro) + producer CDI + health(); integrar en MonitorServiceBean. |  | Pendiente |  |  |  |

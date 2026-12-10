@@ -480,7 +480,7 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
 | E1.1 | 👤 `mvn install` de MerLabCore (sin cambios) y anotar la versión. | — | jar en `~/.m2` |
-| E1.2 | Crear `stackflow-adapter-merlabcore`; dependencia con exclusiones (JavaFX, XChart, waffle-jna, driver MariaDB) y prueba de arranque. | POM | arranca |
+| E1.2 | Crear `stackflow-adapter-merlabcore`; dependencia **completa, sin exclusiones** (DA-007) y prueba de arranque. | POM | arranca |
 | E1.3 | **Spike:** inventario de `RPNEngine`/`RPNOperationProfiles` (tokens, aridad, categorías; cuáles tienen efectos secundarios: `plot`, `save`) y de los tipos de objeto del `RPNStack` (Signal, Complex[], DataSet, Double…). | Umsetzungsplan | tabla |
 | E1.4 | `StackElement`, `ElementType`, `OperationDescriptor`, `OperationSource` (domain) y `MerLabCorePort` (ports). | `domain`, `ports` | compila |
 | E1.5 | `MerLabCoreAdapter` (Java puro) + producer CDI + `health()`; integrar en `MonitorServiceBean`. | `adapter-merlabcore` | `/health/ready` muestra merlabcore |

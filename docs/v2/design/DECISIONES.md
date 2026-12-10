@@ -10,6 +10,7 @@ Cada decisión se registra solo cuando el usuario la confirma con **ROGER**. Las
 | DA-004 | 16.10.2026 | WildFly con **`standalone-microprofile.xml`**, HTTP 8090 | **Obsoleta por DA-006** |
 | DA-005 | 05.12.2026 | **Mismos nombres de tipo de job** en el dominio (`JobType`) y en el REST (`JobTypes`), sin mapper | Aprobada ("haz esto") |
 | DA-006 | 07.12.2026 | **Quarkus 3.40 LTS + CDI, sin EJB, Java 21**; MerLab como infraestructura de IA para aplicaciones enterprise; una sola API REST en tres capas | Aprobada (ROGER B) |
+| DA-007 | 11.12.2026 | **MerLabCore entra completo**, con todas sus dependencias (JavaFX, XChart, waffle-jna, driver MariaDB, JUnit): sin `<exclusions>` | Indicada por el usuario |
 
 ---
 
@@ -142,3 +143,18 @@ La usuaria eligió **B**. Con B, las razones a favor de EJB y WildFly (login pro
 - ⚠️ Riesgo abierto: Pegasus dentro de Quarkus no se ha probado (posibles choques de LangChain4j). Se comprueba en el grupo J, sin tocar MerLabRAG.
 - **Punto de retorno a WildFly:** la rama **`v2-wildfly`** (creada el 08.12.2026 a petición de la usuaria) apunta a `f91724b` [Q0.6], el último estado con la Revisión 2, DA-001 (EJB) y el informe del PoC. Es un punto de retorno, no una segunda implementación en paralelo.
 - **Aplicada** en la Revisión 3 ([DISENO_REVISION_3.md](DISENO_REVISION_3.md), paso Q0.8) y en el roadmap (milestone nuevo B0). Donde un documento anterior diga EJB, WildFly, WAR o Java 17, se traduce con su §11.1.
+
+## DA-007 · MerLabCore completo, sin exclusiones
+
+**Fecha:** 11.12.2026 · **Estado:** indicada por el usuario («si se dejan fuera no corren las clases»)
+
+**Contexto.** RU §8.2 y el paso E1.2 excluían JavaFX, XChart, waffle-jna y el driver MariaDB. Comprobado en el jar (`01bc0fa`, 745 clases sin contar las internas): **36 clases necesitan XChart**, directamente (21) o a través de otras. Entre ellas, `RPNParser`, `RPNOperationProfiles`, `RPNSignalFacade`, `SignalManager` y `SignalPipelineFacade`, que son la base del grupo E, y 21 ejemplos de redes neuronales.
+
+**Decisión.** `stackflow-adapter-merlabcore` depende de `merlab-core` sin `<exclusions>`. MerLabCore no cambia.
+
+**Consecuencias.**
+- ✅ Todas las clases de MerLabCore encuentran sus librerías.
+- ⚠️ Las versiones que también usa Quarkus (driver MariaDB, `slf4j-api`, Caffeine, JUnit) las fija el BOM: una sola versión de cada una, que puede no ser la del POM de MerLabCore. Se comprueba en E1.2.
+- ⚠️ Si al arrancar choca alguna librería, se pregunta al usuario antes de quitar nada.
+- ⚠️ Que una clase cargue no significa que pueda abrir una ventana en un servidor: cómo se tratan los gráficos (`plot`) se ve en E1.3 y E2.3.
+- La exclusión de `slf4j-simple` en MerLabRAG (RU §8.3) es otro asunto y no cambia.

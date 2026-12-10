@@ -88,7 +88,7 @@ stackflow-parent/
 ```
 
 Dependencias externas:
-- `merlab-core`: el JAR tal cual; JavaFX, XChart y waffle se excluyen con `<exclusions>` en el pom de StackFlow (8.2).
+- `merlab-core`: el JAR tal cual; con todas sus dependencias, sin exclusiones (DA-007).
 - `merlab-rag`: el JAR tal cual; `slf4j-simple` se excluye en el pom de StackFlow (8.3).
 
 Regla de capas (comprobable con ArchUnit, como ya haces en MerLabRAG):
@@ -456,7 +456,7 @@ Los 4 mappers actuales se unifican en una jerarquía `StackflowException` con un
 4. Unificar los ExceptionMapper (6).
 
 ### 8.2 `stackflow-adapter-merlabcore` (usa MerLabCore sin cambiarlo)
-1. **Dependencias:** en el `pom.xml` de StackFlow, `<exclusions>` para JavaFX, XChart y waffle-jna. MerLabCore no cambia.
+1. **Dependencias:** todas, sin `<exclusions>` (DA-007, 11.12.2026): sin XChart no funcionan `RPNParser` ni `SignalManager`. MerLabCore no cambia.
 2. **Catálogo:** el adaptador **lee** `AlgorithmCatalog`, `AlgorithmDescriptor` y `ExampleRegistry` (paquete `miniserver`) como clases normales: solo lectura, sin modificarlas y sin arrancar el miniserver. Si alguna no es pública o necesita algo del miniserver al iniciarse, se resuelve en el adaptador.
 3. JNI (`LlamaCppLoader`): no se usa en el servidor (`ml.native.enabled=false`). El LLM va por Ollama.
 
