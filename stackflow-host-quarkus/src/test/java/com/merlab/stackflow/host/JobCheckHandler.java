@@ -15,6 +15,7 @@
  */
 package com.merlab.stackflow.host;
 
+import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.job.JobContext;
 import com.merlab.stackflow.domain.job.JobEvent;
 import com.merlab.stackflow.domain.job.JobResult;
@@ -44,6 +45,13 @@ public class JobCheckHandler implements JobHandler {
     @Override
     public ExecutionLane lane() {
         return ExecutionLane.PARALLEL;
+    }
+
+    @Override
+    public void validate(Map<String, Object> payload) {
+        if (payload.containsKey("wrong")) {
+            throw new ValidationFailedException("wrong is not allowed");
+        }
     }
 
     @Override

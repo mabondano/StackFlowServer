@@ -45,6 +45,11 @@ public class JobLifecycleBean {
         this.jobs = jobs;
     }
 
+    /** Stores a new job; after this call every thread sees it. */
+    public void create(Job job) {
+        jobs.save(job);
+    }
+
     public Job get(JobId id) {
         return jobs.find(id).orElseThrow(() -> new NotFoundException("Job not found: " + id));
     }
@@ -64,6 +69,24 @@ public class JobLifecycleBean {
             throw new CancellationException("Job " + id + " was cancelled before it started");
         }
         throw new ConflictException("Job " + id + " is " + job.status() + " and cannot start");
+    }
+
+    /**
+     * {@code PENDING} → {@code CANCELLED}, {@code RUNNING} → {@code CANCELLING}; in any other state nothing changes.
+     *
+     * @return the state afterwards
+     */
+    public JobStatus cancel(JobId id) {
+        // this first call locks the job until the end of the transaction, so it cannot start or finish in between
+        if (jobs.updateStatus(id, JobStatus.CANCELLING, Instant.now())) {
+            return JobStatus.CANCELLING;
+        }
+        JobStatus status = get(id).status();
+        if (status == JobStatus.PENDING) {
+            change(id, JobStatus.CANCELLED);
+            return JobStatus.CANCELLED;
+        }
+        return status;
     }
 
     /** {@code true} if somebody has asked to cancel the running job. */

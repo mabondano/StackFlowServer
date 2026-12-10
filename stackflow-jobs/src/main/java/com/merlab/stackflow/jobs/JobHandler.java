@@ -35,6 +35,17 @@ public interface JobHandler {
     ExecutionLane lane();
 
     /**
+     * Checks the input before the job is created, so a mistake is answered at once (400) and gives no failed job. Quick
+     * checks only: the caller waits.
+     *
+     * @param payload input of the job, never {@code null}
+     * @throws com.merlab.stackflow.domain.error.StackflowException if the job cannot work with it, usually a
+     *         {@code ValidationFailedException}; another one if the engine is missing
+     */
+    default void validate(Map<String, Object> payload) {
+    }
+
+    /**
      * Does the work, in its own thread and without a transaction.
      *
      * <p>Long work reports its progress with {@link JobContext#emit} and asks {@link JobContext#isCancellationRequested}

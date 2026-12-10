@@ -2532,3 +2532,15 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Verificación:** `SerialExecutionBeanTest` (2), 2 casos nuevos en `WorkerServiceBeanTest` y 1 en `WorkerTest` (3 jobs en serie, nunca dos a la vez). `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs 17/17, log sin avisos ni errores.
 - **Commit:** `[D3.3] SerialExecutionBean …`, con push de `v2`
 - **Siguiente:** D3.4 `OrchestratorServiceBean`
+
+### [D3.4] `OrchestratorServiceBean` · 10.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `stackflow-jobs`, la entrada a todo el trabajo en segundo plano:
+  - **`scheduleJob(type, payload, correlationId, user)`:** comprueba los datos, guarda el job y lo pasa al worker. Se guarda en su propia transacción, así que sigue aunque quien llama haga rollback.
+  - **`JobHandler.validate(payload)`** (opcional): un `payload` incorrecto se rechaza al crear el job y no deja un job fallido, como pide `CreateJobDTO`. Un tipo sin handler da 409 `CAPABILITY_NOT_SUPPORTED`.
+  - **`cancel(id)`:** `PENDING` pasa a `CANCELLED` y no empieza nunca; `RUNNING` pasa a `CANCELLING` y el handler recibe el aviso. Repetirlo no cambia nada. Devuelve `false` si el job ya está `COMPLETED` o `FAILED`.
+- **PENDIENTE, decisión del usuario — `triggerEvent(JobEvent)`:** no está hecho. Aparece en R3 §7 y en el ROADMAP solo como nombre. En la v1 era un método vacío (`/* TODO */`) y en la v2 nadie lo llama. Además, `JobEvent` no dice a qué job pertenece. El aviso de fin de job (`JobFinishedEvent`) llega en D6.1.
+- **Para más adelante:** `runBatch`, `handleStream` y `manageScenario` de R3 §7 llegan con sus grupos. Quién puede crear o cancelar se comprueba en D4.
+- **Verificación:** `OrchestratorServiceBeanTest` (5) y `OrchestratorTest` (4, con hilos reales y `stackflowdb_test`). `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs 17/17, log sin avisos ni errores.
+- **Commit:** `[D3.4] OrchestratorServiceBean …`, con push de `v2`
+- **Siguiente:** D3.5 timeouts y reintentos por tipo

@@ -86,6 +86,19 @@ public class WorkerServiceBean implements WorkerService {
     }
 
     @Override
+    public void validate(JobType type, Map<String, Object> payload) {
+        handler(type).validate(payload);
+    }
+
+    private JobHandler handler(JobType type) {
+        JobHandler handler = handlers.get(type);
+        if (handler == null) {
+            throw new CapabilityNotSupportedException("This server cannot run jobs of type " + type);
+        }
+        return handler;
+    }
+
+    @Override
     public CompletableFuture<JobResult> execute(JobId id) {
         CompletableFuture<JobResult> future = new CompletableFuture<>();
         try {
@@ -153,11 +166,8 @@ public class WorkerServiceBean implements WorkerService {
     /** The result of the handler; every problem becomes a failure, so no job stays {@code RUNNING}. */
     private JobResult work(Job job, DefaultJobContext context) {
         try {
-            JobHandler handler = handlers.get(job.type());
-            if (handler == null) {
-                throw new CapabilityNotSupportedException("This server cannot run jobs of type " + job.type());
-            }
-            return Objects.requireNonNull(handler.execute(job.payload(), context), "The handler returned no result");
+            return Objects.requireNonNull(handler(job.type()).execute(job.payload(), context),
+                    "The handler returned no result");
         } catch (StackflowException e) {
             return JobResult.failure(e.code().name(), e.getMessage());
         } catch (Throwable e) {

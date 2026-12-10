@@ -17,10 +17,19 @@ package com.merlab.stackflow.jobs;
 
 import com.merlab.stackflow.domain.job.JobId;
 import com.merlab.stackflow.domain.job.JobResult;
+import com.merlab.stackflow.domain.job.JobType;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 /** Runs the jobs in background threads (D3.2, DISENO_REVISION_3 §7). */
 public interface WorkerService {
+
+    /**
+     * Checks a job that is not created yet, with the handler of its type.
+     *
+     * @throws com.merlab.stackflow.domain.error.StackflowException if the input is wrong or this server cannot run the type
+     */
+    void validate(JobType type, Map<String, Object> payload);
 
     /**
      * Runs a stored job that is {@code PENDING} and returns at once. The job must already be committed, because another
