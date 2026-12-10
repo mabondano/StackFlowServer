@@ -84,6 +84,7 @@ public class JobQueue implements Serializable {
     @Column(name = "correlation_id", updatable = false)
     private String correlationId;
 
+    /** {@code null} if the server created the job, or if the user was deleted since ({@code V009}). */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "created_by", referencedColumnName = "id", updatable = false)
     private Users createdBy;

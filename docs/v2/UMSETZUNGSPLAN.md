@@ -2470,3 +2470,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Verificación:** `JobEntitiesTest` (2: guardar y leer, hora en UTC, dos cambios a la vez) y `JobsMigrationTest` ampliado. `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs 17/17 con la migración aplicada, log sin avisos ni errores.
 - **Commit:** `[D2.1] JobQueue and JobEvents …`, con push de `v2`
 - **Siguiente:** D2.2 `JobQueueDao`/`JobQueueDaoBean`
+
+### [D2.1] Cierre: los jobs de un usuario borrado se conservan · 10.12.2026
+- **Agente:** Claude
+- **Decisión del usuario (10.12.2026):** al borrar a un usuario, sus jobs **se conservan** y quedan sin dueño.
+- **Qué se hizo:** `V009__job_owner.sql`: `job_queue.created_by` pasa a `NULL` al borrar al usuario (`ON DELETE SET NULL`). Aplicada a `stackflowdb_test` y a `stackflowdb`.
+- **Para D4.1:** un job sin dueño solo lo ve un `ADMIN`.
+- **Para D6.2:** `schedules.user_id` también apunta a `users`; habrá que decidir lo mismo para las programaciones.
+- **Verificación:** `JobEntitiesTest` (+1: se borra el usuario y el job sigue). `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs 17/17, log sin avisos ni errores.
+- **Siguiente:** D2.2 `JobQueueDao`/`JobQueueDaoBean`

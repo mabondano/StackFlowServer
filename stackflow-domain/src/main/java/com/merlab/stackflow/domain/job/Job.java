@@ -32,7 +32,7 @@ import java.util.Objects;
  * @param payload       input of the work, its shape depends on the type; never {@code null}
  * @param engineRunId   id of the run inside the engine, if it has one
  * @param correlationId {@code X-Correlation-Id} of the request that created the job; may be {@code null}
- * @param createdBy     user name; {@code null} if the server created it
+ * @param createdBy     user name; {@code null} if the server created it or the user was deleted since
  * @param createdAt     when it was created
  * @param startedAt     when a handler started it; {@code null} until then
  * @param finishedAt    when it reached a final state; {@code null} until then
