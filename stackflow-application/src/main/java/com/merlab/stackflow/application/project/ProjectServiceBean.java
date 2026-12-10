@@ -21,11 +21,13 @@ import com.merlab.stackflow.domain.error.ForbiddenException;
 import com.merlab.stackflow.domain.error.NotFoundException;
 import com.merlab.stackflow.domain.error.UnauthorizedException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
+import com.merlab.stackflow.domain.history.EntityChangedEvent;
 import com.merlab.stackflow.storage.dao.ProjectDao;
 import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.entity.Projects;
 import com.merlab.stackflow.storage.entity.Users;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.nio.charset.StandardCharsets;
@@ -44,11 +46,13 @@ public class ProjectServiceBean implements ProjectService {
 
     private final ProjectDao projects;
     private final UserDao users;
+    private final Event<EntityChangedEvent> changes;
 
     @Inject
-    public ProjectServiceBean(ProjectDao projects, UserDao users) {
+    public ProjectServiceBean(ProjectDao projects, UserDao users, Event<EntityChangedEvent> changes) {
         this.projects = projects;
         this.users = users;
+        this.changes = changes;
     }
 
     @Override
@@ -67,6 +71,7 @@ public class ProjectServiceBean implements ProjectService {
         checkSize(description);
         Projects project = new Projects(name, description, owner);
         projects.save(project);
+        changed(username, project, EntityChangedEvent.CREATE, "project " + name + " created");
         return project;
     }
 
@@ -77,6 +82,7 @@ public class ProjectServiceBean implements ProjectService {
         project.setName(name);
         project.setDescription(description);
         projects.update(project);
+        changed(username, project, EntityChangedEvent.UPDATE, "project " + name + " changed");
         return project;
     }
 
@@ -87,6 +93,7 @@ public class ProjectServiceBean implements ProjectService {
             throw new ConflictException("Project " + id + " still has signals");
         }
         projects.delete(project);
+        changed(username, project, EntityChangedEvent.DELETE, "project " + project.getName() + " deleted");
     }
 
     @Override
@@ -112,16 +119,22 @@ public class ProjectServiceBean implements ProjectService {
         }
         project.getUsersList().add(member);
         projects.update(project);
+        changed(username, project, EntityChangedEvent.UPDATE, "member " + member.getUsername() + " added");
         return member;
     }
 
     @Override
     public void removeMember(String username, boolean admin, long id, long userId) {
         Projects project = owned(user(username), admin, id, MANAGE_MEMBERS);
-        if (!project.getUsersList().removeIf(member -> member.getId() == userId)) {
-            throw new NotFoundException("User " + userId + " is not a member of project " + id);
-        }
+        Users member = project.getUsersList().stream().filter(user -> user.getId() == userId).findFirst()
+                .orElseThrow(() -> new NotFoundException("User " + userId + " is not a member of project " + id));
+        project.getUsersList().remove(member);
         projects.update(project);
+        changed(username, project, EntityChangedEvent.UPDATE, "member " + member.getUsername() + " removed");
+    }
+
+    private void changed(String by, Projects project, String action, String description) {
+        changes.fire(new EntityChangedEvent(by, EntityChangedEvent.PROJECT, project.getId(), action, description));
     }
 
     private Projects visible(Users user, boolean admin, long id) {

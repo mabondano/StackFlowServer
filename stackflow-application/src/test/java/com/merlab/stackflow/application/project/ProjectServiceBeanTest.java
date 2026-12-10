@@ -31,10 +31,12 @@ import com.merlab.stackflow.domain.error.ForbiddenException;
 import com.merlab.stackflow.domain.error.NotFoundException;
 import com.merlab.stackflow.domain.error.UnauthorizedException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
+import com.merlab.stackflow.domain.history.EntityChangedEvent;
 import com.merlab.stackflow.storage.dao.ProjectDao;
 import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.entity.Projects;
 import com.merlab.stackflow.storage.entity.Users;
+import jakarta.enterprise.event.Event;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -48,6 +50,7 @@ class ProjectServiceBeanTest {
     private final Projects project = new Projects("Audio filters", "FFT experiments", grace);
     private ProjectDao projects;
     private UserDao users;
+    private Event<EntityChangedEvent> changes;
     private ProjectServiceBean service;
 
     private static Users user(long id, String name) {
@@ -64,7 +67,8 @@ class ProjectServiceBeanTest {
         project.setId(4L);
         project.getUsersList().add(ada);
         when(projects.findById(4L)).thenReturn(project);
-        service = new ProjectServiceBean(projects, users);
+        changes = mock();
+        service = new ProjectServiceBean(projects, users, changes);
     }
 
     @Test
@@ -169,5 +173,17 @@ class ProjectServiceBeanTest {
         assertThrows(ForbiddenException.class, () -> service.addMember("ada", false, 4, 8));
         assertThrows(ForbiddenException.class, () -> service.removeMember("ada", false, 4, 7));
         assertThrows(NotFoundException.class, () -> service.members("linus", false, 4));
+    }
+
+    /** C5.3: what the history gets. */
+    @Test
+    void changesAreReported() {
+        when(users.findById(8L)).thenReturn(linus);
+        service.addMember("grace", false, 4, 8);
+        verify(changes).fire(new EntityChangedEvent("grace", "PROJECT", 4L, "UPDATE", "member linus added"));
+        service.removeMember("grace", false, 4, 8);
+        verify(changes).fire(new EntityChangedEvent("grace", "PROJECT", 4L, "UPDATE", "member linus removed"));
+        service.delete("linus", true, 4);
+        verify(changes).fire(new EntityChangedEvent("linus", "PROJECT", 4L, "DELETE", "project Audio filters deleted"));
     }
 }

@@ -27,8 +27,10 @@ import static org.mockito.Mockito.when;
 
 import com.merlab.stackflow.domain.error.ErrorCode;
 import com.merlab.stackflow.domain.error.UnauthorizedException;
+import com.merlab.stackflow.domain.history.EntityChangedEvent;
 import com.merlab.stackflow.storage.entity.Roles;
 import com.merlab.stackflow.storage.entity.Users;
+import jakarta.enterprise.event.Event;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,13 +43,15 @@ class AuthServiceBeanTest {
 
     private UserService users;
     private JwtService jwt;
+    private Event<EntityChangedEvent> changes;
     private AuthServiceBean auth;
 
     @BeforeEach
     void setUp() {
         users = mock(UserService.class);
         jwt = mock(JwtService.class);
-        auth = new AuthServiceBean(users, jwt);
+        changes = mock();
+        auth = new AuthServiceBean(users, jwt, changes);
     }
 
     private static Users grace() {
@@ -66,6 +70,7 @@ class AuthServiceBeanTest {
         LoginResult result = auth.login("grace", "C0bol-Compiler-1959");
         assertSame(token, result.token());
         assertSame(grace, result.user());
+        verify(changes).fire(new EntityChangedEvent("grace", null, null, "LOGIN", null));
     }
 
     @Test

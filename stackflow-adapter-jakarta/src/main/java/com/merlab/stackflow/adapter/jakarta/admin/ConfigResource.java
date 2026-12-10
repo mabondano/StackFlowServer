@@ -36,8 +36,10 @@ import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.SecurityContext;
 import java.util.List;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
@@ -115,12 +117,13 @@ public class ConfigResource {
                         @ExampleObject(name = "keyMismatch", summary = "Two different keys", value = ConfigExamples.ERROR_KEY_MISMATCH),
                         @ExampleObject(name = "secret", summary = "A secret", value = ConfigExamples.ERROR_SECRET)}))
     public ConfigEntryDTO save(@Parameter(description = "The same key as in the body, for example stackflow.cors.origins")
-            @PathParam(ApiPaths.Params.KEY) String key, @Valid @NotNull ConfigEntryDTO body) {
+            @PathParam(ApiPaths.Params.KEY) String key, @Valid @NotNull ConfigEntryDTO body,
+            @Context SecurityContext security) {
         if (!key.equals(body.key())) {
             throw new ValidationFailedException("Request is invalid",
                     List.of(new ErrorDetail("key", "must be the key in the path: " + key)));
         }
-        return ConfigMapper.toDTO(config.save(key, body.value(), body.type()));
+        return ConfigMapper.toDTO(config.save(security.getUserPrincipal().getName(), key, body.value(), body.type()));
     }
 
     @DELETE
@@ -132,8 +135,8 @@ public class ConfigResource {
                     schema = @Schema(implementation = ErrorDTO.class),
                     examples = @ExampleObject(name = "notFound", summary = "Unknown key", value = ConfigExamples.ERROR_NOT_FOUND)))
     public Response delete(@Parameter(description = "Key of the entry, from GET /admin/config")
-            @PathParam(ApiPaths.Params.KEY) String key) {
-        config.delete(key);
+            @PathParam(ApiPaths.Params.KEY) String key, @Context SecurityContext security) {
+        config.delete(security.getUserPrincipal().getName(), key);
         return Response.noContent().build();
     }
 }

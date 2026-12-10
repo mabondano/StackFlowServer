@@ -18,6 +18,7 @@ package com.merlab.stackflow.security;
 import com.merlab.stackflow.domain.error.ConflictException;
 import com.merlab.stackflow.domain.error.NotFoundException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
+import com.merlab.stackflow.domain.history.EntityChangedEvent;
 import com.merlab.stackflow.storage.dao.ApiKeyDao;
 import com.merlab.stackflow.storage.dao.ProjectDao;
 import com.merlab.stackflow.storage.dao.RoleDao;
@@ -26,11 +27,13 @@ import com.merlab.stackflow.storage.dao.UserSettingDao;
 import com.merlab.stackflow.storage.entity.Roles;
 import com.merlab.stackflow.storage.entity.Users;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.mindrot.jbcrypt.BCrypt;
 
 /**
@@ -50,15 +53,17 @@ public class UserServiceBean implements UserService {
     private final ApiKeyDao apiKeyDao;
     private final UserSettingDao settingDao;
     private final ProjectDao projectDao;
+    private final Event<EntityChangedEvent> changes;
 
     @Inject
     public UserServiceBean(UserDao userDao, RoleDao roleDao, ApiKeyDao apiKeyDao,
-            UserSettingDao settingDao, ProjectDao projectDao) {
+            UserSettingDao settingDao, ProjectDao projectDao, Event<EntityChangedEvent> changes) {
         this.userDao = userDao;
         this.roleDao = roleDao;
         this.apiKeyDao = apiKeyDao;
         this.settingDao = settingDao;
         this.projectDao = projectDao;
+        this.changes = changes;
     }
 
     @Override
@@ -75,9 +80,12 @@ public class UserServiceBean implements UserService {
     }
 
     @Override
-    public Users registerUser(Users user, Collection<String> roleNames) {
+    public Users registerUser(String by, Users user, Collection<String> roleNames) {
         user.setRolesList(roles(roleNames));
-        return registerUser(user);
+        registerUser(user);
+        changed(by, user.getId(), EntityChangedEvent.CREATE,
+                "user " + user.getUsername() + " created with roles " + names(user));
+        return user;
     }
 
     @Override
@@ -100,33 +108,42 @@ public class UserServiceBean implements UserService {
     }
 
     @Override
-    public Users updateUser(Users user) {
+    public Users updateUser(String by, Users user) {
         Users existing = getUserById(user.getId());
+        List<String> fields = new ArrayList<>();
         if (user.getEmail() != null) {
             Users sameEmail = userDao.findByEmail(user.getEmail());
             if (sameEmail != null && !sameEmail.getId().equals(existing.getId())) {
                 throw new ConflictException("E-mail already in use: " + user.getEmail());
             }
             existing.setEmail(user.getEmail());
+            fields.add("e-mail");
         }
         if (user.getPasswordHash() != null && !user.getPasswordHash().isEmpty()) {
             existing.setPasswordHash(BCrypt.hashpw(user.getPasswordHash(), BCrypt.gensalt()));
+            fields.add("password");
         }
         userDao.update(existing);
+        if (!fields.isEmpty()) {
+            changed(by, existing.getId(), EntityChangedEvent.UPDATE,
+                    String.join(" and ", fields) + " of user " + existing.getUsername() + " changed");
+        }
         return existing;
     }
 
     @Override
-    public Users assignRoles(Long id, Collection<String> roleNames) {
+    public Users assignRoles(String by, Long id, Collection<String> roleNames) {
         Users existing = getUserById(id);
         existing.getRolesList().clear();
         existing.getRolesList().addAll(roles(roleNames));
         userDao.update(existing);
+        changed(by, id, EntityChangedEvent.UPDATE,
+                "roles of user " + existing.getUsername() + " are now " + names(existing));
         return existing;
     }
 
     @Override
-    public void deleteUser(Long id) {
+    public void deleteUser(String by, Long id) {
         Users existing = userDao.findById(id);
         if (existing != null) {
             long owned = projectDao.countByOwner(id);
@@ -137,6 +154,7 @@ public class UserServiceBean implements UserService {
             apiKeyDao.deleteByUser(id); // C3.5: the keys of the user go with the user
             settingDao.deleteByUser(id); // C4.1: and so do the settings
             userDao.delete(existing);
+            changed(by, id, EntityChangedEvent.DELETE, "user " + existing.getUsername() + " deleted");
         }
     }
 
@@ -147,6 +165,14 @@ public class UserServiceBean implements UserService {
             return user;
         }
         return null;
+    }
+
+    private void changed(String by, Long id, String action, String description) {
+        changes.fire(new EntityChangedEvent(by, EntityChangedEvent.USER, id, action, description));
+    }
+
+    private static String names(Users user) {
+        return user.getRolesList().stream().map(Roles::getName).collect(Collectors.joining(", "));
     }
 
     /** The stored roles with these names, without duplicates, in the given order. */

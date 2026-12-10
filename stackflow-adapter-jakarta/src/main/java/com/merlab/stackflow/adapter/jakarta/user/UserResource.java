@@ -43,6 +43,7 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.core.SecurityContext;
 import jakarta.ws.rs.core.UriInfo;
 import java.util.List;
 import org.eclipse.microprofile.openapi.annotations.Operation;
@@ -151,8 +152,9 @@ public class UserResource {
                                 value = UserExamples.ERROR_USERNAME_TAKEN),
                         @ExampleObject(name = "emailTaken", summary = "E-mail taken",
                                 value = UserExamples.ERROR_EMAIL_TAKEN)}))
-    public Response create(@Valid @NotNull UserCreateDTO body, @Context UriInfo uriInfo) {
-        Users saved = users.registerUser(UserMapper.toEntity(body), UserMapper.roleNames(body));
+    public Response create(@Valid @NotNull UserCreateDTO body, @Context UriInfo uriInfo,
+            @Context SecurityContext security) {
+        Users saved = users.registerUser(name(security), UserMapper.toEntity(body), UserMapper.roleNames(body));
         return Response.created(uriInfo.getAbsolutePathBuilder().path(String.valueOf(saved.getId())).build())
                 .entity(UserMapper.toDTO(saved))
                 .build();
@@ -188,8 +190,8 @@ public class UserResource {
                     examples = @ExampleObject(name = "emailTaken", summary = "E-mail taken",
                             value = UserExamples.ERROR_EMAIL_TAKEN)))
     public UserDTO update(@Parameter(description = CHANGED_ID) @PathParam(ApiPaths.Params.ID) long id,
-            @Valid @NotNull UserUpdateDTO body) {
-        return UserMapper.toDTO(users.updateUser(UserMapper.toEntity(id, body)));
+            @Valid @NotNull UserUpdateDTO body, @Context SecurityContext security) {
+        return UserMapper.toDTO(users.updateUser(name(security), UserMapper.toEntity(id, body)));
     }
 
     @PUT
@@ -214,8 +216,8 @@ public class UserResource {
                     examples = @ExampleObject(name = "notFound", summary = "Unknown id",
                             value = UserExamples.ERROR_NOT_FOUND)))
     public UserDTO roles(@Parameter(description = CHANGED_ID) @PathParam(ApiPaths.Params.ID) long id,
-            @Valid @NotNull RoleAssignmentDTO body) {
-        return UserMapper.toDTO(users.assignRoles(id, body.roles()));
+            @Valid @NotNull RoleAssignmentDTO body, @Context SecurityContext security) {
+        return UserMapper.toDTO(users.assignRoles(name(security), id, body.roles()));
     }
 
     @DELETE
@@ -227,8 +229,13 @@ public class UserResource {
                     schema = @Schema(implementation = ErrorDTO.class),
                     examples = @ExampleObject(name = "ownsProjects", summary = "Delete the projects first",
                             value = UserExamples.ERROR_OWNS_PROJECTS)))
-    public Response delete(@Parameter(description = CHANGED_ID) @PathParam(ApiPaths.Params.ID) long id) {
-        users.deleteUser(id);
+    public Response delete(@Parameter(description = CHANGED_ID) @PathParam(ApiPaths.Params.ID) long id,
+            @Context SecurityContext security) {
+        users.deleteUser(name(security), id);
         return Response.noContent().build();
+    }
+
+    private static String name(SecurityContext security) {
+        return security.getUserPrincipal().getName();
     }
 }

@@ -28,8 +28,8 @@ import jakarta.validation.constraints.Size;
  * "action":"UPDATE","description":"version 3 is now current","date":"2026-12-05T12:00:00Z"}}</p>
  *
  * @param id          entry id
- * @param userId      user who made the change
- * @param username    user name of {@code userId}; filled in by the server for display
+ * @param userId      user who made the change; {@code null} if it was deleted since
+ * @param username    name of the user who made the change; stays when the user is deleted
  * @param entityType  kind of entity changed, e.g. {@code PIPELINE}, {@code USER}; at most 100 characters
  * @param entityId    id of the entity changed; {@code null} for actions without one (e.g. LOGIN)
  * @param action      what happened, e.g. {@code CREATE}, {@code UPDATE}, {@code DELETE}; at most 50 characters
@@ -38,7 +38,7 @@ import jakarta.validation.constraints.Size;
  */
 public record HistoryDTO(
         @Positive long id,
-        @Positive long userId,
+        @Positive Long userId,
         String username,
         @Size(max = 100) String entityType,
         @Positive Long entityId,

@@ -2408,3 +2408,18 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Verificación:** `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs contra un servidor en marcha: 16/16, log sin avisos ni errores.
 - **Commit:** `[C5.2] ConfigResource …`, con push de `v2`
 - **Siguiente:** C5.3 historial (`EntityChangedEvent` → `history`)
+
+### [C5.3] Historial: `EntityChangedEvent` → `HistoryServiceBean` → `history` · 10.12.2026
+- **Agente:** Claude
+- **Decisión del usuario (10.12.2026):** al borrar a un usuario, su historial **se conserva con su nombre**.
+- **Qué se hizo:**
+  - **`V007__history_username.sql`**: `history.username` nueva (rellenada en las filas existentes) y `user_id` pasa a `NULL` al borrar al usuario (`ON DELETE SET NULL`). El nombre de la FK se busca, porque en una base que viene de v1 puede ser otro. Aplicada a `stackflowdb_test` y a `stackflowdb`.
+  - **`EntityChangedEvent`** (en `stackflow-domain`, Java puro, para que lo usen todos los módulos): usuario, tipo, id, acción y descripción. La descripción nunca lleva contraseñas ni secretos.
+  - **`HistoryServiceBean`** (`@Observes`) lo guarda **en la misma transacción** que el cambio: no hay cambio sin historial, ni historial de un cambio rechazado.
+  - **Qué se registra:** usuarios (crear, cambiar, roles, borrar), API keys (crear, borrar), proyectos (crear, cambiar, borrar, miembros), configuración (guardar, borrar) y `LOGIN` (previsto en A2.6).
+  - **Qué no:** los ajustes personales (`/users/me/settings`), los logins fallidos (siguen en el log) y el administrador inicial que crea el servidor al arrancar.
+  - **`UserService` y `ConfigService`** reciben ahora quién hace el cambio (`by`), como ya hacían los proyectos. `ConfigChanges` (nueva) guarda la entrada de configuración y su historial juntos.
+  - **`HistoryDTO.userId`** puede faltar (usuario borrado); `username` viene de la tabla.
+- **Verificación:** `HistoryServiceBeanTest` (2), `HistoryTest` (2, aplicación en marcha: el historial sobrevive al borrado del usuario, y un cambio rechazado no deja rastro) y tests de los servicios ampliados. `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs 16/16, log sin avisos ni errores.
+- **Commit:** `[C5.3] History …`, con push de `v2`
+- **Siguiente:** C5.4 `HistoryResource` (`/history`, AUDITOR)

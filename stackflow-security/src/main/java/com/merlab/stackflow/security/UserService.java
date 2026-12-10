@@ -21,7 +21,7 @@ import java.util.List;
 
 /**
  * Users of StackFlowServer (C2.2, translated from v1 {@code UserServiceLocal}). Passwords are stored only as BCrypt
- * hashes. C2.3 adds the roles ({@link #registerUser(Users, Collection)}, {@link #assignRoles}) for {@code /users}.
+ * hashes. C2.3 adds the roles ({@link #registerUser(String, Users, Collection)}, {@link #assignRoles}) for {@code /users}.
  */
 public interface UserService {
 
@@ -37,10 +37,11 @@ public interface UserService {
     /**
      * Like {@link #registerUser(Users)}, with these roles (C2.3, {@code POST /users}).
      *
+     * @param by        name of the user who does it, for the history (C5.3; also in the methods below)
      * @param roleNames names of existing roles ({@code VIEWER}, {@code ANALYST}, {@code AUDITOR}, {@code ADMIN})
      * @throws com.merlab.stackflow.domain.error.ValidationFailedException (400) for an unknown role
      */
-    Users registerUser(Users user, Collection<String> roleNames);
+    Users registerUser(String by, Users user, Collection<String> roleNames);
 
     /**
      * @throws com.merlab.stackflow.domain.error.NotFoundException (404) if the user does not exist
@@ -61,7 +62,7 @@ public interface UserService {
      * @throws com.merlab.stackflow.domain.error.NotFoundException (404) if the user does not exist
      * @throws com.merlab.stackflow.domain.error.ConflictException (409) if the e-mail belongs to another user
      */
-    Users updateUser(Users user);
+    Users updateUser(String by, Users user);
 
     /**
      * Replaces all roles of a user (C2.3, {@code PUT /users/{id}/roles}).
@@ -69,7 +70,7 @@ public interface UserService {
      * @throws com.merlab.stackflow.domain.error.NotFoundException (404) if the user does not exist
      * @throws com.merlab.stackflow.domain.error.ValidationFailedException (400) for an unknown role
      */
-    Users assignRoles(Long id, Collection<String> roleNames);
+    Users assignRoles(String by, Long id, Collection<String> roleNames);
 
     /**
      * Deletes the user with its API keys (C3.5), settings (C4.1) and memberships in projects (C4.2); an unknown id
@@ -77,7 +78,7 @@ public interface UserService {
      *
      * @throws com.merlab.stackflow.domain.error.ConflictException (409) if the user still owns projects
      */
-    void deleteUser(Long id);
+    void deleteUser(String by, Long id);
 
     /** The user if name and password match, otherwise {@code null}. */
     Users authenticate(String username, String rawPassword);

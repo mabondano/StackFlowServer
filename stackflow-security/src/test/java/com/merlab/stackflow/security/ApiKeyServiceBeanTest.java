@@ -30,10 +30,12 @@ import static org.mockito.Mockito.when;
 import com.merlab.stackflow.domain.error.NotFoundException;
 import com.merlab.stackflow.domain.error.UnauthorizedException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
+import com.merlab.stackflow.domain.history.EntityChangedEvent;
 import com.merlab.stackflow.storage.dao.ApiKeyDao;
 import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.entity.ApiKeys;
 import com.merlab.stackflow.storage.entity.Users;
+import jakarta.enterprise.event.Event;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -48,6 +50,7 @@ class ApiKeyServiceBeanTest {
     private final Users grace = new Users(6L, "grace", "grace.hopper@merlab.local", "hash");
     private final Users ada = new Users(7L, "ada", "ada@merlab.local", "hash");
     private ApiKeyDao keys;
+    private Event<EntityChangedEvent> changes;
     private ApiKeyServiceBean service;
 
     @BeforeEach
@@ -56,7 +59,8 @@ class ApiKeyServiceBeanTest {
         UserDao users = mock(UserDao.class);
         when(users.findByUsername("grace")).thenReturn(grace);
         when(users.findByUsername("ada")).thenReturn(ada);
-        service = new ApiKeyServiceBean(keys, users, Clock.fixed(NOW, ZoneOffset.UTC));
+        changes = mock();
+        service = new ApiKeyServiceBean(keys, users, changes, Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
     @Test
@@ -64,6 +68,8 @@ class ApiKeyServiceBeanTest {
         CreatedApiKey created = service.create("grace", "trading-bot", "2027-06-30T02:00:00.9+02:00");
         ApiKeys key = created.key();
         verify(keys).save(key);
+        verify(changes).fire(new EntityChangedEvent("grace", "API_KEY", null, "CREATE",
+                "API key trading-bot (" + key.getPrefix() + ") of grace created"));
         assertSame(grace, key.getUser());
         assertEquals("trading-bot", key.getName());
         assertEquals(ApiKeySecrets.hash(created.secret()), key.getKeyHash());

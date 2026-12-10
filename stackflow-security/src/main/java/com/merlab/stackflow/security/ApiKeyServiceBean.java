@@ -19,11 +19,13 @@ import com.merlab.stackflow.domain.error.ErrorDetail;
 import com.merlab.stackflow.domain.error.NotFoundException;
 import com.merlab.stackflow.domain.error.UnauthorizedException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
+import com.merlab.stackflow.domain.history.EntityChangedEvent;
 import com.merlab.stackflow.storage.dao.ApiKeyDao;
 import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.entity.ApiKeys;
 import com.merlab.stackflow.storage.entity.Users;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.time.Clock;
@@ -44,16 +46,18 @@ public class ApiKeyServiceBean implements ApiKeyService {
 
     private final ApiKeyDao keys;
     private final UserDao users;
+    private final Event<EntityChangedEvent> changes;
     private final Clock clock;
 
     @Inject
-    public ApiKeyServiceBean(ApiKeyDao keys, UserDao users) {
-        this(keys, users, Clock.systemUTC());
+    public ApiKeyServiceBean(ApiKeyDao keys, UserDao users, Event<EntityChangedEvent> changes) {
+        this(keys, users, changes, Clock.systemUTC());
     }
 
-    ApiKeyServiceBean(ApiKeyDao keys, UserDao users, Clock clock) {
+    ApiKeyServiceBean(ApiKeyDao keys, UserDao users, Event<EntityChangedEvent> changes, Clock clock) {
         this.keys = keys;
         this.users = users;
+        this.changes = changes;
         this.clock = clock;
     }
 
@@ -64,6 +68,7 @@ public class ApiKeyServiceBean implements ApiKeyService {
         String secret = ApiKeySecrets.create();
         ApiKeys key = new ApiKeys(owner, name, ApiKeySecrets.prefix(secret), ApiKeySecrets.hash(secret), expiry);
         keys.save(key);
+        changed(username, key, EntityChangedEvent.CREATE, "created");
         return new CreatedApiKey(key, secret);
     }
 
@@ -79,6 +84,13 @@ public class ApiKeyServiceBean implements ApiKeyService {
             throw new NotFoundException("API key not found: " + id);
         }
         keys.delete(key);
+        changed(username, key, EntityChangedEvent.DELETE, "deleted");
+    }
+
+    /** The prefix tells the keys apart; the secret never gets here. */
+    private void changed(String by, ApiKeys key, String action, String what) {
+        changes.fire(new EntityChangedEvent(by, EntityChangedEvent.API_KEY, key.getId(), action,
+                "API key " + key.getName() + " (" + key.getPrefix() + ") of " + key.getUser().getUsername() + " " + what));
     }
 
     @Override

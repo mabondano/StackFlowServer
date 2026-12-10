@@ -16,9 +16,11 @@
 package com.merlab.stackflow.security;
 
 import com.merlab.stackflow.domain.error.UnauthorizedException;
+import com.merlab.stackflow.domain.history.EntityChangedEvent;
 import com.merlab.stackflow.storage.entity.Roles;
 import com.merlab.stackflow.storage.entity.Users;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.util.List;
@@ -42,11 +44,13 @@ public class AuthServiceBean implements AuthService {
 
     private final UserService users;
     private final JwtService jwt;
+    private final Event<EntityChangedEvent> changes;
 
     @Inject
-    public AuthServiceBean(UserService users, JwtService jwt) {
+    public AuthServiceBean(UserService users, JwtService jwt, Event<EntityChangedEvent> changes) {
         this.users = users;
         this.jwt = jwt;
+        this.changes = changes;
     }
 
     @Override
@@ -57,7 +61,9 @@ public class AuthServiceBean implements AuthService {
             throw new UnauthorizedException(LOGIN_FAILED);
         }
         List<String> roles = user.getRolesList().stream().map(Roles::getName).sorted().toList();
-        return new LoginResult(jwt.issue(user.getUsername(), roles), user);
+        LoginResult result = new LoginResult(jwt.issue(user.getUsername(), roles), user);
+        changes.fire(new EntityChangedEvent(user.getUsername(), null, null, EntityChangedEvent.LOGIN, null));
+        return result;
     }
 
     @Override

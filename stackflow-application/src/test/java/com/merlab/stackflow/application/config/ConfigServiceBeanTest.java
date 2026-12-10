@@ -29,8 +29,10 @@ import static org.mockito.Mockito.when;
 
 import com.merlab.stackflow.domain.error.NotFoundException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
+import com.merlab.stackflow.domain.history.EntityChangedEvent;
 import com.merlab.stackflow.storage.dao.ConfigDao;
 import com.merlab.stackflow.storage.entity.Config;
+import jakarta.enterprise.event.Event;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -46,6 +48,7 @@ class ConfigServiceBeanTest {
 
     private org.eclipse.microprofile.config.Config environment;
     private ConfigDao dao;
+    private Event<EntityChangedEvent> changes;
     private ConfigServiceBean config;
 
     @BeforeEach
@@ -53,7 +56,8 @@ class ConfigServiceBeanTest {
         environment = mock(org.eclipse.microprofile.config.Config.class);
         when(environment.getOptionalValue(any(), eq(String.class))).thenReturn(Optional.empty());
         dao = mock(ConfigDao.class);
-        config = new ConfigServiceBean(environment, dao);
+        changes = mock();
+        config = new ConfigServiceBean(environment, dao, new ConfigChanges(dao, changes));
     }
 
     private void table(String key, String value) {
@@ -102,32 +106,34 @@ class ConfigServiceBeanTest {
         Config stored = new Config(KEY, "https://old.merlab.local", "STRING");
         when(dao.findByKey(KEY)).thenReturn(stored);
         when(dao.findAll()).thenReturn(List.of(stored));
-        assertSame(stored, config.save(KEY, "https://new.merlab.local", null));
+        assertSame(stored, config.save("admin", KEY, "https://new.merlab.local", null));
         verify(dao).save(stored);
         assertEquals("STRING", stored.getType());
         assertEquals("https://new.merlab.local", config.get(KEY));
 
         when(dao.findAll()).thenReturn(List.of());
-        config.delete(KEY);
+        config.delete("admin", KEY);
         verify(dao).delete(stored);
         assertEquals(DEFAULT, config.get(KEY));
     }
 
     @Test
     void aNewEntryIsCreatedAndAnUnknownOneNotDeleted() {
-        Config created = config.save("charts.max-points", "5000", "NUMBER");
+        Config created = config.save("admin", "charts.max-points", "5000", "NUMBER");
         assertEquals("charts.max-points", created.getKey());
         assertEquals("NUMBER", created.getType());
-        assertThrows(NotFoundException.class, () -> config.delete("charts.max-points"));
+        verify(changes).fire(new EntityChangedEvent("admin", "CONFIG", null, "CREATE",
+                "configuration charts.max-points saved"));
+        assertThrows(NotFoundException.class, () -> config.delete("admin", "charts.max-points"));
     }
 
     @Test
     void secretsAndValuesTooLongAreRefused() {
         ValidationFailedException secret = assertThrows(ValidationFailedException.class,
-                () -> config.save("mail.password", "x", null));
+                () -> config.save("admin", "mail.password", "x", null));
         assertEquals("key", secret.details().get(0).field());
         ValidationFailedException tooLong = assertThrows(ValidationFailedException.class,
-                () -> config.save(KEY, "x".repeat(ConfigServiceBean.MAX_VALUE_BYTES + 1), null));
+                () -> config.save("admin", KEY, "x".repeat(ConfigServiceBean.MAX_VALUE_BYTES + 1), null));
         assertEquals("value", tooLong.details().get(0).field());
         verify(dao, never()).save(any());
     }

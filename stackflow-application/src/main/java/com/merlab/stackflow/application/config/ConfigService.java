@@ -36,16 +36,17 @@ public interface ConfigService extends ConfigProvider {
      * Creates or replaces an entry of the table; it works at once (C5.2). A value for the same key in the environment or
      * in a properties file still wins.
      *
+     * @param by   name of the user who does it, for the history (C5.3; also in {@link #delete})
      * @param type {@code STRING} if {@code null}
      * @throws com.merlab.stackflow.domain.error.ValidationFailedException (400) if the key is the name of a secret
      *         ({@link ConfigKeys#isSecret}) or the value does not fit into the column
      */
-    Config save(String key, String value, String type);
+    Config save(String by, String key, String value, String type);
 
     /**
      * Deletes an entry of the table; then the default value counts again.
      *
      * @throws com.merlab.stackflow.domain.error.NotFoundException (404) if there is no such entry
      */
-    void delete(String key);
+    void delete(String by, String key);
 }

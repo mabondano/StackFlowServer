@@ -30,7 +30,7 @@ import org.junit.jupiter.api.Test;
 class HistoryDTOTest {
 
     private static HistoryDTO pipelineUpdate() {
-        return new HistoryDTO(120, 1, "merly", "PIPELINE", 9L, "UPDATE", "version 3 is now current",
+        return new HistoryDTO(120, 1L, "merly", "PIPELINE", 9L, "UPDATE", "version 3 is now current",
                 "2026-12-05T12:00:00Z");
     }
 
@@ -48,16 +48,22 @@ class HistoryDTOTest {
 
     @Test
     void entryWithoutEntityIsValid() {
-        assertValid(new HistoryDTO(121, 1, null, null, null, "LOGIN", null, "2026-12-05T12:01:00Z"));
+        assertValid(new HistoryDTO(121, 1L, null, null, null, "LOGIN", null, "2026-12-05T12:01:00Z"));
+    }
+
+    /** C5.3: the entry stays when its user is deleted. */
+    @Test
+    void entryOfADeletedUserIsValid() {
+        assertValid(new HistoryDTO(122, null, "grace", "PROJECT", 4L, "DELETE", null, "2026-12-10T12:00:00Z"));
     }
 
     @Test
     void requiredFieldsAndLimitsAreChecked() {
         assertValid(pipelineUpdate());
         assertEquals(Set.of("id", "userId", "entityId", "action", "date"),
-                violatedFields(new HistoryDTO(0, 0, null, null, 0L, "", null, null)));
+                violatedFields(new HistoryDTO(0, 0L, null, null, 0L, "", null, null)));
         assertEquals(Set.of("entityType", "action"),
-                violatedFields(new HistoryDTO(1, 1, null, "e".repeat(101), null, "a".repeat(51), null, "x")));
+                violatedFields(new HistoryDTO(1, 1L, null, "e".repeat(101), null, "a".repeat(51), null, "x")));
     }
 
     @Test

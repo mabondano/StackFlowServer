@@ -42,12 +42,15 @@ public class ConfigServiceBean implements ConfigService {
 
     private final org.eclipse.microprofile.config.Config environment;
     private final ConfigDao dao;
+    private final ConfigChanges changes;
     private volatile Map<String, String> table;
 
     @Inject
-    public ConfigServiceBean(org.eclipse.microprofile.config.Config environment, ConfigDao dao) {
+    public ConfigServiceBean(org.eclipse.microprofile.config.Config environment, ConfigDao dao,
+            ConfigChanges changes) {
         this.environment = environment;
         this.dao = dao;
+        this.changes = changes;
     }
 
     @Override
@@ -85,9 +88,9 @@ public class ConfigServiceBean implements ConfigService {
         return dao.findAll();
     }
 
-    /** No transaction around both steps: the table is loaded again only after the change is stored for good. */
+    /** No transaction around all steps: the table is loaded again only after the change is stored for good. */
     @Override
-    public Config save(String key, String value, String type) {
+    public Config save(String by, String key, String value, String type) {
         if (ConfigKeys.isSecret(key)) {
             throw invalid("key", "secrets are not stored here, but in config/stackflow.local.properties");
         }
@@ -101,18 +104,18 @@ public class ConfigServiceBean implements ConfigService {
         entry.setKey(key);
         entry.setValue(value);
         entry.setType(type == null ? DEFAULT_TYPE : type);
-        dao.save(entry);
+        changes.save(by, entry);
         reload();
         return entry;
     }
 
     @Override
-    public void delete(String key) {
+    public void delete(String by, String key) {
         Config entry = dao.findByKey(key);
         if (entry == null) {
             throw new NotFoundException("Configuration entry not found: " + key);
         }
-        dao.delete(entry);
+        changes.delete(by, entry);
         reload();
     }
 

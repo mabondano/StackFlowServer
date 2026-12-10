@@ -30,6 +30,7 @@ import com.merlab.stackflow.domain.error.ConflictException;
 import com.merlab.stackflow.domain.error.ErrorCode;
 import com.merlab.stackflow.domain.error.NotFoundException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
+import com.merlab.stackflow.domain.history.EntityChangedEvent;
 import com.merlab.stackflow.storage.dao.ApiKeyDao;
 import com.merlab.stackflow.storage.dao.ProjectDao;
 import com.merlab.stackflow.storage.dao.RoleDao;
@@ -37,6 +38,7 @@ import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.dao.UserSettingDao;
 import com.merlab.stackflow.storage.entity.Roles;
 import com.merlab.stackflow.storage.entity.Users;
+import jakarta.enterprise.event.Event;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -66,11 +68,14 @@ class UserServiceBeanTest {
     @Mock
     ProjectDao projectDao;
 
+    @Mock
+    Event<EntityChangedEvent> changes;
+
     UserServiceBean service;
 
     @BeforeEach
     void setUp() {
-        service = new UserServiceBean(userDao, roleDao, apiKeyDao, settingDao, projectDao);
+        service = new UserServiceBean(userDao, roleDao, apiKeyDao, settingDao, projectDao, changes);
     }
 
     private Roles role(long id, String name) {
@@ -119,7 +124,7 @@ class UserServiceBeanTest {
     void anUnknownIdIs404() {
         NotFoundException e = assertThrows(NotFoundException.class, () -> service.getUserById(99L));
         assertEquals(404, e.code().httpStatus());
-        assertThrows(NotFoundException.class, () -> service.updateUser(new Users(99L, "x", "x@merlab.local", "")));
+        assertThrows(NotFoundException.class, () -> service.updateUser("admin", new Users(99L, "x", "x@merlab.local", "")));
     }
 
     @Test
@@ -140,7 +145,7 @@ class UserServiceBeanTest {
         existing.getRolesList().add(new Roles(2L, "ANALYST"));
         String oldHash = existing.getPasswordHash();
         when(userDao.findById(3L)).thenReturn(existing);
-        Users result = service.updateUser(new Users(3L, "renamed", "ada.lovelace@merlab.local", ""));
+        Users result = service.updateUser("admin", new Users(3L, "renamed", "ada.lovelace@merlab.local", ""));
         assertSame(existing, result);
         assertEquals("ada", result.getUsername());
         assertEquals("ada.lovelace@merlab.local", result.getEmail());
@@ -154,7 +159,7 @@ class UserServiceBeanTest {
         Users existing = stored(3, "ada", PASSWORD);
         String oldHash = existing.getPasswordHash();
         when(userDao.findById(3L)).thenReturn(existing);
-        Users result = service.updateUser(new Users(3L, null, null, "N3w-Passw0rd"));
+        Users result = service.updateUser("admin", new Users(3L, null, null, "N3w-Passw0rd"));
         assertEquals("ada@merlab.local", result.getEmail());
         assertNotEquals(oldHash, result.getPasswordHash());
         assertTrue(BCrypt.checkpw("N3w-Passw0rd", result.getPasswordHash()));
@@ -165,7 +170,7 @@ class UserServiceBeanTest {
         when(userDao.findById(3L)).thenReturn(stored(3, "ada", PASSWORD));
         when(userDao.findByEmail("grace@merlab.local")).thenReturn(stored(7, "grace", "x"));
         assertThrows(ConflictException.class,
-                () -> service.updateUser(new Users(3L, "ada", "grace@merlab.local", "")));
+                () -> service.updateUser("admin", new Users(3L, "ada", "grace@merlab.local", "")));
         verify(userDao, never()).update(any());
     }
 
@@ -174,7 +179,7 @@ class UserServiceBeanTest {
         role(2, "ANALYST");
         role(3, "AUDITOR");
         Users user = new Users(null, "grace", "grace@merlab.local", PASSWORD);
-        Users result = service.registerUser(user, List.of("ANALYST", "AUDITOR", "ANALYST"));
+        Users result = service.registerUser("admin", user, List.of("ANALYST", "AUDITOR", "ANALYST"));
         assertEquals(List.of("ANALYST", "AUDITOR"), roleNames(result));
         verify(userDao).save(user);
     }
@@ -182,7 +187,8 @@ class UserServiceBeanTest {
     @Test
     void anUnknownRoleIs400AndNothingIsSaved() {
         ValidationFailedException e = assertThrows(ValidationFailedException.class,
-                () -> service.registerUser(new Users(null, "grace", "grace@merlab.local", PASSWORD), List.of("ROOT")));
+                () -> service.registerUser("admin",
+                        new Users(null, "grace", "grace@merlab.local", PASSWORD), List.of("ROOT")));
         assertEquals(400, e.code().httpStatus());
         verify(userDao, never()).save(any());
     }
@@ -193,22 +199,22 @@ class UserServiceBeanTest {
         existing.getRolesList().add(new Roles(4L, "VIEWER"));
         when(userDao.findById(3L)).thenReturn(existing);
         role(1, "ADMIN");
-        Users result = service.assignRoles(3L, List.of("ADMIN"));
+        Users result = service.assignRoles("admin", 3L, List.of("ADMIN"));
         assertEquals(List.of("ADMIN"), roleNames(result));
         verify(userDao).update(existing);
-        assertThrows(NotFoundException.class, () -> service.assignRoles(99L, List.of("ADMIN")));
+        assertThrows(NotFoundException.class, () -> service.assignRoles("admin", 99L, List.of("ADMIN")));
     }
 
     @Test
     void deleteRemovesAnExistingUserAndIgnoresAnUnknownOne() {
         Users ada = stored(3, "ada", "x");
         when(userDao.findById(3L)).thenReturn(ada);
-        service.deleteUser(3L);
+        service.deleteUser("admin", 3L);
         verify(apiKeyDao).deleteByUser(3L);
         verify(settingDao).deleteByUser(3L);
         verify(projectDao).removeMember(3L);
         verify(userDao).delete(ada);
-        service.deleteUser(99L);
+        service.deleteUser("admin", 99L);
         verify(userDao, never()).delete(new Users(99L));
     }
 
@@ -217,7 +223,7 @@ class UserServiceBeanTest {
         Users ada = stored(3, "ada", "x");
         when(userDao.findById(3L)).thenReturn(ada);
         when(projectDao.countByOwner(3L)).thenReturn(2L);
-        assertThrows(ConflictException.class, () -> service.deleteUser(3L));
+        assertThrows(ConflictException.class, () -> service.deleteUser("admin", 3L));
         verify(userDao, never()).delete(ada);
         verify(apiKeyDao, never()).deleteByUser(3L);
     }
@@ -230,5 +236,20 @@ class UserServiceBeanTest {
         assertNull(service.authenticate("ada", "wrong"));
         assertNull(service.authenticate("ada", null));
         assertNull(service.authenticate("nobody", PASSWORD));
+    }
+
+    /** C5.3: what the history gets; never the password. */
+    @Test
+    void changesAreReported() {
+        Users ada = new Users(3L, "ada", "ada@merlab.local", "hash");
+        when(userDao.findById(3L)).thenReturn(ada);
+        role(4, "ADMIN");
+        service.updateUser("admin", new Users(3L, null, "ada.l@merlab.local", "N3w-Passw0rd"));
+        verify(changes).fire(new EntityChangedEvent("admin", "USER", 3L, "UPDATE",
+                "e-mail and password of user ada changed"));
+        service.assignRoles("admin", 3L, List.of("ADMIN"));
+        verify(changes).fire(new EntityChangedEvent("admin", "USER", 3L, "UPDATE", "roles of user ada are now ADMIN"));
+        service.deleteUser("admin", 3L);
+        verify(changes).fire(new EntityChangedEvent("admin", "USER", 3L, "DELETE", "user ada deleted"));
     }
 }
