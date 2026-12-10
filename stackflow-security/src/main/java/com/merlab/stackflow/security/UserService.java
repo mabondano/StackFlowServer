@@ -71,7 +71,7 @@ public interface UserService {
      */
     Users assignRoles(Long id, Collection<String> roleNames);
 
-    /** Deletes the user; an unknown id changes nothing (as in v1). */
+    /** Deletes the user and its API keys (C3.5); an unknown id changes nothing (as in v1). */
     void deleteUser(Long id);
 
     /** The user if name and password match, otherwise {@code null}. */

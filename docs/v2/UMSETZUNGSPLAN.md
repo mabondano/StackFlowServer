@@ -2308,3 +2308,21 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - En el navegador, contra `stackflowdb_test`: contraseña incorrecta, login, `/auth/me` sin copiar nada, renovación del token, recarga de la página y logout. Usuario de prueba borrado.
   - `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS (host 84 tests). ITs: 11 de 11.
 - **Commit:** `[C3.4] Swagger …`, con push de `v2`
+
+### [C3.5] API keys: `ApiKeys`, `ApiKeyServiceBean`, `/api-keys` y `X-API-Key` · 10.12.2026
+- **Agente:** Claude
+- **Qué se hizo:**
+  - **Storage:** entidad `ApiKeys` (tabla `api_keys` de V003), `ApiKeyDao` + `ApiKeyDaoBean`.
+  - **Security:**
+    - `ApiKeySecrets` (Java puro): secreto `sfk_` + 256 bits aleatorios; hash SHA-256 en hexadecimal. Sin sal: un secreto aleatorio así no se puede adivinar, y el hash se busca con una sola consulta.
+    - `ApiKeyServiceBean`: crear, listar, borrar y autenticar (actualiza `last_used_at`). `expiresAt` debe ser una fecha ISO-8601 futura (si no, 400 con el campo).
+    - `UserServiceBean.deleteUser` borra antes las API keys del usuario (la clave foránea lo impediría).
+  - **REST (`ApiKeyResource`, VIEWER):** `GET /api-keys` (las propias, sin secreto), `POST /api-keys` (201; el secreto se muestra solo esta vez), `DELETE /api-keys/{id}` (las propias; ADMIN, todas). Una clave ajena responde 404, sin revelar que existe.
+  - **`AuthFilter`:** acepta `X-API-Key`. La máquina actúa como el dueño de la clave, con los roles que tiene **ahora**. Si llega también `Authorization`, cuenta el login.
+  - **`ApiKeyLookupFilter` (host):** Quarkus ejecuta los filtros `@PreMatching` en el hilo de red, donde no se puede usar la base de datos (500 en la primera versión, detectado por los tests). El host busca la clave en un hilo de trabajo y pasa el resultado al `AuthFilter`; el adaptador sigue siendo Jakarta puro.
+  - **OpenAPI:** esquema `apiKeyAuth`, ejemplos reales (`ApiKeyExamples`) y `DELETE` sin id de ejemplo. `auto-add-security-requirement=false`, porque Quarkus añadía un requisito duplicado.
+- **Verificación:**
+  - `mvn -P!pegasus,!modelforge clean install`: BUILD SUCCESS (security 36, contract 329, adapter 94, host 92, ArchUnit 9).
+  - ITs: 12 de 12, con `ApiKeysIT` nueva (crear, usar como máquina, listar, borrar, 401). Log del servidor sin avisos.
+- **Commit:** `[C3.5] API keys …`, con push de `v2`
+- **Siguiente:** C4.1 Ajustes (`/users/me/settings`)

@@ -67,6 +67,7 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 @Tag(name = "Users", description = "Users and their roles (ADMIN). Passwords are stored only as BCrypt hashes and "
         + "never returned.")
 @SecurityRequirement(name = AuthResource.BEARER_AUTH)
+@SecurityRequirement(name = AuthResource.API_KEY_AUTH)
 @APIResponse(responseCode = "401", description = "No token, or an invalid or expired one (C3.3)",
         content = @Content(mediaType = MediaType.APPLICATION_JSON,
                 schema = @Schema(implementation = ErrorDTO.class),

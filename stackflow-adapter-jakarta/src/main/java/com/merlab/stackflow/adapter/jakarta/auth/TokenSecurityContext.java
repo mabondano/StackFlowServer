@@ -18,10 +18,11 @@ package com.merlab.stackflow.adapter.jakarta.auth;
 import com.merlab.stackflow.security.TokenClaims;
 import jakarta.ws.rs.core.SecurityContext;
 import java.security.Principal;
+import java.util.Collection;
 import java.util.Set;
 
 /**
- * The {@link SecurityContext} of a request with a valid token (C3.3): the user name and the roles come from the
+ * The {@link SecurityContext} of a request with a valid token (C3.3) or API key (C3.5). With a token, the user name and the roles come from the
  * token. {@code @RolesAllowed} (C3.4) asks {@link #isUserInRole(String)}, which follows {@link RoleHierarchy}. Pure Java (R8).
  */
 public final class TokenSecurityContext implements SecurityContext {
@@ -32,12 +33,18 @@ public final class TokenSecurityContext implements SecurityContext {
     private final Principal principal;
     private final Set<String> roles;
     private final boolean secure;
+    private final String scheme;
 
     public TokenSecurityContext(TokenClaims claims, boolean secure) {
-        String name = claims.username();
-        this.principal = () -> name;
-        this.roles = Set.copyOf(claims.roles());
+        this(claims.username(), claims.roles(), secure, BEARER);
+    }
+
+    /** For a request with an API key (C3.5): its owner, with the roles stored now. */
+    public TokenSecurityContext(String username, Collection<String> roles, boolean secure, String scheme) {
+        this.principal = () -> username;
+        this.roles = Set.copyOf(roles);
         this.secure = secure;
+        this.scheme = scheme;
     }
 
     @Override
@@ -57,6 +64,6 @@ public final class TokenSecurityContext implements SecurityContext {
 
     @Override
     public String getAuthenticationScheme() {
-        return BEARER;
+        return scheme;
     }
 }

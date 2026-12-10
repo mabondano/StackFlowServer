@@ -37,6 +37,7 @@ import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.SecurityContext;
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.enums.SecuritySchemeIn;
 import org.eclipse.microprofile.openapi.annotations.enums.SecuritySchemeType;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.ExampleObject;
@@ -64,7 +65,13 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 @SecurityScheme(securitySchemeName = AuthResource.BEARER_AUTH, type = SecuritySchemeType.HTTP, scheme = "bearer",
         bearerFormat = "JWT", description = "The token of POST /auth/login. In Swagger UI the login box on top of "
                 + "the page sets it.")
+@SecurityScheme(securitySchemeName = AuthResource.API_KEY_AUTH, type = SecuritySchemeType.APIKEY,
+        in = SecuritySchemeIn.HEADER, apiKeyName = AuthFilter.API_KEY_HEADER,
+        description = "For programs: a key of POST /api-keys. People use the login box on top of the page.")
 public class AuthResource {
+
+    /** Name of the OpenAPI security scheme for {@code X-API-Key: <secret>} (C3.5). */
+    public static final String API_KEY_AUTH = "apiKeyAuth";
 
     /** Name of the OpenAPI security scheme for {@code Authorization: Bearer <token>}. */
     public static final String BEARER_AUTH = "bearerAuth";
@@ -118,6 +125,7 @@ public class AuthResource {
     @Operation(summary = "Who am I", description = "The user behind the token of the Authorization header. "
             + "In Swagger UI: log in with the box on top of the page.")
     @SecurityRequirement(name = BEARER_AUTH)
+    @SecurityRequirement(name = API_KEY_AUTH)
     @APIResponse(responseCode = "200", description = "The user of the token",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
                     schema = @Schema(implementation = MeDTO.class),

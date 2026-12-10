@@ -18,6 +18,7 @@ package com.merlab.stackflow.security;
 import com.merlab.stackflow.domain.error.ConflictException;
 import com.merlab.stackflow.domain.error.NotFoundException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
+import com.merlab.stackflow.storage.dao.ApiKeyDao;
 import com.merlab.stackflow.storage.dao.RoleDao;
 import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.entity.Roles;
@@ -44,11 +45,13 @@ public class UserServiceBean implements UserService {
 
     private final UserDao userDao;
     private final RoleDao roleDao;
+    private final ApiKeyDao apiKeyDao;
 
     @Inject
-    public UserServiceBean(UserDao userDao, RoleDao roleDao) {
+    public UserServiceBean(UserDao userDao, RoleDao roleDao, ApiKeyDao apiKeyDao) {
         this.userDao = userDao;
         this.roleDao = roleDao;
+        this.apiKeyDao = apiKeyDao;
     }
 
     @Override
@@ -119,6 +122,7 @@ public class UserServiceBean implements UserService {
     public void deleteUser(Long id) {
         Users existing = userDao.findById(id);
         if (existing != null) {
+            apiKeyDao.deleteByUser(id); // C3.5: the keys of the user go with the user
             userDao.delete(existing);
         }
     }

@@ -125,6 +125,27 @@ class OpenApiTest {
                         + ".examples.admin.value.username", equalTo("admin"));
     }
 
+    /** C3.5: programs may use X-API-Key instead of the login; deleting a key has no example id. */
+    @Test
+    void apiKeysAreDocumented() {
+        String keys = "paths.'/stackflow/api/v1/api-keys";
+        given().queryParam("format", "json")
+                .when().get("/q/openapi")
+                .then()
+                .statusCode(200)
+                .body("components.securitySchemes.apiKeyAuth.type", equalTo("apiKey"))
+                .body("components.securitySchemes.apiKeyAuth.name", equalTo("X-API-Key"))
+                .body("components.securitySchemes.apiKeyAuth.in", equalTo("header"))
+                .body("paths.'/stackflow/api/v1/info'.get.security.size()", equalTo(2))
+                .body("paths.'/stackflow/api/v1/info'.get.security[0]", hasKey("bearerAuth"))
+                .body("paths.'/stackflow/api/v1/info'.get.security[1]", hasKey("apiKeyAuth"))
+                .body(keys + "'.post.requestBody.content.'application/json'.examples.noExpiry.value.name",
+                        equalTo("trading-bot"))
+                .body(keys + "'.post.responses.'201'.content.'application/json'.examples.created.value.key.prefix",
+                        equalTo("sfk_3f9a"))
+                .body(keys + "/{id}'.delete.parameters[0]", not(hasKey("example")));
+    }
+
     @Test
     void swaggerUiIsServed() {
         given().when().get("/q/swagger-ui/")

@@ -48,6 +48,7 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 @Produces(MediaType.APPLICATION_JSON)
 @Tag(name = "Info", description = "What this installation is and offers.")
 @SecurityRequirement(name = AuthResource.BEARER_AUTH)
+@SecurityRequirement(name = AuthResource.API_KEY_AUTH)
 @APIResponse(responseCode = "401", description = "No token, or an invalid or expired one (C3.3)",
         content = @Content(mediaType = MediaType.APPLICATION_JSON,
                 schema = @Schema(implementation = ErrorDTO.class),

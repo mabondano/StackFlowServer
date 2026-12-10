@@ -26,6 +26,8 @@ Initial administrator: put `stackflow.admin.password` in `config/stackflow.local
 
 Login tokens: `stackflow.jwt.secret` in the same file, any text of at least 32 characters (see the template). Every API call except `GET /health/live`, `GET /health/ready` and `POST /auth/login` needs `Authorization: Bearer <token>` (in Swagger UI: log in with the box on top of the page; the token is then sent with every call).
 
+Programs can use an API key instead of a login: create one with `POST /api-keys` and send its secret as `X-API-Key: <secret>`. The key acts as the user who created it. The secret is shown only once; the database has only its SHA-256 hash.
+
 Black-box tests (`mvn -Pit verify`, against the running server): they log in with their own account, `stackflow.it.username` and `stackflow.it.password` in the same file. Create it once as a user with the role `ADMIN` (`POST /users`).
 
 API documentation of the running server: Swagger UI at `http://localhost:8090/stackflow/q/swagger-ui`, OpenAPI document at `http://localhost:8090/stackflow/q/openapi`.
