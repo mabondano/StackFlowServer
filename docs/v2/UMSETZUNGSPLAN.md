@@ -2362,3 +2362,16 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - ITs: 14 de 14, con `ProjectsIT` nueva. Log del servidor sin avisos.
 - **Commit:** `[C4.2] Projects …`, con push de `v2`
 - **Siguiente:** C4.3 miembros (`/projects/{id}/members`)
+
+### [C4.3] Miembros de un proyecto: `/projects/{id}/members` · 10.12.2026
+- **Agente:** Claude
+- **Qué se hizo:**
+  - `GET`, `POST` y `DELETE /{userId}` en `ProjectResource`; `members`, `addMember` y `removeMember` en `ProjectService(Bean)`. Solo para el dueño y un ADMIN, como dice el Anexo A.3: un miembro recibe 403 (también al listar) y un extraño, 404.
+  - Un usuario que no existe da 400 (campo `userId`); el dueño o alguien que ya es miembro, 409; quitar a quien no es miembro, 404.
+  - Ejemplos reales en `ProjectExamples`; el de `POST` es el usuario 4 (`buddy`).
+- **Límite conocido:** `POST` pide el `userId`, pero `GET /users` es solo para ADMIN. Un ANALYST no puede buscar el id de otra persona.
+- **Verificación:**
+  - `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS (application 11, contract 332, adapter 98, host 103, ArchUnit 9).
+  - ITs: 15 de 15. Log del servidor sin avisos.
+- **Commit:** `[C4.3] Project members …`, con push de `v2`
+- **Siguiente:** C4.4 `ProjectAccessPolicy` (Java puro)

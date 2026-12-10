@@ -44,6 +44,40 @@ public final class ProjectExamples {
               "ownerId":3,"createdAt":"2026-12-10T12:00:00Z"},
              {"id":5,"name":"EURUSD daily signals","ownerId":4,"createdAt":"2026-12-10T12:10:00Z"}]""";
 
+    /** {@code POST /projects/{id}/members} (C4.3): only the id of the user. */
+    public static final String ADD_MEMBER = """
+            {"userId":4}""";
+
+    /** Answer of {@code POST /projects/{id}/members}. */
+    public static final String MEMBER = """
+            {"userId":4,"username":"buddy"}""";
+
+    /** {@code GET /projects/{id}/members}. */
+    public static final String MEMBERS = """
+            [{"userId":4,"username":"buddy"},{"userId":5,"username":"milly"}]""";
+
+    /** 400: the user to add does not exist. */
+    public static final String ERROR_UNKNOWN_USER = """
+            {"code":"VALIDATION_FAILED","status":400,"message":"Request is invalid",
+             "correlationId":"2c9a6e10-d7b3-4f58-8a41-7e5f0b3d9c26",
+             "details":[{"field":"userId","message":"there is no user 99"}]}""";
+
+    /** 409: the user is already a member. */
+    public static final String ERROR_ALREADY_MEMBER = """
+            {"code":"CONFLICT","status":409,"message":"User 4 is already a member of project 4",
+             "correlationId":"e6410b7f-58c2-4da9-b3f0-19d8a7c5e243","details":[]}""";
+
+    /** 404: the user to remove is not a member. */
+    public static final String ERROR_NOT_A_MEMBER = """
+            {"code":"NOT_FOUND","status":404,"message":"User 5 is not a member of project 4",
+             "correlationId":"93b5d1c8-0e7a-46f2-a8c9-5f2e6b4d7013","details":[]}""";
+
+    /** 403: a member wants to manage the members. */
+    public static final String ERROR_MEMBERS_NOT_OWNER = """
+            {"code":"FORBIDDEN","status":403,
+             "message":"Only the owner or an ADMIN may manage the members of project 4",
+             "correlationId":"4a7f2e95-c1d6-40b8-97e3-b60d8c5a1f74","details":[]}""";
+
     /** 400: a project without name. */
     public static final String ERROR_VALIDATION = """
             {"code":"VALIDATION_FAILED","status":400,"message":"Request is invalid",

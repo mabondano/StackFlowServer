@@ -16,10 +16,12 @@
 package com.merlab.stackflow.adapter.jakarta.project;
 
 import com.merlab.stackflow.contract.project.ProjectDTO;
+import com.merlab.stackflow.contract.project.ProjectMemberDTO;
 import com.merlab.stackflow.storage.entity.Projects;
+import com.merlab.stackflow.storage.entity.Users;
 import java.util.List;
 
-/** The entity {@link Projects} → {@link ProjectDTO} (C4.2). Pure Java (R8). */
+/** The entity {@link Projects} → {@link ProjectDTO} (C4.2), its members → {@link ProjectMemberDTO} (C4.3). Pure Java (R8). */
 public final class ProjectMapper {
 
     private ProjectMapper() {
@@ -32,5 +34,13 @@ public final class ProjectMapper {
 
     public static List<ProjectDTO> toDTOs(List<Projects> projects) {
         return projects.stream().map(ProjectMapper::toDTO).toList();
+    }
+
+    public static ProjectMemberDTO toMemberDTO(Users member) {
+        return new ProjectMemberDTO(member.getId(), member.getUsername());
+    }
+
+    public static List<ProjectMemberDTO> toMemberDTOs(List<Users> members) {
+        return members.stream().map(ProjectMapper::toMemberDTO).toList();
     }
 }

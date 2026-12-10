@@ -55,4 +55,21 @@ class ProjectExamplesTest {
         assertValid(error);
         return error;
     }
+
+    @Test
+    void everyExampleOfTheMembersIsValid() {
+        assertEquals(4, member(ProjectExamples.ADD_MEMBER).userId());
+        assertEquals("buddy", member(ProjectExamples.MEMBER).username());
+        assertEquals(2, fromJson(ProjectExamples.MEMBERS, ProjectMemberDTO[].class).length);
+        assertEquals(400, error(ProjectExamples.ERROR_UNKNOWN_USER).status());
+        assertEquals(403, error(ProjectExamples.ERROR_MEMBERS_NOT_OWNER).status());
+        assertEquals(404, error(ProjectExamples.ERROR_NOT_A_MEMBER).status());
+        assertEquals(409, error(ProjectExamples.ERROR_ALREADY_MEMBER).status());
+    }
+
+    private static ProjectMemberDTO member(String json) {
+        ProjectMemberDTO member = fromJson(json, ProjectMemberDTO.class);
+        assertValid(member);
+        return member;
+    }
 }

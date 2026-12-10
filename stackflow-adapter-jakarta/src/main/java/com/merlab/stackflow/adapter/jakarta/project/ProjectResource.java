@@ -23,6 +23,7 @@ import com.merlab.stackflow.contract.common.ApiPaths;
 import com.merlab.stackflow.contract.common.ErrorDTO;
 import com.merlab.stackflow.contract.project.ProjectDTO;
 import com.merlab.stackflow.contract.project.ProjectExamples;
+import com.merlab.stackflow.contract.project.ProjectMemberDTO;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -52,7 +53,7 @@ import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 /**
- * {@code /projects} (C4.2, DISENO_REST_UNIFICADO Annex A.3). Role ANALYST; which projects a user sees and may change is
+ * {@code /projects} (C4.2) and their members (C4.3, DISENO_REST_UNIFICADO Annex A.3). Role ANALYST; which projects a user sees and may change is
  * decided by {@link ProjectService}. Thin: {@link ProjectMapper} converts.
  */
 @Path(ApiPaths.Projects.RESOURCE)
@@ -194,6 +195,92 @@ public class ProjectResource {
     public Response delete(@Parameter(description = ID) @PathParam(ApiPaths.Params.ID) long id,
             @Context SecurityContext security) {
         projects.delete(name(security), admin(security), id);
+        return Response.noContent().build();
+    }
+
+    @GET
+    @Path(ApiPaths.Projects.MEMBERS)
+    @Operation(summary = "List the members", description = "Without the owner. For the owner and an ADMIN.")
+    @APIResponse(responseCode = "200", description = "The members, possibly none",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(type = SchemaType.ARRAY, implementation = ProjectMemberDTO.class),
+                    examples = @ExampleObject(name = "members", summary = "Two members",
+                            value = ProjectExamples.MEMBERS)))
+    @APIResponse(responseCode = "403", description = "You are a member, not the owner",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "notOwner", summary = "A member calls it",
+                            value = ProjectExamples.ERROR_MEMBERS_NOT_OWNER)))
+    @APIResponse(responseCode = "404", description = "No such project, or you may not see it",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "notFound", summary = "Unknown id",
+                            value = ProjectExamples.ERROR_NOT_FOUND)))
+    public List<ProjectMemberDTO> members(@Parameter(description = ID) @PathParam(ApiPaths.Params.ID) long id,
+            @Context SecurityContext security) {
+        return ProjectMapper.toMemberDTOs(projects.members(name(security), admin(security), id));
+    }
+
+    @POST
+    @Path(ApiPaths.Projects.MEMBERS)
+    @Operation(summary = "Add a member",
+            description = "The user then sees the project. Only userId is read. For the owner and an ADMIN.")
+    @RequestBody(required = true, content = @Content(mediaType = MediaType.APPLICATION_JSON,
+            schema = @Schema(implementation = ProjectMemberDTO.class),
+            examples = @ExampleObject(name = "member", summary = "User 4 (buddy)",
+                    value = ProjectExamples.ADD_MEMBER)))
+    @APIResponse(responseCode = "201", description = "Added",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ProjectMemberDTO.class),
+                    examples = @ExampleObject(name = "member", summary = "The new member",
+                            value = ProjectExamples.MEMBER)))
+    @APIResponse(responseCode = "400", description = "No userId, or there is no such user",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "unknownUser", summary = "Unknown user",
+                            value = ProjectExamples.ERROR_UNKNOWN_USER)))
+    @APIResponse(responseCode = "403", description = "You are a member, not the owner",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "notOwner", summary = "A member calls it",
+                            value = ProjectExamples.ERROR_MEMBERS_NOT_OWNER)))
+    @APIResponse(responseCode = "404", description = "No such project, or you may not see it",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "notFound", summary = "Unknown id",
+                            value = ProjectExamples.ERROR_NOT_FOUND)))
+    @APIResponse(responseCode = "409", description = "The user is the owner or already a member",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "alreadyMember", summary = "Already a member",
+                            value = ProjectExamples.ERROR_ALREADY_MEMBER)))
+    public Response addMember(@Parameter(description = ID) @PathParam(ApiPaths.Params.ID) long id,
+            @Valid @NotNull ProjectMemberDTO body, @Context SecurityContext security) {
+        return Response.status(Response.Status.CREATED)
+                .entity(ProjectMapper.toMemberDTO(
+                        projects.addMember(name(security), admin(security), id, body.userId())))
+                .build();
+    }
+
+    @DELETE
+    @Path(ApiPaths.Projects.MEMBER)
+    @Operation(summary = "Remove a member",
+            description = "The user no longer sees the project; the user itself stays. For the owner and an ADMIN.")
+    @APIResponse(responseCode = "204", description = "Removed")
+    @APIResponse(responseCode = "403", description = "You are a member, not the owner",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "notOwner", summary = "A member calls it",
+                            value = ProjectExamples.ERROR_MEMBERS_NOT_OWNER)))
+    @APIResponse(responseCode = "404", description = "No such project, or the user is not a member",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "notAMember", summary = "Not a member",
+                            value = ProjectExamples.ERROR_NOT_A_MEMBER)))
+    public Response removeMember(@Parameter(description = ID) @PathParam(ApiPaths.Params.ID) long id,
+            @Parameter(description = "Id of the member, from GET /projects/{id}/members")
+            @PathParam(ApiPaths.Params.USER_ID) long userId, @Context SecurityContext security) {
+        projects.removeMember(name(security), admin(security), id, userId);
         return Response.noContent().build();
     }
 

@@ -15,6 +15,7 @@
  */
 package com.merlab.stackflow.host;
 
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.nullValue;
@@ -37,7 +38,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * {@code /projects} (C4.2) in the running application, on stackflowdb_test, with real users: an owner, a member and a
+ * {@code /projects} (C4.2) and their members (C4.3) in the running application, on stackflowdb_test, with real users: an owner, a member and a
  * stranger. Everything is deleted at the end.
  */
 @QuarkusTest
@@ -150,5 +151,36 @@ class ProjectResourceTest {
         } finally {
             sql("DELETE FROM signals WHERE project_id = ? AND user_id = ?", project, users.get("project-owner"));
         }
+    }
+
+    /** C4.3: being a member decides whether a user sees the project. */
+    @Test
+    void theOwnerAddsAndRemovesMembers() {
+        String members = PROJECTS + "/" + project + "/members";
+        int strangerId = users.get("project-stranger");
+        String body = "{\"userId\":" + strangerId + "}";
+        as(owner).body(body).when().post(members).then().statusCode(201)
+                .body("userId", equalTo(strangerId)).body("username", equalTo("project-stranger"));
+        as(stranger).when().get(PROJECTS + "/" + project).then().statusCode(200);
+        as(admin).when().get(members).then().statusCode(200)
+                .body("username", contains("project-member", "project-stranger"));
+        as(owner).body(body).when().post(members).then().statusCode(409).body("code", equalTo("CONFLICT"));
+
+        as(owner).when().delete(members + "/" + strangerId).then().statusCode(204);
+        as(stranger).when().get(PROJECTS + "/" + project).then().statusCode(404);
+        as(owner).when().delete(members + "/" + strangerId).then().statusCode(404)
+                .body("message", equalTo("User " + strangerId + " is not a member of project " + project));
+    }
+
+    @Test
+    void membersAreManagedOnlyByTheOwner() {
+        String members = PROJECTS + "/" + project + "/members";
+        as(member).when().get(members).then().statusCode(403)
+                .body("message", equalTo("Only the owner or an ADMIN may manage the members of project " + project));
+        as(stranger).when().get(members).then().statusCode(404);
+        as(owner).body("{\"userId\":" + users.get("project-owner") + "}").when().post(members).then().statusCode(409);
+        as(owner).body("{\"userId\":2147483647}").when().post(members).then().statusCode(400)
+                .body("details[0].field", equalTo("userId"));
+        as(owner).body("{}").when().post(members).then().statusCode(400).body("details[0].field", equalTo("userId"));
     }
 }

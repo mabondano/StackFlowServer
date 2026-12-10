@@ -19,8 +19,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.merlab.stackflow.contract.auth.MeDTO;
 import com.merlab.stackflow.contract.common.ApiPaths;
 import com.merlab.stackflow.contract.project.ProjectDTO;
+import com.merlab.stackflow.contract.project.ProjectMemberDTO;
+import com.merlab.stackflow.contract.user.UserDTO;
 import java.net.http.HttpResponse;
 import java.util.Arrays;
 import java.util.UUID;
@@ -54,5 +57,26 @@ class ProjectsIT extends AbstractStackflowIT {
         }
         assertEquals(404, get(path).statusCode());
         assertEquals(401, getAnonymous(PROJECTS).statusCode());
+    }
+
+    /** C4.3, with the first user that is not the IT account. */
+    @Test
+    void aMemberIsAddedAndRemoved() throws Exception {
+        long me = JSON.readValue(get(ApiPaths.API_BASE + "/auth/me").body(), MeDTO.class).id();
+        long other = Arrays.stream(JSON.readValue(get(ApiPaths.API_BASE + "/users").body(), UserDTO[].class))
+                .mapToLong(UserDTO::id).filter(id -> id != me).findFirst().orElseThrow();
+        long project = JSON.readValue(sendJson("POST", PROJECTS, "{\"name\":\"it-members\"}").body(), ProjectDTO.class)
+                .id();
+        String members = PROJECTS + "/" + project + "/members";
+        try {
+            assertEquals(201, sendJson("POST", members, "{\"userId\":" + other + "}").statusCode());
+            ProjectMemberDTO[] list = JSON.readValue(get(members).body(), ProjectMemberDTO[].class);
+            assertEquals(1, list.length);
+            assertEquals(other, list[0].userId());
+            assertEquals(204, send("DELETE", members + "/" + other).statusCode());
+            assertEquals("[]", get(members).body());
+        } finally {
+            assertEquals(204, send("DELETE", PROJECTS + "/" + project).statusCode());
+        }
     }
 }

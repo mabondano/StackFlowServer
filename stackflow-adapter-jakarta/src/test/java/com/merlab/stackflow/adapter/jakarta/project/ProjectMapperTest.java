@@ -18,6 +18,7 @@ package com.merlab.stackflow.adapter.jakarta.project;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.merlab.stackflow.contract.project.ProjectDTO;
+import com.merlab.stackflow.contract.project.ProjectMemberDTO;
 import com.merlab.stackflow.storage.entity.Projects;
 import com.merlab.stackflow.storage.entity.Users;
 import java.time.Instant;
@@ -34,5 +35,11 @@ class ProjectMapperTest {
         project.setCreatedAt(Instant.parse("2026-12-10T12:00:00Z"));
         assertEquals(List.of(new ProjectDTO(4L, "Audio filters", null, 3L, "2026-12-10T12:00:00Z")),
                 ProjectMapper.toDTOs(List.of(project)));
+    }
+
+    @Test
+    void aMemberHasOnlyIdAndName() {
+        Users buddy = new Users(4L, "buddy", "buddy@local.com", "hash");
+        assertEquals(List.of(new ProjectMemberDTO(4L, "buddy")), ProjectMapper.toMemberDTOs(List.of(buddy)));
     }
 }

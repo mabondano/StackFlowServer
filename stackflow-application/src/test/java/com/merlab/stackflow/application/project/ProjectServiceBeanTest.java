@@ -47,6 +47,7 @@ class ProjectServiceBeanTest {
     private final Users linus = user(8, "linus");
     private final Projects project = new Projects("Audio filters", "FFT experiments", grace);
     private ProjectDao projects;
+    private UserDao users;
     private ProjectServiceBean service;
 
     private static Users user(long id, String name) {
@@ -56,7 +57,7 @@ class ProjectServiceBeanTest {
     @BeforeEach
     void setUp() {
         projects = mock(ProjectDao.class);
-        UserDao users = mock(UserDao.class);
+        users = mock(UserDao.class);
         for (Users user : List.of(grace, ada, linus)) {
             when(users.findByUsername(user.getUsername())).thenReturn(user);
         }
@@ -137,5 +138,36 @@ class ProjectServiceBeanTest {
     void aUserWhoNoLongerExistsIs401() {
         assertThrows(UnauthorizedException.class, () -> service.list("gone", false));
         assertThrows(UnauthorizedException.class, () -> service.create(null, "x", null));
+    }
+
+    @Test
+    void theOwnerAddsAndRemovesMembers() {
+        when(users.findById(8L)).thenReturn(linus);
+        assertSame(linus, service.addMember("grace", false, 4, 8));
+        assertEquals(List.of(ada, linus), service.members("grace", false, 4));
+        service.removeMember("grace", false, 4, 7);
+        assertEquals(List.of(linus), service.members("linus", true, 4), "an ADMIN too");
+        assertThrows(NotFoundException.class, () -> service.removeMember("grace", false, 4, 7), "already gone");
+        verify(projects, times(2)).update(project);
+    }
+
+    @Test
+    void ownerMemberAndUnknownUserCannotBeAdded() {
+        when(users.findById(6L)).thenReturn(grace);
+        when(users.findById(7L)).thenReturn(ada);
+        assertThrows(ConflictException.class, () -> service.addMember("grace", false, 4, 6), "the owner");
+        assertThrows(ConflictException.class, () -> service.addMember("grace", false, 4, 7), "a member");
+        ValidationFailedException e = assertThrows(ValidationFailedException.class,
+                () -> service.addMember("grace", false, 4, 99));
+        assertEquals("userId", e.details().get(0).field());
+        assertEquals(List.of(ada), project.getUsersList());
+    }
+
+    @Test
+    void membersAndStrangersDoNotManageMembers() {
+        assertThrows(ForbiddenException.class, () -> service.members("ada", false, 4));
+        assertThrows(ForbiddenException.class, () -> service.addMember("ada", false, 4, 8));
+        assertThrows(ForbiddenException.class, () -> service.removeMember("ada", false, 4, 7));
+        assertThrows(NotFoundException.class, () -> service.members("linus", false, 4));
     }
 }

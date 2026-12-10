@@ -16,6 +16,7 @@
 package com.merlab.stackflow.application.project;
 
 import com.merlab.stackflow.storage.entity.Projects;
+import com.merlab.stackflow.storage.entity.Users;
 import java.util.List;
 
 /**
@@ -56,4 +57,29 @@ public interface ProjectService {
      * @throws com.merlab.stackflow.domain.error.ConflictException (409) if the project still has signals
      */
     void delete(String username, boolean admin, long id);
+
+    /**
+     * The members of a project (C4.3), ordered by id; the owner is not one of them. Only for the owner and an ADMIN
+     * (DISENO_REST_UNIFICADO Annex A.3).
+     *
+     * @throws com.merlab.stackflow.domain.error.NotFoundException (404) if there is no such project for the user
+     * @throws com.merlab.stackflow.domain.error.ForbiddenException (403) for a member who is not the owner
+     */
+    List<Users> members(String username, boolean admin, long id);
+
+    /**
+     * Adds a member; from then on the user sees the project.
+     *
+     * @return the new member
+     * @throws com.merlab.stackflow.domain.error.ValidationFailedException (400) if there is no such user
+     * @throws com.merlab.stackflow.domain.error.ConflictException (409) if the user is the owner or already a member
+     */
+    Users addMember(String username, boolean admin, long id, long userId);
+
+    /**
+     * Removes a member; from then on the user no longer sees the project.
+     *
+     * @throws com.merlab.stackflow.domain.error.NotFoundException (404) if the user is not a member
+     */
+    void removeMember(String username, boolean admin, long id, long userId);
 }

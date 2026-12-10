@@ -29,6 +29,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.nio.charset.StandardCharsets;
+import java.util.Comparator;
 import java.util.List;
 
 /** {@link ProjectService} (C4.2). The access rules move to {@code ProjectAccessPolicy} in C4.4. */
@@ -38,6 +39,8 @@ public class ProjectServiceBean implements ProjectService {
 
     /** Size of the column {@code description} (TEXT) in bytes. */
     static final int MAX_DESCRIPTION_BYTES = 65_535;
+
+    private static final String MANAGE_MEMBERS = "manage the members of";
 
     private final ProjectDao projects;
     private final UserDao users;
@@ -69,7 +72,7 @@ public class ProjectServiceBean implements ProjectService {
 
     @Override
     public Projects update(String username, boolean admin, long id, String name, String description) {
-        Projects project = changeable(user(username), admin, id);
+        Projects project = owned(user(username), admin, id, "change");
         checkSize(description);
         project.setName(name);
         project.setDescription(description);
@@ -79,11 +82,46 @@ public class ProjectServiceBean implements ProjectService {
 
     @Override
     public void delete(String username, boolean admin, long id) {
-        Projects project = changeable(user(username), admin, id);
+        Projects project = owned(user(username), admin, id, "delete");
         if (projects.hasSignals(id)) {
             throw new ConflictException("Project " + id + " still has signals");
         }
         projects.delete(project);
+    }
+
+    @Override
+    public List<Users> members(String username, boolean admin, long id) {
+        return owned(user(username), admin, id, MANAGE_MEMBERS).getUsersList().stream()
+                .sorted(Comparator.comparing(Users::getId))
+                .toList();
+    }
+
+    @Override
+    public Users addMember(String username, boolean admin, long id, long userId) {
+        Projects project = owned(user(username), admin, id, MANAGE_MEMBERS);
+        Users member = users.findById(userId);
+        if (member == null) {
+            throw new ValidationFailedException("Request is invalid",
+                    List.of(new ErrorDetail("userId", "there is no user " + userId)));
+        }
+        if (owns(member, project)) {
+            throw new ConflictException("User " + userId + " is the owner of project " + id);
+        }
+        if (project.getUsersList().contains(member)) {
+            throw new ConflictException("User " + userId + " is already a member of project " + id);
+        }
+        project.getUsersList().add(member);
+        projects.update(project);
+        return member;
+    }
+
+    @Override
+    public void removeMember(String username, boolean admin, long id, long userId) {
+        Projects project = owned(user(username), admin, id, MANAGE_MEMBERS);
+        if (!project.getUsersList().removeIf(member -> member.getId() == userId)) {
+            throw new NotFoundException("User " + userId + " is not a member of project " + id);
+        }
+        projects.update(project);
     }
 
     private Projects visible(Users user, boolean admin, long id) {
@@ -94,10 +132,11 @@ public class ProjectServiceBean implements ProjectService {
         return project;
     }
 
-    private Projects changeable(Users user, boolean admin, long id) {
+    /** The project, if the user may do with it what only the owner and an ADMIN may. */
+    private Projects owned(Users user, boolean admin, long id, String action) {
         Projects project = visible(user, admin, id);
         if (!admin && !owns(user, project)) {
-            throw new ForbiddenException("Only the owner or an ADMIN may change project " + id);
+            throw new ForbiddenException("Only the owner or an ADMIN may " + action + " project " + id);
         }
         return project;
     }
