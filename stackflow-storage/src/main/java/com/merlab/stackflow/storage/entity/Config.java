@@ -40,7 +40,8 @@ import java.util.Objects;
 @Entity
 @Table(name = "config")
 @NamedQueries({
-    @NamedQuery(name = "Config.findAll", query = "SELECT c FROM Config c ORDER BY c.key")})
+    @NamedQuery(name = "Config.findAll", query = "SELECT c FROM Config c ORDER BY c.key"),
+    @NamedQuery(name = "Config.findByKey", query = "SELECT c FROM Config c WHERE c.key = :key")})
 public class Config implements Serializable {
 
     private static final long serialVersionUID = 1L;

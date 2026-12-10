@@ -2395,3 +2395,16 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Verificación:** `ConfigServiceBeanTest` (4), `CorsPolicyTest` (+1) y `ConfigProviderTest` (2, aplicación en marcha con la tabla real). `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. Sin ITs nuevas: ningún endpoint nuevo.
 - **Commit:** `[C5.1] ConfigProvider …`, con push de `v2`
 - **Siguiente:** C5.2 `ConfigResource` (`/admin/config`)
+
+### [C5.2] `ConfigResource` (`/admin/config`) · 10.12.2026
+- **Agente:** Claude
+- **Qué se hizo:**
+  - **`GET /admin/config`**, **`PUT /admin/config/{key}`** (crea o reemplaza) y **`DELETE /admin/config/{key}`**, solo `ADMIN`. Un cambio funciona al momento, sin reiniciar. Al borrar una entrada vuelve a valer el valor por defecto.
+  - **Errores:** 400 si la clave de la ruta y la del cuerpo no coinciden, si el valor no cabe en la columna o si la clave es un secreto; 404 si no existe.
+  - **Secretos:** `ConfigKeys.isSecret` los reconoce por el nombre (`password`, `secret`, `token`, `api-key`, `credentials`…). `PUT` los rechaza, como se decidió en A2.6, y `GET` muestra `***` si la tabla de v1 tuviera alguno.
+  - **`ConfigService`**: `list`, `save` y `delete`; después de cada cambio se vuelve a leer la tabla.
+- **Límite conocido:** un valor del entorno o de un archivo de propiedades gana al de la tabla; en ese caso `PUT` lo guarda, pero no tiene efecto. Está explicado en Swagger.
+- **Clases / archivos:** `ConfigResource`, `ConfigMapper`, `ConfigExamples`; cambios en `ConfigKeys`, `ConfigService(Bean)`, `ConfigDao(Bean)` y `Config`; tests `ConfigResourceTest` (4), `ConfigMapperTest` (2), `ConfigExamplesTest` (1), `ConfigServiceBeanTest` (ampliado) y `ConfigIT` (1).
+- **Verificación:** `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs contra un servidor en marcha: 16/16, log sin avisos ni errores.
+- **Commit:** `[C5.2] ConfigResource …`, con push de `v2`
+- **Siguiente:** C5.3 historial (`EntityChangedEvent` → `history`)

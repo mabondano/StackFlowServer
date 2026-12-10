@@ -18,9 +18,17 @@ package com.merlab.stackflow.storage.dao;
 import com.merlab.stackflow.storage.entity.Config;
 import java.util.List;
 
-/** Data access of {@link Config} (C5.1; changing entries comes with {@code /admin/config} in C5.2). */
+/** Data access of {@link Config} (C5.1, changes in C5.2). */
 public interface ConfigDao {
 
     /** All entries, ordered by key. */
     List<Config> findAll();
+
+    /** The entry, or {@code null}. Upper and lower case count as the same key, as in the database. */
+    Config findByKey(String key);
+
+    /** Stores a new or changed entry; afterwards it has its {@code updatedAt}. */
+    void save(Config entry);
+
+    void delete(Config entry);
 }

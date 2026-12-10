@@ -26,7 +26,7 @@ import jakarta.validation.constraints.Size;
  * <p>{@code GET /admin/config} returns a list of these; {@code PUT /admin/config/{key}} creates or replaces
  * one, and its {@code key} must equal the key in the path (otherwise 400); {@code DELETE /admin/config/{key}}
  * removes one. {@code updatedAt} is set by the server and ignored in a request. Secrets (passwords, API keys)
- * do not belong here: they stay in WildFly or in {@code *.local.properties}.</p>
+ * do not belong here: they stay in {@code config/stackflow.local.properties}.</p>
  *
  * <p>Example: {@code {"key":"modelforge.url","value":"http://macmini:8080","type":"STRING",
  * "updatedAt":"2026-12-05T12:00:00Z"}}</p>

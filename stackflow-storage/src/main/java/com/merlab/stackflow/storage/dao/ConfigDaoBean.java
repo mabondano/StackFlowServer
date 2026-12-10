@@ -34,4 +34,32 @@ public class ConfigDaoBean implements ConfigDao {
     public List<Config> findAll() {
         return em.createNamedQuery("Config.findAll", Config.class).getResultList();
     }
+
+    @Override
+    public Config findByKey(String key) {
+        return em.createNamedQuery("Config.findByKey", Config.class)
+                .setParameter("key", key)
+                .getResultStream()
+                .findFirst()
+                .orElse(null);
+    }
+
+    @Override
+    public void save(Config entry) {
+        Config stored = entry;
+        if (entry.getId() == null) {
+            em.persist(entry);
+        } else {
+            stored = em.merge(entry);
+        }
+        // updatedAt is set by the database (ON UPDATE CURRENT_TIMESTAMP): read it back
+        em.flush();
+        em.refresh(stored);
+        entry.setUpdatedAt(stored.getUpdatedAt());
+    }
+
+    @Override
+    public void delete(Config entry) {
+        em.remove(em.contains(entry) ? entry : em.merge(entry));
+    }
 }

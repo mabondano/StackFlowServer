@@ -17,6 +17,7 @@ package com.merlab.stackflow.application.config;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 /**
  * Names and default values of the settings read with {@link ConfigProvider} (C5.1, rule R6). A new setting is added here
@@ -31,6 +32,9 @@ public final class ConfigKeys {
     /** Browser origins that may call the API (CORS), separated by commas. Default: FlowScope in development. */
     public static final String CORS_ORIGINS = "stackflow.cors.origins";
 
+    private static final Pattern SECRET = Pattern.compile("(^|[._-])"
+            + "(password|passwd|pwd|secret|token|credentials?|(api|private)[._-]?key)([._-]|$)", Pattern.CASE_INSENSITIVE);
+
     private static final Map<String, String> DEFAULTS = Map.of(
             CORS_ORIGINS, "http://localhost:5173");
 
@@ -40,5 +44,13 @@ public final class ConfigKeys {
     /** The default value of a key, if it has one. */
     public static Optional<String> defaultValue(String key) {
         return Optional.ofNullable(DEFAULTS.get(key));
+    }
+
+    /**
+     * {@code true} if the name says that the value is a secret, such as {@code db.password} or {@code mail.api-key}.
+     * Secrets are not stored in the table {@code config}, and an old one is never shown.
+     */
+    public static boolean isSecret(String key) {
+        return SECRET.matcher(key).find();
     }
 }

@@ -15,13 +15,18 @@
  */
 package com.merlab.stackflow.application.config;
 
+import com.merlab.stackflow.domain.error.ErrorDetail;
+import com.merlab.stackflow.domain.error.NotFoundException;
+import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.storage.dao.ConfigDao;
+import com.merlab.stackflow.storage.entity.Config;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import org.eclipse.microprofile.config.Config;
 
 /**
  * {@link ConfigService} (C5.1) with MicroProfile Config and the table {@code config}. The table is loaded at start by
@@ -30,12 +35,17 @@ import org.eclipse.microprofile.config.Config;
 @ApplicationScoped
 public class ConfigServiceBean implements ConfigService {
 
-    private final Config environment;
+    /** Size of the column {@code value} (TEXT) in bytes. */
+    static final int MAX_VALUE_BYTES = 65_535;
+
+    private static final String DEFAULT_TYPE = "STRING";
+
+    private final org.eclipse.microprofile.config.Config environment;
     private final ConfigDao dao;
     private volatile Map<String, String> table;
 
     @Inject
-    public ConfigServiceBean(Config environment, ConfigDao dao) {
+    public ConfigServiceBean(org.eclipse.microprofile.config.Config environment, ConfigDao dao) {
         this.environment = environment;
         this.dao = dao;
     }
@@ -68,5 +78,45 @@ public class ConfigServiceBean implements ConfigService {
             reload();
         }
         return table;
+    }
+
+    @Override
+    public List<Config> list() {
+        return dao.findAll();
+    }
+
+    /** No transaction around both steps: the table is loaded again only after the change is stored for good. */
+    @Override
+    public Config save(String key, String value, String type) {
+        if (ConfigKeys.isSecret(key)) {
+            throw invalid("key", "secrets are not stored here, but in config/stackflow.local.properties");
+        }
+        if (value != null && value.getBytes(StandardCharsets.UTF_8).length > MAX_VALUE_BYTES) {
+            throw invalid("value", "is longer than " + MAX_VALUE_BYTES + " bytes");
+        }
+        Config entry = dao.findByKey(key);
+        if (entry == null) {
+            entry = new Config();
+        }
+        entry.setKey(key);
+        entry.setValue(value);
+        entry.setType(type == null ? DEFAULT_TYPE : type);
+        dao.save(entry);
+        reload();
+        return entry;
+    }
+
+    @Override
+    public void delete(String key) {
+        Config entry = dao.findByKey(key);
+        if (entry == null) {
+            throw new NotFoundException("Configuration entry not found: " + key);
+        }
+        dao.delete(entry);
+        reload();
+    }
+
+    private static ValidationFailedException invalid(String field, String message) {
+        return new ValidationFailedException("Request is invalid", List.of(new ErrorDetail(field, message)));
     }
 }

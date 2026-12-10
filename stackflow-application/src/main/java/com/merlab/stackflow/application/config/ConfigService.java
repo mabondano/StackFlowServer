@@ -15,11 +15,37 @@
  */
 package com.merlab.stackflow.application.config;
 
-/** The configuration of the server (C5.1): reading it ({@link ConfigProvider}) and loading the table again. */
+import com.merlab.stackflow.storage.entity.Config;
+import java.util.List;
+
+/**
+ * The configuration of the server (C5.1): reading it ({@link ConfigProvider}) and changing the table {@code config}
+ * (C5.2, {@code /admin/config}).
+ */
 public interface ConfigService extends ConfigProvider {
 
     /**
      * Reads the table {@code config} again. Called at start and after every change, so a change works without a restart.
      */
     void reload();
+
+    /** All entries of the table {@code config}, ordered by key (C5.2). */
+    List<Config> list();
+
+    /**
+     * Creates or replaces an entry of the table; it works at once (C5.2). A value for the same key in the environment or
+     * in a properties file still wins.
+     *
+     * @param type {@code STRING} if {@code null}
+     * @throws com.merlab.stackflow.domain.error.ValidationFailedException (400) if the key is the name of a secret
+     *         ({@link ConfigKeys#isSecret}) or the value does not fit into the column
+     */
+    Config save(String key, String value, String type);
+
+    /**
+     * Deletes an entry of the table; then the default value counts again.
+     *
+     * @throws com.merlab.stackflow.domain.error.NotFoundException (404) if there is no such entry
+     */
+    void delete(String key);
 }

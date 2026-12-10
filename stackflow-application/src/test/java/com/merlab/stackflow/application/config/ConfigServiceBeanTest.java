@@ -16,21 +16,27 @@
 package com.merlab.stackflow.application.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.merlab.stackflow.domain.error.NotFoundException;
+import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.storage.dao.ConfigDao;
 import com.merlab.stackflow.storage.entity.Config;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 /** {@link ConfigServiceBean} (C5.1) with a mocked environment and table. */
 class ConfigServiceBeanTest {
@@ -89,5 +95,47 @@ class ConfigServiceBeanTest {
         assertEquals(DEFAULT, config.get(KEY), "still the old table");
         config.reload();
         assertEquals("https://new.merlab.local", config.get(KEY));
+    }
+
+    @Test
+    void aSavedEntryWorksAtOnce() {
+        Config stored = new Config(KEY, "https://old.merlab.local", "STRING");
+        when(dao.findByKey(KEY)).thenReturn(stored);
+        when(dao.findAll()).thenReturn(List.of(stored));
+        assertSame(stored, config.save(KEY, "https://new.merlab.local", null));
+        verify(dao).save(stored);
+        assertEquals("STRING", stored.getType());
+        assertEquals("https://new.merlab.local", config.get(KEY));
+
+        when(dao.findAll()).thenReturn(List.of());
+        config.delete(KEY);
+        verify(dao).delete(stored);
+        assertEquals(DEFAULT, config.get(KEY));
+    }
+
+    @Test
+    void aNewEntryIsCreatedAndAnUnknownOneNotDeleted() {
+        Config created = config.save("charts.max-points", "5000", "NUMBER");
+        assertEquals("charts.max-points", created.getKey());
+        assertEquals("NUMBER", created.getType());
+        assertThrows(NotFoundException.class, () -> config.delete("charts.max-points"));
+    }
+
+    @Test
+    void secretsAndValuesTooLongAreRefused() {
+        ValidationFailedException secret = assertThrows(ValidationFailedException.class,
+                () -> config.save("mail.password", "x", null));
+        assertEquals("key", secret.details().get(0).field());
+        ValidationFailedException tooLong = assertThrows(ValidationFailedException.class,
+                () -> config.save(KEY, "x".repeat(ConfigServiceBean.MAX_VALUE_BYTES + 1), null));
+        assertEquals("value", tooLong.details().get(0).field());
+        verify(dao, never()).save(any());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"db.password,true", "stackflow.jwt.secret,true", "mail.api-key,true", "APIKEY,true", "bot_token,true",
+        "stackflow.cors.origins,false", "rag.max-tokens,false", "keyboard.layout,false", "tokenizer.name,false"})
+    void aSecretIsRecognisedByItsName(String key, boolean secret) {
+        assertEquals(secret, ConfigKeys.isSecret(key));
     }
 }
