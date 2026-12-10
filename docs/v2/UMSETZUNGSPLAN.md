@@ -2493,3 +2493,14 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Verificación:** `JobQueueDaoTest` (7, en `stackflowdb_test`): 4 hilos con 100 eventos mientras otro cambia el estado, y 5 cambios finales a la vez de los que solo gana uno. `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs no ejecutadas: ningún endpoint cambia.
 - **Commit:** `[D2.2] JobQueueDao …`, con push de `v2`
 - **Milestone D2 terminado.** **Siguiente:** D3.1 módulo `stackflow-jobs`, `JobHandler` y `DefaultJobContext`
+
+### [D3.1] Módulo `stackflow-jobs`: `JobHandler` y `DefaultJobContext` · 10.12.2026
+- **Agente:** Claude
+- **Qué se hizo:**
+  - **Módulo `stackflow-jobs`** (depende de `domain` y `storage`), incluido en el host y en los tests de arquitectura.
+  - **`JobHandler`** (interfaz, R3 §7): `type()` y `execute(payload, context)`. Un tipo de trabajo nuevo es un handler nuevo. El handler solo trabaja; los estados, el resultado y los errores son del worker (D3.2).
+  - **`DefaultJobContext`** (Java puro): pasa los eventos a quien lo crea (`Consumer<JobEvent>`) en lugar de conocer el DAO, y avisa al handler de una cancelación pedida desde otro hilo.
+- **Para más adelante:** el carril serie (D3.3) y comprobar el `payload` al crear el job (400, según `CreateJobDTO`; D3.4) ampliarán `JobHandler` cuando hagan falta.
+- **Verificación:** `DefaultJobContextTest` (2; uno con un handler en otro hilo que se detiene al cancelarlo). `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs 17/17 con el módulo dentro del servidor, log sin avisos ni errores.
+- **Commit:** `[D3.1] Module stackflow-jobs …`, con push de `v2`
+- **Siguiente:** D3.2 `WorkerServiceBean.execute`

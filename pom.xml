@@ -17,7 +17,7 @@
   stackflow-storage               C1.1   (done)     CDI + JPA (entities, *DaoBean)
   stackflow-security              C2.2   (done)     CDI
   stackflow-application           C4.2   (done)     CDI
-  stackflow-jobs                  D3.1              CDI (Orchestrator, Worker)
+  stackflow-jobs                  D3.1   (done)     CDI (Orchestrator, Worker)
   stackflow-adapter-merlabcore    E1.2              pure Java + CDI producer
   stackflow-rpn                   E2.1              pure Java + RPNStackServiceBean
   stackflow-registry              E3.1              CDI (OperationRegistryBean)
@@ -47,6 +47,7 @@
         <module>stackflow-storage</module>
         <module>stackflow-security</module>
         <module>stackflow-application</module>
+        <module>stackflow-jobs</module>
         <module>stackflow-api-contract</module>
         <module>stackflow-adapter-jakarta</module>
         <module>stackflow-host-quarkus</module>

@@ -43,6 +43,12 @@
             <artifactId>stackflow-application</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- Background jobs: handlers (step D3.1), worker and orchestrator (D3) -->
+        <dependency>
+            <groupId>com.merlab</groupId>
+            <artifactId>stackflow-jobs</artifactId>
+            <version>${project.version}</version>
+        </dependency>
 
         <!-- Jakarta REST (Quarkus REST): the API under /stackflow/api/v1 (StackflowApplication, step B1.1) -->
         <dependency>
