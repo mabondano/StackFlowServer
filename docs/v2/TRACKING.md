@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **D1.2**   |
-| Último terminado     | D1.1       |
+| Siguiente micropaso  | **D2.1**   |
+| Último terminado     | D1.2       |
 | Última actualización | 10.12.2026 |
 
 ## Resumen por milestone
@@ -44,7 +44,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | C     | C3        | Autenticación                            | 5/5   | Terminado  |
 | C     | C4        | Ajustes y proyectos                      | 4/4   | Terminado  |
 | C     | C5        | Configuración e historial                | 4/4   | Terminado  |
-| D     | D1        | Dominio de jobs                          | 1/2   | En proceso |
+| D     | D1        | Dominio de jobs                          | 2/2   | Terminado  |
 | D     | D2        | Persistencia                             | 0/2   | Pendiente  |
 | D     | D3        | Ejecución                                | 0/7   | Pendiente  |
 | D     | D4        | REST de jobs                             | 0/2   | Pendiente  |
@@ -374,7 +374,7 @@ Total: 70 milestones, 278 micropasos.
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | D1.1 | JobId, JobType con los mismos nombres que contract.job.JobTypes (DA-005) y JobStatus.canTransitionTo… |  | Terminado | 10.12.2026 | [D1.1] | Estados y transiciones de CL 4.1; nombres iguales a los del contrato, comprobado por un test |
-| D1.2 | Job, JobEvent, JobResult, JobQuery, JobContext (interfaz). |  | Pendiente |  |  |  |
+| D1.2 | Job, JobEvent, JobResult, JobQuery, JobContext (interfaz). |  | Terminado | 10.12.2026 | [D1.2] | Job inmutable con transiciones y fechas; JobEvent, JobResult, JobQuery, JobContext |
 
 ### D2 · Persistencia
 

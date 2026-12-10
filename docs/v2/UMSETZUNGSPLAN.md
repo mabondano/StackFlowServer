@@ -2445,3 +2445,17 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Verificación:** `JobStatusTest` recorre las 36 combinaciones de la tabla; `JobIdTest`; `JobNamesTest` (en `stackflow-architecture-tests`, el único módulo que ve los dos lados) comprueba que dominio y contrato tienen los mismos nombres. `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. Sin ITs: ningún endpoint cambia.
 - **Commit:** `[D1.1] JobId, JobType, JobStatus`, con push de `v2`
 - **Siguiente:** D1.2 `Job`, `JobEvent`, `JobResult`, `JobQuery`, `JobContext`
+
+### [D1.2] `Job`, `JobEvent`, `JobResult`, `JobQuery` y `JobContext` · 10.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `domain.job` (Java puro), con los campos de CL §3.4.
+  - **`Job`**: inmutable. `transitionTo(estado, ahora)` devuelve el job en su nuevo estado y pone `startedAt` o `finishedAt`; un cambio que la tabla no permite lanza `ConflictException` (409). `toString` no muestra el `payload`, para que no llegue al log.
+  - **`JobEvent`**: mensaje de progreso; recibe su número (`sequence`) al guardarse.
+  - **`JobResult`**: un valor o un error, nunca los dos.
+  - **`JobQuery`**: filtros de `GET /jobs` (tipo, estado, usuario) y página.
+  - **`JobContext`** (interfaz): lo que ve el trabajo en marcha: su id, el `correlationId`, `emit` y `isCancellationRequested`.
+- **Ajustes al diseño, sin cambiar el comportamiento:** `Job` es inmutable en lugar de modificarse (varios hilos lo leen a la vez) y recibe la hora como parámetro, para poder probarlo. El `payload` es un `Map<String, Object>`, como en `CreateJobDTO`; no hace falta una clase `JobPayload`.
+- **Para D2.2:** las columnas `node` (128) y `status` (32) de `job_events` son más cortas que los límites de `JobEventDTO` (200 y 50).
+- **Verificación:** `JobTest` (4) y `JobRecordsTest` (3). `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. Sin ITs: ningún endpoint cambia.
+- **Commit:** `[D1.2] Job …`, con push de `v2`
+- **Milestone D1 terminado.** **Siguiente:** D2.1 entidades `JobQueue` y `JobEvents`
