@@ -2620,3 +2620,20 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Nota:** cada pasada de `JobsIT` deja dos jobs del usuario de las ITs en `stackflowdb`, porque el diseño no prevé borrar jobs.
 - **Commit:** `[D4.2] /jobs endpoints …`, con push de `v2`
 - **Milestone D4 terminado.** **Siguiente:** D5.1 `JobEventBus` + `JobSocketEndpoint`
+
+### [D5.1] `JobEventBus` + `JobSocketEndpoint` · 10.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** `ws://localhost:8090/stackflow/ws/jobs/{jobId}` envía los eventos de un job mientras ocurren:
+  - **Mensajes:** siempre un `JobEventsDTO`, igual que en `GET /jobs/{jobId}/events`. El primero llega al conectar, con todo lo anterior (o desde `?after=`). Tras el estado final, el servidor cierra con 1000.
+  - **`JobEventBus`** (Java puro, en `jobs`): solo avisa de que hay algo nuevo; quien escucha lo lee de la base de datos. Así no falta ni se repite ningún evento. `JobLifecycleBean` lanza `JobChanged` y el bus avisa después del commit.
+  - **`JobEventStream`** (Java puro): un mensaje cada vez. Un cliente lento no frena al job; recibe más eventos en menos mensajes.
+  - **Login en el handshake** (`SocketLoginFilter`, host): `Authorization: Bearer`, `X-API-Key` o, desde un navegador, `new WebSocket(url, ['bearer', token])`. Nunca en la URL, porque las direcciones acaban en los logs. Sin login válido: 401 como en la API, sin abrir la conexión.
+  - **Permisos:** los mismos que en `/jobs`, con los roles guardados ahora. Job ajeno o inexistente, `after` incorrecto o usuario borrado: cierre 1008 con el motivo.
+- **Por qué el login no va en el `Configurator` de Jakarta:** en Quarkus sus `userProperties` son comunes a todas las conexiones; dos clientes simultáneos podrían recibir el usuario del otro. `JobSocketTest` lo vigila con 100 conexiones a la vez. Usar el mismo filtro para `/ws/alerts` y `/ws/streams`.
+- **Límites conocidos:**
+  - una conexión abierta sigue hasta el final del job aunque el token caduque mientras tanto;
+  - `created_at` se guarda en segundos: dos jobs del mismo segundo no tienen orden fijo en `GET /jobs`. Cambiarlo pediría una migración. `JobResourceTest` (D4.2) dependía de ello y está corregido.
+- **Swagger** no puede mostrar WebSockets. Para probarlo: `JobSocketExample` (host, tests), con *Run File* en NetBeans.
+- **Verificación:** `JobEventBusTest` (4), `JobEventStreamTest` (4), `SocketLoginTest` (2), `JobSocketTest` (7, conexiones reales). `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs 20/20, con `JobSocketIT` nueva, log sin avisos ni errores, también con un cliente cortado de golpe. No probado en un navegador real: el subprotocolo se comprueba con el cliente del JDK.
+- **Commit:** `[D5.1] JobEventBus and WebSocket …`, con push de `v2`
+- **Milestone D5 terminado.** **Siguiente:** D6.1

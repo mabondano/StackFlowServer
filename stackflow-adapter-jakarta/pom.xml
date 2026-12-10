@@ -85,6 +85,13 @@
             <scope>provided</scope>
         </dependency>
 
+        <!-- ManagedExecutor: the threads that send the events of a job (JobSocketEndpoint, D5.1); provided by the host -->
+        <dependency>
+            <groupId>org.eclipse.microprofile.context-propagation</groupId>
+            <artifactId>microprofile-context-propagation-api</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
         <!-- Unit tests of the pure Java helpers (R8) -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>

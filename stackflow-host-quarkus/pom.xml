@@ -61,6 +61,12 @@
             <artifactId>quarkus-rest-jackson</artifactId>
         </dependency>
 
+        <!-- Jakarta WebSocket: /stackflow/ws/... (JobSocketEndpoint, step D5.1) -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-websockets</artifactId>
+        </dependency>
+
         <!-- DataSource (Agroal pool) + MariaDB driver; health includes the DataSource check -->
         <dependency>
             <groupId>io.quarkus</groupId>

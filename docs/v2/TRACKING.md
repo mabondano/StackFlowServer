@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **D5.1**   |
-| Último terminado     | D4.2       |
+| Siguiente micropaso  | **D6.1**   |
+| Último terminado     | D5.1       |
 | Última actualización | 10.12.2026 |
 
 ## Resumen por milestone
@@ -48,7 +48,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | D     | D2        | Persistencia                             | 2/2   | Terminado  |
 | D     | D3        | Ejecución                                | 7/7   | Terminado  |
 | D     | D4        | REST de jobs                             | 2/2   | Terminado  |
-| D     | D5        | Eventos en tiempo real                   | 0/1   | Pendiente  |
+| D     | D5        | Eventos en tiempo real                   | 1/1   | Terminado  |
 | D     | D6        | Post-proceso y schedules                 | 0/4   | Pendiente  |
 | E     | E1        | Integración de MerLabCore                | 0/5   | Pendiente  |
 | E     | E2        | Motor RPN y sesiones                     | 0/5   | Pendiente  |
@@ -406,7 +406,7 @@ Total: 70 milestones, 279 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| D5.1 | JobEventBus (Java puro, suscriptores) + JobSocketEndpoint (token en el handshake). |  | Pendiente |  |  |  |
+| D5.1 | JobEventBus (Java puro, suscriptores) + JobSocketEndpoint (token en el handshake). |  | Terminado | 10.12.2026 | [D5.1] | /ws/jobs/{jobId} en directo, login en el handshake; ITs 20/20 |
 
 ### D6 · Post-proceso y schedules
 

@@ -33,6 +33,7 @@ import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -163,6 +164,9 @@ class JobResourceTest {
     void theListIsFilteredAndPaged() throws Exception {
         String first = create(JobExamples.CREATE_ECHO);
         waitFor(owner, first, "COMPLETED");
+        // the database keeps whole seconds; jobs of the same second have no order
+        QuarkusTransaction.requiringNew().run(() -> em.createQuery("UPDATE JobQueue j SET j.createdAt = :t WHERE j.id = :id")
+                .setParameter("t", Instant.now().minusSeconds(60)).setParameter("id", first).executeUpdate());
         String second = create(ENDLESS);
         waitFor(owner, second, "RUNNING");
         as(owner).when().get(JOBS).then().statusCode(200).body("items.jobId", contains(second, first))

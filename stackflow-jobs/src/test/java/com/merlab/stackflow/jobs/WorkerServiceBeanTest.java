@@ -106,7 +106,7 @@ class WorkerServiceBeanTest {
     }
 
     private CompletableFuture<JobResult> execute(Work work) {
-        worker = new WorkerServiceBean(List.of(handler(work)), new JobLifecycleBean(jobs), limits, in("parallel"), in("serial"));
+        worker = new WorkerServiceBean(List.of(handler(work)), new JobLifecycleBean(jobs, id -> { }), limits, in("parallel"), in("serial"));
         return worker.execute(id);
     }
 
@@ -161,7 +161,7 @@ class WorkerServiceBeanTest {
         Executor closed = work -> {
             throw new RejectedExecutionException("closed");
         };
-        worker = new WorkerServiceBean(List.of(), new JobLifecycleBean(jobs), limits, closed, closed);
+        worker = new WorkerServiceBean(List.of(), new JobLifecycleBean(jobs, id -> { }), limits, closed, closed);
         assertThrows(CompletionException.class, worker.execute(id)::join);
         assertEquals(JobStatus.PENDING, job.status());
     }
@@ -295,7 +295,7 @@ class WorkerServiceBeanTest {
 
     @Test
     void aTypeWithoutHandlerFailsTheJob() {
-        worker = new WorkerServiceBean(List.of(), new JobLifecycleBean(jobs), limits, in("parallel"), in("serial"));
+        worker = new WorkerServiceBean(List.of(), new JobLifecycleBean(jobs, id -> { }), limits, in("parallel"), in("serial"));
         JobResult result = worker.execute(id).join();
         assertEquals("CAPABILITY_NOT_SUPPORTED", result.errorCode());
         assertEquals("This server cannot run jobs of type TEST_ECHO", result.errorMessage());
@@ -369,7 +369,7 @@ class WorkerServiceBeanTest {
     @Test
     void twoHandlersForOneTypeAreAMistake() {
         JobHandler handler = handler((payload, context) -> null);
-        JobLifecycleBean lifecycle = new JobLifecycleBean(jobs);
+        JobLifecycleBean lifecycle = new JobLifecycleBean(jobs, id -> { });
         assertThrows(IllegalStateException.class,
                 () -> new WorkerServiceBean(List.of(handler, handler), lifecycle, limits, in("parallel"), in("serial")));
     }

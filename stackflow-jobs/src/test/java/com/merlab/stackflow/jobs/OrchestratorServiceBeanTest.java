@@ -71,7 +71,7 @@ class OrchestratorServiceBeanTest {
 
     @BeforeEach
     void create() {
-        orchestrator = new OrchestratorServiceBean(worker, new JobLifecycleBean(jobs), users);
+        orchestrator = new OrchestratorServiceBean(worker, new JobLifecycleBean(jobs, id -> { }), users);
         lenient().when(users.findByUsername("ana")).thenReturn(new Users());
         lenient().when(jobs.find(id)).thenAnswer(call -> Optional.of(job));
         lenient().when(jobs.updateStatus(eq(id), any(), any())).thenAnswer(call -> {

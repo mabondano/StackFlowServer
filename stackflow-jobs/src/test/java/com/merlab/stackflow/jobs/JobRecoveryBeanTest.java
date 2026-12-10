@@ -70,7 +70,7 @@ class JobRecoveryBeanTest {
     @BeforeEach
     void create() {
         LOG.setLevel(Level.OFF); // some tests provoke errors on purpose
-        recovery = new JobRecoveryBean(jobs, new JobLifecycleBean(jobs), worker);
+        recovery = new JobRecoveryBean(jobs, new JobLifecycleBean(jobs, id -> { }), worker);
         lenient().when(jobs.findByStatus(any())).thenReturn(List.of());
         lenient().when(jobs.updateStatus(any(), eq(JobStatus.FAILED), any())).thenReturn(true);
     }

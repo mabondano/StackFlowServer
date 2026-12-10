@@ -24,25 +24,34 @@ import com.merlab.stackflow.domain.job.JobResult;
 import com.merlab.stackflow.domain.job.JobStatus;
 import com.merlab.stackflow.storage.dao.JobQueueDao;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.transaction.Transactional.TxType;
 import java.time.Instant;
 import java.util.concurrent.CancellationException;
+import java.util.function.Consumer;
 
 /**
  * Stores what happens to a running job (D3.2). Each method is one short transaction of its own, so everybody sees the
- * progress at once, and it stays if the work of the handler is rolled back.
+ * progress at once, and it stays if the work of the handler is rolled back. Whoever follows the job hears of every change
+ * through the {@link JobEventBus} (D5.1).
  */
 @ApplicationScoped
 @Transactional(TxType.REQUIRES_NEW)
 public class JobLifecycleBean {
 
     private final JobQueueDao jobs;
+    private final Consumer<JobId> changed;
 
     @Inject
-    public JobLifecycleBean(JobQueueDao jobs) {
+    public JobLifecycleBean(JobQueueDao jobs, Event<JobChanged> changes) {
+        this(jobs, (JobId id) -> changes.fire(new JobChanged(id)));
+    }
+
+    JobLifecycleBean(JobQueueDao jobs, Consumer<JobId> changed) {
         this.jobs = jobs;
+        this.changed = changed;
     }
 
     /** Stores a new job; after this call every thread sees it. */
@@ -63,6 +72,7 @@ public class JobLifecycleBean {
         boolean started = jobs.updateStatus(id, JobStatus.RUNNING, Instant.now());
         Job job = get(id);
         if (started) {
+            changed.accept(id);
             return job;
         }
         if (job.status() == JobStatus.CANCELLED) {
@@ -79,6 +89,7 @@ public class JobLifecycleBean {
     public JobStatus cancel(JobId id) {
         // this first call locks the job until the end of the transaction, so it cannot start or finish in between
         if (jobs.updateStatus(id, JobStatus.CANCELLING, Instant.now())) {
+            changed.accept(id);
             return JobStatus.CANCELLING;
         }
         JobStatus status = get(id).status();
@@ -96,6 +107,7 @@ public class JobLifecycleBean {
 
     public void event(JobId id, JobEvent event) {
         jobs.appendEvent(id, event);
+        changed.accept(id);
     }
 
     /** Result and final state together: {@code COMPLETED} or {@code FAILED}. */
@@ -113,5 +125,6 @@ public class JobLifecycleBean {
         if (!jobs.updateStatus(id, target, Instant.now())) {
             throw new ConflictException("Job " + id + " cannot become " + target);
         }
+        changed.accept(id);
     }
 }
