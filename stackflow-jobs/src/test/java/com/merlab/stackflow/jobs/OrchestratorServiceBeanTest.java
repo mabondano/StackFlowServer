@@ -31,11 +31,14 @@ import static org.mockito.Mockito.verifyNoInteractions;
 
 import com.merlab.stackflow.domain.error.CapabilityNotSupportedException;
 import com.merlab.stackflow.domain.error.NotFoundException;
+import com.merlab.stackflow.domain.error.UnauthorizedException;
 import com.merlab.stackflow.domain.job.Job;
 import com.merlab.stackflow.domain.job.JobId;
 import com.merlab.stackflow.domain.job.JobStatus;
 import com.merlab.stackflow.domain.job.JobType;
 import com.merlab.stackflow.storage.dao.JobQueueDao;
+import com.merlab.stackflow.storage.dao.UserDao;
+import com.merlab.stackflow.storage.entity.Users;
 import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
@@ -59,13 +62,17 @@ class OrchestratorServiceBeanTest {
     @Mock
     WorkerService worker;
 
+    @Mock
+    UserDao users;
+
     private Job job = Job.create(JobType.TEST_ECHO, Map.of(), null, "ana", NOW);
     private final JobId id = job.id();
     private OrchestratorServiceBean orchestrator;
 
     @BeforeEach
     void create() {
-        orchestrator = new OrchestratorServiceBean(worker, new JobLifecycleBean(jobs));
+        orchestrator = new OrchestratorServiceBean(worker, new JobLifecycleBean(jobs), users);
+        lenient().when(users.findByUsername("ana")).thenReturn(new Users());
         lenient().when(jobs.find(id)).thenAnswer(call -> Optional.of(job));
         lenient().when(jobs.updateStatus(eq(id), any(), any())).thenAnswer(call -> {
             JobStatus target = call.getArgument(1);
@@ -99,6 +106,13 @@ class OrchestratorServiceBeanTest {
                 () -> orchestrator.scheduleJob(JobType.RAG_QUERY, Map.of(), null, "ana"));
         verifyNoInteractions(jobs);
         verify(worker, never()).execute(any());
+    }
+
+    @Test
+    void aDeletedUserCreatesNoJob() {
+        assertThrows(UnauthorizedException.class,
+                () -> orchestrator.scheduleJob(JobType.TEST_ECHO, Map.of(), null, "gone"));
+        verifyNoInteractions(jobs, worker);
     }
 
     @Test

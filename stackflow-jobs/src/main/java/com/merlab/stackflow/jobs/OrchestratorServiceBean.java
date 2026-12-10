@@ -15,10 +15,12 @@
  */
 package com.merlab.stackflow.jobs;
 
+import com.merlab.stackflow.domain.error.UnauthorizedException;
 import com.merlab.stackflow.domain.job.Job;
 import com.merlab.stackflow.domain.job.JobId;
 import com.merlab.stackflow.domain.job.JobStatus;
 import com.merlab.stackflow.domain.job.JobType;
+import com.merlab.stackflow.storage.dao.UserDao;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Instant;
@@ -30,15 +32,20 @@ public class OrchestratorServiceBean implements OrchestratorService {
 
     private final WorkerService worker;
     private final JobLifecycleBean lifecycle;
+    private final UserDao users;
 
     @Inject
-    public OrchestratorServiceBean(WorkerService worker, JobLifecycleBean lifecycle) {
+    public OrchestratorServiceBean(WorkerService worker, JobLifecycleBean lifecycle, UserDao users) {
         this.worker = worker;
         this.lifecycle = lifecycle;
+        this.users = users;
     }
 
     @Override
     public JobId scheduleJob(JobType type, Map<String, Object> payload, String correlationId, String user) {
+        if (user != null && users.findByUsername(user) == null) {
+            throw new UnauthorizedException("Missing, invalid or expired token"); // deleted after the login
+        }
         Job job = Job.create(type, payload, correlationId, user, Instant.now());
         worker.validate(type, job.payload());
         lifecycle.create(job);

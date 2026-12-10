@@ -33,7 +33,7 @@ public interface OrchestratorService {
      * @param correlationId of the request; may be {@code null}
      * @param user          name of the user who wants it; may be {@code null} for the server itself
      * @throws com.merlab.stackflow.domain.error.StackflowException if the input is wrong or this server cannot run the
-     *         type; then there is no job
+     *         type, or if the user does not exist (any more); then there is no job
      */
     JobId scheduleJob(JobType type, Map<String, Object> payload, String correlationId, String user);
 

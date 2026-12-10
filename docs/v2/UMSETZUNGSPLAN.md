@@ -2603,3 +2603,20 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Verificación:** `JobQueueServiceBeanTest` (10). `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs no ejecutadas: no cambia ningún endpoint, ni la base de datos, ni el arranque.
 - **Commit:** `[D4.1] JobQueueServiceBean …`, con push de `v2`
 - **Siguiente:** D4.2 `JobMapper` + `JobResource`
+
+### [D4.2] `JobMapper` + `JobResource` · 10.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** los seis endpoints de `/jobs` (RU §5.5):
+  - **`POST /jobs`** → 202 con el job y `Location`. El job lleva el `X-Correlation-Id` de la petición.
+  - **`GET /jobs`** con filtros `type` y `status` (desplegables en Swagger) y página; **`GET /jobs/{jobId}`**.
+  - **`GET /jobs/{jobId}/events?after=`**: lee primero el estado y después los eventos. Sin novedades, `nextSequence` repite `after`.
+  - **`GET /jobs/{jobId}/result`**: 409 `JOB_NOT_FINISHED` si no ha terminado. Si falló, 200 con `error`; si se canceló, 200 sin `result` ni `error`.
+  - **`DELETE /jobs/{jobId}`** → 202; 409 si ya había terminado. El job sigue en la lista.
+  - **Roles:** `ANALYST` para crear y cancelar, `VIEWER` para consultar. Un id que no es un UUID da el mismo 404 que un job que no existe.
+  - **Ejemplos** en `JobExamples`: `TEST_ECHO` inmediato (por defecto) y de 30 segundos, para seguirlo o cancelarlo.
+- **Añadido en `OrchestratorServiceBean`:** un usuario borrado cuyo token aún vale ya no puede crear jobs (401). Sin esto, el job se quedaría sin dueño. Un job sin usuario (`null`, interno) se sigue aceptando.
+- **`stackflow-adapter-jakarta` depende ahora de `stackflow-jobs`.**
+- **Verificación:** `JobExamplesTest` (12), `JobMapperTest` (4), `OrchestratorServiceBeanTest` (+1), `JobResourceTest` (7, con dueño, otro usuario y ADMIN reales). `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs 19/19, con `JobsIT` (2) nueva, log sin avisos ni errores. En Swagger UI: los seis endpoints editables, sin `jobId` prerrellenado.
+- **Nota:** cada pasada de `JobsIT` deja dos jobs del usuario de las ITs en `stackflowdb`, porque el diseño no prevé borrar jobs.
+- **Commit:** `[D4.2] /jobs endpoints …`, con push de `v2`
+- **Milestone D4 terminado.** **Siguiente:** D5.1 `JobEventBus` + `JobSocketEndpoint`

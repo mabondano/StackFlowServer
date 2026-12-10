@@ -48,6 +48,12 @@
             <artifactId>stackflow-application</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- OrchestratorService and JobQueueService for /jobs (step D4.2) -->
+        <dependency>
+            <groupId>com.merlab</groupId>
+            <artifactId>stackflow-jobs</artifactId>
+            <version>${project.version}</version>
+        </dependency>
         <dependency>
             <groupId>jakarta.platform</groupId>
             <artifactId>jakarta.jakartaee-api</artifactId>
