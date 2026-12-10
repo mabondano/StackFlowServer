@@ -2698,3 +2698,18 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Nota:** cada pasada de `SchedulesIT` deja uno o dos jobs del usuario de las ITs en `stackflowdb`.
 - **Commit:** `[D6.4] /schedules endpoints …`, con push de `v2`
 - **Milestone D6 y grupo D terminados.** **Siguiente:** E1.1 `mvn install` de MerLabCore (lo hace el usuario)
+
+### [E1.1] MerLabCore instalado en `~/.m2` · 11.12.2026
+- **Agente:** Claude. El paso era del usuario, pero el jar ya estaba instalado desde el 07.12.2026; solo se ha comprobado. MerLabCore no se ha tocado.
+- **Versión:** `com.merlab:merlab-core:0.1.0-SNAPSHOT`, Java 17, 956 clases.
+  - Código: commit `01bc0fa` (12.10.2026), rama `main`, sin cambios pendientes.
+  - SHA-256 del jar: `8fbd714d771378dcc2ca150f5c0f303abd21200be9dd42e8f58fb87378b2ce46`.
+- **Cómo se comprobó:** una copia del commit, compilada en una carpeta temporal y comparada con el jar. Las mismas clases, la misma API y las mismas constantes (textos y números). Los bytes no son idénticos, porque otro compilador (probablemente Eclipse) hizo el jar: solo cambian constructores internos de enumerados y tres métodos puente. El `pom.xml` es el mismo.
+- **Para E1.2:** dependencias que el POM de MerLabCore arrastra y el servidor no debe recibir:
+  - las previstas: JavaFX (`javafx-controls`, `javafx-web`), XChart (con PDFBox 2 y `commons-logging`), `waffle-jna` (con JNA, `jcl-over-slf4j`, `slf4j-api` 1.7 y Caffeine 2.9) y el driver MariaDB 3.2.0;
+  - **además, JUnit 5.12** (`junit-jupiter` y `junit-jupiter-params`): está como dependencia normal, sin `<scope>test</scope>`, y acabaría dentro del servidor.
+  - Se quedan `commons-math3`, `jhdf` y `json`.
+- **Si cambias MerLabCore:** hay que volver a instalarlo (NetBeans o Eclipse: *Run Maven → install*) para que StackFlowServer vea el cambio.
+- **Verificación:** la comparación de arriba. No se ejecutó el build de StackFlowServer: no cambia ningún código.
+- **Commit:** `[E1.1] MerLabCore version …`, con push de `v2`
+- **Siguiente:** E1.2 `stackflow-adapter-merlabcore`

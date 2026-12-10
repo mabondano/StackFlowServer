@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E1.1**   |
-| Último terminado     | D6.4       |
+| Siguiente micropaso  | **E1.2**   |
+| Último terminado     | E1.1       |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -50,7 +50,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | D     | D4        | REST de jobs                             | 2/2   | Terminado  |
 | D     | D5        | Eventos en tiempo real                   | 1/1   | Terminado  |
 | D     | D6        | Post-proceso y schedules                 | 4/4   | Terminado  |
-| E     | E1        | Integración de MerLabCore                | 0/5   | Pendiente  |
+| E     | E1        | Integración de MerLabCore                | 1/5   | En proceso |
 | E     | E2        | Motor RPN y sesiones                     | 0/5   | Pendiente  |
 | E     | E3        | Registry de operaciones                  | 0/4   | Pendiente  |
 | E     | E4        | Algoritmos ML y ejemplos                 | 0/4   | Pendiente  |
@@ -423,7 +423,7 @@ Total: 70 milestones, 279 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| E1.1 | mvn install de MerLabCore (sin cambios) y anotar la versión. | 👤 | Pendiente |  |  |  |
+| E1.1 | mvn install de MerLabCore (sin cambios) y anotar la versión. | 👤 | Terminado | 11.12.2026 | [E1.1] | merlab-core 0.1.0-SNAPSHOT (01bc0fa), comprobado contra el código |
 | E1.2 | Crear stackflow-adapter-merlabcore; dependencia con exclusiones (JavaFX, XChart, waffle-jna, driver MariaDB) y prueba de arranque. |  | Pendiente |  |  |  |
 | E1.3 | Spike: inventario de RPNEngine/RPNOperationProfiles (tokens, aridad, categorías; cuáles tienen efectos secu… | Spike | Pendiente |  |  |  |
 | E1.4 | StackElement, ElementType, OperationDescriptor, OperationSource (domain) y MerLabCorePort (ports). |  | Pendiente |  |  |  |
