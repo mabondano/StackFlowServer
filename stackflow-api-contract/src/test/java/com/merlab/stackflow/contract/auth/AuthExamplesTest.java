@@ -28,6 +28,7 @@ class AuthExamplesTest {
 
     @Test
     void loginTokenAndMeAreValid() {
+        assertEquals("admin", valid(AuthExamples.LOGIN_ADMIN, LoginDTO.class).username());
         assertEquals("grace", valid(AuthExamples.LOGIN, LoginDTO.class).username());
         TokenDTO token = valid(AuthExamples.TOKEN, TokenDTO.class);
         assertEquals(List.of(Roles.ANALYST), token.roles());

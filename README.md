@@ -24,7 +24,7 @@ At start, Flyway brings the database schema up to date (migrations in `stackflow
 
 Initial administrator: put `stackflow.admin.password` in `config/stackflow.local.properties` before the first start (the environment variable `STACKFLOW_ADMIN_PASSWORD` also works). While no user has the role `ADMIN`, the server gives the user `admin` (created if missing) the role `ADMIN` and this password (stored as a BCrypt hash). Once an administrator exists, the value is ignored.
 
-Login tokens: `stackflow.jwt.secret` in the same file, any text of at least 32 characters (see the template). Every API call except `GET /health/live`, `GET /health/ready` and `POST /auth/login` needs `Authorization: Bearer <token>` (in Swagger UI: log in, then "Authorize").
+Login tokens: `stackflow.jwt.secret` in the same file, any text of at least 32 characters (see the template). Every API call except `GET /health/live`, `GET /health/ready` and `POST /auth/login` needs `Authorization: Bearer <token>` (in Swagger UI: log in with the box on top of the page; the token is then sent with every call).
 
 Black-box tests (`mvn -Pit verify`, against the running server): they log in with their own account, `stackflow.it.username` and `stackflow.it.password` in the same file. Create it once as a user with the role `ADMIN` (`POST /users`).
 

@@ -23,7 +23,11 @@ package com.merlab.stackflow.contract.auth;
  */
 public final class AuthExamples {
 
-    /** {@code POST /auth/login}. */
+    /** {@code POST /auth/login}: the administrator, who exists on every server; only the password is missing. */
+    public static final String LOGIN_ADMIN = """
+            {"username":"admin","password":"your-password"}""";
+
+    /** {@code POST /auth/login}: the user of {@code UserExamples.CREATE}; create it first with {@code POST /users}. */
     public static final String LOGIN = """
             {"username":"grace","password":"C0bol-Compiler-1959"}""";
 

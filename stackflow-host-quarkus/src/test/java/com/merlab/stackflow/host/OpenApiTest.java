@@ -106,11 +106,34 @@ class OpenApiTest {
                 .body(paths + "health/ready'.get", not(hasKey("security")));
     }
 
+    /**
+     * Swagger UI puts the example into the field: reading starts with admin, but changing and deleting must never
+     * start with the id of a real user (10.12.2026: the old example 6 was one).
+     */
+    @Test
+    void changingAndDeletingAUserHaveNoExampleId() {
+        String user = "paths.'/stackflow/api/v1/users/{id}'.";
+        given().queryParam("format", "json")
+                .when().get("/q/openapi")
+                .then()
+                .statusCode(200)
+                .body(user + "get.parameters[0]", hasKey("example"))
+                .body(user + "put.parameters[0]", not(hasKey("example")))
+                .body(user + "delete.parameters[0]", not(hasKey("example")))
+                .body("paths.'/stackflow/api/v1/users/{id}/roles'.put.parameters[0]", not(hasKey("example")))
+                .body("paths.'/stackflow/api/v1/auth/login'.post.requestBody.content.'application/json'"
+                        + ".examples.admin.value.username", equalTo("admin"));
+    }
+
     @Test
     void swaggerUiIsServed() {
         given().when().get("/q/swagger-ui/")
                 .then()
                 .statusCode(200)
-                .contentType(containsString("text/html"));
+                .contentType(containsString("text/html"))
+                .body(containsString("/stackflow/swagger-login.js"))
+                .body(containsString("stackflowLogin(ui)"));
+        // the login box is served without login
+        given().when().get("/swagger-login.js").then().statusCode(200).body(containsString("function stackflowLogin(ui)"));
     }
 }

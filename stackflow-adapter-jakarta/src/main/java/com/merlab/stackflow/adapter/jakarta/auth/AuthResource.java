@@ -53,7 +53,8 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
  * {@link SecurityContext}. Thin: {@link AuthService} does the work,
  * {@link AuthMapper} converts.
  *
- * <p>OpenAPI: the scheme {@value #BEARER_AUTH} (HTTP Bearer, JWT) gives Swagger UI its "Authorize" button. Every
+ * <p>OpenAPI: the scheme {@value #BEARER_AUTH} (HTTP Bearer, JWT) lets Swagger UI send the token; its login box is
+ * {@code swagger-login.js} in the host. Every
  * endpoint that needs a token names it with {@code @SecurityRequirement}.</p>
  */
 @Path(ApiPaths.Auth.RESOURCE)
@@ -61,8 +62,8 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 @Tag(name = "Auth", description = "Login: user name and password give a JWT, sent back as "
         + "'Authorization: Bearer <token>'.")
 @SecurityScheme(securitySchemeName = AuthResource.BEARER_AUTH, type = SecuritySchemeType.HTTP, scheme = "bearer",
-        bearerFormat = "JWT", description = "The token of POST /auth/login. In Swagger UI: 'Authorize', paste the "
-                + "token (without 'Bearer ').")
+        bearerFormat = "JWT", description = "The token of POST /auth/login. In Swagger UI the login box on top of "
+                + "the page sets it.")
 public class AuthResource {
 
     /** Name of the OpenAPI security scheme for {@code Authorization: Bearer <token>}. */
@@ -84,7 +85,11 @@ public class AuthResource {
                     + "default) with the roles of the user.")
     @RequestBody(required = true, content = @Content(mediaType = MediaType.APPLICATION_JSON,
             schema = @Schema(implementation = LoginDTO.class),
-            examples = @ExampleObject(name = "login", summary = "Analyst grace", value = AuthExamples.LOGIN)))
+            examples = {
+                @ExampleObject(name = "admin", summary = "Administrator (write your password)",
+                        value = AuthExamples.LOGIN_ADMIN),
+                @ExampleObject(name = "grace", summary = "Analyst grace (create her first with POST /users)",
+                        value = AuthExamples.LOGIN)}))
     @APIResponse(responseCode = "200", description = "Logged in: the token",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
                     schema = @Schema(implementation = TokenDTO.class),
@@ -111,7 +116,7 @@ public class AuthResource {
     @Path(ApiPaths.Auth.ME)
     @RolesAllowed(Roles.VIEWER)
     @Operation(summary = "Who am I", description = "The user behind the token of the Authorization header. "
-            + "In Swagger UI: log in, press 'Authorize' and paste the token.")
+            + "In Swagger UI: log in with the box on top of the page.")
     @SecurityRequirement(name = BEARER_AUTH)
     @APIResponse(responseCode = "200", description = "The user of the token",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,

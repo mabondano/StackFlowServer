@@ -50,9 +50,9 @@ public final class UserExamples {
 
     /** {@code GET /users}: all users. */
     public static final String USER_LIST = """
-            [{"id":2,"username":"admin","email":"admin@root.com","roles":["ADMIN"],
+            [{"id":3,"username":"admin","email":"admin@root.com","roles":["ADMIN"],
               "createdAt":"2025-06-14T09:12:44Z"},
-             {"id":3,"username":"buddy","email":"buddy@local.com","roles":["ANALYST"],
+             {"id":4,"username":"buddy","email":"buddy@local.com","roles":["ANALYST"],
               "createdAt":"2025-06-14T09:12:45Z"},
              {"id":6,"username":"grace","email":"grace.hopper@merlab.local","roles":["ANALYST","AUDITOR"],
               "createdAt":"2026-12-08T18:42:07Z"}]""";

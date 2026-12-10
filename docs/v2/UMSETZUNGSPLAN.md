@@ -2289,3 +2289,22 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
   - ITs (`-Pit`, contra `quarkus:dev`): 11 de 11 en verde. Log del servidor sin avisos ni errores.
 - **Commit:** `[C3.4]`, con push de `v2`
 - **Siguiente:** C3.5 API keys (`ApiKeys`, DAO, `ApiKeyServiceBean` con SHA-256, `ApiKeyResource`) + rama `X-API-Key` en el `AuthFilter`
+
+### [C3.4] Mejora: login automático en Swagger UI y payloads por defecto · 10.12.2026
+- **Agente:** Claude
+- **Petición del usuario (10.12.2026):** un recuadro con usuario y contraseña en Swagger, con `admin` por defecto, sin tener que copiar el token a mano; y payloads por defecto correctos.
+- **Qué se hizo:**
+  - **`swagger-login.js`** (host, recurso estático), cargado con `quarkus.swagger-ui.scripts` y `on-complete`. Pone arriba un recuadro **Username** (`admin`), **Password**, **Log in** y **Log out**, que:
+    - llama a `POST /auth/login` y entrega el token a Swagger UI (esquema `bearerAuth`);
+    - muestra quién está conectado, sus roles y hasta cuándo, o el mensaje de error;
+    - renueva el token 5 minutos antes de que caduque, mientras la página siga abierta.
+  - **Seguridad:** la contraseña solo está en la memoria de la página (nunca en `localStorage`, cookies ni URL). El token sí sobrevive a una recarga (`persist-authorization`).
+  - **Payloads por defecto:**
+    - `POST /auth/login` empieza con `admin` (`AuthExamples.LOGIN_ADMIN`); antes proponía `grace`, que no existe hasta crearla.
+    - `GET /users/{id}` empieza con el id 3 (`admin`).
+    - **`PUT` y `DELETE` ya no llevan un id de ejemplo:** el 6 que proponían era un usuario real (`milo`), y un solo «Execute» lo habría cambiado o borrado.
+- **Clases / archivos:** `stackflow-host-quarkus/src/main/resources/META-INF/resources/swagger-login.js`, `application.properties`, `AuthResource.java`, `UserResource.java`, `AuthExamples.java`, `UserExamples.java`, README; tests: `OpenApiTest` (+1) y `AuthExamplesTest`.
+- **Verificación:**
+  - En el navegador, contra `stackflowdb_test`: contraseña incorrecta, login, `/auth/me` sin copiar nada, renovación del token, recarga de la página y logout. Usuario de prueba borrado.
+  - `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS (host 84 tests). ITs: 11 de 11.
+- **Commit:** `[C3.4] Swagger …`, con push de `v2`

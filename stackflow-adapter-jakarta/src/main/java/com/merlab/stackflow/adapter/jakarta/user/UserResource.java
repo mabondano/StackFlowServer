@@ -80,6 +80,9 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 @RolesAllowed(Roles.ADMIN)
 public class UserResource {
 
+    /** No example id on purpose: with one, a single "Execute" in Swagger UI would change or delete a real user. */
+    private static final String CHANGED_ID = "Id of the user, from GET /users or the answer of POST /users";
+
     private final UserService users;
 
     @Inject
@@ -115,7 +118,7 @@ public class UserResource {
                     schema = @Schema(implementation = ErrorDTO.class),
                     examples = @ExampleObject(name = "notFound", summary = "Unknown id",
                             value = UserExamples.ERROR_NOT_FOUND)))
-    public UserDTO get(@Parameter(description = "User id", example = "6")
+    public UserDTO get(@Parameter(description = "User id; 3 is the administrator admin", example = "3")
             @PathParam(ApiPaths.Params.ID) long id) {
         return UserMapper.toDTO(users.getUserById(id));
     }
@@ -183,7 +186,7 @@ public class UserResource {
                     schema = @Schema(implementation = ErrorDTO.class),
                     examples = @ExampleObject(name = "emailTaken", summary = "E-mail taken",
                             value = UserExamples.ERROR_EMAIL_TAKEN)))
-    public UserDTO update(@Parameter(description = "User id", example = "6") @PathParam(ApiPaths.Params.ID) long id,
+    public UserDTO update(@Parameter(description = CHANGED_ID) @PathParam(ApiPaths.Params.ID) long id,
             @Valid @NotNull UserUpdateDTO body) {
         return UserMapper.toDTO(users.updateUser(UserMapper.toEntity(id, body)));
     }
@@ -209,7 +212,7 @@ public class UserResource {
                     schema = @Schema(implementation = ErrorDTO.class),
                     examples = @ExampleObject(name = "notFound", summary = "Unknown id",
                             value = UserExamples.ERROR_NOT_FOUND)))
-    public UserDTO roles(@Parameter(description = "User id", example = "6") @PathParam(ApiPaths.Params.ID) long id,
+    public UserDTO roles(@Parameter(description = CHANGED_ID) @PathParam(ApiPaths.Params.ID) long id,
             @Valid @NotNull RoleAssignmentDTO body) {
         return UserMapper.toDTO(users.assignRoles(id, body.roles()));
     }
@@ -218,7 +221,7 @@ public class UserResource {
     @Path(ApiPaths.Users.BY_ID)
     @Operation(summary = "Delete a user", description = "An unknown id changes nothing and also answers 204.")
     @APIResponse(responseCode = "204", description = "Deleted (or did not exist)")
-    public Response delete(@Parameter(description = "User id", example = "6") @PathParam(ApiPaths.Params.ID) long id) {
+    public Response delete(@Parameter(description = CHANGED_ID) @PathParam(ApiPaths.Params.ID) long id) {
         users.deleteUser(id);
         return Response.noContent().build();
     }
