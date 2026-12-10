@@ -18,7 +18,10 @@ package com.merlab.stackflow.jobs;
 import com.merlab.stackflow.domain.job.JobContext;
 import com.merlab.stackflow.domain.job.JobEvent;
 import com.merlab.stackflow.domain.job.JobId;
+import java.time.Duration;
 import java.util.Objects;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
@@ -32,8 +35,9 @@ public final class DefaultJobContext implements JobContext {
     private final JobId jobId;
     private final String correlationId;
     private final Consumer<JobEvent> events;
-    private final AtomicBoolean cancelRequested = new AtomicBoolean();
+    private final CountDownLatch cancelRequested = new CountDownLatch(1);
     private final AtomicBoolean cancelSeen = new AtomicBoolean();
+    private final AtomicBoolean ended = new AtomicBoolean();
 
     /**
      * @param jobId         the running job
@@ -56,14 +60,18 @@ public final class DefaultJobContext implements JobContext {
         return correlationId;
     }
 
+    /** Once the job has ended, for example by a timeout, the events of a handler that still works are ignored. */
     @Override
     public void emit(JobEvent event) {
-        events.accept(Objects.requireNonNull(event, "event"));
+        Objects.requireNonNull(event, "event");
+        if (!ended.get()) {
+            events.accept(event);
+        }
     }
 
     @Override
     public boolean isCancellationRequested() {
-        boolean requested = cancelRequested.get();
+        boolean requested = cancelRequested.getCount() == 0;
         if (requested) {
             cancelSeen.set(true);
         }
@@ -78,8 +86,27 @@ public final class DefaultJobContext implements JobContext {
         return cancelSeen.get();
     }
 
+    /**
+     * Waits before the next attempt, but not longer than until a cancellation.
+     *
+     * @return {@code true} if the job must stop
+     */
+    boolean pause(Duration duration) throws InterruptedException {
+        cancelRequested.await(duration.toMillis(), TimeUnit.MILLISECONDS);
+        return isCancellationRequested();
+    }
+
+    /**
+     * Claims the end of the job. The handler may finish while its time runs out; only the first one decides.
+     *
+     * @return {@code false} if the job has already ended
+     */
+    boolean end() {
+        return ended.compareAndSet(false, true);
+    }
+
     /** Asks the handler to stop; it notices at its next check. Asking again changes nothing. */
     public void requestCancel() {
-        cancelRequested.set(true);
+        cancelRequested.countDown();
     }
 }

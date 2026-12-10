@@ -2553,3 +2553,16 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Abierto para I3.3:** qué acciones puede tener una regla y con qué datos. Lo decide la usuaria antes de programar.
 - **Verificación:** solo documentación; el código no cambia.
 - **Siguiente:** D3.5 timeouts y reintentos por tipo
+
+### [D3.5] Tiempo máximo y reintentos por tipo de job · 10.12.2026
+- **Agente:** Claude
+- **Qué se hizo:**
+  - **Ajustes por tipo** (`ConfigKeys`, leídos por `JobLimitsBean` al empezar cada job, así que un cambio vale para el siguiente): `stackflow.jobs.timeout.<TIPO>` (duración ISO-8601, por ejemplo `PT10M`) y `stackflow.jobs.retries.<TIPO>` (0 a 10). CL §4.1 lo llamaba `job.timeout.<type>`; lleva el prefijo `stackflow.` como los demás ajustes.
+  - **Valores por defecto:** sin límite y sin reintentos, porque el diseño no da ninguno. Un valor mal escrito no para los jobs: sale un aviso en el log y vale el valor por defecto.
+  - **Tiempo máximo:** cuenta desde que el job empieza, con sus reintentos incluidos. Al pasarse, queda en `FAILED` con `UPSTREAM_TIMEOUT` y el handler recibe la misma señal que en una cancelación.
+  - **Reintentos:** solo para `ENGINE_UNAVAILABLE` y `UPSTREAM_TIMEOUT`; los demás fallos se repetirían igual. Pausas de 1, 2, 4… segundos, como máximo un minuto. Cada uno deja un evento `RETRYING`. Una cancelación o el fin del tiempo los corta.
+  - **`ConfigProvider` y `ConfigKeys` pasan de `application` a `domain.config`:** R3 §2 dice que `application` usa `jobs`, así que `jobs` no puede depender de `application`. Son Java puro y no cambia nada más que el paquete.
+- **Límite conocido:** Java no puede parar un hilo a la fuerza. Un handler que ignora la señal sigue trabajando, aunque su resultado ya no cuenta; en el carril serie, los siguientes esperan a que acabe.
+- **Verificación:** `JobLimitsBeanTest` (12), 6 casos nuevos en `WorkerServiceBeanTest` y 1 en `OrchestratorTest` (job sin fin parado al segundo, con base de datos real). `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS, 787 tests. ITs 17/17, log sin avisos ni errores. Los ajustes salen descritos en Swagger (`/admin/config`) y en `stackflow.local.properties.example`.
+- **Commit:** `[D3.5] Time limit and retries …`, con push de `v2`
+- **Siguiente:** D3.6 `JobRecoveryBean`

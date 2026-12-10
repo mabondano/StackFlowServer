@@ -17,6 +17,12 @@ stackflow.jwt.secret=CHANGE_ME
 # Web pages (origins) that may call the API from a browser (C5.1), separated by commas. Default: FlowScope in development.
 #stackflow.cors.origins=http://localhost:5173
 
+# Background jobs (D3.5), one line per job type: the longest time a job may take (ISO-8601 duration), and how often it
+# is tried again (0 to 10) if an engine cannot be reached. Default: no time limit, no retry. They can also be set while
+# the server runs, with PUT /admin/config; a value here wins.
+#stackflow.jobs.timeout.ML_ALGORITHM=PT10M
+#stackflow.jobs.retries.RAG_QUERY=3
+
 # Account of the black-box tests (C3.3, mvn -Pit verify): a normal user with role ADMIN, created once via
 # POST /users. The ITs log in with it, because every API call except health and login needs a token.
 #stackflow.it.username=it-runner

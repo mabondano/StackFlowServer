@@ -20,8 +20,8 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.merlab.stackflow.application.config.ConfigKeys;
 import com.merlab.stackflow.application.config.ConfigService;
+import com.merlab.stackflow.domain.config.ConfigKeys;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import java.sql.Connection;

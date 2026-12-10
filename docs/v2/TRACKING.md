@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **D3.5**   |
-| Último terminado     | D3.4       |
+| Siguiente micropaso  | **D3.6**   |
+| Último terminado     | D3.5       |
 | Última actualización | 10.12.2026 |
 
 ## Resumen por milestone
@@ -46,7 +46,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | C     | C5        | Configuración e historial                | 4/4   | Terminado  |
 | D     | D1        | Dominio de jobs                          | 2/2   | Terminado  |
 | D     | D2        | Persistencia                             | 2/2   | Terminado  |
-| D     | D3        | Ejecución                                | 4/7   | En proceso |
+| D     | D3        | Ejecución                                | 5/7   | En proceso |
 | D     | D4        | REST de jobs                             | 0/2   | Pendiente  |
 | D     | D5        | Eventos en tiempo real                   | 0/1   | Pendiente  |
 | D     | D6        | Post-proceso y schedules                 | 0/4   | Pendiente  |
@@ -391,7 +391,7 @@ Total: 70 milestones, 279 micropasos.
 | D3.2 | WorkerServiceBean.execute (con ManagedExecutor): elige el handler, gestiona los estados y los eventos. |  | Terminado | 10.12.2026 | [D3.2] | Hilo y transacciones propios; ningún fallo del handler deja un job en RUNNING; cancelación en marcha |
 | D3.3 | SerialExecutionBean (@ApplicationScoped, ejecutor de un solo hilo) para el trabajo no paralelizable. |  | Terminado | 10.12.2026 | [D3.3] | Un solo hilo, por orden de llegada; cada handler declara su carril |
 | D3.4 | OrchestratorServiceBean: scheduleJob, cancel (CANCELLING), triggerEvent. |  | Terminado | 10.12.2026 | [D3.4] | scheduleJob y cancel hechos; triggerEvent pasa a I3.3 |
-| D3.5 | Timeouts y reintentos por tipo (config). |  | Pendiente |  |  |  |
+| D3.5 | Timeouts y reintentos por tipo (config). |  | Terminado | 10.12.2026 | [D3.5] | Por defecto sin límite ni reintentos; se cambian en caliente con /admin/config |
 | D3.6 | JobRecoveryBean (@Observes StartupEvent): huérfanos → FAILED SERVER_RESTART. |  | Pendiente |  |  |  |
 | D3.7 | TestEchoJobHandler (solo con stackflow.jobs.testEcho=true). |  | Pendiente |  |  |  |
 

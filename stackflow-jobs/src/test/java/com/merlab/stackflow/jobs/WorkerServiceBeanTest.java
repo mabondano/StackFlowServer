@@ -27,6 +27,7 @@ import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import com.merlab.stackflow.domain.error.ConflictException;
 import com.merlab.stackflow.domain.error.NotFoundException;
@@ -39,6 +40,7 @@ import com.merlab.stackflow.domain.job.JobResult;
 import com.merlab.stackflow.domain.job.JobStatus;
 import com.merlab.stackflow.domain.job.JobType;
 import com.merlab.stackflow.storage.dao.JobQueueDao;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -48,6 +50,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.junit.jupiter.api.AfterEach;
@@ -67,6 +71,10 @@ class WorkerServiceBeanTest {
 
     @Mock
     JobQueueDao jobs;
+
+    /** No time limit, no retries and no pause, unless a test says so. */
+    @Mock
+    JobLimitsBean limits;
 
     private Job job = Job.create(JobType.TEST_ECHO, Map.of("text", "hola"), "c0ffee", "ana", NOW);
     private final JobId id = job.id();
@@ -98,7 +106,7 @@ class WorkerServiceBeanTest {
     }
 
     private CompletableFuture<JobResult> execute(Work work) {
-        worker = new WorkerServiceBean(List.of(handler(work)), new JobLifecycleBean(jobs), in("parallel"), in("serial"));
+        worker = new WorkerServiceBean(List.of(handler(work)), new JobLifecycleBean(jobs), limits, in("parallel"), in("serial"));
         return worker.execute(id);
     }
 
@@ -153,7 +161,7 @@ class WorkerServiceBeanTest {
         Executor closed = work -> {
             throw new RejectedExecutionException("closed");
         };
-        worker = new WorkerServiceBean(List.of(), new JobLifecycleBean(jobs), closed, closed);
+        worker = new WorkerServiceBean(List.of(), new JobLifecycleBean(jobs), limits, closed, closed);
         assertThrows(CompletionException.class, worker.execute(id)::join);
         assertEquals(JobStatus.PENDING, job.status());
     }
@@ -206,8 +214,88 @@ class WorkerServiceBeanTest {
     }
 
     @Test
+    void aTemporaryFailureIsTriedAgain() {
+        when(limits.retries(JobType.TEST_ECHO)).thenReturn(2);
+        AtomicInteger calls = new AtomicInteger();
+        assertEquals(JobResult.success(3), execute((payload, context) -> {
+            if (calls.incrementAndGet() < 3) {
+                throw new UpstreamTimeoutException("ModelForge", "no answer", null);
+            }
+            return JobResult.success(calls.get());
+        }).join());
+        assertEquals(JobStatus.COMPLETED, job.status());
+        verify(jobs).appendEvent(eq(id), argThat(event -> event.status().equals("RETRYING")
+                && event.message().equals("Attempt 2 of 3 after UPSTREAM_TIMEOUT: no answer")));
+        verify(limits).pause(2);
+    }
+
+    @Test
+    void afterTheLastAttemptTheFailureStays() {
+        when(limits.retries(JobType.TEST_ECHO)).thenReturn(2);
+        AtomicInteger calls = new AtomicInteger();
+        JobResult failure = JobResult.failure("ENGINE_UNAVAILABLE", "down");
+        assertEquals(failure, execute((payload, context) -> {
+            calls.incrementAndGet();
+            return failure;
+        }).join());
+        assertEquals(3, calls.get());
+    }
+
+    @Test
+    void otherFailuresAreNotTriedAgain() {
+        lenient().when(limits.retries(JobType.TEST_ECHO)).thenReturn(2);
+        AtomicInteger calls = new AtomicInteger();
+        execute((payload, context) -> {
+            calls.incrementAndGet();
+            throw new IllegalStateException("a bug stays a bug");
+        }).join();
+        assertEquals(1, calls.get());
+    }
+
+    @Test
+    void aCancelledJobIsNotTriedAgain() {
+        when(limits.retries(JobType.TEST_ECHO)).thenReturn(2);
+        AtomicInteger calls = new AtomicInteger();
+        assertTrue(execute((payload, context) -> {
+            calls.incrementAndGet();
+            cancel();
+            worker.requestCancel(id);
+            return JobResult.failure("ENGINE_UNAVAILABLE", "down");
+        }).isCancelled());
+        assertEquals(1, calls.get());
+        assertEquals(JobStatus.CANCELLED, job.status());
+    }
+
+    /** The handler notices it, but its late event and its late result do not count. */
+    @Test
+    void aJobThatTakesTooLongFails() {
+        when(limits.timeout(JobType.TEST_ECHO)).thenReturn(Optional.of(Duration.ofMillis(50)));
+        JobResult result = execute((payload, context) -> {
+            while (!context.isCancellationRequested()) {
+                Thread.sleep(5);
+            }
+            context.emit(JobEvent.of(NOW, null, "LATE", null));
+            return JobResult.success("late");
+        }).orTimeout(10, TimeUnit.SECONDS).join();
+        assertEquals(JobResult.failure("UPSTREAM_TIMEOUT",
+                "The job took longer than PT0.05S (stackflow.jobs.timeout.TEST_ECHO)"), result);
+        assertEquals(JobStatus.FAILED, job.status());
+        verify(jobs, never()).appendEvent(any(), any());
+        verify(jobs).saveResult(id, result);
+    }
+
+    @Test
+    void aJobInTimeIsNotTouched() throws Exception {
+        when(limits.timeout(JobType.TEST_ECHO)).thenReturn(Optional.of(Duration.ofMillis(200)));
+        assertTrue(execute((payload, context) -> JobResult.success(null)).join().success());
+        Thread.sleep(300);
+        assertEquals(JobStatus.COMPLETED, job.status());
+        verify(jobs).saveResult(any(), any());
+    }
+
+    @Test
     void aTypeWithoutHandlerFailsTheJob() {
-        worker = new WorkerServiceBean(List.of(), new JobLifecycleBean(jobs), in("parallel"), in("serial"));
+        worker = new WorkerServiceBean(List.of(), new JobLifecycleBean(jobs), limits, in("parallel"), in("serial"));
         JobResult result = worker.execute(id).join();
         assertEquals("CAPABILITY_NOT_SUPPORTED", result.errorCode());
         assertEquals("This server cannot run jobs of type TEST_ECHO", result.errorMessage());
@@ -283,7 +371,7 @@ class WorkerServiceBeanTest {
         JobHandler handler = handler((payload, context) -> null);
         JobLifecycleBean lifecycle = new JobLifecycleBean(jobs);
         assertThrows(IllegalStateException.class,
-                () -> new WorkerServiceBean(List.of(handler, handler), lifecycle, in("parallel"), in("serial")));
+                () -> new WorkerServiceBean(List.of(handler, handler), lifecycle, limits, in("parallel"), in("serial")));
     }
 
     private Job waitingAgain() {

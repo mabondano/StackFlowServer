@@ -15,10 +15,12 @@
  */
 package com.merlab.stackflow.jobs;
 
+import com.merlab.stackflow.domain.config.ConfigKeys;
 import com.merlab.stackflow.domain.error.CapabilityNotSupportedException;
 import com.merlab.stackflow.domain.error.ErrorCode;
 import com.merlab.stackflow.domain.error.StackflowException;
 import com.merlab.stackflow.domain.job.Job;
+import com.merlab.stackflow.domain.job.JobEvent;
 import com.merlab.stackflow.domain.job.JobId;
 import com.merlab.stackflow.domain.job.JobResult;
 import com.merlab.stackflow.domain.job.JobType;
@@ -26,20 +28,27 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Any;
 import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
+import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.eclipse.microprofile.context.ManagedExecutor;
 import org.eclipse.microprofile.context.ThreadContext;
 import org.slf4j.MDC;
 
-/** {@link WorkerService}: takes the handler of the type and looks after states, events, result and errors (D3.2). */
+/**
+ * {@link WorkerService}: takes the handler of the type and looks after states, events, result and errors (D3.2), timeout
+ * and retries (D3.5).
+ */
 @ApplicationScoped
 public class WorkerServiceBean implements WorkerService {
 
@@ -52,20 +61,25 @@ public class WorkerServiceBean implements WorkerService {
     static final String INTERNAL_ERROR_MESSAGE =
             "Unexpected error. Quote the correlationId of the job to find the cause in the server log.";
 
+    /** Failures that may be gone a moment later. */
+    private static final Set<String> TEMPORARY =
+            Set.of(ErrorCode.ENGINE_UNAVAILABLE.name(), ErrorCode.UPSTREAM_TIMEOUT.name());
+
     private final Map<JobType, JobHandler> handlers = new EnumMap<>(JobType.class);
     private final JobLifecycleBean lifecycle;
+    private final JobLimitsBean limits;
     private final Executor parallel;
     private final Executor serial;
     private final Map<JobId, DefaultJobContext> running = new ConcurrentHashMap<>();
 
     @Inject
-    public WorkerServiceBean(@Any Instance<JobHandler> handlers, JobLifecycleBean lifecycle,
+    public WorkerServiceBean(@Any Instance<JobHandler> handlers, JobLifecycleBean lifecycle, JobLimitsBean limits,
             SerialExecutionBean serial) {
-        this(handlers, lifecycle, ownThreads(), serial::execute);
+        this(handlers, lifecycle, limits, ownThreads(), serial::execute);
     }
 
-    WorkerServiceBean(Iterable<JobHandler> handlers, JobLifecycleBean lifecycle, Executor parallel,
-            Executor serial) {
+    WorkerServiceBean(Iterable<JobHandler> handlers, JobLifecycleBean lifecycle, JobLimitsBean limits,
+            Executor parallel, Executor serial) {
         for (JobHandler handler : handlers) {
             JobHandler other = this.handlers.put(handler.type(), handler);
             if (other != null) {
@@ -74,6 +88,7 @@ public class WorkerServiceBean implements WorkerService {
             }
         }
         this.lifecycle = lifecycle;
+        this.limits = limits;
         this.parallel = parallel;
         this.serial = serial;
     }
@@ -104,7 +119,7 @@ public class WorkerServiceBean implements WorkerService {
         try {
             lane(lifecycle.get(id).type()).execute(() -> {
                 try {
-                    future.complete(run(id));
+                    run(id, future);
                 } catch (Throwable e) {
                     notRun(id, e, future);
                 }
@@ -138,7 +153,7 @@ public class WorkerServiceBean implements WorkerService {
         return true;
     }
 
-    private JobResult run(JobId id) {
+    private void run(JobId id, CompletableFuture<JobResult> future) {
         Job job = lifecycle.start(id);
         DefaultJobContext context =
                 new DefaultJobContext(id, job.correlationId(), event -> lifecycle.event(id, event));
@@ -146,25 +161,88 @@ public class WorkerServiceBean implements WorkerService {
         if (job.correlationId() != null) {
             MDC.put(MDC_KEY, job.correlationId());
         }
+        CompletableFuture<Void> alarm = startAlarm(job, context, future);
         try {
             // a cancellation between start() and put() has found no running job
             if (lifecycle.isCancelling(id)) {
                 context.requestCancel();
             }
             JobResult result = work(job, context);
+            if (!context.end()) {
+                return; // too late: the alarm has ended the job
+            }
             if (context.cancellationSeen()) {
                 lifecycle.cancelled(id);
                 throw new CancellationException("Job " + id + " was cancelled");
             }
-            return store(job, result);
+            future.complete(store(job, result));
         } finally {
+            alarm.complete(null);
             running.remove(id);
             MDC.remove(MDC_KEY);
         }
     }
 
-    /** The result of the handler; every problem becomes a failure, so no job stays {@code RUNNING}. */
+    /**
+     * Ends the job as {@code FAILED} when its time is over. Java cannot stop a thread by force: the handler gets the same
+     * sign as for a cancellation, and if it ignores it, it goes on, but nobody hears of it any more.
+     *
+     * @return to be completed when the job has ended in time
+     */
+    private CompletableFuture<Void> startAlarm(Job job, DefaultJobContext context, CompletableFuture<JobResult> future) {
+        CompletableFuture<Void> alarm = new CompletableFuture<>();
+        limits.timeout(job.type()).ifPresent(timeout -> {
+            alarm.whenComplete((nothing, tooLate) -> {
+                if (tooLate != null) {
+                    parallel.execute(() -> timedOut(job, timeout, context, future));
+                }
+            });
+            alarm.orTimeout(timeout.toMillis(), TimeUnit.MILLISECONDS);
+        });
+        return alarm;
+    }
+
+    private void timedOut(Job job, Duration timeout, DefaultJobContext context, CompletableFuture<JobResult> future) {
+        if (!context.end()) {
+            return;
+        }
+        context.requestCancel();
+        JobResult failure = JobResult.failure(ErrorCode.UPSTREAM_TIMEOUT.name(), "The job took longer than " + timeout
+                + " (" + ConfigKeys.jobTimeout(job.type().name()) + ")");
+        try {
+            lifecycle.finish(job.id(), failure);
+            future.complete(failure);
+        } catch (Throwable e) {
+            notRun(job.id(), e, future);
+        }
+    }
+
+    /**
+     * The result of the handler; every problem becomes a failure, so no job stays {@code RUNNING}. If an engine cannot be
+     * reached, the handler is tried again as often as the settings allow; other failures would only come back.
+     */
     private JobResult work(Job job, DefaultJobContext context) {
+        try {
+            int retries = limits.retries(job.type());
+            for (int attempt = 1;; attempt++) {
+                JobResult result = attempt(job, context);
+                if (result == null || !TEMPORARY.contains(String.valueOf(result.errorCode())) || attempt > retries
+                        || context.isCancellationRequested()) {
+                    return result;
+                }
+                context.emit(JobEvent.of(Instant.now(), null, "RETRYING",
+                        "Attempt " + (attempt + 1) + " of " + (retries + 1) + " after " + result.errorCode() + ": "
+                                + result.errorMessage()));
+                if (context.pause(limits.pause(attempt))) {
+                    return result;
+                }
+            }
+        } catch (Throwable e) {
+            return unexpected(job, e);
+        }
+    }
+
+    private JobResult attempt(Job job, DefaultJobContext context) {
         try {
             return Objects.requireNonNull(handler(job.type()).execute(job.payload(), context),
                     "The handler returned no result");

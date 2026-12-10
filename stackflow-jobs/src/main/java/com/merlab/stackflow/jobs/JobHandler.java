@@ -51,6 +51,9 @@ public interface JobHandler {
      * <p>Long work reports its progress with {@link JobContext#emit} and asks {@link JobContext#isCancellationRequested}
      * between its steps; if it is {@code true}, it stops and returns. What it returns then does not matter.</p>
      *
+     * <p>The same sign comes when the time of the job is over. After {@code ENGINE_UNAVAILABLE} or
+     * {@code UPSTREAM_TIMEOUT} the method may be called again for the same job (settings of {@link JobLimitsBean}).</p>
+     *
      * @param payload input of the job, never {@code null}; its shape depends on the type
      * @param context the running job
      * @return the result, or {@link JobResult#failure} for an expected failure

@@ -25,6 +25,7 @@ import com.merlab.stackflow.domain.error.CapabilityNotSupportedException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.job.JobId;
 import com.merlab.stackflow.domain.job.JobQuery;
+import com.merlab.stackflow.domain.job.JobResult;
 import com.merlab.stackflow.domain.job.JobStatus;
 import com.merlab.stackflow.domain.job.JobType;
 import com.merlab.stackflow.jobs.OrchestratorService;
@@ -104,6 +105,21 @@ class OrchestratorTest {
         assertTrue(orchestrator.cancel(id));
         assertTrue(orchestrator.cancel(id));
         waitFor(id, JobStatus.CANCELLED);
+    }
+
+    /** The setting counts at once; the job would never end by itself. */
+    @Test
+    void aJobThatTakesTooLongFails() throws Exception {
+        String key = "stackflow.jobs.timeout.TEST_ECHO";
+        System.setProperty(key, "PT1S");
+        try {
+            JobId id = scheduled(JobType.TEST_ECHO, Map.of("endless", true));
+            waitFor(id, JobStatus.FAILED);
+            assertEquals(JobResult.failure("UPSTREAM_TIMEOUT", "The job took longer than PT1S (" + key + ")"),
+                    jobs.result(id).orElseThrow());
+        } finally {
+            System.clearProperty(key);
+        }
     }
 
     @Test

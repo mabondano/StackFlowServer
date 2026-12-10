@@ -61,7 +61,9 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 @Consumes(MediaType.APPLICATION_JSON)
 @RolesAllowed(Roles.ADMIN)
 @Tag(name = "Server configuration", description = "Settings of the server in the database (ADMIN). A change works at "
-        + "once, without a restart. Used so far: stackflow.cors.origins, the web pages that may call the API. A value in "
+        + "once, without a restart. Used so far: stackflow.cors.origins, the web pages that may call the API; "
+        + "stackflow.jobs.timeout.<job type>, the longest time of a background job, for example PT10M; and "
+        + "stackflow.jobs.retries.<job type>, how often it is tried again if an engine cannot be reached, 0 to 10. A value in "
         + "a properties file or the environment wins over the one here.")
 @SecurityRequirement(name = AuthResource.BEARER_AUTH)
 @SecurityRequirement(name = AuthResource.API_KEY_AUTH)

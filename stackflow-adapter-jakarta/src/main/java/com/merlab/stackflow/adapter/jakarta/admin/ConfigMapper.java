@@ -15,9 +15,9 @@
  */
 package com.merlab.stackflow.adapter.jakarta.admin;
 
-import com.merlab.stackflow.application.config.ConfigKeys;
 import com.merlab.stackflow.contract.admin.ConfigEntryDTO;
 import com.merlab.stackflow.contract.common.ValueTypes;
+import com.merlab.stackflow.domain.config.ConfigKeys;
 import com.merlab.stackflow.storage.entity.Config;
 import java.util.List;
 

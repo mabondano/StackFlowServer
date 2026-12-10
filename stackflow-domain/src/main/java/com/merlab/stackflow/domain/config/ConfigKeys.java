@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.merlab.stackflow.application.config;
+package com.merlab.stackflow.domain.config;
 
 import java.util.Map;
 import java.util.Optional;
@@ -32,6 +32,9 @@ public final class ConfigKeys {
     /** Browser origins that may call the API (CORS), separated by commas. Default: FlowScope in development. */
     public static final String CORS_ORIGINS = "stackflow.cors.origins";
 
+    private static final String JOB_TIMEOUT = "stackflow.jobs.timeout.";
+    private static final String JOB_RETRIES = "stackflow.jobs.retries.";
+
     private static final Pattern SECRET = Pattern.compile("(^|[._-])"
             + "(password|passwd|pwd|secret|token|credentials?|(api|private)[._-]?key)([._-]|$)", Pattern.CASE_INSENSITIVE);
 
@@ -39,6 +42,24 @@ public final class ConfigKeys {
             CORS_ORIGINS, "http://localhost:5173");
 
     private ConfigKeys() {
+    }
+
+    /**
+     * How long a job of this type may take (D3.5), as an ISO-8601 duration such as {@code PT10M}. Default: no limit.
+     *
+     * @param type name of the type, for example {@code ML_ALGORITHM}
+     */
+    public static String jobTimeout(String type) {
+        return JOB_TIMEOUT + type;
+    }
+
+    /**
+     * How often a job of this type is tried again if an engine cannot be reached (D3.5), 0 to 10. Default: 0.
+     *
+     * @param type name of the type, for example {@code RAG_QUERY}
+     */
+    public static String jobRetries(String type) {
+        return JOB_RETRIES + type;
     }
 
     /** The default value of a key, if it has one. */

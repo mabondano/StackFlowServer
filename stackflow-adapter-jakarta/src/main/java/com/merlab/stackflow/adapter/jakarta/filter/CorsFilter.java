@@ -15,8 +15,8 @@
  */
 package com.merlab.stackflow.adapter.jakarta.filter;
 
-import com.merlab.stackflow.application.config.ConfigKeys;
-import com.merlab.stackflow.application.config.ConfigProvider;
+import com.merlab.stackflow.domain.config.ConfigKeys;
+import com.merlab.stackflow.domain.config.ConfigProvider;
 import jakarta.annotation.Priority;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Priorities;
