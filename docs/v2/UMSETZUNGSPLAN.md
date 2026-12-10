@@ -2544,3 +2544,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Verificación:** `OrchestratorServiceBeanTest` (5) y `OrchestratorTest` (4, con hilos reales y `stackflowdb_test`). `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs 17/17, log sin avisos ni errores.
 - **Commit:** `[D3.4] OrchestratorServiceBean …`, con push de `v2`
 - **Siguiente:** D3.5 timeouts y reintentos por tipo
+
+### [D3.4] Decisión: `triggerEvent` pasa a I3.3 · 10.12.2026
+- **Agente:** Claude
+- **Decisión de la usuaria**, que cierra el punto pendiente de D3.4: `triggerEvent` significa que **una alerta, además de avisar, lanza algo**. Ejemplo: una señal en tiempo real cuyo cálculo llega a un valor.
+- **Qué puede lanzar:** volver a calcular con otro modelo, revisar una decisión, o dar la señal «comprar» o «vender». Es solo la señal: StackFlow no envía órdenes reales.
+- **Dónde:** micropaso nuevo **I3.3** en ROADMAP y TRACKING (279 micropasos en total), después de las reglas y alertas (I3.1, I3.2), que necesita.
+- **Abierto para I3.3:** qué acciones puede tener una regla y con qué datos. Lo decide la usuaria antes de programar.
+- **Verificación:** solo documentación; el código no cambia.
+- **Siguiente:** D3.5 timeouts y reintentos por tipo

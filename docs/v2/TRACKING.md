@@ -67,7 +67,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | U     | U2        | Trading                                  | 0/5   | Pendiente  |
 | I     | I1        | Streams                                  | 0/4   | Pendiente  |
 | I     | I2        | Ingesta                                  | 0/3   | Pendiente  |
-| I     | I3        | Alertas                                  | 0/2   | Pendiente  |
+| I     | I3        | Alertas                                  | 0/3   | Pendiente  |
 | I     | I4        | Fuentes externas (opcional)              | 0/4   | Pendiente  |
 | H     | H1        | Modelos y archivos                       | 0/2   | Pendiente  |
 | H     | H2        | Inferencia local (MerLabCore)            | 0/3   | Pendiente  |
@@ -87,7 +87,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | N     | N1        | Diseño del lenguaje                      | 0/2   | Pendiente  |
 | N     | N2        | Integración                              | 0/4   | Pendiente  |
 c
-Total: 70 milestones, 278 micropasos.
+Total: 70 milestones, 279 micropasos.
 
 ---
 
@@ -390,7 +390,7 @@ Total: 70 milestones, 278 micropasos.
 | D3.1 | Crear stackflow-jobs; JobHandler + DefaultJobContext (Java puro). |  | Terminado | 10.12.2026 | [D3.1] | Módulo nuevo; un handler por tipo de trabajo; la cancelación llega de otro hilo |
 | D3.2 | WorkerServiceBean.execute (con ManagedExecutor): elige el handler, gestiona los estados y los eventos. |  | Terminado | 10.12.2026 | [D3.2] | Hilo y transacciones propios; ningún fallo del handler deja un job en RUNNING; cancelación en marcha |
 | D3.3 | SerialExecutionBean (@ApplicationScoped, ejecutor de un solo hilo) para el trabajo no paralelizable. |  | Terminado | 10.12.2026 | [D3.3] | Un solo hilo, por orden de llegada; cada handler declara su carril |
-| D3.4 | OrchestratorServiceBean: scheduleJob, cancel (CANCELLING), triggerEvent. |  | Terminado | 10.12.2026 | [D3.4] | scheduleJob y cancel hechos; triggerEvent sin hacer: no tiene significado definido, decide el usuario |
+| D3.4 | OrchestratorServiceBean: scheduleJob, cancel (CANCELLING), triggerEvent. |  | Terminado | 10.12.2026 | [D3.4] | scheduleJob y cancel hechos; triggerEvent pasa a I3.3 |
 | D3.5 | Timeouts y reintentos por tipo (config). |  | Pendiente |  |  |  |
 | D3.6 | JobRecoveryBean (@Observes StartupEvent): huérfanos → FAILED SERVER_RESTART. |  | Pendiente |  |  |  |
 | D3.7 | TestEchoJobHandler (solo con stackflow.jobs.testEcho=true). |  | Pendiente |  |  |  |
@@ -586,6 +586,7 @@ Total: 70 milestones, 278 micropasos.
 |---|---|---|---|---|---|---|
 | I3.1 | AlertRuleEvaluator (Java puro: GT, LT, RATE). |  | Pendiente |  |  |  |
 | I3.2 | AlertServiceBean + AlertResource + AlertSocketEndpoint (/ws/alerts, ack). |  | Pendiente |  |  |  |
+| I3.3 | OrchestratorServiceBean.triggerEvent: una alerta lanza algo (recalcular, revisar una decisión, señal «comprar» / «vender»). |  | Pendiente |  |  | Antes de programar: decidir con la usuaria las acciones de una regla |
 
 ### I4 · Fuentes externas (opcional)
 

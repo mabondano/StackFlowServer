@@ -438,7 +438,7 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 | D3.1 | Crear `stackflow-jobs`; `JobHandler` + `DefaultJobContext` (Java puro). | `jobs` | unit test |
 | D3.2 | `WorkerServiceBean.execute` (con `ManagedExecutor`): elige el handler, gestiona los estados y los eventos. | `jobs` | JUnit + Mockito; `@QuarkusTest` de la transacción en el hilo del job |
 | D3.3 | `SerialExecutionBean` (`@ApplicationScoped`, ejecutor de un solo hilo) para el trabajo no paralelizable. | `jobs` | unit test |
-| D3.4 | `OrchestratorServiceBean`: `scheduleJob`, `cancel` (CANCELLING), `triggerEvent`. | `jobs` | unit tests |
+| D3.4 | `OrchestratorServiceBean`: `scheduleJob`, `cancel` (CANCELLING). `triggerEvent` pasa a I3.3. | `jobs` | unit tests |
 | D3.5 | Timeouts y reintentos por tipo (config). | `jobs` | unit tests |
 | D3.6 | `JobRecoveryBean` (`@Observes StartupEvent`): huérfanos → FAILED `SERVER_RESTART`. | `jobs` | IT |
 | D3.7 | `TestEchoJobHandler` (solo con `stackflow.jobs.testEcho=true`). | `jobs` | unit test |
@@ -675,6 +675,7 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 |---|---|---|---|
 | I3.1 | `AlertRuleEvaluator` (Java puro: GT, LT, RATE). | `pipeline` | unit tests |
 | I3.2 | `AlertServiceBean` + `AlertResource` + `AlertSocketEndpoint` (`/ws/alerts`, ack). | varios | IT |
+| I3.3 | `OrchestratorServiceBean.triggerEvent`: una alerta, además de avisar, lanza algo: volver a calcular con otro modelo, revisar una decisión o dar la señal «comprar» / «vender» (solo la señal, nunca una orden). **Antes de programar:** decidir con la usuaria qué acciones puede tener una regla. | `jobs`, `pipeline` | IT |
 
 ### I4 · Fuentes externas (opcional)
 **Objetivo:** datos de mercado en vivo. **Depende de:** I2.
