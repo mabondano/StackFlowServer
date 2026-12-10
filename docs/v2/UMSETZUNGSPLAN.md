@@ -2435,3 +2435,13 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Verificación:** `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs 17/17, log sin avisos ni errores. Formulario comprobado en Swagger UI.
 - **Commit:** `[C5.4] HistoryResource …`, con push de `v2`
 - **Grupo C terminado** (BD, usuarios, seguridad, proyectos, configuración e historial). **Siguiente:** D1.1 `JobId`, `JobType` y `JobStatus.canTransitionTo`
+
+### [D1.1] `JobId`, `JobType` y `JobStatus` · 10.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** paquete nuevo `domain.job` (Java puro).
+  - **`JobStatus`**: los 6 estados y `canTransitionTo`, con la tabla de CL §4.1; `next()` da los estados posibles e `isFinal()` dice si el job ya terminó.
+  - **`JobType`**: los 13 tipos de DA-005, con los mismos nombres y el mismo orden que `contract.job.JobTypes`.
+  - **`JobId`**: UUID aleatorio, como `job_queue.id` (C1.3). `parse` solo acepta un UUID completo.
+- **Verificación:** `JobStatusTest` recorre las 36 combinaciones de la tabla; `JobIdTest`; `JobNamesTest` (en `stackflow-architecture-tests`, el único módulo que ve los dos lados) comprueba que dominio y contrato tienen los mismos nombres. `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. Sin ITs: ningún endpoint cambia.
+- **Commit:** `[D1.1] JobId, JobType, JobStatus`, con push de `v2`
+- **Siguiente:** D1.2 `Job`, `JobEvent`, `JobResult`, `JobQuery`, `JobContext`
