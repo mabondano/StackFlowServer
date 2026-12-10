@@ -33,6 +33,7 @@ public final class DefaultJobContext implements JobContext {
     private final String correlationId;
     private final Consumer<JobEvent> events;
     private final AtomicBoolean cancelRequested = new AtomicBoolean();
+    private final AtomicBoolean cancelSeen = new AtomicBoolean();
 
     /**
      * @param jobId         the running job
@@ -62,7 +63,19 @@ public final class DefaultJobContext implements JobContext {
 
     @Override
     public boolean isCancellationRequested() {
-        return cancelRequested.get();
+        boolean requested = cancelRequested.get();
+        if (requested) {
+            cancelSeen.set(true);
+        }
+        return requested;
+    }
+
+    /**
+     * {@code true} if the handler has been told to stop. Work that never asked has run to its end, so its result counts
+     * although somebody wanted to cancel it (DISENO_CLASES_REST §4.1).
+     */
+    boolean cancellationSeen() {
+        return cancelSeen.get();
     }
 
     /** Asks the handler to stop; it notices at its next check. Asking again changes nothing. */

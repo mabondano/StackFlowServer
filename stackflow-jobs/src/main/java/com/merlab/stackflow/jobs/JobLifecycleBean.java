@@ -1,0 +1,90 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.jobs;
+
+import com.merlab.stackflow.domain.error.ConflictException;
+import com.merlab.stackflow.domain.error.NotFoundException;
+import com.merlab.stackflow.domain.job.Job;
+import com.merlab.stackflow.domain.job.JobEvent;
+import com.merlab.stackflow.domain.job.JobId;
+import com.merlab.stackflow.domain.job.JobResult;
+import com.merlab.stackflow.domain.job.JobStatus;
+import com.merlab.stackflow.storage.dao.JobQueueDao;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+import jakarta.transaction.Transactional.TxType;
+import java.time.Instant;
+import java.util.concurrent.CancellationException;
+
+/**
+ * Stores what happens to a running job (D3.2). Each method is one short transaction of its own, so everybody sees the
+ * progress at once, and it stays if the work of the handler is rolled back.
+ */
+@ApplicationScoped
+@Transactional(TxType.REQUIRES_NEW)
+public class JobLifecycleBean {
+
+    private final JobQueueDao jobs;
+
+    @Inject
+    public JobLifecycleBean(JobQueueDao jobs) {
+        this.jobs = jobs;
+    }
+
+    /**
+     * {@code PENDING} → {@code RUNNING}. Only one thread can do it.
+     *
+     * @throws CancellationException if the job was cancelled while it was waiting
+     */
+    public Job start(JobId id) {
+        boolean started = jobs.updateStatus(id, JobStatus.RUNNING, Instant.now());
+        Job job = jobs.find(id).orElseThrow(() -> new NotFoundException("Job not found: " + id));
+        if (started) {
+            return job;
+        }
+        if (job.status() == JobStatus.CANCELLED) {
+            throw new CancellationException("Job " + id + " was cancelled before it started");
+        }
+        throw new ConflictException("Job " + id + " is " + job.status() + " and cannot start");
+    }
+
+    /** {@code true} if somebody has asked to cancel the running job. */
+    public boolean isCancelling(JobId id) {
+        return jobs.find(id).filter(job -> job.status() == JobStatus.CANCELLING).isPresent();
+    }
+
+    public void event(JobId id, JobEvent event) {
+        jobs.appendEvent(id, event);
+    }
+
+    /** Result and final state together: {@code COMPLETED} or {@code FAILED}. */
+    public void finish(JobId id, JobResult result) {
+        jobs.saveResult(id, result);
+        change(id, result.success() ? JobStatus.COMPLETED : JobStatus.FAILED);
+    }
+
+    /** {@code CANCELLING} → {@code CANCELLED}; a cancelled job has no result. */
+    public void cancelled(JobId id) {
+        change(id, JobStatus.CANCELLED);
+    }
+
+    private void change(JobId id, JobStatus target) {
+        if (!jobs.updateStatus(id, target, Instant.now())) {
+            throw new ConflictException("Job " + id + " cannot become " + target);
+        }
+    }
+}

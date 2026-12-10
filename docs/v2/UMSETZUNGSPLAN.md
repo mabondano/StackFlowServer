@@ -2504,3 +2504,18 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Verificación:** `DefaultJobContextTest` (2; uno con un handler en otro hilo que se detiene al cancelarlo). `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs 17/17 con el módulo dentro del servidor, log sin avisos ni errores.
 - **Commit:** `[D3.1] Module stackflow-jobs …`, con push de `v2`
 - **Siguiente:** D3.2 `WorkerServiceBean.execute`
+
+### [D3.2] `WorkerServiceBean.execute` · 10.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `stackflow-jobs`:
+  - **`WorkerService` / `WorkerServiceBean`:** `execute(JobId)` ejecuta un job `PENDING` en un hilo de Quarkus (`ManagedExecutor`) y vuelve enseguida. Elige el handler por tipo; dos handlers para el mismo tipo son un error al crear el worker.
+  - **Hilo propio:** no hereda la transacción ni el usuario de la petición. El `correlationId` del job sí va al log (MDC).
+  - **`JobLifecycleBean`:** inicio, eventos y final, cada uno en su transacción corta (`REQUIRES_NEW`). El progreso se ve enseguida. Resultado y estado final se guardan juntos.
+  - **Errores:** ningún job se queda en `RUNNING` por un fallo del handler. Una `StackflowException` conserva su código; cualquier otro error da `INTERNAL_ERROR` sin detalles internos, que quedan en el log; un tipo sin handler da `CAPABILITY_NOT_SUPPORTED`.
+  - **`requestCancel(JobId)`** (`JobExecutor` en CL §5.2): si el handler vio la cancelación, el job acaba `CANCELLED`; si nunca preguntó, vale su resultado (CL §4.1). Una cancelación que llega justo al arrancar no se pierde.
+- **Para D3.4:** llamar a `execute` después del commit de `save`, y guardar `CANCELLING` antes de `requestCancel`.
+- **Para D3.6:** si la base de datos falla al guardar el final, el job sigue en `RUNNING` hasta que lo recoja `JobRecoveryBean`.
+- **Para D3.7:** `JobCheckHandler` (solo tests) ya usa `TEST_ECHO`; el handler real no puede estar activo a la vez en esos tests.
+- **Verificación:** `WorkerServiceBeanTest` (13) y `WorkerTest` (2, con hilos de Quarkus y `stackflowdb_test`: hilo y transacciones propias, cancelación en marcha). `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs 17/17, log del servidor sin avisos ni errores.
+- **Commit:** `[D3.2] WorkerServiceBean …`, con push de `v2`
+- **Siguiente:** D3.3 `SerialExecutionBean`

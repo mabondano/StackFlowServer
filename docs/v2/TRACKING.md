@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **D3.2**   |
-| Último terminado     | D3.1       |
+| Siguiente micropaso  | **D3.3**   |
+| Último terminado     | D3.2       |
 | Última actualización | 10.12.2026 |
 
 ## Resumen por milestone
@@ -46,7 +46,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | C     | C5        | Configuración e historial                | 4/4   | Terminado  |
 | D     | D1        | Dominio de jobs                          | 2/2   | Terminado  |
 | D     | D2        | Persistencia                             | 2/2   | Terminado  |
-| D     | D3        | Ejecución                                | 1/7   | En proceso |
+| D     | D3        | Ejecución                                | 2/7   | En proceso |
 | D     | D4        | REST de jobs                             | 0/2   | Pendiente  |
 | D     | D5        | Eventos en tiempo real                   | 0/1   | Pendiente  |
 | D     | D6        | Post-proceso y schedules                 | 0/4   | Pendiente  |
@@ -388,7 +388,7 @@ Total: 70 milestones, 278 micropasos.
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | D3.1 | Crear stackflow-jobs; JobHandler + DefaultJobContext (Java puro). |  | Terminado | 10.12.2026 | [D3.1] | Módulo nuevo; un handler por tipo de trabajo; la cancelación llega de otro hilo |
-| D3.2 | WorkerServiceBean.execute (con ManagedExecutor): elige el handler, gestiona los estados y los eventos. |  | Pendiente |  |  |  |
+| D3.2 | WorkerServiceBean.execute (con ManagedExecutor): elige el handler, gestiona los estados y los eventos. |  | Terminado | 10.12.2026 | [D3.2] | Hilo y transacciones propios; ningún fallo del handler deja un job en RUNNING; cancelación en marcha |
 | D3.3 | SerialExecutionBean (@ApplicationScoped, ejecutor de un solo hilo) para el trabajo no paralelizable. |  | Pendiente |  |  |  |
 | D3.4 | OrchestratorServiceBean: scheduleJob, cancel (CANCELLING), triggerEvent. |  | Pendiente |  |  |  |
 | D3.5 | Timeouts y reintentos por tipo (config). |  | Pendiente |  |  |  |
