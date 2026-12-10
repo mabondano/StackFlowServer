@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **D4.1**   |
-| Último terminado     | D3.7       |
+| Siguiente micropaso  | **D4.2**   |
+| Último terminado     | D4.1       |
 | Última actualización | 10.12.2026 |
 
 ## Resumen por milestone
@@ -47,7 +47,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | D     | D1        | Dominio de jobs                          | 2/2   | Terminado  |
 | D     | D2        | Persistencia                             | 2/2   | Terminado  |
 | D     | D3        | Ejecución                                | 7/7   | Terminado  |
-| D     | D4        | REST de jobs                             | 0/2   | Pendiente  |
+| D     | D4        | REST de jobs                             | 1/2   | En proceso |
 | D     | D5        | Eventos en tiempo real                   | 0/1   | Pendiente  |
 | D     | D6        | Post-proceso y schedules                 | 0/4   | Pendiente  |
 | E     | E1        | Integración de MerLabCore                | 0/5   | Pendiente  |
@@ -399,7 +399,7 @@ Total: 70 milestones, 279 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| D4.1 | JobQueueServiceBean (get, list, events, result 409) con control de acceso. |  | Pendiente |  |  |  |
+| D4.1 | JobQueueServiceBean (get, list, events, result 409) con control de acceso. |  | Terminado | 10.12.2026 | [D4.1] | Cada uno ve sus jobs; un ADMIN, todos; el ajeno da 404 |
 | D4.2 | JobMapper + JobResource (POST 202, GET, events, result, DELETE). |  | Pendiente |  |  |  |
 
 ### D5 · Eventos en tiempo real

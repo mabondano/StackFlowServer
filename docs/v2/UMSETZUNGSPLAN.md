@@ -2589,3 +2589,17 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Verificación:** `TestEchoJobHandlerTest` (5). Prueba real con el servidor empaquetado contra `stackflowdb_test`: un job en espera acabó en `COMPLETED` con su resultado y sus eventos. `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs 17/17, log sin avisos ni errores.
 - **Commit:** `[D3.7] TestEchoJobHandler …`, con push de `v2`
 - **Milestone D3 terminado.** **Siguiente:** D4.1 `JobQueueServiceBean`
+
+### [D4.1] `JobQueueServiceBean` · 10.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** en `stackflow-jobs`, las consultas de R3 §7 (`get`, `list`, `events`, `result`) más `count`, necesario para `PageDTO.total`. Todas reciben el usuario que pregunta:
+  - **Acceso:** cada usuario ve solo sus jobs; un `ADMIN` los ve todos, también los que no tienen dueño. El job de otro da el mismo 404 que uno que no existe, como en los proyectos.
+  - **Lista:** a quien no es `ADMIN` se le pone siempre su propio nombre en el filtro. Sin nombre, 401: un filtro vacío devolvería los jobs de todos.
+  - **`result`:** 409 `JOB_NOT_FINISHED` si el job no ha terminado; vacío si se canceló.
+- **Para D4.2:**
+  - cancelar: primero `get` (comprueba el acceso) y después `OrchestratorService.cancel`;
+  - `/events`: leer primero el estado y luego los eventos, para que no falte ninguno cuando el estado ya es final;
+  - roles mínimos según el Anexo A.5: `ANALYST` para crear y cancelar, `VIEWER` para consultar.
+- **Verificación:** `JobQueueServiceBeanTest` (10). `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs no ejecutadas: no cambia ningún endpoint, ni la base de datos, ni el arranque.
+- **Commit:** `[D4.1] JobQueueServiceBean …`, con push de `v2`
+- **Siguiente:** D4.2 `JobMapper` + `JobResource`
