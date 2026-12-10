@@ -17,16 +17,22 @@ package com.merlab.stackflow.host;
 
 import com.merlab.stackflow.jobs.JobRecoveryBean;
 import com.merlab.stackflow.jobs.PostProcessService;
+import com.merlab.stackflow.jobs.ScheduleService;
 import io.quarkus.runtime.StartupEvent;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 
-/** Looks after the jobs of the last run (D3.6) and their follow-ups (D6.1) at start, after Flyway and before the first request. */
+/**
+ * At start, after Flyway and before the first request: looks after the jobs of the last run (D3.6) and their follow-ups
+ * (D6.1), and sets the timers of the schedules (D6.3).
+ */
 @ApplicationScoped
 public class JobRecoveryStartup {
 
-    void onStart(@Observes StartupEvent event, JobRecoveryBean recovery, PostProcessService followUps) {
+    void onStart(@Observes StartupEvent event, JobRecoveryBean recovery, PostProcessService followUps,
+            ScheduleService schedules) {
         recovery.recoverOrphans();
         followUps.startLeftBehind();
+        schedules.startTimers();
     }
 }

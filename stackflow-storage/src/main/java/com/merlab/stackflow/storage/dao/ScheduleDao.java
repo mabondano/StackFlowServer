@@ -54,6 +54,9 @@ public interface ScheduleDao {
      */
     boolean fired(long id, JobId job, Instant firedAt, Instant nextFireAt);
 
+    /** Only the next time: it did not start a job this time, or the server was off. */
+    void setNextFireAt(long id, Instant nextFireAt);
+
     /** The jobs it has started stay. @return {@code false} if it does not exist */
     boolean delete(long id);
 }

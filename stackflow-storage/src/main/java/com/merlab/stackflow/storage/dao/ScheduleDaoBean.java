@@ -105,6 +105,14 @@ public class ScheduleDaoBean implements ScheduleDao {
     }
 
     @Override
+    public void setNextFireAt(long id, Instant nextFireAt) {
+        em.createQuery("UPDATE Schedules s SET s.nextRunAt = :next WHERE s.id = :id")
+                .setParameter("next", nextFireAt)
+                .setParameter("id", id)
+                .executeUpdate();
+    }
+
+    @Override
     public boolean delete(long id) {
         return em.createQuery("DELETE FROM Schedules s WHERE s.id = :id").setParameter("id", id).executeUpdate() > 0;
     }

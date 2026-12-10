@@ -67,6 +67,12 @@
             <artifactId>quarkus-websockets</artifactId>
         </dependency>
 
+        <!-- Timers of the schedules (QuarkusScheduleTimers, step D6.3) -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-scheduler</artifactId>
+        </dependency>
+
         <!-- DataSource (Agroal pool) + MariaDB driver; health includes the DataSource check -->
         <dependency>
             <groupId>io.quarkus</groupId>

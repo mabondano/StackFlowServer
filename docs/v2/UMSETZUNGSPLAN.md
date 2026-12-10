@@ -2669,3 +2669,18 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Verificación:** `CronTimesTest` (24), `ScheduleDaoTest` (5), `JobsMigrationTest` (+1). `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs 21/21 con la migración aplicada a `stackflowdb`, log sin avisos ni errores.
 - **Commit:** `[D6.2] Schedules …`, con push de `v2`
 - **Siguiente:** D6.3 `ScheduleServiceBean`
+
+### [D6.3] `ScheduleServiceBean` con `quarkus-scheduler` · 11.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** las programaciones lanzan sus jobs a su hora. Los endpoints llegan en D6.4.
+  - **`ScheduleService`:** crear, ver, listar, cambiar, pausar/reanudar y borrar, con el mismo acceso que los jobs (cada uno las suyas, un `ADMIN` todas; la de otro da 404). El cron y el `payload` se comprueban antes de guardar.
+  - **`run(id)`**, al dar la hora: lee la tabla, que es la que manda, y lanza el job con `OrchestratorService` a nombre del dueño de la programación (`correlationId` = `schedule-<id>`). Si el último job no ha terminado, también si aún está en espera, se salta esa vez y lo anota en el log (INFO).
+  - **Al arrancar** (`JobRecoveryStartup`) se vuelven a poner todos los relojes desde la tabla. Lo que tocaba con el servidor apagado no se recupera.
+  - **Usuario borrado:** la base de datos borra la programación; su reloj se quita solo la próxima vez que da la hora.
+  - **Un problema** (por ejemplo, un tipo de job apagado) se salta esa vez con un aviso en el log; la siguiente lo intenta de nuevo.
+- **`ScheduleTimers`:** interfaz en `jobs`, implementada en el host por `QuarkusScheduleTimers`. El diagrama de R3 §7 pone el `Scheduler` dentro de `ScheduleServiceBean`, pero solo el host depende de Quarkus.
+- **Configuración:** `quarkus.scheduler.cron-type=unix` (cinco campos) y `start-mode=forced` (sin ella, Quarkus no arranca el scheduler si no hay ningún `@Scheduled`).
+- **Verificación:** `ScheduleServiceBeanTest` (9), `ScheduleServiceTest` (4, con el scheduler y la base de datos reales). `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs 21/21, log sin avisos ni errores. A mano, con tests temporales ya borrados: una programación de cada minuto lanzó dos jobs, los dos en el segundo 00; otra, guardada antes de un reinicio, lanzó el suyo después de él.
+- **Para D6.4:** una IT que cree por la API una programación de cada minuto y espere a su job.
+- **Commit:** `[D6.3] ScheduleServiceBean …`, con push de `v2`
+- **Siguiente:** D6.4 `ScheduleResource`
