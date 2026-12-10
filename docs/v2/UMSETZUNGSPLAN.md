@@ -2684,3 +2684,17 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Para D6.4:** una IT que cree por la API una programación de cada minuto y espere a su job.
 - **Commit:** `[D6.3] ScheduleServiceBean …`, con push de `v2`
 - **Siguiente:** D6.4 `ScheduleResource`
+
+### [D6.4] `ScheduleResource` · 11.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** los endpoints de `/schedules` (Anexo A.5), rol `ANALYST`, en su propio grupo de Swagger:
+  - **`GET /schedules`**, **`POST /schedules`** → 201, **`GET`/`PUT`/`DELETE /schedules/{id}`**, **`POST /schedules/{id}/pause`** y **`/resume`** → 200 con la programación.
+  - Cada uno ve las suyas y un `ADMIN` todas; la de otro da 404.
+  - **`PUT`** sustituye todo; sin `enabled`, queda activa, como dice el contrato. Acepta lo que devuelve `GET`.
+  - **Sus jobs** se reconocen en `GET /jobs` por el `correlationId` `schedule-<id>`.
+  - **Horas:** el cron va en la hora local del servidor; `lastFireAt` y `nextFireAt`, en UTC, como las demás fechas de la API.
+  - **Ejemplos** en `ScheduleExamples`: cada día a las 08:00 (por defecto) y cada minuto, para verlo funcionar.
+- **Verificación:** `ScheduleExamplesTest` (9), `ScheduleResourceTest` (4, con dueño, otro usuario y ADMIN reales). `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs 22/22, con `SchedulesIT` nueva: crea una programación de cada minuto y espera a su job (hasta un minuto); log sin avisos ni errores. En Swagger UI: los siete endpoints editables, sin `id` prerrellenado; *Execute* no se pulsó allí.
+- **Nota:** cada pasada de `SchedulesIT` deja uno o dos jobs del usuario de las ITs en `stackflowdb`.
+- **Commit:** `[D6.4] /schedules endpoints …`, con push de `v2`
+- **Milestone D6 y grupo D terminados.** **Siguiente:** E1.1 `mvn install` de MerLabCore (lo hace el usuario)

@@ -21,6 +21,7 @@ import com.merlab.stackflow.contract.job.JobEventDTO;
 import com.merlab.stackflow.contract.job.JobEventsDTO;
 import com.merlab.stackflow.contract.job.JobResultDTO;
 import com.merlab.stackflow.contract.job.PostProcessTaskDTO;
+import com.merlab.stackflow.contract.job.ScheduleDTO;
 import com.merlab.stackflow.domain.error.ErrorCode;
 import com.merlab.stackflow.domain.error.ErrorDetail;
 import com.merlab.stackflow.domain.error.NotFoundException;
@@ -33,12 +34,14 @@ import com.merlab.stackflow.domain.job.JobResult;
 import com.merlab.stackflow.domain.job.JobStatus;
 import com.merlab.stackflow.domain.job.JobType;
 import com.merlab.stackflow.domain.job.PostProcessTask;
+import com.merlab.stackflow.domain.job.Schedule;
+import com.merlab.stackflow.jobs.ScheduleService;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 
-/** {@code /jobs} (D4.2): parameters → domain, {@code domain.job} → DTOs. Pure Java (R8). */
+/** {@code /jobs} (D4.2) and {@code /schedules} (D6.4): parameters → domain, {@code domain.job} → DTOs. Pure Java (R8). */
 public final class JobMapper {
 
     private JobMapper() {
@@ -90,6 +93,17 @@ public final class JobMapper {
         return new PostProcessTaskDTO(task.id(), task.jobType().name(), task.payload(), task.onStatus().name(),
                 task.state().name(), task.startedJobId() == null ? null : task.startedJobId().toString(),
                 text(task.createdAt()));
+    }
+
+    public static ScheduleDTO toDTO(Schedule schedule) {
+        return new ScheduleDTO(schedule.id(), schedule.name(), schedule.cron(), schedule.jobType().name(),
+                schedule.payload(), schedule.enabled(), text(schedule.lastFireAt()), text(schedule.nextFireAt()));
+    }
+
+    /** @param body already validated; the fields that only the server sets are ignored */
+    public static ScheduleService.Settings toSettings(ScheduleDTO body) {
+        return new ScheduleService.Settings(body.name(), body.cron(), JobType.valueOf(body.jobType()), body.payload(),
+                body.active());
     }
 
     private static JobEventDTO toEventDTO(JobEvent event) {

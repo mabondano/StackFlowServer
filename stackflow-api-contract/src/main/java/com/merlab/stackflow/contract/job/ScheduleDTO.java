@@ -23,7 +23,7 @@ import java.util.Map;
 
 /**
  * A cron schedule that starts a job of {@code jobType} with {@code payload} each time it fires
- * ({@code /schedules}, table {@code schedules}; {@code ScheduleServiceBean} on the EJB {@code TimerService}).
+ * ({@code /schedules}, table {@code schedules}; {@code ScheduleServiceBean} on {@code quarkus-scheduler}).
  *
  * <p>Used in requests and responses. In {@code POST /schedules} and {@code PUT /schedules/{id}} the server
  * ignores {@code id}, {@code lastFireAt} and {@code nextFireAt}. {@code POST /schedules/{id}/pause} and
