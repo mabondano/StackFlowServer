@@ -2423,3 +2423,15 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Verificación:** `HistoryServiceBeanTest` (2), `HistoryTest` (2, aplicación en marcha: el historial sobrevive al borrado del usuario, y un cambio rechazado no deja rastro) y tests de los servicios ampliados. `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs 16/16, log sin avisos ni errores.
 - **Commit:** `[C5.3] History …`, con push de `v2`
 - **Siguiente:** C5.4 `HistoryResource` (`/history`, AUDITOR)
+
+### [C5.4] `HistoryResource` (`/history`) · 10.12.2026
+- **Agente:** Claude
+- **Qué se hizo:**
+  - **`GET /history?entity=&user=&from=&to=&offset=&limit=`**, para `AUDITOR` y `ADMIN`. Lo más nuevo primero, en un `PageDTO<HistoryDTO>` (50 por página, máximo 500). Solo lectura: el historial lo escribe el servidor.
+  - **Filtros:** `user` es el **nombre**, para encontrar también a usuarios borrados; `from` (incluido) y `to` (sin incluir) son horas ISO-8601, como en las API keys. Un filtro vacío no filtra. Una hora, `offset` o `limit` inválidos dan 400 con el nombre del parámetro.
+  - **`HistoryService`**, `HistoryFilter` y búsqueda en `HistoryDao(Bean)`; los valores van siempre como parámetros de la consulta.
+  - **Swagger:** lista desplegable para `entity`; los demás campos, vacíos y editables.
+- **Clases / archivos:** `HistoryResource`, `HistoryMapper`, `HistoryExamples`, `HistoryService`, `HistoryFilter`; tests `HistoryResourceTest` (6), `HistoryMapperTest`, `HistoryExamplesTest` y `HistoryIT` (1).
+- **Verificación:** `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs 17/17, log sin avisos ni errores. Formulario comprobado en Swagger UI.
+- **Commit:** `[C5.4] HistoryResource …`, con push de `v2`
+- **Grupo C terminado** (BD, usuarios, seguridad, proyectos, configuración e historial). **Siguiente:** D1.1 `JobId`, `JobType` y `JobStatus.canTransitionTo`

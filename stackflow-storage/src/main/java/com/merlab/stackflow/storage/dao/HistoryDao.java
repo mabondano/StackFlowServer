@@ -16,9 +16,16 @@
 package com.merlab.stackflow.storage.dao;
 
 import com.merlab.stackflow.storage.entity.History;
+import java.util.List;
 
-/** Data access of {@link History} (C5.3; searching comes with {@code /history} in C5.4). */
+/** Data access of {@link History} (C5.3, search in C5.4). */
 public interface HistoryDao {
 
     void save(History entry);
+
+    /** One page of the matching entries, the newest first. */
+    List<History> find(HistoryFilter filter, int offset, int limit);
+
+    /** Number of all matching entries. */
+    long count(HistoryFilter filter);
 }

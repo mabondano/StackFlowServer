@@ -90,6 +90,10 @@ public class History implements Serializable {
         return id;
     }
 
+    public void setId(Long id) {
+        this.id = id;
+    }
+
     /** The user, or {@code null} if it was deleted since; {@link #getUsername()} still has the name. */
     public Users getUser() {
         return user;
@@ -117,6 +121,10 @@ public class History implements Serializable {
 
     public Instant getDate() {
         return date;
+    }
+
+    public void setDate(Instant date) {
+        this.date = date;
     }
 
     @Override
