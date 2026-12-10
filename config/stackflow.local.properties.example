@@ -23,6 +23,9 @@ stackflow.jwt.secret=CHANGE_ME
 #stackflow.jobs.timeout.ML_ALGORITHM=PT10M
 #stackflow.jobs.retries.RAG_QUERY=3
 
+# Job type TEST_ECHO, to try the background jobs (D3.7). Default: only in development. Read at start.
+#stackflow.jobs.testEcho=true
+
 # Account of the black-box tests (C3.3, mvn -Pit verify): a normal user with role ADMIN, created once via
 # POST /users. The ITs log in with it, because every API call except health and login needs a token.
 #stackflow.it.username=it-runner

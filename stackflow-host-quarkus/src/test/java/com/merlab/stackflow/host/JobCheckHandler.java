@@ -30,7 +30,10 @@ import java.time.Instant;
 import java.util.Map;
 import org.slf4j.MDC;
 
-/** Handler for {@link WorkerTest}: tells what it sees in the thread of the job, or works until it is cancelled. */
+/**
+ * Handler for {@link WorkerTest}: tells what it sees in the thread of the job, or works until it is cancelled. It takes
+ * the place of the real {@code TEST_ECHO}, which is switched off in tests.
+ */
 @ApplicationScoped
 public class JobCheckHandler implements JobHandler {
 

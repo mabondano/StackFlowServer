@@ -32,6 +32,9 @@ public final class ConfigKeys {
     /** Browser origins that may call the API (CORS), separated by commas. Default: FlowScope in development. */
     public static final String CORS_ORIGINS = "stackflow.cors.origins";
 
+    /** {@code true} allows jobs of the type {@code TEST_ECHO} (D3.7), from the next start on. Default: {@code false}. */
+    public static final String JOBS_TEST_ECHO = "stackflow.jobs.testEcho";
+
     private static final String JOB_TIMEOUT = "stackflow.jobs.timeout.";
     private static final String JOB_RETRIES = "stackflow.jobs.retries.";
 
@@ -39,7 +42,8 @@ public final class ConfigKeys {
             + "(password|passwd|pwd|secret|token|credentials?|(api|private)[._-]?key)([._-]|$)", Pattern.CASE_INSENSITIVE);
 
     private static final Map<String, String> DEFAULTS = Map.of(
-            CORS_ORIGINS, "http://localhost:5173");
+            CORS_ORIGINS, "http://localhost:5173",
+            JOBS_TEST_ECHO, "false");
 
     private ConfigKeys() {
     }

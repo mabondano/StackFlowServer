@@ -2578,3 +2578,14 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Verificación:** `JobRecoveryBeanTest` (4) y `JobRecoveryTest` (1, `stackflowdb_test`). Prueba real con el servidor empaquetado contra `stackflowdb_test`: un job a medias acabó en `SERVER_RESTART` y uno en espera se puso en marcha. `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs 17/17, log sin avisos ni errores.
 - **Commit:** `[D3.6] JobRecoveryBean …`, con push de `v2`
 - **Siguiente:** D3.7 `TestEchoJobHandler`
+
+### [D3.7] `TestEchoJobHandler` · 10.12.2026
+- **Agente:** Claude
+- **Qué se hizo:** el primer tipo de job que se ejecuta de verdad, para probar el sistema sin ningún motor:
+  - **`TEST_ECHO`** devuelve su texto: `{"echo":"hi"}`, como en el contrato.
+  - **`payload`**, todo opcional: `text` (hasta 1000 caracteres; por defecto `hello`) y `seconds` (0 a 60; por defecto 0), lo que tarda. Avisa cada segundo y se puede cancelar. Un dato incorrecto o desconocido se rechaza al crear el job, campo por campo.
+  - **Solo con `stackflow.jobs.testEcho=true`**, leído al arrancar. Activado en `%dev` (el Run de NetBeans); en lo demás, apagado, y el servidor responde 409 `CAPABILITY_NOT_SUPPORTED`.
+  - **`JobHandler.active()`** (por defecto `true`): un handler apagado no existe para el worker. Por eso `JobCheckHandler` puede ocupar su lugar en los tests.
+- **Verificación:** `TestEchoJobHandlerTest` (5). Prueba real con el servidor empaquetado contra `stackflowdb_test`: un job en espera acabó en `COMPLETED` con su resultado y sus eventos. `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS. ITs 17/17, log sin avisos ni errores.
+- **Commit:** `[D3.7] TestEchoJobHandler …`, con push de `v2`
+- **Milestone D3 terminado.** **Siguiente:** D4.1 `JobQueueServiceBean`

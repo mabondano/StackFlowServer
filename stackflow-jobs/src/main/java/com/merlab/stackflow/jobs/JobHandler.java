@@ -31,6 +31,13 @@ public interface JobHandler {
     /** The kind of work this handler does. */
     JobType type();
 
+    /**
+     * {@code false} switches the handler off, as if this server did not know the type. Asked once, at start.
+     */
+    default boolean active() {
+        return true;
+    }
+
     /** {@link ExecutionLane#SERIAL} if two of these jobs must never run at the same time. */
     ExecutionLane lane();
 

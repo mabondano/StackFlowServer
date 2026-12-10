@@ -81,6 +81,9 @@ public class WorkerServiceBean implements WorkerService {
     WorkerServiceBean(Iterable<JobHandler> handlers, JobLifecycleBean lifecycle, JobLimitsBean limits,
             Executor parallel, Executor serial) {
         for (JobHandler handler : handlers) {
+            if (!handler.active()) {
+                continue;
+            }
             JobHandler other = this.handlers.put(handler.type(), handler);
             if (other != null) {
                 throw new IllegalStateException("Two handlers for " + handler.type() + ": " + other.getClass().getName()
