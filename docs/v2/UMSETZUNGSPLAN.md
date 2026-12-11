@@ -3356,3 +3356,9 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los pasos E8.1 a E8.7 se desarrollaron y probaron juntos; cada uno tiene su commit.
 - **Commit:** `[E8.1] …`, con push de `v2`
 - **Siguiente:** E8.2
+
+### [E8.2] Activación por vector, distancias y modos · 11.12.2026
+- **Agente:** Claude.
+- `VectorActivationFunctions` (`SOFTMAX`) y los 14 métodos de `DistanceMetrics`. `Mode` se da por su nombre (`TRAIN`, `INFERENCE`) en las capas.
+- **Commit:** `[E8.2] …`, con push de `v2`
+- **Siguiente:** E8.3

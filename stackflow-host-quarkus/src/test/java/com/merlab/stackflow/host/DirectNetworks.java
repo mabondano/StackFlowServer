@@ -53,7 +53,9 @@ final class DirectNetworks {
             "com.merlab.signals.nn.processor.ActivationFunctions",
             "com.merlab.signals.nn.processor.ELUActivation",
             "com.merlab.signals.nn.processor.LeakyReLUActivation",
-            "com.merlab.signals.nn.processor.PReLUActivation");
+            "com.merlab.signals.nn.processor.PReLUActivation",
+            "com.merlab.signals.nn.processor.VectorActivationFunctions",
+            "com.merlab.signals.nn.distance.DistanceMetrics");
 
     private DirectNetworks() {
     }
@@ -68,6 +70,23 @@ final class DirectNetworks {
                 results(new LeakyReLUActivation(0.3).apply(-2), new LeakyReLUActivation(0.3).derivative(-2)));
         calls.put("com.merlab.signals.nn.processor.PReLUActivation", () ->
                 results(new PReLUActivation(0.3).apply(-2), new PReLUActivation(0.3).derivative(-2)));
+        // E8.2
+        calls.put("com.merlab.signals.nn.processor.VectorActivationFunctions", () ->
+                results((Object) VectorActivationFunctions.SOFTMAX.apply(a(1, 2, 3))));
+        calls.put("com.merlab.signals.nn.distance.DistanceMetrics", () ->
+                results(DistanceMetrics.euclidean(a(1, 0, 2), a(0.5, 1, 2)),
+                DistanceMetrics.manhattan(a(1, 0, 2), a(0.5, 1, 2)),
+                DistanceMetrics.chebyshev(a(1, 0, 2), a(0.5, 1, 2)),
+                DistanceMetrics.cosine(a(1, 0, 2), a(0.5, 1, 2)),
+                DistanceMetrics.hamming(a(1, 0, 2), a(0.5, 1, 2)),
+                DistanceMetrics.canberra(a(1, 0, 2), a(0.5, 1, 2)),
+                DistanceMetrics.brayCurtis(a(1, 0, 2), a(0.5, 1, 2)),
+                DistanceMetrics.jaccard(a(1, 0, 2), a(0.5, 1, 2)),
+                DistanceMetrics.sorensenDice(a(1, 0, 2), a(0.5, 1, 2)),
+                DistanceMetrics.pearson(a(1, 0, 2), a(0.5, 1, 2)),
+                DistanceMetrics.minkowski(a(1, 0, 2), a(0.5, 1, 2), 3),
+                DistanceMetrics.mahalanobis(a(1, 0, 2), a(0.5, 1, 2), new double[][] {{1, 0, 0}, {0, 2, 0}, {0, 0, 0.5}}),
+                DistanceMetrics.minkowski(a(1, 0, 2), a(0.5, 1, 2), 3), DistanceMetrics.euclidean(a(1, 0, 2), a(0.5, 1, 2))));
     }
 
     private static double[] a(double... values) {
