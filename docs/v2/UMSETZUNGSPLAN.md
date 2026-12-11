@@ -2968,3 +2968,13 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 
 - **Commit:** `[E4.4] …`, con push de `v2`
 - **Siguiente:** E4.5
+
+### [E4.5] Las 264 demos, una por una, por REST · 11.12.2026
+- **Agente:** Claude.
+- Ejecutadas todas contra el servidor empaquetado: **249 funcionan** (17 con su gráfico) y **15 no**. Cada una de las 15 responde con su motivo.
+- La lista definitiva y los motivos están en [ACOMODO_MERLABCORE §8](design/ACOMODO_MERLABCORE.md). Los fallos propios de MerLabCore se añadieron a P12 y a la lista de control.
+- `DemosIT`: el gráfico de K-Means llega entero. La prueba de todas las demos tarda unos dos minutos y solo se ejecuta si se pide: `-Dit.test=DemosIT -Dstackflow.it.demos=true`.
+- Comprobado: no se abre ninguna ventana y el log del servidor sigue limpio y completo mientras corren las demos.
+- **Cierre de la parte de demos:** build completo con 1148 pruebas y 33 ITs en verde, más `DemosIT`.
+- **Commit:** `[E4.5] …`, con push de `v2`
+- **Siguiente:** E4.6, con el usuario: formato de la petición y del resultado de los algoritmos

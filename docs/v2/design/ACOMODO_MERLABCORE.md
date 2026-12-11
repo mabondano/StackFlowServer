@@ -286,6 +286,10 @@ Es ordenar, no arreglar: se puede hacer el último, o no hacerlo.
 - **`gsin`:** su ejemplo dice que toma 3 números, pero no toma ninguno. Corregir el texto.
 - **Azar sin semilla:** un método de `SignalGenerator` usa `new Random()` sin semilla, así que no se puede repetir el mismo resultado. `AbstractSignalGenerator` ya permite darla: usar la misma idea.
 - **`gsmooth`:** si la señal es más corta que la ventana, la devuelve sin suavizar y sin avisar. Documentarlo en su descripción.
+- **Demos que leen sus datos del disco:** 6 demos abren `src/main/resources/data/...`, que solo existe en el proyecto. Deberían leerlos del classpath; los archivos ya viajan en el jar (visto en E4.5).
+- **Dos demos con un error propio:** `RPNParser` y `HousePriceReg12b` (§8).
+- **`ExampleRunner` no captura `Error`:** si falta una DLL (`TestDLL`), el error se escapa. El adaptador de StackFlow ya lo recoge.
+- **`RPNSignalPlotSave`:** está en el catálogo, pero el `pom.xml` deja su clase fuera del jar.
 - **JavaFX:** lo usa una sola clase, `PlotlyTestApp`, que es una prueba. Con los gráficos en su módulo, la librería de cálculo ya no lo necesitaría.
 - **`module-info.java`:** exige XChart, JavaFX, el miniserver y JUnit para todo. Se simplifica solo al separar los módulos.
 - **JUnit en el `pom.xml`:** está sin `<scope>test</scope>`, así que viaja con la librería y hoy acaba dentro del servidor. No molesta, pero sobra. `module-info.java` también lo exige: hay que quitarlo de los dos sitios a la vez.
@@ -390,18 +394,34 @@ El REST no dibuja, pero debe dar **todo** lo necesario. Si solo diera el resulta
 
 **Regla:** una demo que abre una ventana o el navegador **en el ordenador del servidor** no sale en `/ml/examples`. No se borra nada: sigue en MerLabCore y se ejecuta en Eclipse o NetBeans como siempre.
 
-**Abren una ventana (23):**
-`BasicPipeline`, `LogicGateChart`, `LogicGateScatter`, `LogReg2`, `LogRegLinear`, `LogRegRadial`, `Main`, `MinPipeline`, `MLPClass1`, `MLPReg1`, `MLPReg2`, `MLPReg3`, `MLPReg4`, `MLPReg5b`, `MLPReg6`, `MLPReg7`, `MLPReg8`, `MLPReg9`, `MLPReg12`, `MultiStyleChart`, `PlotPersistPipeline`, `RPNSignalPlotSave`, `XORMLPPlot`.
+**Abren una ventana (27):**
+`BasicPipeline`, `LogicGateChart`, `LogicGateScatter`, `LogReg2`, `LogRegLinear`, `LogRegRadial`, `Main`, `MinPipeline`, `MLPClass1`, `MLPClass10`, `MLPClass10b`, `MLPClass11`, `MLPClass11Log`, `MLPReg1`, `MLPReg12`, `MLPReg2`, `MLPReg3`, `MLPReg4`, `MLPReg5b`, `MLPReg6`, `MLPReg7`, `MLPReg8`, `MLPReg9`, `MultiStyleChart`, `PlotPersistPipeline`, `RPNSignalPlotSave`, `XORMLPPlot`.
 
 **Abren el navegador sin poder capturarlo (4):**
 `HousePriceReg`, `HousePriceReg12`, `HousePriceReg13`, `MLPClass11Log3`. Vuelven a la lista con la fase 1 (P6).
 
-**Siguen en la lista:** las otras 268 (el catálogo tiene 297 entradas con 295 claves distintas, ver P9). De ellas, 20 traen su gráfico Plotly, que llega en la respuesta como página HTML.
+**Siguen en la lista: 264** (el catálogo tiene 297 entradas con 295 claves distintas, ver P9). Se ejecutaron todas por REST en E4.5:
+
+| Resultado | Cuántas |
+|---|---|
+| Funcionan | 249; 17 de ellas traen su gráfico Plotly, que llega en la respuesta como página HTML |
+| No funcionan, y la respuesta dice por qué | 15 |
+
+Las 15 que no funcionan:
+
+| Demo | Motivo |
+|---|---|
+| `BasicNN`, `BasicNN2`, `BasicNN3`, `BasicNN4`, `RealDataDBFactory`, `RealDataFromDB` | necesitan `config/local-db.properties` con una base de datos |
+| `MedLogReg`, `MedLogReg2`, `RealData`, `RealDataFactory`, `RealDataJSON` | leen `src/main/resources/data/...` del disco; en el servidor no existe esa carpeta |
+| `HousePriceReg12b` | lo mismo, y con el archivo delante falla por su cuenta: `input width must match first layer` |
+| `RealDataHTTP` | necesita un servidor HTTP; el error llega sin texto |
+| `RPNParser` (la demo) | falla por su cuenta: suma señales de longitudes distintas |
+| `TestDLL` | necesita la DLL `LlamaCppLoader` |
 
 **Importante:**
-- Esta lista sale de **leer el código**, no de ejecutarlo. La definitiva se saca en E4, ejecutando las demos una por una.
+- La lista es **definitiva** (E4.5): sale de ejecutar las demos una por una. `DemosIT` avisa si cambia.
 - **No se pierde ningún cálculo.** Los algoritmos de esas demos (regresión, MLP, XOR…) se usan como algoritmos reales, con números.
-- 14 demos usan una base de datos. Necesitan su propia configuración; se mira en E4.
+- `BasicNN`, `BasicNN2` y las parecidas escriben `model*.txt` en la carpeta donde corre el servidor. Git ignora esos archivos.
 
 ---
 
@@ -432,6 +452,9 @@ Para marcar cuando se haga. Nada está empezado.
 - [ ] `gsinall` acepta `true`/`false` como último argumento, igual que `scale`; hoy solo `0` o `1` (P4, visto en E2.5)
 - [ ] Prueba: el ejemplo de cada operación se ejecuta
 - [ ] Prueba: ninguna clave de demo se repite
+- [ ] Las 6 demos que leen `src/main/resources/data/...` usan el classpath (P12, visto en E4.5)
+- [ ] Las demos `RPNParser` y `HousePriceReg12b` terminan sin error (P12, visto en E4.5)
+- [ ] `ExampleRunner` captura también `Error` (P12, visto en E4.5)
 
 **Fase 2 · RPN completo desde texto**
 - [ ] El lector entiende `true`, `false` y textos entre comillas (P4)

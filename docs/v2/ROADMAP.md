@@ -569,7 +569,7 @@ Los entrenamientos de estos pasos son los pequeños de MerLabCore (tablas de eje
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
 | E4.1 | `MerLabCoreAdapter.listAlgorithms` / `runAlgorithm` (lectura de `AlgorithmCatalog`; demos con `ExampleRunner` en `SerialExecutionBean`). | `adapter-merlabcore` | unit tests |
-| E4.2 | `MLCoreServiceBean` + `AlgorithmJobHandler` y `ExampleJobHandler`: una demo se ejecuta como job, con su texto de salida guardado. | `application`, `jobs` | JUnit + Mockito |
+| E4.2 | `MLCoreServiceBean` y `ExampleJobHandler` (`AlgorithmJobHandler` pasa a E4.9): una demo se ejecuta como job, con su texto de salida guardado. | `application`, `jobs` | JUnit + Mockito |
 | E4.3 | `AlgorithmResource` (`/ml/algorithms…`, `/ml/examples…`, runs 202 o `mode=sync`). **Dos listas separadas:** `/ml/algorithms` tiene solo algoritmos para usar con datos; `/ml/examples`, solo demos. | `adapter-jakarta` | IT (p. ej. KMeans) |
 | E4.4 | IT de paridad: todo lo que hace tu miniserver se puede hacer por REST (cada fila MerLabCore de RU §5.6). | `MerLabCoreParityIT` | verde |
 | E4.5 | Gráficos Plotly de las demos: la página que crea la demo llega en la respuesta. Las demos que abren una ventana o el navegador en el servidor quedan fuera de la lista (DA-010); la lista definitiva sale de ejecutarlas una por una. | `PlotlyCapture` | IT con una demo con gráfico |
