@@ -2797,3 +2797,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `MerLabCoreAdapterTest`, `MonitorServiceBeanTest`, `HealthInfoTest`, `HealthIT`.
 - **Commit:** `[E1.5] …`, con push de `v2`
 - **Siguiente:** E1.6
+
+### [E1.6] Todas las clases de MerLabCore cargan en el servidor · 11.12.2026
+- **Agente:** Claude.
+- **Resultado:** las 955 clases cargan dentro del servidor con sus librerías, y 954 además se inicializan. La otra, `TestDLL`, carga su DLL nativa al usarse; la DLL llega en E16.8. Antes se hablaba de 956: se contaba también `module-info`, que no es una clase.
+- **Prueba permanente:** `MerLabCoreClassesTest` (en Quarkus). Si una librería falta o cambia de versión, dice qué clases dejan de funcionar.
+- **Límite:** que una clase cargue no prueba que calcule bien; eso se comprueba en E5–E31.
+- **Commit:** `[E1.6] …`, con push de `v2`
+- **Siguiente:** E1.7

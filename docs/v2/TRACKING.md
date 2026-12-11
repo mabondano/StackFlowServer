@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E1.6**   |
-| Último terminado     | E1.5       |
+| Siguiente micropaso  | **E1.7**   |
+| Último terminado     | E1.6       |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -50,7 +50,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | D     | D4        | REST de jobs                             | 2/2   | Terminado  |
 | D     | D5        | Eventos en tiempo real                   | 1/1   | Terminado  |
 | D     | D6        | Post-proceso y schedules                 | 4/4   | Terminado  |
-| E     | E1        | Integración de MerLabCore                | 5/7   | En proceso |
+| E     | E1        | Integración de MerLabCore                | 6/7   | En proceso |
 | E     | E2        | Motor RPN y sesiones                     | 0/5   | Pendiente  |
 | E     | E3        | Registry de operaciones                  | 0/4   | Pendiente  |
 | E     | E4        | Catálogo, demos y forma común de ejecutar algoritmos | 0/10  | Pendiente  |
@@ -456,7 +456,7 @@ Total: 70 milestones, 279 micropasos.
 | E1.3 | inventario del motor RPN: los 41 tokens, cuántos argumentos toma cada uno y qué tipos admite el stack (Signal, Complex[], DataSet, Double…); cómo deben funcionar plot y save en un servidor. | Spike | Terminado | 11.12.2026 | [E1.3] | 41 operaciones ejecutadas: 35 tal cual, 6 con ayuda del adaptador (E2.3) |
 | E1.4 | StackElement, ElementType, OperationDescriptor, OperationSource (domain) y MerLabCorePort (ports). |  | Terminado | 11.12.2026 | [E1.4] | StackElement, OperationDescriptor (domain); MerLabCorePort (ports) |
 | E1.5 | MerLabCoreAdapter (Java puro) + producer CDI + health(); integrar en MonitorServiceBean. |  | Terminado | 11.12.2026 | [E1.5] | MerLabCoreAdapter + producer; merlabcore en /health/ready e /info; comprobación al arrancar |
-| E1.6 | Prueba de carga: las 956 clases del jar cargan dentro del servidor, una por una, con sus librerías. Si falla una sola, el build falla. |  | Pendiente |  |  |  |
+| E1.6 | Prueba de carga: las 955 clases del jar cargan dentro del servidor, una por una, con sus librerías. Si falla una sola, el build falla. |  | Terminado | 11.12.2026 | [E1.6] | 955 de 955 clases cargan en el servidor; TestDLL espera su DLL (E16.8) |
 | E1.7 | Prueba de cobertura: lee MERLABCORE_COBERTURA.md y falla si MerLabCore tiene una clase pública o una demo que no está en la lista (también las que añadas tú más adelante). |  | Pendiente |  |  |  |
 
 ### E2 · Motor RPN y sesiones

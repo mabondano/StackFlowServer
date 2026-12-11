@@ -474,7 +474,7 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 
 ## Grupo E · MerLabCore: el grupo principal
 
-**El REST existe para MerLabCore** (DA-008). Este grupo la conecta **entera**: 436 clases públicas (956 con las internas), 41 operaciones RPN y 297 demos. No se quita ni se bloquea nada. El reparto de cada clase y cada demo está en [MERLABCORE_COBERTURA.md](MERLABCORE_COBERTURA.md).
+**El REST existe para MerLabCore** (DA-008). Este grupo la conecta **entera**: 436 clases públicas (955 con las internas), 41 operaciones RPN y 297 demos. No se quita ni se bloquea nada. El reparto de cada clase y cada demo está en [MERLABCORE_COBERTURA.md](MERLABCORE_COBERTURA.md).
 
 **32 milestones y 283 micropasos.** E1–E4 ponen la base; desde E5, cada paso conecta una pieza o una pareja de piezas afines, siempre con la misma forma:
 
@@ -530,7 +530,7 @@ Los entrenamientos de estos pasos son los pequeños de MerLabCore (tablas de eje
 | E1.3 | **Spike:** inventario del motor RPN: los 41 tokens, cuántos argumentos toma cada uno y qué tipos admite el stack (Signal, Complex[], DataSet, Double…); cómo deben funcionar `plot` y `save` en un servidor. | Umsetzungsplan | tabla |
 | E1.4 | `StackElement`, `ElementType`, `OperationDescriptor`, `OperationSource` (domain) y `MerLabCorePort` (ports). | `domain`, `ports` | compila |
 | E1.5 | `MerLabCoreAdapter` (Java puro) + producer CDI + `health()`; integrar en `MonitorServiceBean`. | `adapter-merlabcore` | `/health/ready` muestra merlabcore |
-| E1.6 | Prueba de carga: las 956 clases del jar cargan dentro del servidor, una por una, con sus librerías. Si falla una sola, el build falla. | — | test de carga |
+| E1.6 | Prueba de carga: las 955 clases del jar cargan dentro del servidor, una por una, con sus librerías. Si falla una sola, el build falla. | — | test de carga |
 | E1.7 | Prueba de cobertura: lee [MERLABCORE_COBERTURA.md](MERLABCORE_COBERTURA.md) y falla si MerLabCore tiene una clase pública o una demo que no está en la lista (también las que añadas tú más adelante). | — | test de cobertura |
 
 ### E2 · Motor RPN y sesiones

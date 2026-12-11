@@ -2,7 +2,7 @@
 
 En qué paso del [grupo E](ROADMAP.md) entra cada clase pública y cada demo de MerLabCore (`com.merlab:merlab-core:0.1.0-SNAPSHOT`, commit `01bc0fa`). No falta ninguna: 436 clases públicas, 297 demos del catálogo y 11 demos que el catálogo no lista (marcadas con `*`).
 
-Las clases internas y las no públicas van con la clase que las usa. Todas, 956, se cargan en la prueba E1.6. La prueba E1.7 compara esta lista con el jar.
+Las clases internas y las no públicas van con la clase que las usa. Todas, 955, se cargan en la prueba E1.6. La prueba E1.7 compara esta lista con el jar.
 
 ## E2 · Motor RPN y sesiones
 
