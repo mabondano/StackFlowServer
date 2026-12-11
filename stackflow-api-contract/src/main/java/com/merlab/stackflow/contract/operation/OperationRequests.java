@@ -89,7 +89,12 @@ public final class OperationRequests {
             new Request("lpf", "Low-pass filter; the factor is between 0 and 1", inputs(PRICES, number(0.3))),
             new Request("hpf", "High-pass filter; the factor is between 0 and 1", inputs(PRICES, number(0.9))),
             new Request("bpf", "Band-pass filter: low-pass and high-pass factor",
-                    inputs(PRICES, number(0.3), number(0.9)))
+                    inputs(PRICES, number(0.3), number(0.9))),
+            // E5.8
+            new Request("fft wave", "Two waves in eight values: the peaks are at 2 and 6",
+                    inputs("{\"type\":\"SIGNAL\",\"value\":[0,1,0,-1,0,1,0,-1]}")),
+            new Request("acor", "Does the signal repeat after 4 values?",
+                    inputs("{\"type\":\"SIGNAL\",\"value\":[0,1,0,-1,0,1,0,-1]}", number(4)))
             // next operations
     );
 

@@ -61,6 +61,7 @@ public final class OperationsExample {
         EXPRESSIONS.put("Derivative and integral", List.of("prices deriv", "three intg"));
         EXPRESSIONS.put("Convolutions", List.of("prices three conv", "prices three convR", "prices three 2 convRS"));
         EXPRESSIONS.put("Filters", List.of("prices 0.3 lpf", "prices 0.9 hpf", "prices 0.3 0.9 bpf"));
+        EXPRESSIONS.put("Spectrum and autocorrelation", List.of("wave fft", "wave 4 acor"));
         // next operations
     }
 }

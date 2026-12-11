@@ -3097,3 +3097,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `OperationParityTest` (REST = Java directo, con todos los decimales; datos mal formados = 400).
 - **Commit:** `[E5.7] …`, con push de `v2`
 - **Siguiente:** E5.8
+
+### [E5.8] Espectro y autocorrelación: fft, acor · 11.12.2026
+- **Agente:** Claude.
+- Ejemplos en Swagger para los dos. `fft` devuelve pares `[real, imaginario]` y necesita 1, 2, 4, 8, 16… valores; con otro número, un 400 lo explica.
+- **Pruebas:** `OperationParityTest` (REST = Java directo, con todos los decimales; datos mal formados = 400).
+- **Commit:** `[E5.8] …`, con push de `v2`
+- **Siguiente:** E5.9
