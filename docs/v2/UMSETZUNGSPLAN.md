@@ -3521,3 +3521,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E9.9] …`, con push de `v2`
 - **Siguiente:** E9.10
+
+### [E9.10] SVM polinómica y SVM RBF · 11.12.2026
+- **Agente:** Claude.
+- La polinómica resuelve XOR, que ninguna recta separa.
+- Los mismos números que Java directo.
+- **Commit:** `[E9.10] …`, con push de `v2`
+- **Siguiente:** E9.11

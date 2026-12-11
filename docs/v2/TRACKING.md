@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E9.10**  |
-| Último terminado     | E9.9       |
+| Siguiente micropaso  | **E9.11**  |
+| Último terminado     | E9.10      |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -58,7 +58,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E6        | Señales: generar, procesar y medir                   | 7/7   | Terminado |
 | E     | E7        | Gráficos, carga de datos y persistencia              | 8/8   | Terminado |
 | E     | E8        | Redes neuronales básicas                             | 14/14 | Terminado  |
-| E     | E9        | Clasificación clásica                                | 9/12  | En proceso |
+| E     | E9        | Clasificación clásica                                | 10/12 | En proceso |
 | E     | E10       | Agrupar y reducir dimensiones                        | 0/6   | Pendiente |
 | E     | E11       | Asociación, recomendación, optimización y refuerzo   | 0/7   | Pendiente |
 | E     | E12       | Series temporales                                    | 0/4   | Pendiente |
@@ -573,7 +573,7 @@ Total: 70 milestones, 279 micropasos.
 | E9.7 | AdaBoost. |  | Terminado | 11.12.2026 | [E9.7] | Two classes |
 | E9.8 | Gradient Boosting. |  | Terminado | 11.12.2026 | [E9.8] | Gives a number |
 | E9.9 | SVM lineal. |  | Terminado | 11.12.2026 | [E9.9] | Class and distance |
-| E9.10 | SVM polinómica y SVM RBF. |  | Pendiente |  |  |  |
+| E9.10 | SVM polinómica y SVM RBF. |  | Terminado | 11.12.2026 | [E9.10] | XOR and flowers |
 | E9.11 | Learning Vector Quantization (LVQ). |  | Pendiente |  |  |  |
 | E9.12 | Red bayesiana. |  | Pendiente |  |  |  |
 

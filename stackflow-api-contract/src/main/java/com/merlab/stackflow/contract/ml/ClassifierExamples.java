@@ -196,6 +196,23 @@ final class ClassifierExamples {
                        {"name":"predict","data":{"features":[4.6,1.3]}},
                        {"name":"predict","data":{"features":[1.5,0.2]}},
                        {"name":"decisionFunction","data":{"features":[4.6,1.3]}}],
+                     "mode":"sync"}"""),
+            // E9.10
+            new Example(ML + "PolynomialSVMProcessor", "XOR, which no line can separate", """
+                    {"params":{"degree":2,"epochs":1000,"learningRate":0.05,"regularization":0.001},
+                     "actions":[
+                       {"name":"fit","data":{"data":{"inputs":[[0,0],[0,1],[1,0],[1,1]],"targets":[[0],[1],[1],[0]]}}},
+                       {"name":"predict","data":{"features":[0,1]}},
+                       {"name":"predict","data":{"features":[1,1]}},
+                       {"name":"decisionFunction","data":{"features":[0,1]}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "RBFSVMProcessor distance", "the same flowers; decisionFunction is the side and how far", """
+                    {"params":{"epochs":200,"learningRate":0.05,"regularizationC":1,"gamma":0.5},
+                     "actions":[
+                       {"name":"fit","data":{"data":{"inputs":[[1.4,0.2],[1.3,0.3],[4.7,1.4],[4.5,1.5]],"targets":[[0],[0],[1],[1]]}}},
+                       {"name":"predict","data":{"features":[4.6,1.3]}},
+                       {"name":"predict","data":{"features":[1.5,0.2]}},
+                       {"name":"decisionFunction","data":{"features":[4.6,1.3]}}],
                      "mode":"sync"}""")
     );
 

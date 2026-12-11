@@ -60,7 +60,9 @@ final class DirectClassifiers {
             "com.merlab.signals.ml.RandomForestProcessor",
             "com.merlab.signals.ml.AdaBoostProcessor",
             "com.merlab.signals.ml.GradientBoostingProcessor",
-            "com.merlab.signals.ml.LinearSVMProcessor");
+            "com.merlab.signals.ml.LinearSVMProcessor",
+            "com.merlab.signals.ml.PolynomialSVMProcessor",
+            "com.merlab.signals.ml.RBFSVMProcessor");
 
     private DirectClassifiers() {
     }
@@ -153,6 +155,17 @@ final class DirectClassifiers {
         // E9.9
         calls.put("com.merlab.signals.ml.LinearSVMProcessor", () -> {
             LinearSVMProcessor model = new LinearSVMProcessor(500, 0.01, 0.01).fit(twoKinds());
+            return results(null, model.predict(signal(4.6, 1.3)), model.predict(signal(1.5, 0.2)),
+                    model.decisionFunction(signal(4.6, 1.3)));
+        });
+        // E9.10
+        calls.put("com.merlab.signals.ml.PolynomialSVMProcessor", () -> {
+            PolynomialSVMProcessor model = new PolynomialSVMProcessor(2, 1000, 0.05, 0.001).fit(xor());
+            return results(null, model.predict(signal(0, 1)), model.predict(signal(1, 1)),
+                    model.decisionFunction(signal(0, 1)));
+        });
+        calls.put("com.merlab.signals.ml.RBFSVMProcessor distance", () -> {
+            RBFSVMProcessor model = new RBFSVMProcessor(200, 0.05, 1, 0.5).fit(twoKinds());
             return results(null, model.predict(signal(4.6, 1.3)), model.predict(signal(1.5, 0.2)),
                     model.decisionFunction(signal(4.6, 1.3)));
         });
