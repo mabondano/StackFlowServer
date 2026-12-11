@@ -3410,3 +3410,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Una red de dos capas aprende XOR, con su curva de error. `BackpropMLPTrainer`, `LegacyMLPTrainerAdapter` y `TrainingResult` comparados con Java directo.
 - **Commit:** `[E8.9] …`, con push de `v2`
 - **Siguiente:** E8.10
+
+### [E8.10] Demos de regresión con MLP y del precio de casas · 11.12.2026
+- **Agente:** Claude.
+- De las 18 demos, 8 se ejecutan por REST y terminan bien, 7 de ellas con su gráfico: `HousePriceReg`, `HousePriceReg12`, `HousePriceReg12b`, `HousePriceReg13`, `MLPReg5` (solo texto), `MLPReg9CDN`, `MLPReg9CDN2`, `MLPReg9Inline`.
+- Las otras 10 siguen en MerLabCore y se usan en el IDE: las que abren una ventana no se ofrecen (DA-010, punto 4).
+- Sin código nuevo: funcionan con la forma común de E4.
+- **Commit:** `[E8.10] …`, con push de `v2`
+- **Siguiente:** E8.11

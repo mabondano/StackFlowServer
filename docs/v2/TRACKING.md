@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E8.10**  |
-| Último terminado     | E8.9       |
+| Siguiente micropaso  | **E8.11**  |
+| Último terminado     | E8.10      |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -57,7 +57,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E5        | Operaciones RPN, una por una                         | 15/15 | Terminado |
 | E     | E6        | Señales: generar, procesar y medir                   | 7/7   | Terminado |
 | E     | E7        | Gráficos, carga de datos y persistencia              | 8/8   | Terminado |
-| E     | E8        | Redes neuronales básicas                             | 9/14  | En proceso |
+| E     | E8        | Redes neuronales básicas                             | 10/14 | En proceso |
 | E     | E9        | Clasificación clásica                                | 0/12  | Pendiente |
 | E     | E10       | Agrupar y reducir dimensiones                        | 0/6   | Pendiente |
 | E     | E11       | Asociación, recomendación, optimización y refuerzo   | 0/7   | Pendiente |
@@ -554,7 +554,7 @@ Total: 70 milestones, 279 micropasos.
 | E8.7 | Regresión logística. |  | Terminado | 11.12.2026 | [E8.7] | Logistic regression and NeuronsExample |
 | E8.8 | Regresión logística por capas. |  | Terminado | 11.12.2026 | [E8.8] | Learns AND; trainWithErrors of 0.5.0 |
 | E8.9 | Red multicapa (MLP) y retropropagación. |  | Terminado | 11.12.2026 | [E8.9] | Learns XOR with two layers |
-| E8.10 | Todas las demos de regresión con MLP y del precio de casas, con sus gráficos. |  | Pendiente |  |  |  |
+| E8.10 | Todas las demos de regresión con MLP y del precio de casas, con sus gráficos. |  | Terminado | 11.12.2026 | [E8.10] | 8 of 18 demos by REST, 10 open windows |
 | E8.11 | Todas las demos de clasificación con MLP, con sus gráficos. |  | Pendiente |  |  |  |
 | E8.12 | Informe de un modelo: tamaño y parámetros. |  | Pendiente |  |  |  |
 | E8.13 | Variantes experimentales de capas y activaciones. |  | Pendiente |  |  |  |
