@@ -235,6 +235,7 @@ La usuaria eligió **B**. Con B, las razones a favor de EJB y WildFly (login pro
 - **11.12.2026, después de E4:** StackFlowServer pasa a la `0.2.0-SNAPSHOT` (`544904d`). La `0.1.0-SNAPSHOT` se conserva en `~/.m2` para poder volver.
 - **11.12.2026, al cerrar E5:** pasa a la `0.3.0-SNAPSHOT` (`8ce33f3`). La `0.2.0-SNAPSHOT` también se conserva.
 - **11.12.2026, al cerrar E6:** pasa a la `0.4.0-SNAPSHOT` (`a759000`). Las anteriores se conservan.
+- **11.12.2026, entre E7 y E8:** pasa a la `0.5.0-SNAPSHOT` (`d279cda`).
 - `new RPNParser()` seguirá registrando `plot` y `save`. Para calcular sin dibujo ni base de datos se usa el perfil nuevo con `new RPNParser(engine)`.
 - `SignalView` y `SignalStore` van en la rama 2, no en la primera.
 

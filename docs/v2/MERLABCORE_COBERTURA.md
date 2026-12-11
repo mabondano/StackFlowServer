@@ -1,6 +1,6 @@
 # Cobertura de MerLabCore
 
-En qué paso del [grupo E](ROADMAP.md) entra cada clase pública y cada demo de MerLabCore (`com.merlab:merlab-core:0.4.0-SNAPSHOT`, commit `a759000`). No falta ninguna: 437 clases públicas, 296 demos del catálogo y 11 demos que el catálogo no lista (marcadas con `*`).
+En qué paso del [grupo E](ROADMAP.md) entra cada clase pública y cada demo de MerLabCore (`com.merlab:merlab-core:0.5.0-SNAPSHOT`, commit `d279cda`). No falta ninguna: 437 clases públicas, 296 demos del catálogo y 11 demos que el catálogo no lista (marcadas con `*`).
 
 Las clases internas y las no públicas van con la clase que las usa. Todas, 956, se cargan en la prueba E1.6. La prueba E1.7 compara esta lista con el jar.
 

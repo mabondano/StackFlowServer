@@ -3336,3 +3336,13 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **E7 terminado.**
 - **Commit:** `[E7] …`, con push de `v2`
 - **Siguiente:** E8.1
+
+### [E7] MerLabCore 0.5.0-SNAPSHOT · 11.12.2026
+- **Agente:** Claude.
+- StackFlow usa `merlab-core` **0.5.0-SNAPSHOT**: commit `d279cda`, sha256 `867a3be5…`. Los jars anteriores siguen en `~/.m2`.
+- `StandardScaler` ya enseña su media y su desviación: salen solas en `state` (`means`, `stds`).
+- `trainWithErrors` también en `LayerBackpropLogisticTrainer` y `PerceptronTrainer`. Sus números se comparan con Java directo en su paso de E8.
+- `RealDataHTTP` termina ahora como fallida, con su motivo: funcionan 258 demos de 269.
+- **Pruebas:** 1317 en verde y 39 de integración contra el servidor empaquetado, con todas las demos; log limpio.
+- **Commit:** `[E7] …`, con push de `v2`
+- **Siguiente:** E8.1

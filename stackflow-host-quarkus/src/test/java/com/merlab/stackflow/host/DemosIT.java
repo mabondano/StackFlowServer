@@ -38,7 +38,7 @@ class DemosIT extends AbstractStackflowIT {
 
     /** They need a database or a DLL that the server does not have. */
     private static final Set<String> FAIL = Set.of("BasicNN", "BasicNN2", "BasicNN3", "BasicNN4", "RealData",
-            "RealDataDBFactory", "RealDataFactory", "RealDataFromDB", "RealDataJSON", "TestDLL");
+            "RealDataDBFactory", "RealDataFactory", "RealDataFromDB", "RealDataHTTP", "RealDataJSON", "TestDLL");
 
     /** The result of the job of a demo, when it is finished. */
     private static JsonNode run(String key) throws Exception {
