@@ -54,6 +54,12 @@
             <artifactId>stackflow-jobs</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- RPNStackService for /stack (step E2.5) -->
+        <dependency>
+            <groupId>com.merlab</groupId>
+            <artifactId>stackflow-rpn</artifactId>
+            <version>${project.version}</version>
+        </dependency>
         <dependency>
             <groupId>jakarta.platform</groupId>
             <artifactId>jakarta.jakartaee-api</artifactId>

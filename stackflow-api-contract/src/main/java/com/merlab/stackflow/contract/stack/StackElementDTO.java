@@ -28,7 +28,8 @@ import java.util.Map;
  *   <li>{@code ref}: {@code signal:12}, {@code dataset:3}, {@code file:7} or {@code model:5}; the server loads
  *       the data itself, so large signals never travel in the request;</li>
  *   <li>{@code value}: inline data for small things: a number ({@code SCALAR}), a list of numbers
- *       ({@code VECTOR}), a list of {@code [re, im]} pairs ({@code COMPLEX_VECTOR}) or a string ({@code TEXT});
+ *       ({@code VECTOR}, {@code SIGNAL}), a list of {@code [re, im]} pairs ({@code COMPLEX_VECTOR}) a string ({@code TEXT})
+ *       or {@code {"inputs":[[…]],"targets":[[…]]}} ({@code DATASET});
  *       at most {@value #MAX_INLINE_VALUES} list entries.</li>
  * </ul>
  *

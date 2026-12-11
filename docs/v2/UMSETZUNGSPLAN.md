@@ -2869,3 +2869,16 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `RPNStackServiceBeanTest`, `StackLimitsBeanTest`, límites en `RpnCalculationTest`.
 - **Commit:** `[E2.4] …`, con push de `v2`
 - **Siguiente:** E2.5
+
+### [E2.5] Endpoints `/stack` · 11.12.2026
+- **Agente:** Claude.
+- `StackResource` (rol ANALYST): `POST /stack/evaluate` para una expresión entera y, para ir paso a paso, `/stack/sessions` con crear, consultar, `push`, `pop`, `apply`, `snapshot` y borrar.
+- **Contrato ampliado:** `RpnEvaluateDTO` acepta `variables` por nombre (`a b + mean`) y `inputs` pasa a ser opcional; `RpnResultDTO` lleva `plots` cuando la expresión usa `plot`. Los ejemplos con `lp`, que no existe, dicen ahora `lpf`.
+- `apply` con `params` da 400: las operaciones de MerLabCore toman todo de la pila y un ajuste no se ignora en silencio.
+- **Swagger:** cinco expresiones listas para ejecutar (variables, precios, seno, `plot`, `fft`). Las pruebas las envían al servidor.
+- **Ejemplo ejecutable:** `RpnExample` (Run File, sin argumentos).
+- **Pruebas:** `StackMapperTest`, `StackExamplesTest`, `StackResourceTest`, `StackIT`.
+- **Commit:** `[E2.5] …`, con push de `v2`
+- **Siguiente:** E3.1
+
+- **Cierre de E2:** 1096 pruebas y 24 ITs contra el servidor empaquetado, en verde; log sin avisos ni errores; Swagger revisado en el navegador. Dos detalles nuevos de MerLabCore, anotados en `ACOMODO_MERLABCORE.md`.

@@ -426,6 +426,8 @@ Para marcar cuando se haga. Nada está empezado.
 - [ ] Leer una señal de un archivo funciona (P12)
 - [ ] `lqr` declara 2 argumentos (P4)
 - [ ] Ejemplos de `scale`, `acor`, `lqr` y `gsin` corregidos (P4, P12)
+- [ ] Ejemplos de `clamp` (`sig1 min max clamp`) y `gnormall` (`size mean stddev gnormall`) corregidos: `min`, `max` y `mean` son también operaciones y el lector las ejecuta (P12, visto en E2.3)
+- [ ] `gsinall` acepta `true`/`false` como último argumento, igual que `scale`; hoy solo `0` o `1` (P4, visto en E2.5)
 - [ ] Prueba: el ejemplo de cada operación se ejecuta
 - [ ] Prueba: ninguna clave de demo se repite
 

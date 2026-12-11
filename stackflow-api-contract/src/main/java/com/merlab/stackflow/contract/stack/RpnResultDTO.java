@@ -21,14 +21,22 @@ import java.util.List;
 
 /**
  * Response of {@code POST /stack/evaluate}: the stack after the whole expression ran, bottom first (the last
- * element is the top). Large results come back as a {@code ref}, small ones inline.
+ * element is the top).
  *
- * <p>Example: {@code {"stack":[{"type":"COMPLEX_VECTOR","ref":"signal:32"}]}}</p>
+ * <p>Example: {@code {"stack":[{"type":"SCALAR","value":7.0}]}}</p>
  *
  * @param stack resulting stack, bottom first; empty if nothing is left
+ * @param plots the signals that the operation {@code plot} was asked to show, with {@code title} in their {@code meta};
+ *              the client draws them (DA-010). Missing if there is none
  */
 public record RpnResultDTO(
-        @NotNull List<@NotNull @Valid StackElementDTO> stack) {
+        @NotNull List<@NotNull @Valid StackElementDTO> stack,
+        List<@NotNull @Valid StackElementDTO> plots) {
+
+    /** Without plots. */
+    public RpnResultDTO(List<StackElementDTO> stack) {
+        this(stack, null);
+    }
 
     /** The top of the stack, or {@code null} if it is empty. */
     public StackElementDTO top() {

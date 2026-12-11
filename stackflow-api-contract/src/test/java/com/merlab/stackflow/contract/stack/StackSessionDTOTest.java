@@ -75,8 +75,8 @@ class StackSessionDTOTest {
 
     @Test
     void applyReadsTheDocumentedJsonShapeAndChecksTheToken() {
-        StackApplyDTO apply = new StackApplyDTO("lp", Map.of("order", 4));
-        assertEquals(apply, fromJson("{\"token\":\"lp\",\"params\":{\"order\":4}}", StackApplyDTO.class));
+        StackApplyDTO apply = new StackApplyDTO("lpf", Map.of("order", 4));
+        assertEquals(apply, fromJson("{\"token\":\"lpf\",\"params\":{\"order\":4}}", StackApplyDTO.class));
         assertValid(apply);
         assertValid(new StackApplyDTO("+", null));
         assertEquals(Set.of("token"), violatedFields(new StackApplyDTO("low pass", null)));

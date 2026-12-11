@@ -25,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -34,8 +35,8 @@ class RpnEvaluateDTOTest {
 
     @Test
     void evaluateReadsTheDocumentedJsonShape() {
-        String json = "{\"expression\":\"norm 8000 lp fft\",\"inputs\":[{\"type\":\"SIGNAL\",\"ref\":\"signal:12\"}]}";
-        RpnEvaluateDTO evaluate = new RpnEvaluateDTO("norm 8000 lp fft", List.of(SIGNAL));
+        String json = "{\"expression\":\"norm 0.2 lpf fft\",\"inputs\":[{\"type\":\"SIGNAL\",\"ref\":\"signal:12\"}]}";
+        RpnEvaluateDTO evaluate = new RpnEvaluateDTO("norm 0.2 lpf fft", List.of(SIGNAL));
         assertEquals(evaluate, fromJson(json, RpnEvaluateDTO.class));
         assertEquals(json, toJson(evaluate));
         assertValid(evaluate);
@@ -58,7 +59,7 @@ class RpnEvaluateDTOTest {
 
     @Test
     void inputsAreRequiredLimitedAndValidated() {
-        assertEquals(Set.of("inputs"), violatedFields(new RpnEvaluateDTO("fft", null)));
+        assertValid(new RpnEvaluateDTO("gsin", null));
         assertEquals(Set.of("inputs"), violatedFields(new RpnEvaluateDTO("fft", Collections.nCopies(65, SIGNAL))));
         assertEquals(Set.of("inputs[0].ref"),
                 violatedFields(new RpnEvaluateDTO("fft", List.of(StackElementDTO.ofRef("SIGNAL", "signal:abc")))));
@@ -80,5 +81,26 @@ class RpnEvaluateDTOTest {
         assertNull(new RpnResultDTO(List.of()).top());
         assertValid(new RpnResultDTO(List.of()));
         assertEquals(Set.of("stack"), violatedFields(new RpnResultDTO(null)));
+    }
+
+    @Test
+    void variablesHaveANameAndAValidValue() {
+        StackElementDTO one = StackElementDTO.ofValue("SCALAR", 1);
+        RpnEvaluateDTO named = new RpnEvaluateDTO("a b_2 +", null, Map.of("a", SIGNAL, "b_2", SIGNAL));
+        assertEquals(named, roundTrip(named, RpnEvaluateDTO.class));
+        assertValid(named);
+        for (String name : List.of("", "2a", "my signal", "'a'", "+")) {
+            assertEquals(1, violatedFields(new RpnEvaluateDTO("a", null, Map.of(name, one))).size(), name);
+        }
+        StackElementDTO wrong = StackElementDTO.ofRef("SIGNAL", "a");
+        assertEquals(1, violatedFields(new RpnEvaluateDTO("a", null, Map.of("a", wrong))).size());
+    }
+
+    @Test
+    void plotsTravelWithTheirTitle() {
+        StackElementDTO plot = new StackElementDTO("SIGNAL", null, List.of(1.0, 2.0), Map.of("title", "Raw"));
+        RpnResultDTO result = new RpnResultDTO(List.of(plot), List.of(plot));
+        assertEquals(result, roundTrip(result, RpnResultDTO.class));
+        assertValid(result);
     }
 }

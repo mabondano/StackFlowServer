@@ -23,12 +23,13 @@ import java.util.Map;
 /**
  * Body of {@code POST /stack/sessions/{id}/apply}: applies one operation of the registry to the session stack.
  * The operation takes its {@code arity} elements from the top and pushes its results; the server answers with
- * the new {@link StackSessionDTO}, 400 for an unknown token and 409 if the stack holds too few elements.
+ * the new {@link StackSessionDTO}, 400 for an unknown token and 409 if the operation cannot work with what lies there.
+ * Operations of MerLabCore take everything from the stack: push the window of {@code movavg} first.
  *
- * <p>Example: {@code {"token":"lp","params":{"order":4}}}</p>
+ * <p>Example: {@code {"token":"movavg"}}</p>
  *
  * @param token  operation token, as in {@code GET /operations}
- * @param params named options of the operation; optional
+ * @param params named options, for operations that have some; those of MerLabCore have none
  */
 public record StackApplyDTO(
         @NotBlank @Size(max = 100) @Pattern(regexp = "\\S+") String token,
