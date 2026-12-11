@@ -2743,3 +2743,8 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Avisos de compilación (no del servidor):** Maven avisa del POM de JavaFX 17.0.2, y de que el jar del módulo está vacío (hasta que tenga código).
 - **Commit:** `[E1.2] MerLabCore complete …`, con push de `v2`
 - **Siguiente:** E1.3, inventario del motor RPN
+
+### [E1.2] Corrección: Java 21 en NetBeans · 11.12.2026
+- **Error que vio el usuario:** *Run File* de `MerLabCoreExample` fallaba con «StackFlowServer v2 needs Java 21». NetBeans usaba Java 17 porque al módulo nuevo le faltaba `nb-configuration.xml` (`netbeans.hint.jdkPlatform=JDK_21`).
+- **Corregido** en `stackflow-adapter-merlabcore`, y también en `stackflow-jobs` y `stackflow-application`, que tampoco lo tenían. **Cada módulo nuevo debe llevar ese archivo.**
+- **Verificación:** el ejemplo, ejecutado con Maven y Java 21 como lo hace NetBeans: BUILD SUCCESS. En NetBeans lo prueba el usuario.
