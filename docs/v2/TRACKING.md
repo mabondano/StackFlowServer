@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E9.7**   |
-| Último terminado     | E9.6       |
+| Siguiente micropaso  | **E9.8**   |
+| Último terminado     | E9.7       |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -58,7 +58,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E6        | Señales: generar, procesar y medir                   | 7/7   | Terminado |
 | E     | E7        | Gráficos, carga de datos y persistencia              | 8/8   | Terminado |
 | E     | E8        | Redes neuronales básicas                             | 14/14 | Terminado  |
-| E     | E9        | Clasificación clásica                                | 6/12  | En proceso |
+| E     | E9        | Clasificación clásica                                | 7/12  | En proceso |
 | E     | E10       | Agrupar y reducir dimensiones                        | 0/6   | Pendiente |
 | E     | E11       | Asociación, recomendación, optimización y refuerzo   | 0/7   | Pendiente |
 | E     | E12       | Series temporales                                    | 0/4   | Pendiente |
@@ -570,7 +570,7 @@ Total: 70 milestones, 279 micropasos.
 | E9.4 | Árbol de decisión. |  | Terminado | 11.12.2026 | [E9.4] | With its three limits |
 | E9.5 | Árbol condicional. |  | Terminado | 11.12.2026 | [E9.5] | Only questions that help |
 | E9.6 | Random Forest. |  | Terminado | 11.12.2026 | [E9.6] | 15 trees, repeatable with seed |
-| E9.7 | AdaBoost. |  | Pendiente |  |  |  |
+| E9.7 | AdaBoost. |  | Terminado | 11.12.2026 | [E9.7] | Two classes |
 | E9.8 | Gradient Boosting. |  | Pendiente |  |  |  |
 | E9.9 | SVM lineal. |  | Pendiente |  |  |  |
 | E9.10 | SVM polinómica y SVM RBF. |  | Pendiente |  |  |  |

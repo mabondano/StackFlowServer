@@ -3500,3 +3500,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E9.6] …`, con push de `v2`
 - **Siguiente:** E9.7
+
+### [E9.7] AdaBoost · 11.12.2026
+- **Agente:** Claude.
+- Solo admite dos clases; con tres, MerLabCore da su motivo.
+- Los mismos números que Java directo.
+- **Commit:** `[E9.7] …`, con push de `v2`
+- **Siguiente:** E9.8

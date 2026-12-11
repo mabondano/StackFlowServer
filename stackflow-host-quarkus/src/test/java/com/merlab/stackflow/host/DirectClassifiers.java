@@ -57,7 +57,8 @@ final class DirectClassifiers {
             "com.merlab.signals.ml.MultinomialNaiveBayesProcessor",
             "com.merlab.signals.ml.DecisionTreeProcessor",
             "com.merlab.signals.ml.ConditionalDecisionTreeProcessor",
-            "com.merlab.signals.ml.RandomForestProcessor");
+            "com.merlab.signals.ml.RandomForestProcessor",
+            "com.merlab.signals.ml.AdaBoostProcessor");
 
     private DirectClassifiers() {
     }
@@ -132,6 +133,15 @@ final class DirectClassifiers {
             RandomForestProcessor model = new RandomForestTrainer().train(
                     new RandomForestProcessor(15, 3, 2, 1, 42), threeKinds(), 1, 0.1);
             return results(Map.of(), model.predict(signal(5.8, 2.2)), model.predict(signal(1.5, 0.2)));
+        });
+        // E9.7
+        calls.put("com.merlab.signals.ml.AdaBoostProcessor", () -> {
+            AdaBoostProcessor model = new AdaBoostTrainer().train(new AdaBoostProcessor(5), twoKinds(), 1, 0.1);
+            return results(null, model.predict(signal(4.6, 1.3)), model.predict(signal(1.5, 0.2)));
+        });
+        calls.put("com.merlab.signals.ml.AdaBoostTrainer", () -> {
+            AdaBoostProcessor model = new AdaBoostTrainer().train(new AdaBoostProcessor(5), twoKinds(), 1, 0.1);
+            return results(Map.of(), model.predict(signal(4.6, 1.3)), model.predict(signal(1.5, 0.2)));
         });
     }
 

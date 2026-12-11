@@ -160,6 +160,23 @@ final class ClassifierExamples {
                          "epochs":1,"learningRate":0.1}},
                        {"name":"predict","data":{"features":[5.8,2.2]}},
                        {"name":"predict","data":{"features":[1.5,0.2]}}],
+                     "mode":"sync"}"""),
+            // E9.7
+            new Example(ML + "AdaBoostProcessor", "simple questions that correct each other; only two classes", """
+                    {"params":{"rounds":5},
+                     "actions":[
+                       {"name":"train","data":{"data":{"inputs":[[1.4,0.2],[1.3,0.3],[4.7,1.4],[4.5,1.5]],"targets":[[0],[0],[1],[1]]},
+                         "epochs":1,"learningRate":0.1}},
+                       {"name":"predict","data":{"features":[4.6,1.3]}},
+                       {"name":"predict","data":{"features":[1.5,0.2]}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "AdaBoostTrainer", "the trainer itself; the actions after train are for the model", """
+                    {"actions":[
+                       {"name":"train","data":{"model":{"rounds":5},
+                         "data":{"inputs":[[1.4,0.2],[1.3,0.3],[4.7,1.4],[4.5,1.5]],"targets":[[0],[0],[1],[1]]},
+                         "epochs":1,"learningRate":0.1}},
+                       {"name":"predict","data":{"features":[4.6,1.3]}},
+                       {"name":"predict","data":{"features":[1.5,0.2]}}],
                      "mode":"sync"}""")
     );
 
