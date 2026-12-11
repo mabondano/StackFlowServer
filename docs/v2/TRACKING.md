@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E5.5**   |
-| Último terminado     | E5.4       |
+| Siguiente micropaso  | **E5.6**   |
+| Último terminado     | E5.5       |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -54,7 +54,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E2        | Motor RPN y sesiones                     | 5/5   | Terminado  |
 | E     | E3        | Registry de operaciones                  | 4/4   | Terminado  |
 | E     | E4        | Catálogo, demos y forma común de ejecutar algoritmos | 11/11 | Terminado  |
-| E     | E5        | Operaciones RPN, una por una             | 4/15  | En proceso |
+| E     | E5        | Operaciones RPN, una por una             | 5/15  | En proceso |
 | E     | E6        | Señales: generar, procesar y medir       | 0/7   | Pendiente  |
 | E     | E7        | Gráficos, carga de datos y persistencia  | 0/8   | Pendiente  |
 | E     | E8        | Redes neuronales básicas                 | 0/14  | Pendiente  |
@@ -504,7 +504,7 @@ Total: 70 milestones, 279 micropasos.
 | E5.2 | Señales de distinta longitud: rellenar con ceros y políticas de alineación (+pwz), con sus variantes alternativas. |  | Terminado | 11.12.2026 | [E5.2] | Políticas de alineación y variantes de MerLabCore con params en + - * /; +pwz |
 | E5.3 | Ajustar valores: normalizar, escalar, recortar y mezclar (norm scale clamp blend). |  | Terminado | 11.12.2026 | [E5.3] | norm scale clamp blend: REST = Java directo, ejemplos en Swagger |
 | E5.4 | Cambiar la resolución: reducir e interpolar muestras (dec ip). |  | Terminado | 11.12.2026 | [E5.4] | dec ip: REST = Java directo; mensajes claros con señales vacías |
-| E5.5 | Derivada e integral (deriv intg). |  | Pendiente |  |  |  |
+| E5.5 | Derivada e integral (deriv intg). |  | Terminado | 11.12.2026 | [E5.5] | deriv intg: REST = Java directo, ejemplos en Swagger |
 | E5.6 | Convoluciones: normal, invertida y con paso (conv convR convRS). |  | Pendiente |  |  |  |
 | E5.7 | Filtros paso bajo, paso alto y paso banda (lpf hpf bpf). |  | Pendiente |  |  |  |
 | E5.8 | Espectro y autocorrelación (fft acor). |  | Pendiente |  |  |  |

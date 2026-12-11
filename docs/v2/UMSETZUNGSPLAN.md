@@ -3076,3 +3076,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `OperationParityTest` (REST = Java directo, con todos los decimales; datos mal formados = 400). `RpnCalculationTest` comprueba los mensajes.
 - **Commit:** `[E5.4] …`, con push de `v2`
 - **Siguiente:** E5.5
+
+### [E5.5] Derivada e integral: deriv, intg · 11.12.2026
+- **Agente:** Claude.
+- Ejemplos en Swagger para las dos.
+- **Pruebas:** `OperationParityTest` (REST = Java directo, con todos los decimales; datos mal formados = 400).
+- **Commit:** `[E5.5] …`, con push de `v2`
+- **Siguiente:** E5.6

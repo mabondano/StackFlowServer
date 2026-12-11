@@ -74,7 +74,10 @@ public final class OperationRequests {
             // E5.4
             new Request("dec", "Keep every second value", inputs(PRICES, number(2))),
             new Request("ip", "Four times as many values, in between",
-                    inputs("{\"type\":\"SIGNAL\",\"value\":[0,10,20]}", number(4)))
+                    inputs("{\"type\":\"SIGNAL\",\"value\":[0,10,20]}", number(4))),
+            // E5.5
+            new Request("deriv", "From positions to steps", inputs("{\"type\":\"SIGNAL\",\"value\":[0,1,3,6,10]}")),
+            new Request("intg", "Running total of daily sales", inputs("{\"type\":\"SIGNAL\",\"value\":[12,8,15,5]}"))
             // next operations
     );
 
