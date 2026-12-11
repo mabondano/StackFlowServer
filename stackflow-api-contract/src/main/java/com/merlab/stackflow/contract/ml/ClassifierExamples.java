@@ -81,6 +81,25 @@ final class ClassifierExamples {
                          "epochs":1,"learningRate":0.1}},
                        {"name":"predict","data":{"features":[5.8,2.2]}},
                        {"name":"predict","data":{"features":[1.5,0.2]}}],
+                     "mode":"sync"}"""),
+            // E9.3
+            new Example(ML + "MultinomialNaiveBayesProcessor",
+                    "counts of three words in four messages: 1 is advertising, 0 is not", """
+                    {"params":{"alpha":1},
+                     "actions":[
+                       {"name":"train","data":{"data":{"inputs":[[3,0,1],[2,0,2],[0,3,0],[0,2,1]],"targets":[[1],[1],[0],[0]]},
+                         "epochs":1,"learningRate":0.1}},
+                       {"name":"predict","data":{"features":[2,0,1]}},
+                       {"name":"predict","data":{"features":[0,4,0]}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "MultinomialNaiveBayesTrainer",
+                    "the trainer itself; the actions after train are for the model", """
+                    {"actions":[
+                       {"name":"train","data":{"model":{"alpha":1},
+                         "data":{"inputs":[[3,0,1],[2,0,2],[0,3,0],[0,2,1]],"targets":[[1],[1],[0],[0]]},
+                         "epochs":1,"learningRate":0.1}},
+                       {"name":"predict","data":{"features":[2,0,1]}},
+                       {"name":"predict","data":{"features":[0,4,0]}}],
                      "mode":"sync"}""")
     );
 

@@ -53,7 +53,8 @@ final class DirectClassifiers {
     static final List<String> COMPLETE = List.of(
             "com.merlab.signals.ml.KNearestProcessor2",
             "com.merlab.signals.experimental.ml.BasicKNearestProcessorAlternative",
-            "com.merlab.signals.ml.GaussianNaiveBayesProcessor");
+            "com.merlab.signals.ml.GaussianNaiveBayesProcessor",
+            "com.merlab.signals.ml.MultinomialNaiveBayesProcessor");
 
     private DirectClassifiers() {
     }
@@ -84,6 +85,17 @@ final class DirectClassifiers {
             GaussianNaiveBayesProcessor model = new GaussianNaiveBayesTrainer().train(
                     new GaussianNaiveBayesProcessor(0.001), threeKinds(), 1, 0.1);
             return results(Map.of(), model.predict(signal(5.8, 2.2)), model.predict(signal(1.5, 0.2)));
+        });
+        // E9.3
+        calls.put("com.merlab.signals.ml.MultinomialNaiveBayesProcessor", () -> {
+            MultinomialNaiveBayesProcessor model = new MultinomialNaiveBayesTrainer().train(
+                    new MultinomialNaiveBayesProcessor(1), words(), 1, 0.1);
+            return results(null, model.predict(signal(2, 0, 1)), model.predict(signal(0, 4, 0)));
+        });
+        calls.put("com.merlab.signals.ml.MultinomialNaiveBayesTrainer", () -> {
+            MultinomialNaiveBayesProcessor model = new MultinomialNaiveBayesTrainer().train(
+                    new MultinomialNaiveBayesProcessor(1), words(), 1, 0.1);
+            return results(Map.of(), model.predict(signal(2, 0, 1)), model.predict(signal(0, 4, 0)));
         });
     }
 

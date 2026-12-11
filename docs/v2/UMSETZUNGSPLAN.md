@@ -3472,3 +3472,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E9.2] …`, con push de `v2`
 - **Siguiente:** E9.3
+
+### [E9.3] Naive Bayes multinomial · 11.12.2026
+- **Agente:** Claude.
+- Aprende qué mensajes son publicidad contando tres palabras.
+- Los mismos números que Java directo.
+- **Commit:** `[E9.3] …`, con push de `v2`
+- **Siguiente:** E9.4
