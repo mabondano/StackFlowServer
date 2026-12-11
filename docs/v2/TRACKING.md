@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E4.4**   |
-| Último terminado     | E4.3       |
+| Siguiente micropaso  | **E4.5**   |
+| Último terminado     | E4.4       |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -53,7 +53,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E1        | Integración de MerLabCore                | 7/7   | Terminado  |
 | E     | E2        | Motor RPN y sesiones                     | 5/5   | Terminado  |
 | E     | E3        | Registry de operaciones                  | 4/4   | Terminado  |
-| E     | E4        | Catálogo, demos y forma común de ejecutar algoritmos | 3/11  | En proceso |
+| E     | E4        | Catálogo, demos y forma común de ejecutar algoritmos | 4/11  | En proceso |
 | E     | E5        | Operaciones RPN, una por una             | 0/15  | Pendiente  |
 | E     | E6        | Señales: generar, procesar y medir       | 0/7   | Pendiente  |
 | E     | E7        | Gráficos, carga de datos y persistencia  | 0/8   | Pendiente  |
@@ -487,7 +487,7 @@ Total: 70 milestones, 279 micropasos.
 | E4.1 | MerLabCoreAdapter.listAlgorithms / runAlgorithm (lectura de AlgorithmCatalog; demos con ExampleRunner en SerialExecutionBean). |  | Terminado | 11.12.2026 | [E4.1] | Catálogo en 3 listas (307 algoritmos, 135 clases de apoyo, 295 demos); 264 demos para el REST |
 | E4.2 | MLCoreServiceBean + AlgorithmJobHandler y ExampleJobHandler: una demo se ejecuta como job, con su texto de salida guardado. |  | Terminado | 11.12.2026 | [E4.2] | Job ML_EXAMPLE: texto y gráfico guardados, de una en una |
 | E4.3 | AlgorithmResource (/ml/algorithms…, /ml/examples…, runs 202 o mode=sync). Dos listas separadas: /ml/algorithms tiene solo algoritmos para usar con datos; /ml/examples, solo demos. |  | Terminado | 11.12.2026 | [E4.3] | /ml/algorithms 307, /ml/components 135, /ml/examples 264, /ml/catalog 737; ejecutar demos sync o como job |
-| E4.4 | IT de paridad: todo lo que hace tu miniserver se puede hacer por REST (cada fila MerLabCore de RU §5.6). |  | Pendiente |  |  |  |
+| E4.4 | IT de paridad: todo lo que hace tu miniserver se puede hacer por REST (cada fila MerLabCore de RU §5.6). |  | Terminado | 11.12.2026 | [E4.4] | Cada comando del miniserver tiene su llamada REST; 7 comparaciones en verde |
 | E4.5 | Gráficos Plotly de las demos: la página que crea la demo llega en la respuesta. Las demos que abren una ventana o el navegador en el servidor quedan fuera de la lista (DA-010); la lista definitiva sale de ejecutarlas una por una. |  | Pendiente |  |  |  |
 | E4.6 | Diseño de la conversión automática (DA-008): el servidor lee de cada clase del catálogo sus parámetros, sus métodos (fit, train, predict, detect…) y sus resultados, y la llama. Se fija el formato de la petición (params, data, acción) y el de los números del resultado (DA-010). Solo lo especial (una clase que recibe otra red o una función) se conecta a mano. 👤 Se acuerda contigo antes de programar. | 👤 | Pendiente |  |  |  |
 | E4.7 | AlgorithmBinding automático a partir de la propia clase (Java puro) y AlgorithmBindingRegistry para los casos especiales; primer algoritmo real: K-Means. Al final, lista de qué clases funcionan solas y cuáles no. |  | Pendiente |  |  |  |

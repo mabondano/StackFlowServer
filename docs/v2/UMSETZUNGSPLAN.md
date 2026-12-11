@@ -2951,3 +2951,20 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `AlgorithmResourceTest`, `AlgorithmMapperTest`, `MlExamplesTest`, `OrchestratorServiceBeanTest`.
 - **Commit:** `[E4.3] …`, con push de `v2`
 - **Siguiente:** E4.4
+
+### [E4.4] Todo lo del miniserver, también por REST · 11.12.2026
+- **Agente:** Claude.
+- `MerLabCoreParityIT` compara cada comando de tu miniserver con el REST en marcha. Lo esperado sale de las mismas clases que usa el miniserver (`AlgorithmCatalog`, `ExampleRegistry`), que no se arranca ni se toca.
+
+| Miniserver | REST |
+|---|---|
+| `list`, `list algorithms`, `/examples` | `GET /ml/examples`; las 31 demos con ventana, en `GET /ml/catalog` |
+| `list components` | `GET /ml/algorithms` + `GET /ml/components` |
+| `list all` | `GET /ml/catalog` |
+| `search algorithms <texto>` | `GET /ml/catalog?q=<texto>` |
+| `describe algorithm <id>` | `GET /ml/algorithms/{id}` |
+| `run <key>`, `run algorithm <id>` | `POST /ml/examples/{key}/runs?mode=sync` |
+| `version`, `/health` | `GET /info`, `GET /health/live` |
+
+- **Commit:** `[E4.4] …`, con push de `v2`
+- **Siguiente:** E4.5
