@@ -102,6 +102,55 @@ final class MemoryExamples {
                      "actions":[
                        {"name":"attentionWeights","data":{"query":[1,0,0]}},
                        {"name":"answer","data":{"query":[1,0,0]}}],
+                     "mode":"sync"}"""),
+            // E15.5
+            new Example(PROCESSOR + "NeuralTuringMachineProcessor",
+                    "a network with its own memory learns to repeat the value before", """
+                    {"params":{"memoryRows":4,"memoryWidth":1,"controllerSize":3,"readHeadCount":1,"writeHeadCount":1,
+                      "seed":42},
+                     "actions":[
+                       {"name":"train","data":{
+                         "data":{"inputs":[[1,0,1,1,0],[0,0,1,0,1]],"targets":[[0,1,0,1,1],[0,0,0,1,0]]},
+                         "epochs":500,"learningRate":0.02}},
+                       {"name":"predict","data":{"sequence":[0,1,1,0,0]}}],
+                     "mode":"sync"}"""),
+            new Example(PROCESSOR + "NeuralTuringMachineProcessor by hand",
+                    "writing to the memory and reading from it, without training", """
+                    {"params":{"memoryRows":3,"memoryWidth":1,"controllerSize":1,"readHeadCount":1,"writeHeadCount":1,
+                       "writeRate":1,"readScale":1,"seed":42},
+                     "actions":[
+                       {"name":"write","data":{"key":0,"sharpness":1,"erase":0,"add":3}},
+                       {"name":"read","data":{"key":1,"sharpness":1}},
+                       {"name":"addressWeights","data":{"key":1,"sharpness":1}},
+                       {"name":"resetMemory"},
+                       {"name":"read","data":{"key":1,"sharpness":1}},
+                       {"name":"predictStateful","data":{"sequence":[1,0]}},
+                       {"name":"step","data":{"input":0}},
+                       {"name":"resetState"},
+                       {"name":"step","data":{"input":0}},
+                       {"name":"updateParameters","data":{"parameters":[
+                         0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,
+                         0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1]}},
+                       {"name":"predict","data":{"sequence":[1,0]}}],
+                     "mode":"sync"}"""),
+            new Example(TRAINER + "NeuralTuringMachineTrainer",
+                    "the trainer itself; the answer is the trained network with all its weights", """
+                    {"params":{"perturbation":0.02,"seed":71},
+                     "actions":[
+                       {"name":"train","data":{
+                         "model":{"memoryRows":4,"memoryWidth":1,"controllerSize":3,"readHeadCount":1,
+                           "writeHeadCount":1,"seed":42},
+                         "data":{"inputs":[[1,0,1,1,0],[0,0,1,0,1]],"targets":[[0,1,0,1,1],[0,0,0,1,0]]},"epochs":20,
+                           "learningRate":0.02}},
+                       {"name":"trainWithErrors","data":{
+                         "model":{"memoryRows":4,"memoryWidth":1,"controllerSize":3,"readHeadCount":1,
+                           "writeHeadCount":1,"seed":42},
+                         "data":{"inputs":[[1,0,1,1,0],[0,0,1,0,1]],"targets":[[0,1,0,1,1],[0,0,0,1,0]]},"epochs":20,
+                           "learningRate":0.02}},
+                       {"name":"meanSquaredError","data":{
+                         "model":{"memoryRows":4,"memoryWidth":1,"controllerSize":3,"readHeadCount":1,
+                           "writeHeadCount":1,"seed":42},
+                         "data":{"inputs":[[1,0,1,1,0],[0,0,1,0,1]],"targets":[[0,1,0,1,1],[0,0,0,1,0]]}}}],
                      "mode":"sync"}""")
     );
 

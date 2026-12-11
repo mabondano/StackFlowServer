@@ -3833,3 +3833,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E15.4] …`, con push de `v2`
 - **Siguiente:** E15.5
+
+### [E15.5] Máquina de Turing neuronal · 11.12.2026
+- **Agente:** Claude.
+- Aprende a repetir el valor anterior, la tarea de E13, en 500 épocas. Un segundo ejemplo escribe y lee la memoria a mano, sin entrenar.
+- Su entrenador usa números al azar en cada llamada: no admite `errorEvery`. Los mismos números que Java directo.
+- **Commit:** `[E15.5] …`, con push de `v2`
+- **Siguiente:** E15.6

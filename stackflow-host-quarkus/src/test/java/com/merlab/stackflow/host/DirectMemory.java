@@ -50,7 +50,9 @@ final class DirectMemory {
             "com.merlab.signals.ml.DeepBeliefNetworkProcessor",
             "com.merlab.signals.ml.DeepBoltzmannMachineProcessor",
             "com.merlab.signals.ml.MemoryNetworkProcessor",
-            "com.merlab.signals.ml.EndToEndMemoryNetworkProcessor");
+            "com.merlab.signals.ml.EndToEndMemoryNetworkProcessor",
+            "com.merlab.signals.nn.processor.NeuralTuringMachineProcessor",
+            "com.merlab.signals.nn.trainer.NeuralTuringMachineTrainer");
 
     private DirectMemory() {
     }
@@ -110,6 +112,40 @@ final class DirectMemory {
                     new double[][] {{0, 1, 0}, {0, 0, 1}, {1, 0, 0}},
                     new double[][] {{3, 0, 0}, {0, 3, 0}, {0, 0, 3}}, 2, 0.1);
             return results(model.attentionWeights(new double[] {1, 0, 0}), model.answer(new double[] {1, 0, 0}));
+        });
+        // E15.5
+        calls.put("com.merlab.signals.nn.processor.NeuralTuringMachineProcessor", () -> results(null,
+                new NeuralTuringMachineTrainer().train(new NeuralTuringMachineProcessor(4, 1, 3, 1, 1, 42), memory(),
+                        500, 0.02).predict(signal(0, 1, 1, 0, 0))));
+        calls.put("com.merlab.signals.nn.processor.NeuralTuringMachineProcessor by hand", () -> {
+            NeuralTuringMachineProcessor model = new NeuralTuringMachineProcessor(3, 1, 1, 1, 1, 1, 1, 42);
+            List<Object> results = new ArrayList<>();
+            model.write(0, 1, 0, 3);
+            results.add(null);
+            results.add(model.read(1, 1));
+            results.add(model.addressWeights(1, 1));
+            model.resetMemory();
+            results.add(null);
+            results.add(model.read(1, 1));
+            results.add(model.predictStateful(signal(1, 0)));
+            results.add(model.step(0));
+            model.resetState();
+            results.add(null);
+            results.add(model.step(0));
+            double[] same = new double[39];
+            Arrays.fill(same, 0.1);
+            model.updateParameters(same);
+            results.add(null);
+            results.add(model.predict(signal(1, 0)));
+            return results;
+        });
+        calls.put("com.merlab.signals.nn.trainer.NeuralTuringMachineTrainer", () -> {
+            NeuralTuringMachineTrainer trainer = new NeuralTuringMachineTrainer(0.02, 71);
+            return results(state(trainer.train(new NeuralTuringMachineProcessor(4, 1, 3, 1, 1, 42), memory(), 20, 0.02)),
+                    trained(trainer.trainWithErrors(new NeuralTuringMachineProcessor(4, 1, 3, 1, 1, 42), memory(), 20,
+                            0.02)),
+                    NeuralTuringMachineTrainer.meanSquaredError(new NeuralTuringMachineProcessor(4, 1, 3, 1, 1, 42),
+                            memory()));
         });
     }
 

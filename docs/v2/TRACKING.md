@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E15.5**  |
-| Último terminado     | E15.4      |
+| Siguiente micropaso  | **E15.6**  |
+| Último terminado     | E15.5      |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -64,7 +64,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E12       | Series temporales                                    | 4/4   | Terminado  |
 | E     | E13       | Redes recurrentes                                    | 8/8   | Terminado  |
 | E     | E14       | Modelos de espacio de estados                        | 9/9   | Terminado  |
-| E     | E15       | Redes con memoria y redes de energía                 | 4/6   | En proceso |
+| E     | E15       | Redes con memoria y redes de energía                 | 5/6   | En proceso |
 | E     | E16       | Texto y modelos de lenguaje                          | 0/8   | Pendiente |
 | E     | E17       | Atención y Transformers                              | 0/13  | Pendiente |
 | E     | E18       | Imagen: redes convolucionales                        | 0/12  | Pendiente |
@@ -644,7 +644,7 @@ Total: 70 milestones, 279 micropasos.
 | E15.2 | Máquina de Boltzmann y RBM. |  | Terminado | 11.12.2026 | [E15.2] | Learns patterns and completes them |
 | E15.3 | Red de creencia profunda y Boltzmann profunda. |  | Terminado | 11.12.2026 | [E15.3] | Deep energy networks |
 | E15.4 | Red de memoria y red de memoria de extremo a extremo. |  | Terminado | 11.12.2026 | [E15.4] | Looks up rows by key |
-| E15.5 | Máquina de Turing neuronal. |  | Pendiente |  |  |  |
+| E15.5 | Máquina de Turing neuronal. |  | Terminado | 11.12.2026 | [E15.5] | Learns the value before |
 | E15.6 | Computador diferenciable (DNC). |  | Pendiente |  |  |  |
 
 ### E16 · Texto y modelos de lenguaje
