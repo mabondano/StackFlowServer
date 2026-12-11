@@ -3724,3 +3724,13 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E13.7] …`, con push de `v2`
 - **Siguiente:** E13.8
+
+### [E13.8] Extreme Learning Machine y red RBF · 11.12.2026
+- **Agente:** Claude.
+- Las dos aprenden XOR en un solo cálculo, sin épocas, con `"create":"train"`.
+- Los mismos números que Java directo.
+- Ejemplo para el IDE: `RecurrentExample` (Run File). Las 9 demos de E13 funcionan.
+- `trainWithErrors` de los seis entrenadores de E13 devuelve `epochErrors` vacío en MerLabCore 0.5.0; la curva de error se pide con `errorEvery`.
+- **Pruebas de E13:** 1324 en verde y 39 de integración contra el servidor empaquetado, con todas las demos; log limpio. 163 ejemplos en Swagger.
+- **Commit:** `[E13.8] …`, con push de `v2`
+- **Siguiente:** E14.1

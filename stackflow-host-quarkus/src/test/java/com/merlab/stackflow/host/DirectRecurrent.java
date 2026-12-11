@@ -60,7 +60,9 @@ final class DirectRecurrent {
             "com.merlab.signals.nn.trainer.BidirectionalLSTMTrainer",
             "com.merlab.signals.nn.processor.ClockworkRNNProcessor",
             "com.merlab.signals.nn.trainer.ClockworkRNNTrainer",
-            "com.merlab.signals.ml.ReservoirComputingProcessor");
+            "com.merlab.signals.ml.ReservoirComputingProcessor",
+            "com.merlab.signals.ml.ExtremeLearningMachineProcessor",
+            "com.merlab.signals.ml.RBFNetworkProcessor");
 
     private DirectRecurrent() {
     }
@@ -192,6 +194,16 @@ final class DirectRecurrent {
                     memory.predict(new double[] {0.8, 0.4}, learned), memory.finalState(new double[] {0, 0.5, 1}),
                     memory.stateTrajectory(new double[] {0, 0.5, 1}),
                     memory.stateTrajectory(new double[] {0, 0.5}, new double[] {0.1, 0.2, 0.3}));
+        });
+        // E13.8
+        calls.put("com.merlab.signals.ml.ExtremeLearningMachineProcessor", () -> {
+            ExtremeLearningMachineProcessor model = ExtremeLearningMachineProcessor.train(xor(),
+                    new double[][] {{0}, {1}, {1}, {0}}, 6, ExtremeLearningMachineProcessor.Activation.TANH, 2, 0.0001, 42);
+            return results(model.predictAll(xor()), model.predict(new double[] {1, 0}));
+        });
+        calls.put("com.merlab.signals.ml.RBFNetworkProcessor", () -> {
+            RBFNetworkProcessor model = RBFNetworkProcessor.train(xor(), 2, xor(), new double[] {0, 1, 1, 0}, 0.0001);
+            return results(model.predictAll(xor()), model.predict(new double[] {0.9, 0.1}));
         });
     }
 

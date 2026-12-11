@@ -212,6 +212,25 @@ final class RecurrentExamples {
                        {"name":"finalState","data":{"sequence":[0,0.5,1]}},
                        {"name":"stateTrajectory","data":{"sequence":[0,0.5,1]}},
                        {"name":"stateTrajectory","data":{"sequence":[0,0.5],"initialState":[0.1,0.2,0.3]}}],
+                     "mode":"sync"}"""),
+            // E13.8
+            new Example(ML + "ExtremeLearningMachineProcessor",
+                    "it learns XOR in one calculation, without epochs", """
+                    {"create":"train",
+                     "params":{"inputs":[[0,0],[0,1],[1,0],[1,1]],"targets":[[0],[1],[1],[0]],
+                       "hiddenWidth":6,"activation":"TANH","inputScale":2,"ridge":0.0001,"seed":42},
+                     "actions":[
+                       {"name":"predictAll","data":{"inputs":[[0,0],[0,1],[1,0],[1,1]]}},
+                       {"name":"predict","data":{"input":[1,0]}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "RBFNetworkProcessor",
+                    "it learns XOR from the distance to four known points", """
+                    {"create":"train",
+                     "params":{"centers":[[0,0],[0,1],[1,0],[1,1]],"gamma":2,
+                       "inputs":[[0,0],[0,1],[1,0],[1,1]],"targets":[0,1,1,0],"ridge":0.0001},
+                     "actions":[
+                       {"name":"predictAll","data":{"inputs":[[0,0],[0,1],[1,0],[1,1]]}},
+                       {"name":"predict","data":{"input":[0.9,0.1]}}],
                      "mode":"sync"}""")
     );
 
