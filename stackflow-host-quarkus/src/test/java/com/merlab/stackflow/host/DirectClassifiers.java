@@ -58,7 +58,8 @@ final class DirectClassifiers {
             "com.merlab.signals.ml.DecisionTreeProcessor",
             "com.merlab.signals.ml.ConditionalDecisionTreeProcessor",
             "com.merlab.signals.ml.RandomForestProcessor",
-            "com.merlab.signals.ml.AdaBoostProcessor");
+            "com.merlab.signals.ml.AdaBoostProcessor",
+            "com.merlab.signals.ml.GradientBoostingProcessor");
 
     private DirectClassifiers() {
     }
@@ -142,6 +143,11 @@ final class DirectClassifiers {
         calls.put("com.merlab.signals.ml.AdaBoostTrainer", () -> {
             AdaBoostProcessor model = new AdaBoostTrainer().train(new AdaBoostProcessor(5), twoKinds(), 1, 0.1);
             return results(Map.of(), model.predict(signal(4.6, 1.3)), model.predict(signal(1.5, 0.2)));
+        });
+        // E9.8
+        calls.put("com.merlab.signals.ml.GradientBoostingProcessor", () -> {
+            GradientBoostingProcessor model = new GradientBoostingProcessor(50, 0.1).fit(twoKinds());
+            return results(null, model.predict(signal(4.6, 1.3)), model.predict(signal(1.5, 0.2)));
         });
     }
 

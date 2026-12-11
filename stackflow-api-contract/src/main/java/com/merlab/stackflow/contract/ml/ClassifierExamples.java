@@ -177,6 +177,15 @@ final class ClassifierExamples {
                          "epochs":1,"learningRate":0.1}},
                        {"name":"predict","data":{"features":[4.6,1.3]}},
                        {"name":"predict","data":{"features":[1.5,0.2]}}],
+                     "mode":"sync"}"""),
+            // E9.8
+            new Example(ML + "GradientBoostingProcessor",
+                    "each round corrects what is still wrong; it gives a number, not a class", """
+                    {"params":{"rounds":50,"learningRate":0.1},
+                     "actions":[
+                       {"name":"fit","data":{"data":{"inputs":[[1.4,0.2],[1.3,0.3],[4.7,1.4],[4.5,1.5]],"targets":[[0],[0],[1],[1]]}}},
+                       {"name":"predict","data":{"features":[4.6,1.3]}},
+                       {"name":"predict","data":{"features":[1.5,0.2]}}],
                      "mode":"sync"}""")
     );
 
