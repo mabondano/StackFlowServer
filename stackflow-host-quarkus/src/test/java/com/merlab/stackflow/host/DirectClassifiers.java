@@ -62,7 +62,8 @@ final class DirectClassifiers {
             "com.merlab.signals.ml.GradientBoostingProcessor",
             "com.merlab.signals.ml.LinearSVMProcessor",
             "com.merlab.signals.ml.PolynomialSVMProcessor",
-            "com.merlab.signals.ml.RBFSVMProcessor");
+            "com.merlab.signals.ml.RBFSVMProcessor",
+            "com.merlab.signals.ml.LearningVectorQuantizationProcessor");
 
     private DirectClassifiers() {
     }
@@ -168,6 +169,13 @@ final class DirectClassifiers {
             RBFSVMProcessor model = new RBFSVMProcessor(200, 0.05, 1, 0.5).fit(twoKinds());
             return results(null, model.predict(signal(4.6, 1.3)), model.predict(signal(1.5, 0.2)),
                     model.decisionFunction(signal(4.6, 1.3)));
+        });
+        // E9.11
+        calls.put("com.merlab.signals.ml.LearningVectorQuantizationProcessor", () -> {
+            LearningVectorQuantizationProcessor model = new LearningVectorQuantizationProcessor(
+                    new double[][] {{2, 1}, {4, 1}}, new int[] {0, 1}, 0.1);
+            model.train(new double[][] {{1.4, 0.2}, {1.3, 0.3}, {4.7, 1.4}, {4.5, 1.5}}, new int[] {0, 0, 1, 1}, 20);
+            return results(null, model.predict(new double[] {4.6, 1.3}), model.predict(new double[] {1.5, 0.2}));
         });
     }
 

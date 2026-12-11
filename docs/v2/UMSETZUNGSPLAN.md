@@ -3528,3 +3528,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E9.10] …`, con push de `v2`
 - **Siguiente:** E9.11
+
+### [E9.11] Learning Vector Quantization · 11.12.2026
+- **Agente:** Claude.
+- Dos puntos típicos se acercan a su clase; quedan en `state`.
+- Los mismos números que Java directo.
+- **Commit:** `[E9.11] …`, con push de `v2`
+- **Siguiente:** E9.12

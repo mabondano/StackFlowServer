@@ -213,6 +213,14 @@ final class ClassifierExamples {
                        {"name":"predict","data":{"features":[4.6,1.3]}},
                        {"name":"predict","data":{"features":[1.5,0.2]}},
                        {"name":"decisionFunction","data":{"features":[4.6,1.3]}}],
+                     "mode":"sync"}"""),
+            // E9.11
+            new Example(ML + "LearningVectorQuantizationProcessor", "two typical points move to their class", """
+                    {"params":{"prototypes":[[2,1],[4,1]],"labels":[0,1],"learningRate":0.1},
+                     "actions":[
+                       {"name":"train","data":{"inputs":[[1.4,0.2],[1.3,0.3],[4.7,1.4],[4.5,1.5]],"targets":[0,0,1,1],"epochs":20}},
+                       {"name":"predict","data":{"input":[4.6,1.3]}},
+                       {"name":"predict","data":{"input":[1.5,0.2]}}],
                      "mode":"sync"}""")
     );
 
