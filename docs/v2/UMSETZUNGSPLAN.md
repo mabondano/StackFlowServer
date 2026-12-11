@@ -3846,6 +3846,6 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - La misma tarea. A mano, dos valores van a sitios distintos de la memoria y vuelven con `read` y `predictWithKeys`.
 - Los mismos números que Java directo.
 - Ejemplo para el IDE: `MemoryExample` (Run File). Las 9 demos de E15 funcionan.
-- **Pruebas de E15:** 1326 en verde y 39 de integración contra el servidor empaquetado, con todas las demos; log limpio. 191 ejemplos en Swagger.
+- **Pruebas de E15:** 1326 en verde y 39 de integración contra el servidor empaquetado, con todas las demos; log limpio. 189 ejemplos en Swagger.
 - **Commit:** `[E15.6] …`, con push de `v2`
 - **Siguiente:** E16.1
