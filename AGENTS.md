@@ -10,7 +10,7 @@ Este repositorio, en la rama `v2`, es la implementación nueva de **StackFlowSer
 
 ## Cómo trabajar
 
-- **Un micropaso por turno.** Implementa, verifica, actualiza TRACKING y UMSETZUNGSPLAN, haz commit `[<ID>] <resumen>`, **push de `v2`** (`git push origin v2`) y **detente**. Continúa solo cuando el usuario escriba `ROGER` (o `ROGER <ID>`).
+- **Un micropaso tras otro** (ver «Ritmo»). Implementa, verifica, actualiza TRACKING y UMSETZUNGSPLAN, haz commit `[<ID>] <resumen>`, **push de `v2`** (`git push origin v2`) y sigue con el siguiente del mismo milestone; al final del milestone, **detente**. Continúa solo cuando el usuario escriba `ROGER` (o `ROGER <ID>`).
 - **Ritmo** (usuario, 11.12.2026): un ROGER cubre el **milestone** entero, con un commit por paso. Las pruebas manuales las hace el agente; se para al final del milestone o ante una decisión del usuario. A una pregunta se responde, sin cambiar nada.
 - **MerLabCore es lo principal** (DA-008): el REST existe para ella. Nunca se quita, excluye ni bloquea nada de MerLabCore ni de MerLabRAG/Pegasus; un conflicto se resuelve haciendo que funcione o preguntando.
 - **Sin pendientes** (DA-003): cada paso termina cerrado del todo. Lo que no se pueda terminar queda `Bloqueado`, dicho explícitamente.

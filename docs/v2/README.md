@@ -22,7 +22,7 @@ El trabajo avanza **un micropaso cada vez**. El usuario controla el ritmo con me
 
 | El usuario escribe | El agente hace |
 |---|---|
-| `ROGER` | implementa el **siguiente** micropaso del TRACKING y se detiene |
+| `ROGER` | implementa los micropasos que faltan del **milestone** actual, uno tras otro, con un commit cada uno, y se detiene (desde el 11.12.2026, pedido por el usuario) |
 | `ROGER <ID>` | implementa ese micropaso concreto (p. ej. `ROGER A2.3`) y se detiene |
 | `ROGER` + comentario | igual que `ROGER`, teniendo en cuenta el comentario |
 | `ALTO` | no sigue; deja el paso actual en `En proceso` o `Bloqueado` con una nota |

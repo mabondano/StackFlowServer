@@ -2779,3 +2779,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Contrato:** los comentarios de `RpnEvaluateDTO` y `OperationExecuteDTO` decían que las operaciones con efectos se rechazan; corregido según DA-008.
 - **Commit:** `[E1.3] Inventory of the RPN engine …`, con push de `v2`
 - **Siguiente:** E1.4
+
+### [E1.4] Tipos comunes y puerto MerLabCore · 11.12.2026
+- **Agente:** Claude.
+- **Dominio (Java puro):** `StackElement` (una referencia o un valor, inmutable) y `ElementType`; `OperationDescriptor` y `OperationSource`. Los nombres son los mismos que ya usa el contrato REST.
+- **Puerto** `MerLabCorePort`: la única puerta a MerLabCore. Empieza con `listRpnOperations()` y `health()`; ejecutar operaciones llega en E2.3 y el catálogo de algoritmos en E4.1, para no dejar métodos sin hacer.
+- **Pruebas:** `StackElementTest`, `OperationDescriptorTest`.
+- **Commit:** `[E1.4] …`, con push de `v2`
+- **Siguiente:** E1.5
