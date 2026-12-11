@@ -124,12 +124,12 @@ class OrchestratorTest {
 
     @Test
     void aWaitingJobNeverStarts() throws Exception {
-        JobId first = scheduled(JobType.ML_EXAMPLE, Map.of());
-        JobId second = scheduled(JobType.ML_EXAMPLE, Map.of());
+        JobId first = scheduled(JobType.ML_SCENARIO, Map.of());
+        JobId second = scheduled(JobType.ML_SCENARIO, Map.of());
         assertTrue(orchestrator.cancel(second));
         assertEquals(JobStatus.CANCELLED, status(second));
         waitFor(first, JobStatus.COMPLETED);
-        JobId third = scheduled(JobType.ML_EXAMPLE, Map.of());
+        JobId third = scheduled(JobType.ML_SCENARIO, Map.of());
         waitFor(third, JobStatus.COMPLETED); // the second one has had its turn
         assertEquals(JobStatus.CANCELLED, status(second));
         assertNull(jobs.find(second).orElseThrow().startedAt());

@@ -106,7 +106,7 @@ class WorkerTest {
     void jobsOfTheSerialLaneRunOneAfterTheOther() throws Exception {
         List<CompletableFuture<JobResult>> results = new ArrayList<>();
         for (int i = 0; i < 3; i++) {
-            results.add(worker.execute(stored(JobType.ML_EXAMPLE, Map.of())));
+            results.add(worker.execute(stored(JobType.ML_SCENARIO, Map.of())));
         }
         assertEquals(JobStatus.PENDING, jobs.find(created.get(2)).orElseThrow().status());
         for (CompletableFuture<JobResult> result : results) {

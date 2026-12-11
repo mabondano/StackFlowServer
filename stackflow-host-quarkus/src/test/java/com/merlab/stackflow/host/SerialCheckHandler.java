@@ -32,7 +32,7 @@ public class SerialCheckHandler implements JobHandler {
 
     @Override
     public JobType type() {
-        return JobType.ML_EXAMPLE;
+        return JobType.ML_SCENARIO; // has no handler of its own before group G
     }
 
     @Override

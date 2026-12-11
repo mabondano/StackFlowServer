@@ -30,6 +30,17 @@
             <artifactId>stackflow-storage</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- MerLabCorePort and JobHandler for the demos (step E4.2) -->
+        <dependency>
+            <groupId>com.merlab</groupId>
+            <artifactId>stackflow-ports</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.merlab</groupId>
+            <artifactId>stackflow-jobs</artifactId>
+            <version>${project.version}</version>
+        </dependency>
         <!-- CDI and JTA annotations; the Quarkus host provides the container -->
         <dependency>
             <groupId>jakarta.platform</groupId>

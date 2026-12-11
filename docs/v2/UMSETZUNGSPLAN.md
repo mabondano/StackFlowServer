@@ -2931,3 +2931,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `MerLabCoreAdapterTest`, `CatalogQueryTest`.
 - **Commit:** `[E4.1] …`, con push de `v2`
 - **Siguiente:** E4.2
+
+### [E4.2] Una demo como job · 11.12.2026
+- **Agente:** Claude.
+- `MLCoreService` (`stackflow-application`): las listas del catálogo y las demos. `ExampleJobHandler` ejecuta el job `ML_EXAMPLE` con `{"key":"KMeans"}`.
+- Las demos van en el carril serie, de una en una. El texto y el gráfico quedan guardados en el resultado del job.
+- Si una demo falla, el job termina en `FAILED` con el motivo.
+- **Pruebas:** `MLCoreServiceBeanTest`, `ExampleJobTest` con MerLabCore real.
+- **Commit:** `[E4.2] …`, con push de `v2`
+- **Siguiente:** E4.3
