@@ -49,6 +49,14 @@ final class GroupExamples {
                          "targets":[[0],[0],[0],[0],[0],[0]]}},
                      "actions":[
                        {"name":"fit","data":{"targetClusters":3}}],
+                     "mode":"sync"}"""),
+            // E10.3
+            new Example(ML + "SOMProcessor2",
+                    "a map of 2 x 2 cells learns where the points are; its weights are in the state", """
+                    {"params":{"rows":2,"cols":2,"inputDim":2,"totalIterations":200,"initialLearningRate":0.5,"initialRadius":1,"seed":42},
+                     "actions":[
+                       {"name":"train","data":{"ds":{"inputs":[[1,2],[1.2,1.9],[8,9],[8.2,9.1],[1.1,2.2],[7.9,8.8]],
+                         "targets":[[0],[0],[0],[0],[0],[0]]}}}],
                      "mode":"sync"}""")
     );
 

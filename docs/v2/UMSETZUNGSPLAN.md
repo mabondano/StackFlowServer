@@ -3560,3 +3560,9 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Mejora común: la REST enseña también los campos públicos de las clases sin getters (`Cluster`, `Fusion`); antes salían vacías.
 - **Commit:** `[E10.2] …`, con push de `v2`
 - **Siguiente:** E10.3
+
+### [E10.3] Mapa autoorganizado (SOM) · 11.12.2026
+- **Agente:** Claude.
+- Lo aprendido son los pesos, que salen en `state.weights`; comparados con Java directo.
+- **Commit:** `[E10.3] …`, con push de `v2`
+- **Siguiente:** E10.4
