@@ -111,8 +111,9 @@ class MerLabCoreParityIT extends AbstractStackflowIT {
         AlgorithmDescriptor expected = CATALOG.find("com.merlab.signals.ml.KMeansProcessor2");
         AlgorithmDTO actual = JSON.readValue(ok(get(ML + "/algorithms/" + expected.id())), AlgorithmDTO.class);
         assertEquals(new AlgorithmDTO(expected.id(), expected.aliases(), expected.displayName(), expected.category(),
-                expected.description(), expected.status().name(), expected.configurableParameters(), expected.executable()),
-                actual);
+                expected.description(), expected.status().name(), expected.configurableParameters(),
+                true, actual.create(), actual.actions()), actual); // MerLabCore lists it, the REST also runs it
+        assertTrue(actual.actions().stream().anyMatch(action -> action.name().equals("fit")));
     }
 
     /** {@code run KMeans}: the text and the chart of the demo. */

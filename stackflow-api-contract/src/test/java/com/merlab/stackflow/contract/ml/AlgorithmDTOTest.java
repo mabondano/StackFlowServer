@@ -44,8 +44,8 @@ class AlgorithmDTOTest {
     }
 
     private static AlgorithmResultDTO converged() {
-        return new AlgorithmResultDTO(true, "k=3 converged after 12 iterations", null,
-                Map.of("inertia", 12.5, "iterations", 12));
+        return new AlgorithmResultDTO(true, null, null, List.of(new AlgorithmActionResultDTO("train", null,
+                List.of(0.25, 0.125))), Map.of("labels", List.of(1, 0)));
     }
 
     @Test
@@ -77,27 +77,35 @@ class AlgorithmDTOTest {
 
     @Test
     void runDefaultsToAsyncAndAcceptsSync() {
-        AlgorithmRunDTO run = fromJson("{\"params\":{\"k\":3,\"maxIterations\":100}}", AlgorithmRunDTO.class);
-        assertEquals(new AlgorithmRunDTO(Map.of("k", 3, "maxIterations", 100), null), run);
+        AlgorithmRunDTO run = fromJson("{\"params\":{\"k\":3},\"actions\":[{\"name\":\"fit\",\"data\":{\"x\":1}}]}",
+                AlgorithmRunDTO.class);
+        assertEquals(new AlgorithmRunDTO(Map.of("k", 3), null,
+                List.of(new AlgorithmActionDTO("fit", Map.of("x", 1), null, null, null)), null), run);
         assertFalse(run.synchronous());
         assertValid(run);
-        assertTrue(new AlgorithmRunDTO(null, "sync").synchronous());
-        assertValid(new AlgorithmRunDTO(null, "async"));
-        assertEquals("{}", toJson(new AlgorithmRunDTO(null, null)));
+        assertTrue(new AlgorithmRunDTO(null, null, null, "sync").synchronous());
+        assertValid(new AlgorithmRunDTO(null, null, null, "async"));
+        assertEquals("{}", toJson(new AlgorithmRunDTO(null, null, null, null)));
     }
 
     @Test
     void unknownModeIsRejected() {
-        assertEquals(Set.of("mode"), violatedFields(new AlgorithmRunDTO(null, "SYNC")));
-        assertEquals(Set.of("mode"), violatedFields(new AlgorithmRunDTO(null, "later")));
+        assertEquals(Set.of("mode"), violatedFields(new AlgorithmRunDTO(null, null, null, "SYNC")));
+        assertEquals(Set.of("mode"), violatedFields(new AlgorithmRunDTO(null, null, null, "later")));
+    }
+
+    @Test
+    void anActionNeedsAName() {
+        assertEquals(Set.of("actions[0].name", "actions[0].errorEvery"), violatedFields(new AlgorithmRunDTO(null, null,
+                List.of(new AlgorithmActionDTO(" ", null, null, null, 0)), null)));
     }
 
     @Test
     void resultReadsTheDocumentedJsonShape() {
-        String json = "{\"success\":true,\"consoleOutput\":\"k=3 converged after 12 iterations\","
-                + "\"metrics\":{\"inertia\":12.5,\"iterations\":12}}";
+        String json = "{\"success\":true,\"results\":[{\"name\":\"train\",\"errors\":[0.25,0.125]}],"
+                + "\"state\":{\"labels\":[1,0]}}";
         assertEquals(converged(), fromJson(json, AlgorithmResultDTO.class));
-        AlgorithmResultDTO failed = new AlgorithmResultDTO(false, "matrix is singular", "<div>chart</div>", null);
+        AlgorithmResultDTO failed = new AlgorithmResultDTO(false, "matrix is singular", "<div>chart</div>", null, null);
         assertEquals(failed, roundTrip(failed, AlgorithmResultDTO.class));
     }
 

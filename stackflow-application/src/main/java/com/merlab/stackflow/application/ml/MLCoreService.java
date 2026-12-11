@@ -15,12 +15,16 @@
  */
 package com.merlab.stackflow.application.ml;
 
+import com.merlab.stackflow.domain.ml.AlgorithmOutcome;
+import com.merlab.stackflow.domain.ml.AlgorithmRun;
+import com.merlab.stackflow.domain.ml.AlgorithmShape;
 import com.merlab.stackflow.domain.ml.CatalogEntry;
 import com.merlab.stackflow.domain.ml.CatalogQuery;
 import com.merlab.stackflow.domain.ml.ExampleRun;
 import java.util.List;
+import java.util.Optional;
 
-/** The catalog of MerLabCore (E4.2): what there is, and its demos. Running algorithms comes in E4.7. */
+/** The catalog of MerLabCore (E4.2): what there is, its demos, and its algorithms with the data of the user (E4.9). */
 public interface MLCoreService {
 
     /** The whole catalog, also the demos that only run in the IDE. */
@@ -42,6 +46,30 @@ public interface MLCoreService {
      * @throws com.merlab.stackflow.domain.error.NotFoundException if there is none; demos are not found here
      */
     CatalogEntry algorithm(String id);
+
+    /**
+     * What an algorithm asks for; empty for a component.
+     *
+     * @param id in any case
+     * @throws com.merlab.stackflow.domain.error.NotFoundException like {@link #algorithm}
+     */
+    Optional<AlgorithmShape> shape(String id);
+
+    /**
+     * Checks a run without calculating.
+     *
+     * @throws com.merlab.stackflow.domain.error.NotFoundException if there is no such algorithm
+     * @throws com.merlab.stackflow.domain.error.AlgorithmNotExecutableException if this server cannot run it
+     * @throws com.merlab.stackflow.domain.error.ValidationFailedException if a value does not fit; the detail says where
+     */
+    void checkAlgorithm(AlgorithmRun run);
+
+    /**
+     * Runs an algorithm and waits for it; only for the job {@code ML_ALGORITHM}. Throws what {@link #checkAlgorithm} does.
+     *
+     * @throws com.merlab.stackflow.domain.error.UnprocessableResultException if MerLabCore cannot calculate with the values
+     */
+    AlgorithmOutcome runAlgorithm(AlgorithmRun run);
 
     /**
      * One demo that this server can run.

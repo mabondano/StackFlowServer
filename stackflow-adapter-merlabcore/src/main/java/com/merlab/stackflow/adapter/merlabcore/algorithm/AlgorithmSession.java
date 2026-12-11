@@ -58,6 +58,10 @@ final class AlgorithmSession {
 
     AlgorithmOutcome run() {
         create();
+        if (!created && run.actions().isEmpty()) {
+            throw new InputProblem("actions", "must not be empty; possible: "
+                    + AlgorithmEngine.possible(engine.describe(run.algorithm())));
+        }
         List<ActionResult> results = new ArrayList<>();
         for (Action action : run.actions()) {
             results.add(perform(action, "actions[" + results.size() + "]"));

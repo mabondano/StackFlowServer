@@ -32,6 +32,9 @@ class MlExamplesTest {
     void answers() {
         assertValid(fromJson(MlExamples.K_MEANS, AlgorithmDTO.class));
         assertValid(fromJson(MlExamples.RUN, AlgorithmResultDTO.class));
+        assertValid(fromJson(MlExamples.RUN_K_MEANS, AlgorithmRunDTO.class));
+        assertValid(fromJson(MlExamples.RESULT_K_MEANS, AlgorithmResultDTO.class));
+        assertEquals("ML_ALGORITHM", assertJob(fromJson(MlExamples.ALGORITHM_JOB, JobDTO.class)).type());
         assertEquals("ML_EXAMPLE", assertJob(fromJson(MlExamples.RUN_JOB, JobDTO.class)).type());
     }
 
@@ -42,7 +45,7 @@ class MlExamplesTest {
 
     @ParameterizedTest
     @ValueSource(strings = {MlExamples.ERROR_ALGORITHM, MlExamples.ERROR_EXAMPLE, MlExamples.ERROR_WINDOW,
-        MlExamples.ERROR_FAILED})
+        MlExamples.ERROR_FAILED, MlExamples.ERROR_INPUT, MlExamples.ERROR_FORMULA, MlExamples.ERROR_VALUES})
     void errors(String json) {
         assertValid(fromJson(json, ErrorDTO.class));
     }

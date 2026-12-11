@@ -15,6 +15,8 @@
  */
 package com.merlab.stackflow.contract.ml;
 
+import jakarta.validation.Valid;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -22,17 +24,22 @@ import java.util.Map;
  * {@code MlRunResponse} of §3.2): the body of a synchronous run and the {@code result} of an ML job in
  * {@code /jobs/{jobId}/result}.
  *
- * <p>Example: {@code {"success":true,"consoleOutput":"k=3 converged after 12 iterations",
- * "metrics":{"inertia":12.5,"iterations":12}}}</p>
+ * <p>A demo gives {@code consoleOutput} and perhaps {@code chartHtml}; an algorithm gives {@code results} and
+ * {@code state}, only numbers, texts and lists (DA-010, DA-012).</p>
+ *
+ * <p>Example: {@code {"success":true,"results":[{"name":"fit"}],"state":{"labels":[1,1,0,0],
+ * "centroids":[[8.1,9.05],[1.05,1.95]]}}}</p>
  *
  * @param success       whether the run produced a valid result
- * @param consoleOutput text the algorithm printed; optional
- * @param chartHtml     chart as HTML (Plotly); optional
- * @param metrics       named numeric or text results (e.g. {@code inertia}, {@code accuracy}); optional
+ * @param consoleOutput text a demo printed; optional
+ * @param chartHtml     chart of a demo as HTML (Plotly); optional
+ * @param results       what each action of an algorithm gave back, in the same order; optional
+ * @param state         what can be read from the algorithm at the end, such as its centroids; optional
  */
 public record AlgorithmResultDTO(
         boolean success,
         String consoleOutput,
         String chartHtml,
-        Map<String, Object> metrics) {
+        List<@Valid AlgorithmActionResultDTO> results,
+        Map<String, Object> state) {
 }

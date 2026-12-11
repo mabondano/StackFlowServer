@@ -15,7 +15,10 @@
  */
 package com.merlab.stackflow.contract.ml;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -26,13 +29,21 @@ import java.util.Map;
  * {@code /jobs/{jobId}/result}. With {@code mode = "sync"} a short run answers {@code 200} with the
  * {@link AlgorithmResultDTO} directly. A {@code ?mode=} query parameter, if given, wins over this field.</p>
  *
- * <p>Example: {@code {"params":{"k":3,"maxIterations":100},"mode":"async"}}</p>
+ * <p>First the algorithm is created, then the actions are done in this order (DA-012). All names are the ones of the Java
+ * code of MerLabCore; {@code GET /ml/algorithms/{id}} lists them.</p>
  *
- * @param params values for the algorithm's {@code parameters}; optional
- * @param mode   {@code sync} or {@code async}; optional, {@code async} when missing
+ * <p>Example: {@code {"params":{"k":2,"maxIters":100,"seed":42},"actions":[{"name":"fit",
+ * "data":{"inputs":[[1.0,2.0],[8.0,9.0]]}}],"mode":"sync"}}</p>
+ *
+ * @param params  what it needs to be created; optional if it needs nothing
+ * @param create  another way to create it, such as {@code randomModel}; optional
+ * @param actions what it has to do; optional
+ * @param mode    {@code sync} or {@code async}; optional, {@code async} when missing
  */
 public record AlgorithmRunDTO(
         Map<String, Object> params,
+        String create,
+        List<@NotNull @Valid AlgorithmActionDTO> actions,
         @Pattern(regexp = "sync|async") String mode) {
 
     /** Whether the client asked for a synchronous run. */

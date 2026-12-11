@@ -29,6 +29,7 @@ import com.merlab.stackflow.contract.common.PageRequestParams;
 import com.merlab.stackflow.contract.job.JobDTO;
 import com.merlab.stackflow.contract.ml.AlgorithmDTO;
 import com.merlab.stackflow.contract.ml.AlgorithmResultDTO;
+import com.merlab.stackflow.contract.ml.AlgorithmRunDTO;
 import com.merlab.stackflow.contract.ml.ExampleDTO;
 import com.merlab.stackflow.contract.ml.MlExamples;
 import com.merlab.stackflow.domain.job.Job;
@@ -39,10 +40,13 @@ import com.merlab.stackflow.jobs.OrchestratorService;
 import com.merlab.stackflow.jobs.OrchestratorService.StartedJob;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
@@ -67,14 +71,15 @@ import org.eclipse.microprofile.openapi.annotations.media.ExampleObject;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.media.SchemaProperty;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
+import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 /**
  * {@code /ml} (E4.3, DISENO_REST_UNIFICADO §5.2): the catalog of MerLabCore. Algorithms and demos are separate lists
- * (DA-008). Thin: {@link MLCoreService} has the lists, {@link OrchestratorService} runs a demo, {@link AlgorithmMapper}
- * converts. Running algorithms comes in E4.9.
+ * (DA-008). Thin: {@link MLCoreService} has the lists, {@link OrchestratorService} runs them, {@link AlgorithmMapper}
+ * converts. An algorithm runs with the data of the user (E4.9, DA-012).
  */
 @Path(ApiPaths.Ml.RESOURCE)
 @Produces(MediaType.APPLICATION_JSON)
@@ -98,6 +103,7 @@ public class AlgorithmResource {
 
     private static final String SYNC = "sync";
     private static final String ASYNC = "async";
+    private static final String MODE = "(" + SYNC + "|" + ASYNC + ")?";
 
     /** How long {@code mode=sync} waits, also for the demos before it; then the answer is the job. */
     private static final Duration SYNC_WAIT = Duration.ofSeconds(30);
@@ -144,7 +150,9 @@ public class AlgorithmResource {
 
     @GET
     @Path(ApiPaths.Ml.ALGORITHM)
-    @Operation(summary = "Get an algorithm", description = "Also finds the classes of GET /ml/components.")
+    @Operation(summary = "Get an algorithm",
+            description = "Says what it asks for: how to create it and what it can do. Also finds the classes of "
+            + "GET /ml/components.")
     @APIResponse(responseCode = "200", description = "The algorithm",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
                     schema = @Schema(implementation = AlgorithmDTO.class),
@@ -156,7 +164,88 @@ public class AlgorithmResource {
                             value = MlExamples.ERROR_ALGORITHM)))
     public AlgorithmDTO algorithm(@Parameter(description = "Id of the algorithm, from GET /ml/algorithms",
             example = "com.merlab.signals.ml.KMeansProcessor2") @PathParam(ApiPaths.Params.ID) String id) {
-        return AlgorithmMapper.toDTO(mlCore.algorithm(id));
+        return AlgorithmMapper.toDTO(mlCore.algorithm(id), mlCore.shape(id));
+    }
+
+    @POST
+    @Path(ApiPaths.Ml.ALGORITHM_RUNS)
+    @Consumes(MediaType.APPLICATION_JSON)
+    @RolesAllowed(Roles.ANALYST)
+    @Operation(summary = "Run an algorithm with your data",
+            description = "Needs the role ANALYST. First it is created with params, then it does the actions in this "
+            + "order. GET /ml/algorithms/{id} lists the names and how to write each value. With mode=sync you get "
+            + "the numbers; with async, or if it takes longer than 30 seconds, you get a job to follow under /jobs.")
+    @RequestBody(required = true, content = @Content(mediaType = MediaType.APPLICATION_JSON,
+            schema = @Schema(implementation = AlgorithmRunDTO.class),
+            examples = @ExampleObject(name = "KMeansProcessor2", summary = "K-Means finds two groups",
+                    value = MlExamples.RUN_K_MEANS)))
+    @APIResponse(responseCode = "200", description = "mode=sync: what each action gave back, and what can be read from "
+            + "the algorithm at the end",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = AlgorithmResultDTO.class),
+                    examples = @ExampleObject(name = "kmeans", summary = "The groups and their centers",
+                            value = MlExamples.RESULT_K_MEANS)))
+    @APIResponse(responseCode = "202", description = "It runs in the background; Location is the address of the job",
+            headers = @Header(name = "Location", description = "GET it to see the state of the job",
+                    schema = @Schema(type = SchemaType.STRING)),
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = JobDTO.class),
+                    examples = @ExampleObject(name = "job", summary = "It starts now", value = MlExamples.ALGORITHM_JOB)))
+    @APIResponse(responseCode = "400", description = "A name or a value does not fit; the detail says where and what is "
+            + "expected",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "input", summary = "A value is missing",
+                            value = MlExamples.ERROR_INPUT)))
+    @APIResponse(responseCode = "403", description = "Logged in, but without the role ANALYST",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "forbidden", summary = "A viewer runs an algorithm",
+                            value = AuthExamples.ERROR_FORBIDDEN)))
+    @APIResponse(responseCode = "404", description = "No such algorithm; demos are in POST /ml/examples/{key}/runs",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "notFound", summary = "Unknown id",
+                            value = MlExamples.ERROR_ALGORITHM)))
+    @APIResponse(responseCode = "409", description = "It needs a formula, or it is a component",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "formula", summary = "It needs a formula",
+                            value = MlExamples.ERROR_FORMULA)))
+    @APIResponse(responseCode = "422", description = "mode=sync: MerLabCore cannot calculate with these values; the "
+            + "message is its own",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "values", summary = "More groups than points",
+                            value = MlExamples.ERROR_VALUES)))
+    public Response runAlgorithm(
+            @Parameter(description = "Id of the algorithm, from GET /ml/algorithms",
+                    example = "com.merlab.signals.ml.KMeansProcessor2") @PathParam(ApiPaths.Params.ID) String id,
+            @Parameter(description = "Wins over the mode of the body; empty to use that one",
+                    schema = @Schema(enumeration = {SYNC, ASYNC}))
+            @QueryParam("mode") @Pattern(regexp = MODE) String mode,
+            @Valid @NotNull AlgorithmRunDTO body,
+            @Context SecurityContext security, @Context HttpHeaders headers, @Context UriInfo uri) {
+        boolean wait = mode == null || mode.isEmpty() ? body.synchronous() : SYNC.equals(mode);
+        return run(JobType.ML_ALGORITHM, AlgorithmMapper.toPayload(mlCore.algorithm(id).id(), body), wait, security,
+                headers, uri);
+    }
+
+    /** Starts a job; with {@code wait} the answer is its result, if it comes in time. */
+    private Response run(JobType type, Map<String, Object> payload, boolean wait, SecurityContext security,
+            HttpHeaders headers, UriInfo uri) {
+        String user = security.getUserPrincipal().getName();
+        StartedJob started = orchestrator.startJob(type, payload, headers.getHeaderString(CorrelationIds.HEADER), user);
+        Optional<JobResult> result = wait ? started.await(SYNC_WAIT) : Optional.empty();
+        Job job = jobs.get(user, security.isUserInRole(Roles.ADMIN), started.id());
+        if (result.isEmpty()) {
+            return Response.accepted(JobMapper.toDTO(job))
+                    .location(uri.getBaseUriBuilder().path(ApiPaths.Jobs.RESOURCE).path(job.id().toString()).build())
+                    .build();
+        }
+        ErrorDTO error = JobMapper.toResultDTO(job, result.get()).error();
+        return error != null ? Response.status(error.status()).entity(error).build()
+                : Response.ok(AlgorithmMapper.toResultDTO(result.get().value())).build();
     }
 
     @GET
@@ -280,20 +369,8 @@ public class AlgorithmResource {
             @PathParam(ApiPaths.Params.KEY) String key,
             @Parameter(description = "sync waits for the result; async (the default) answers at once", example = SYNC,
                     schema = @Schema(enumeration = {SYNC, ASYNC}))
-            @QueryParam("mode") @Pattern(regexp = "(" + SYNC + "|" + ASYNC + ")?") String mode,
+            @QueryParam("mode") @Pattern(regexp = MODE) String mode,
             @Context SecurityContext security, @Context HttpHeaders headers, @Context UriInfo uri) {
-        String user = security.getUserPrincipal().getName();
-        StartedJob started = orchestrator.startJob(JobType.ML_EXAMPLE, Map.of(ExampleJobHandler.KEY, key),
-                headers.getHeaderString(CorrelationIds.HEADER), user);
-        Optional<JobResult> result = SYNC.equals(mode) ? started.await(SYNC_WAIT) : Optional.empty();
-        Job job = jobs.get(user, security.isUserInRole(Roles.ADMIN), started.id());
-        if (result.isEmpty()) {
-            return Response.accepted(JobMapper.toDTO(job))
-                    .location(uri.getBaseUriBuilder().path(ApiPaths.Jobs.RESOURCE).path(job.id().toString()).build())
-                    .build();
-        }
-        ErrorDTO error = JobMapper.toResultDTO(job, result.get()).error();
-        return error != null ? Response.status(error.status()).entity(error).build()
-                : Response.ok(AlgorithmMapper.toResultDTO(result.get().value())).build();
+        return run(JobType.ML_EXAMPLE, Map.of(ExampleJobHandler.KEY, key), SYNC.equals(mode), security, headers, uri);
     }
 }

@@ -15,6 +15,7 @@
  */
 package com.merlab.stackflow.contract.ml;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -29,7 +30,7 @@ import java.util.List;
  *
  * <p>Example: {@code {"id":"com.merlab.signals.ml.KMeansProcessor2","aliases":[],"displayName":"KMeansProcessor2",
  * "category":"ml","description":"MerLabCore ml component: KMeansProcessor2","status":"IMPLEMENTED",
- * "parameters":[],"executable":false}}</p>
+ * "parameters":[],"executable":true}}</p>
  *
  * @param id          full name of the class, used in {@code /ml/algorithms/{id}}; for a demo its key
  * @param aliases     other names that find it; may be empty
@@ -38,7 +39,10 @@ import java.util.List;
  * @param description what it does
  * @param status      {@code IMPLEMENTED}, {@code INFRASTRUCTURE_ONLY} or {@code EXPERIMENTAL}
  * @param parameters  names of the parameters a run may set; may be empty
- * @param executable  whether this server can run it; algorithms from step E4.7 on
+ * @param executable  whether this server can run it
+ * @param create      the ways to create it, empty if its functions are called directly; only in
+ *                    {@code GET /ml/algorithms/{id}}
+ * @param actions     what it can do; only in {@code GET /ml/algorithms/{id}}
  */
 public record AlgorithmDTO(
         @NotBlank String id,
@@ -48,5 +52,13 @@ public record AlgorithmDTO(
         @NotBlank String description,
         @NotBlank @Pattern(regexp = "IMPLEMENTED|INFRASTRUCTURE_ONLY|EXPERIMENTAL") String status,
         @NotNull List<@NotBlank String> parameters,
-        boolean executable) {
+        boolean executable,
+        List<@Valid AlgorithmCallDTO> create,
+        List<@Valid AlgorithmCallDTO> actions) {
+
+    /** In a list: without {@code create} and {@code actions}. */
+    public AlgorithmDTO(String id, List<String> aliases, String displayName, String category, String description,
+            String status, List<String> parameters, boolean executable) {
+        this(id, aliases, displayName, category, description, status, parameters, executable, null, null);
+    }
 }

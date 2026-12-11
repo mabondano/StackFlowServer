@@ -108,6 +108,61 @@ class AlgorithmResourceTest {
         });
     }
 
+    private static ValidatableResponse runAlgorithm(String id, String mode, String body) {
+        return RestAssured.given().header("Authorization", "Bearer " + token).contentType(ContentType.JSON).body(body)
+                .when().post(PATH + "/algorithms/" + id + "/runs" + mode).then();
+    }
+
+    @Test
+    void runsAnAlgorithm() {
+        withAnalyst(() -> {
+            sameJson(MlExamples.RESULT_K_MEANS, runAlgorithm(K_MEANS, "", MlExamples.RUN_K_MEANS));
+            sameJson(MlExamples.RESULT_K_MEANS, runAlgorithm(K_MEANS, "?mode=", MlExamples.RUN_K_MEANS));
+            String job = runAlgorithm(K_MEANS.toUpperCase(), "?mode=async", MlExamples.RUN_K_MEANS).statusCode(202)
+                    .body("type", equalTo("ML_ALGORITHM")).header("Location", containsString("/stackflow/api/v1/jobs/"))
+                    .extract().path("jobId");
+            jobResult(job).body("result.state.labels", equalTo(List.of(1, 1, 0, 0)))
+                    .body("result.success", equalTo(true));
+        });
+    }
+
+    private static ValidatableResponse jobResult(String job) {
+        for (int i = 0; i < 100; i++) {
+            ValidatableResponse answer = RestAssured.given().header("Authorization", "Bearer " + token)
+                    .when().get("/api/v1/jobs/" + job + "/result").then();
+            if (answer.extract().statusCode() == 200) {
+                return answer;
+            }
+            try {
+                Thread.sleep(50);
+            } catch (InterruptedException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+        throw new AssertionError("the job does not end");
+    }
+
+    @Test
+    void saysWhatIsWrongWithTheData() {
+        withAnalyst(() -> {
+            runAlgorithm(K_MEANS, "", "{\"params\":{\"k\":2,\"seed\":42}}").statusCode(400)
+                    .body("details[0].field", equalTo("params"))
+                    .body("details[0].message", equalTo("needs [k, maxIters, seed], got [k, seed]"));
+            runAlgorithm(K_MEANS, "", MlExamples.RUN_K_MEANS.replace("\"k\":2", "\"k\":9")).statusCode(422)
+                    .body("message", equalTo(JsonPath.from(MlExamples.ERROR_VALUES).getString("message")));
+            runAlgorithm("com.merlab.signals.ml.GeneticAlgorithmProcessor", "", "{}").statusCode(409)
+                    .body("message", equalTo(JsonPath.from(MlExamples.ERROR_FORMULA).getString("message")));
+            runAlgorithm("com.merlab.signals.core.Signal", "", "{}").statusCode(409);
+            runAlgorithm("smooth", "", "{}").statusCode(404);
+            runAlgorithm(K_MEANS, "?mode=fast", "{}").statusCode(400);
+            runAlgorithm(K_MEANS, "", "{\"actions\":[{}]}").statusCode(400);
+            runAlgorithm(K_MEANS, "", "{\"k\":2}").statusCode(400);
+            runAlgorithm(K_MEANS, "", "").statusCode(400);
+        });
+        TestAuth.givenAs("VIEWER").contentType(ContentType.JSON).body("{}").when()
+                .post(PATH + "/algorithms/" + K_MEANS + "/runs").then().statusCode(403);
+    }
+
     @Test
     void saysWhyItDoesNotRun() {
         withAnalyst(() -> {

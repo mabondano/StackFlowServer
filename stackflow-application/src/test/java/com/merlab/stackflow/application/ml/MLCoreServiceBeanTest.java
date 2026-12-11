@@ -30,6 +30,9 @@ import com.merlab.stackflow.domain.error.UnprocessableResultException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.job.JobContext;
 import com.merlab.stackflow.domain.job.JobResult;
+import com.merlab.stackflow.domain.ml.AlgorithmOutcome;
+import com.merlab.stackflow.domain.ml.AlgorithmRun;
+import com.merlab.stackflow.domain.ml.AlgorithmShape;
 import com.merlab.stackflow.domain.ml.CatalogEntry;
 import com.merlab.stackflow.domain.ml.CatalogEntry.Kind;
 import com.merlab.stackflow.domain.ml.CatalogQuery;
@@ -37,6 +40,7 @@ import com.merlab.stackflow.domain.ml.ExampleRun;
 import com.merlab.stackflow.ports.MerLabCorePort;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -46,6 +50,7 @@ class MLCoreServiceBeanTest {
     private final MerLabCorePort merLabCore = mock(MerLabCorePort.class);
     private final MLCoreServiceBean service = new MLCoreServiceBean(merLabCore);
     private final ExampleJobHandler handler = new ExampleJobHandler(service);
+    private final AlgorithmJobHandler algorithms = new AlgorithmJobHandler(service);
 
     private static CatalogEntry entry(String id, Kind kind, boolean executable) {
         return new CatalogEntry(id, kind, List.of(), id, "c", "d", "IMPLEMENTED", List.of(), executable);
@@ -53,7 +58,8 @@ class MLCoreServiceBeanTest {
 
     @BeforeEach
     void catalog() {
-        lenient().when(merLabCore.catalog()).thenReturn(List.of(entry("a.KMeans", Kind.ALGORITHM, false),
+        lenient().when(merLabCore.catalog()).thenReturn(List.of(entry("a.KMeans", Kind.ALGORITHM, true),
+                entry("a.Genetic", Kind.ALGORITHM, false),
                 entry("a.Signal", Kind.COMPONENT, false), entry("KMeans", Kind.EXAMPLE, true),
                 entry("Window", Kind.EXAMPLE, false)));
     }
@@ -64,10 +70,10 @@ class MLCoreServiceBeanTest {
 
     @Test
     void theListsAreSeparate() {
-        assertEquals(List.of("a.KMeans"), ids(service.algorithms(CatalogQuery.ALL)));
+        assertEquals(List.of("a.KMeans", "a.Genetic"), ids(service.algorithms(CatalogQuery.ALL)));
         assertEquals(List.of("a.Signal"), ids(service.components(CatalogQuery.ALL)));
         assertEquals(List.of("KMeans"), ids(service.examples(CatalogQuery.ALL)));
-        assertEquals(4, service.catalog(CatalogQuery.ALL).size());
+        assertEquals(5, service.catalog(CatalogQuery.ALL).size());
         assertEquals(List.of("a.KMeans", "KMeans"), ids(service.catalog(new CatalogQuery("kmeans", null, null))));
     }
 
@@ -75,6 +81,10 @@ class MLCoreServiceBeanTest {
     void oneEntry() {
         assertEquals("a.KMeans", service.algorithm("A.kmeans").id());
         assertEquals("a.Signal", service.algorithm("a.Signal").id());
+        assertEquals(Optional.empty(), service.shape("a.Signal"));
+        AlgorithmShape shape = new AlgorithmShape(List.of(), List.of());
+        when(merLabCore.describeAlgorithm("a.KMeans")).thenReturn(shape);
+        assertEquals(Optional.of(shape), service.shape("A.KMEANS"));
         assertThrows(NotFoundException.class, () -> service.algorithm("KMeans"));
         assertEquals("KMeans", service.example("kmeans").id());
         assertThrows(NotFoundException.class, () -> service.example("a.KMeans"));
@@ -91,6 +101,41 @@ class MLCoreServiceBeanTest {
                 handler.execute(Map.of("key", "KMeans"), context));
         when(merLabCore.runExample("KMeans")).thenThrow(new UnprocessableResultException("no file", null));
         assertThrows(UnprocessableResultException.class, () -> handler.execute(Map.of("key", "KMeans"), context));
+    }
+
+    private static Map<String, Object> payload(String algorithm, Object actions) {
+        return Map.of("algorithm", algorithm, "params", Map.of("k", 2), "actions", actions);
+    }
+
+    @Test
+    void theJobRunsTheAlgorithm() {
+        AlgorithmRun run = new AlgorithmRun("a.KMeans", null, Map.of("k", 2), List.of(
+                new AlgorithmRun.Action("train", Map.of("x", 1), "T", Map.of("rate", 0.1), 5)));
+        Map<String, Object> payload = payload("a.kmeans", List.of(Map.of("name", "train", "data", Map.of("x", 1),
+                "trainer", "T", "trainerParams", Map.of("rate", 0.1), "errorEvery", 5)));
+        algorithms.validate(payload);
+        verify(merLabCore).checkAlgorithm(run);
+        when(merLabCore.runAlgorithm(run)).thenReturn(new AlgorithmOutcome(
+                List.of(new AlgorithmOutcome.ActionResult("train", null, List.of(0.5))), Map.of("labels", List.of(1))));
+        assertEquals(JobResult.success(Map.of("success", true, "results", List.of(Map.of("name", "train", "errors",
+                List.of(0.5))), "state", Map.of("labels", List.of(1)))), algorithms.execute(payload, mock(JobContext.class)));
+    }
+
+    @Test
+    void aWrongAlgorithmGivesNoJob() {
+        List<Object> none = List.of();
+        for (Map<String, Object> wrong : List.<Map<String, Object>>of(Map.of(), payload(" ", none), payload("a.KMeans", 3),
+                payload("a.KMeans", List.of("fit")), payload("a.KMeans", List.of(Map.of())),
+                payload("a.KMeans", List.of(Map.of("name", "fit", "data", 3))),
+                payload("a.KMeans", List.of(Map.of("name", "fit", "epochs", 3))), Map.of("algorithm", "a.KMeans", "k", 2))) {
+            assertThrows(ValidationFailedException.class, () -> algorithms.validate(wrong), wrong.toString());
+        }
+        assertThrows(NotFoundException.class, () -> algorithms.validate(payload("KMeans", none)));
+        assertEquals("a.Signal only helps the algorithms; it calculates nothing", assertThrows(
+                AlgorithmNotExecutableException.class, () -> algorithms.validate(payload("a.Signal", none))).getMessage());
+        assertEquals("a.Genetic needs a formula, which is not possible yet", assertThrows(
+                AlgorithmNotExecutableException.class, () -> algorithms.validate(payload("a.Genetic", none))).getMessage());
+        verify(merLabCore, never()).checkAlgorithm(any());
     }
 
     @Test

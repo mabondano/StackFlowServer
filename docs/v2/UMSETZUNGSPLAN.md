@@ -3004,3 +3004,13 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `AlgorithmDataTest`. También comprueba que los datos de los 300 algoritmos se pueden escribir en JSON.
 - **Commit:** `[E4.8] …`, con push de `v2`
 - **Siguiente:** E4.9
+
+### [E4.9] Ejecutar un algoritmo por REST · 11.12.2026
+- **Agente:** Claude.
+- `POST /ml/algorithms/{id}/runs`: un solo endpoint para todo el catálogo. Con `mode=sync` devuelve los números; si no, o si tarda más de 30 segundos, devuelve un job.
+- `AlgorithmJobHandler` (`ML_ALGORITHM`): pueden ejecutarse varios a la vez. Los datos se revisan antes de crear el job.
+- `GET /ml/algorithms/{id}` dice ahora qué pide cada uno (`create` y `actions`).
+- **Fallo anterior corregido:** Quarkus no aplicaba las reglas de los datos anidados (por ejemplo, un elemento sin `type`), porque el jar `stackflow-api-contract` no tenía índice Jandex. Ahora responde 400 con el campo.
+- **Pruebas:** 1174 en verde.
+- **Commit:** `[E4.9] …`, con push de `v2`
+- **Siguiente:** E4.10
