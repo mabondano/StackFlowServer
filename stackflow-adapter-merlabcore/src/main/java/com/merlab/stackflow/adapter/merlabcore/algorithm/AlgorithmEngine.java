@@ -1,0 +1,160 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.adapter.merlabcore.algorithm;
+
+import com.merlab.stackflow.domain.error.ErrorDetail;
+import com.merlab.stackflow.domain.error.ValidationFailedException;
+import com.merlab.stackflow.domain.ml.AlgorithmOutcome;
+import com.merlab.stackflow.domain.ml.AlgorithmRun;
+import com.merlab.stackflow.domain.ml.AlgorithmShape;
+import com.merlab.stackflow.domain.ml.AlgorithmShape.Call;
+import com.merlab.stackflow.domain.ml.AlgorithmShape.Input;
+import java.lang.reflect.Executable;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeSet;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
+
+/**
+ * Runs the algorithms of MerLabCore (E4.7, DA-012). One for the whole server: it keeps only what it has read from the
+ * classes, and every run creates its own objects, so several can run at the same time.
+ */
+public final class AlgorithmEngine {
+
+    /** Name of the constructor in an {@link AlgorithmShape}. */
+    static final String NEW = "new";
+
+    final Library library;
+    final ParameterNames names = new ParameterNames();
+    final JsonToJava values;
+    final Trainers trainers;
+    private final TypeText types;
+
+    /**
+     * @param algorithms full names of the classes that calculate
+     * @param components full names of the classes that help them
+     * @param files      the only folder they may read and write; asked each time
+     */
+    public AlgorithmEngine(Collection<String> algorithms, Collection<String> components, Supplier<Path> files) {
+        library = new Library(Stream.concat(algorithms.stream(), components.stream()).toList());
+        values = new JsonToJava(library, names, new FileFolder(files));
+        trainers = new Trainers(algorithms.stream().map(library::algorithm).toList());
+        types = new TypeText(library, names);
+    }
+
+    /** What the algorithm asks for. */
+    public AlgorithmShape describe(String algorithm) {
+        Class<?> type = library.algorithm(algorithm);
+        List<Call> create = new ArrayList<>();
+        Arrays.stream(type.getConstructors()).sorted(Comparator.comparingInt(Executable::getParameterCount))
+                .forEach(constructor -> create.add(describe(NEW, constructor)));
+        List<Method> methods = Arrays.stream(type.getMethods()).filter(AlgorithmEngine::callable)
+                .sorted(Comparator.comparing(Method::getName).thenComparing(Method::getParameterCount)).toList();
+        methods.stream().filter(method -> creates(method, type))
+                .forEach(method -> create.add(describe(method.getName(), method)));
+        List<Call> actions = new ArrayList<>();
+        methods.stream().filter(method -> !creates(method, type))
+                .forEach(method -> actions.add(describe(method.getName(), method)));
+        if (methods.stream().noneMatch(method -> method.getName().equals(Trainers.TRAIN))) {
+            trainers.of(type).stream().findFirst().ifPresent(trainer -> trainers.methods(trainer, type)
+                    .forEach(method -> actions.add(new Call(Trainers.TRAIN, inputs(method, 1),
+                            Arrays.stream(trainer.getConstructors())
+                                    .max(Comparator.comparingInt(Executable::getParameterCount))
+                                    .map(constructor -> inputs(constructor, 0)).orElse(List.of())))));
+        }
+        return new AlgorithmShape(create, actions.stream().distinct().toList());
+    }
+
+    private Call describe(String name, Executable call) {
+        return new Call(name, inputs(call, 0));
+    }
+
+    private List<Input> inputs(Executable call, int fixed) {
+        List<String> all = names.of(call);
+        List<Input> inputs = new ArrayList<>();
+        for (int i = fixed; i < all.size(); i++) {
+            inputs.add(new Input(all.get(i), types.of(call.getGenericParameterTypes()[i])));
+        }
+        return inputs;
+    }
+
+    /** A method for the list of actions; what only tells something is in the state at the end. */
+    private static boolean callable(Method method) {
+        if (method.isBridge() || method.getDeclaringClass() == Object.class || method.getName().equals("main")
+                || Stream.of("equals", "hashCode", "toString", "copy").anyMatch(method.getName()::equals)) {
+            return false;
+        }
+        return method.getParameterCount() > 0 || method.getReturnType() == void.class
+                || Modifier.isStatic(method.getModifiers()) || JavaToJson.NOT_STATE.contains(method.getName());
+    }
+
+    static boolean creates(Method method, Class<?> type) {
+        return Modifier.isStatic(method.getModifiers()) && type.isAssignableFrom(method.getReturnType());
+    }
+
+    /** The methods of this name; without an object only the static ones. */
+    static List<Method> methods(Class<?> type, String name, boolean created) {
+        return Arrays.stream(type.getMethods()).filter(method -> method.getName().equals(name)
+                && method.getDeclaringClass() != Object.class && !method.isBridge() && !name.equals("main")
+                && (created || Modifier.isStatic(method.getModifiers()))).toList();
+    }
+
+    /** Names for an error message. */
+    static String possible(AlgorithmShape shape) {
+        return new TreeSet<>(shape.actions().stream().map(Call::name).toList()).toString();
+    }
+
+    /**
+     * Checks a run without calculating: the names, the types and the actions.
+     *
+     * @throws ValidationFailedException if something does not fit; the detail says where and what is expected
+     */
+    public void check(AlgorithmRun run) {
+        guard(() -> new AlgorithmSession(this, run, true).run());
+    }
+
+    /**
+     * Runs it.
+     *
+     * @throws ValidationFailedException like {@link #check}
+     * @throws com.merlab.stackflow.domain.error.UnprocessableResultException if MerLabCore cannot calculate with the values
+     */
+    public AlgorithmOutcome run(AlgorithmRun run) {
+        return guard(() -> new AlgorithmSession(this, run, false).run());
+    }
+
+    private static <T> T guard(Supplier<T> work) {
+        try {
+            return work.get();
+        } catch (InputProblem problem) {
+            throw new ValidationFailedException("Request is invalid",
+                    List.of(new ErrorDetail(problem.field(), problem.getMessage())));
+        }
+    }
+
+    /** Values by name; a missing object is an empty one. */
+    static Map<String, Object> orEmpty(Map<String, Object> values) {
+        return values == null ? Map.of() : values;
+    }
+}

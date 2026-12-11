@@ -19,6 +19,8 @@ import com.merlab.signals.miniserver.AlgorithmCatalog;
 import com.merlab.signals.miniserver.AlgorithmDescriptor;
 import com.merlab.signals.miniserver.ExampleRunner;
 import com.merlab.signals.rpn.RPNOperation;
+import com.merlab.stackflow.adapter.merlabcore.algorithm.AlgorithmEngine;
+import com.merlab.stackflow.domain.config.ConfigKeys;
 import com.merlab.stackflow.domain.error.AlgorithmNotExecutableException;
 import com.merlab.stackflow.domain.error.ConflictException;
 import com.merlab.stackflow.domain.error.ErrorDetail;
@@ -27,6 +29,9 @@ import com.merlab.stackflow.domain.error.UnprocessableResultException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.health.EngineHealth;
 import com.merlab.stackflow.domain.health.HealthState;
+import com.merlab.stackflow.domain.ml.AlgorithmOutcome;
+import com.merlab.stackflow.domain.ml.AlgorithmRun;
+import com.merlab.stackflow.domain.ml.AlgorithmShape;
 import com.merlab.stackflow.domain.ml.CatalogEntry;
 import com.merlab.stackflow.domain.ml.CatalogEntry.Kind;
 import com.merlab.stackflow.domain.ml.ExampleRun;
@@ -42,6 +47,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.Pattern;
@@ -66,7 +72,16 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
     private final AlgorithmCatalog library = AlgorithmCatalog.defaultCatalog();
     private final List<CatalogEntry> catalog = library.list().stream().map(MerLabCoreAdapter::describe).toList();
 
+    private final AlgorithmEngine algorithms;
+
+    /** For examples and tests; the files of the algorithms are in the usual folder. */
     public MerLabCoreAdapter() {
+        this(() -> Path.of(ConfigKeys.defaultValue(ConfigKeys.ML_FILES_DIR).orElseThrow()));
+    }
+
+    /** @param files the only folder that the algorithms may read and write (DA-012); asked each time */
+    public MerLabCoreAdapter(Supplier<Path> files) {
+        algorithms = new AlgorithmEngine(ids(Kind.ALGORITHM), ids(Kind.COMPONENT), files);
         ServerOperations.engine((title, signal) -> { }).listOperations().stream().map(MerLabCoreAdapter::describe)
                 .forEach(operation -> operations.put(operation.token(), operation));
     }
@@ -114,6 +129,28 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
         return new ExampleRun(result.consoleOutput(), result.chartHtml());
     }
 
+    private List<String> ids(Kind kind) {
+        return catalog.stream().filter(entry -> entry.kind() == kind).map(CatalogEntry::id).toList();
+    }
+
+    @Override
+    public AlgorithmShape describeAlgorithm(String algorithm) {
+        return algorithms.describe(algorithm);
+    }
+
+    @Override
+    public void checkAlgorithm(AlgorithmRun run) {
+        QuietConsole.quietly(() -> {
+            algorithms.check(run);
+            return null;
+        });
+    }
+
+    @Override
+    public AlgorithmOutcome runAlgorithm(AlgorithmRun run) {
+        return QuietConsole.quietly(() -> algorithms.run(run));
+    }
+
     private static UnprocessableResultException failed(String key, String message) {
         String here = Path.of("").toAbsolutePath() + File.separator;
         String reason = message.replace(here, "").strip();
@@ -128,9 +165,12 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
     /** A demo of the catalog has an example class; everything else is a class of the library. */
     private static CatalogEntry describe(AlgorithmDescriptor entry) {
         boolean demo = !entry.exampleClass().isBlank();
-        return new CatalogEntry(entry.id(), demo ? Kind.EXAMPLE : LibraryClasses.kind(entry.id(), entry.category()),
+        Kind kind = demo ? Kind.EXAMPLE : LibraryClasses.kind(entry.id(), entry.category());
+        boolean executable = demo ? !DesktopDemos.contains(entry.id())
+                : kind == Kind.ALGORITHM && !LibraryClasses.needsFormula(entry.id());
+        return new CatalogEntry(entry.id(), kind,
                 entry.aliases(), entry.displayName(), entry.category(), entry.description(), entry.status().name(),
-                entry.configurableParameters(), demo && !DesktopDemos.contains(entry.id()));
+                entry.configurableParameters(), executable);
     }
 
     @Override

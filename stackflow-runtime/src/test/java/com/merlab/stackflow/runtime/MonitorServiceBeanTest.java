@@ -19,6 +19,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.merlab.stackflow.domain.health.EngineHealth;
 import com.merlab.stackflow.domain.health.HealthState;
+import com.merlab.stackflow.domain.ml.AlgorithmOutcome;
+import com.merlab.stackflow.domain.ml.AlgorithmRun;
+import com.merlab.stackflow.domain.ml.AlgorithmShape;
 import com.merlab.stackflow.domain.ml.CatalogEntry;
 import com.merlab.stackflow.domain.ml.ExampleRun;
 import com.merlab.stackflow.domain.operation.OperationDescriptor;
@@ -52,6 +55,21 @@ class MonitorServiceBeanTest {
 
             @Override
             public List<CatalogEntry> catalog() {
+                throw new UnsupportedOperationException();
+            }
+
+            @Override
+            public AlgorithmShape describeAlgorithm(String algorithm) {
+                throw new UnsupportedOperationException();
+            }
+
+            @Override
+            public void checkAlgorithm(AlgorithmRun run) {
+                throw new UnsupportedOperationException();
+            }
+
+            @Override
+            public AlgorithmOutcome runAlgorithm(AlgorithmRun run) {
                 throw new UnsupportedOperationException();
             }
 

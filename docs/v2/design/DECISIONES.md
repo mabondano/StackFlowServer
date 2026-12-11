@@ -232,3 +232,17 @@ La usuaria eligió **B**. Con B, las razones a favor de EJB y WildFly (login pro
 - StackFlowServer sigue con la `0.1.0-SNAPSHOT` y con E4, sin esperar. La rama de MerLabCore usa la `0.2.0-SNAPSHOT`, para no reemplazar ese jar.
 - `new RPNParser()` seguirá registrando `plot` y `save`. Para calcular sin dibujo ni base de datos se usa el perfil nuevo con `new RPNParser(engine)`.
 - `SignalView` y `SignalStore` van en la rama 2, no en la primera.
+
+## DA-012 · Cómo se usa un algoritmo por REST
+
+**Fecha:** 11.12.2026 · **Estado:** aprobada por el usuario («ROGER, los 4»).
+
+**Contexto.** Faltaba fijar cómo se pide un algoritmo del catálogo y cómo vuelven los números (DA-008 punto 4, DA-010). El detalle, con ejemplos reales, está en [DISENO_ALGORITMOS](DISENO_ALGORITMOS.md).
+
+**Decisión.**
+1. **Formato:** `params` para crear el algoritmo y una lista `actions` con lo que debe hacer. La respuesta trae `results` y `state`. El campo `metrics` se retira.
+2. **Curva de error:** con `errorEvery`, el servidor entrena por tramos y mide el error. Solo con los entrenadores en los que el resultado no cambia.
+3. **Archivos:** los algoritmos solo leen y escriben en una carpeta, `stackflow.ml.filesDir`.
+4. **Fórmulas:** las 7 clases que en Java reciben una función la recibirán escrita en RPN. Cada una se conecta en el paso de su familia.
+
+**Pasos.** E4.7–E4.11; las fórmulas, en E5–E31.

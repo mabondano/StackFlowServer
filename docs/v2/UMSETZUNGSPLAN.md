@@ -2983,4 +2983,15 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Agente:** Claude.
 - Propuesta en [DISENO_ALGORITMOS](design/DISENO_ALGORITMOS.md): `params` + lista de `actions`; la respuesta trae `results` y `state`.
 - Comprobado con un prototipo desechable, fuera del proyecto: 295 de las 307 clases encajan solas. Las otras 12 piden un archivo (5) o una fórmula (7).
-- **Estado:** esperando la aprobación del usuario. Nada programado.
+- **Aprobado por el usuario** («ROGER, los 4»): DA-012.
+- **Siguiente:** E4.7
+
+### [E4.7] El primer algoritmo de verdad: K-Means · 11.12.2026
+- **Agente:** Claude.
+- `AlgorithmEngine` (paquete `adapter.merlabcore.algorithm`) lee la clase de MerLabCore, la crea, ejecuta las acciones y lee los números. No hay código propio para ningún algoritmo.
+- Los nombres de los parámetros salen del `.class` (librería ASM, versión del BOM de Quarkus).
+- Si una clase no tiene `train`, se busca su entrenador.
+- **Comprobado:** K-Means da lo mismo que la llamada directa en Java con la misma semilla. **300 de los 307 algoritmos** se pueden usar; los otros 7 esperan la fórmula RPN.
+- **Pruebas:** `AlgorithmEngineTest`. Ejemplo para el IDE: `AlgorithmExample`.
+- **Commit:** `[E4.7] …`, con push de `v2`
+- **Siguiente:** E4.8

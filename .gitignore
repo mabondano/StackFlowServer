@@ -20,6 +20,9 @@ Thumbs.db
 # Files that some demos of MerLabCore write where the server runs (E4.2)
 model*.txt
 
+# Files of the algorithms (E4.8, stackflow.ml.filesDir)
+**/data/ml-files/
+
 # Local configuration and secrets (never commit)
 *.local.properties
 .env

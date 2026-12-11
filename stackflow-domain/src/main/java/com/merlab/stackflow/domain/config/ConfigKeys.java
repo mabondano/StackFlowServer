@@ -44,6 +44,12 @@ public final class ConfigKeys {
     /** Most elements on the stack of a new session (E2.4), 1 to 10000. Default: 256. */
     public static final String STACK_MAX_DEPTH = "stackflow.stack.maxDepth";
 
+    /**
+     * The only folder whose files the algorithms of MerLabCore may read and write over REST (DA-012). Default:
+     * {@code data/ml-files}, below the folder where the server runs.
+     */
+    public static final String ML_FILES_DIR = "stackflow.ml.filesDir";
+
     private static final String JOB_TIMEOUT = "stackflow.jobs.timeout.";
     private static final String JOB_RETRIES = "stackflow.jobs.retries.";
 
@@ -55,7 +61,8 @@ public final class ConfigKeys {
             JOBS_TEST_ECHO, "false",
             STACK_SESSION_TTL, "PT30M",
             STACK_SESSIONS_PER_USER, "10",
-            STACK_MAX_DEPTH, "256");
+            STACK_MAX_DEPTH, "256",
+            ML_FILES_DIR, "data/ml-files");
 
     private ConfigKeys() {
     }

@@ -32,6 +32,10 @@ stackflow.jwt.secret=CHANGE_ME
 #stackflow.stack.sessionsPerUser=10
 #stackflow.stack.maxDepth=256
 
+# The only folder whose files the algorithms of MerLabCore may read and write over REST (E4.8). Default: data/ml-files,
+# below the folder where the server runs.
+#stackflow.ml.filesDir=C:/merLab/data/ml-files
+
 # Account of the black-box tests (C3.3, mvn -Pit verify): a normal user with role ADMIN, created once via
 # POST /users. The ITs log in with it, because every API call except health and login needs a token.
 #stackflow.it.username=it-runner

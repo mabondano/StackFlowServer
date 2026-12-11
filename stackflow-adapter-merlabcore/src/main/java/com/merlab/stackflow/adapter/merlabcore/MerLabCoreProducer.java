@@ -15,10 +15,13 @@
  */
 package com.merlab.stackflow.adapter.merlabcore;
 
+import com.merlab.stackflow.domain.config.ConfigKeys;
+import com.merlab.stackflow.domain.config.ConfigProvider;
 import com.merlab.stackflow.ports.MerLabCorePort;
 import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Produces;
+import java.nio.file.Path;
 
 /** Offers the {@link MerLabCoreAdapter} to the rest of the server as a CDI bean (R3): one for the whole server. */
 @ApplicationScoped
@@ -26,8 +29,8 @@ public class MerLabCoreProducer {
 
     @Produces
     @ApplicationScoped
-    MerLabCorePort merLabCore() {
-        return new MerLabCoreAdapter();
+    MerLabCorePort merLabCore(ConfigProvider config) {
+        return new MerLabCoreAdapter(() -> Path.of(config.get(ConfigKeys.ML_FILES_DIR)));
     }
 
     @PreDestroy

@@ -16,6 +16,9 @@
 package com.merlab.stackflow.ports;
 
 import com.merlab.stackflow.domain.health.EngineHealth;
+import com.merlab.stackflow.domain.ml.AlgorithmOutcome;
+import com.merlab.stackflow.domain.ml.AlgorithmRun;
+import com.merlab.stackflow.domain.ml.AlgorithmShape;
 import com.merlab.stackflow.domain.ml.CatalogEntry;
 import com.merlab.stackflow.domain.ml.ExampleRun;
 import com.merlab.stackflow.domain.operation.OperationDescriptor;
@@ -26,7 +29,7 @@ import java.util.Map;
 
 /**
  * The only door to MerLabCore (DISENO_REVISION_3 §5, step E1.4). The rest of the server knows this interface, never the
- * classes of the library. It grows with group E: running algorithms comes in E4.7.
+ * classes of the library. It grows with group E.
  */
 public interface MerLabCorePort {
 
@@ -79,6 +82,29 @@ public interface MerLabCorePort {
      * @throws com.merlab.stackflow.domain.error.UnprocessableResultException if it fails; the message says why
      */
     ExampleRun runExample(String key);
+
+    /**
+     * What an algorithm of the catalog asks for (E4.7).
+     *
+     * @param algorithm its id, the full name of the class
+     */
+    AlgorithmShape describeAlgorithm(String algorithm);
+
+    /**
+     * Checks a run without calculating: names, types and actions.
+     *
+     * @throws com.merlab.stackflow.domain.error.ValidationFailedException if something does not fit; the detail says where
+     */
+    void checkAlgorithm(AlgorithmRun run);
+
+    /**
+     * Runs an algorithm with the data of the user. Several can run at the same time.
+     *
+     * @throws com.merlab.stackflow.domain.error.ValidationFailedException like {@link #checkAlgorithm}
+     * @throws com.merlab.stackflow.domain.error.UnprocessableResultException if MerLabCore cannot calculate with the
+     *         values; the message is its own
+     */
+    AlgorithmOutcome runAlgorithm(AlgorithmRun run);
 
     /** Whether MerLabCore works: it calculates something small and checks the result. */
     EngineHealth health();

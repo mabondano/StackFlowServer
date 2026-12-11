@@ -34,10 +34,22 @@
             <artifactId>stackflow-ports</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- Reads the names of the parameters from the class files of MerLabCore (E4.7); version from the Quarkus BOM -->
+        <dependency>
+            <groupId>org.ow2.asm</groupId>
+            <artifactId>asm</artifactId>
+        </dependency>
         <!-- CDI annotations of MerLabCoreProducer; the Quarkus host provides the container -->
         <dependency>
             <groupId>jakarta.platform</groupId>
             <artifactId>jakarta.jakartaee-api</artifactId>
+        </dependency>
+
+        <!-- Writes the requests of the tests as JSON -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <scope>test</scope>
         </dependency>
 
         <!-- JUnit for the tests of this module comes with MerLabCore; the version is the one of the Quarkus BOM. -->

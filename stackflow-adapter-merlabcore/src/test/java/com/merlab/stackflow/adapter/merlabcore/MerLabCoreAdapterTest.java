@@ -82,7 +82,8 @@ class MerLabCoreAdapterTest {
         List<String> demos = adapter.catalog().stream().filter(entry -> entry.kind() == CatalogEntry.Kind.EXAMPLE)
                 .map(CatalogEntry::id).toList();
         assertTrue(demos.containsAll(DesktopDemos.keys()), "a key that MerLabCore no longer has");
-        assertEquals(264, adapter.catalog().stream().filter(CatalogEntry::executable).count());
+        assertEquals(264, adapter.catalog().stream().filter(entry -> demos.contains(entry.id()) && entry.executable())
+                .count());
         assertThrows(AlgorithmNotExecutableException.class, () -> adapter.runExample("MLPReg1"));
         assertThrows(NotFoundException.class, () -> adapter.runExample("KMeans3"));
         assertThrows(NotFoundException.class, () -> adapter.runExample("com.merlab.signals.ml.KMeansProcessor2"));

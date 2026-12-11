@@ -1,0 +1,55 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.adapter.merlabcore.algorithm;
+
+import com.merlab.stackflow.domain.error.UnprocessableResultException;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Executable;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+
+/** Calls MerLabCore. Whatever goes wrong inside becomes a readable error. */
+final class Calls {
+
+    private Calls() {
+    }
+
+    /** @param self {@code null} for a constructor or a static method */
+    static Object invoke(Executable target, Object self, Object[] arguments, String at) {
+        try {
+            return target instanceof Constructor<?> constructor ? constructor.newInstance(arguments)
+                    : ((Method) target).invoke(self, arguments);
+        } catch (InvocationTargetException e) {
+            throw failed(e.getCause(), at);
+        } catch (ReflectiveOperationException e) {
+            throw failed(e, at);
+        }
+    }
+
+    private static UnprocessableResultException failed(Throwable cause, String at) {
+        if (cause instanceof UnprocessableResultException known) {
+            return known;
+        }
+        if (cause instanceof OutOfMemoryError) {
+            return new UnprocessableResultException(at + ": it needs more memory than the server has", null);
+        }
+        if (cause instanceof Error error && !(error instanceof LinkageError) && !(error instanceof StackOverflowError)) {
+            throw error;
+        }
+        String reason = cause.getMessage() == null ? cause.getClass().getSimpleName() : cause.getMessage();
+        return new UnprocessableResultException(at + ": " + reason, null);
+    }
+}

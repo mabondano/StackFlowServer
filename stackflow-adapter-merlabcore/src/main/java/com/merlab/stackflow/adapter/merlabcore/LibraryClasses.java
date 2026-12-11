@@ -36,6 +36,11 @@ final class LibraryClasses {
     private static final Set<String> CORE = Set.of("SignalProcessor", "StatisticalProcessor", "SignalGenerator",
             "CustomSignalGenerator", "DistributionGenerator");
 
+    /** They receive a function written in Java; as a formula it comes with the step of their family (DA-012). */
+    private static final Set<String> FORMULA = Set.of("DeepEquilibriumProcessor", "GeneticAlgorithmProcessor",
+            "MixtureOfExpertsProcessor", "MoETransformerProcessor", "PhysicsInformedOperatorProcessor",
+            "PhysicsResidualProcessor", "SimulatedAnnealingProcessor");
+
     private LibraryClasses() {
     }
 
@@ -44,6 +49,10 @@ final class LibraryClasses {
         boolean calculates = "core".equals(category) ? CORE.contains(name)
                 : CALCULATE.contains(category) && !HELPERS.contains(name);
         return calculates && concrete(className) ? Kind.ALGORITHM : Kind.COMPONENT;
+    }
+
+    static boolean needsFormula(String className) {
+        return FORMULA.contains(className.substring(className.lastIndexOf('.') + 1));
     }
 
     /** No interface, enum or abstract class. The class is not initialized. */

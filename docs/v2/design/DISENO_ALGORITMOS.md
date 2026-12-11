@@ -1,6 +1,6 @@
 # Cómo se usa un algoritmo de MerLabCore por REST
 
-**Paso:** E4.6 · **Fecha:** 11.12.2026 · **Estado:** propuesta, **pendiente de la aprobación del usuario**. No hay nada programado.
+**Paso:** E4.6 · **Fecha:** 11.12.2026 · **Estado:** aprobado por el usuario ([DA-012](DECISIONES.md)). Se programa en E4.7–E4.11.
 
 > **En una frase:** una petición crea el algoritmo, le pide una o varias acciones y recibe números. El mismo formato sirve para todo el catálogo.
 
@@ -169,7 +169,7 @@ También `SignalGenerator` lee una señal de un archivo.
 - `AlgorithmResultDTO` recibe `results` y `state`. Su campo `metrics`, que nadie usa todavía, deja de hacer falta y se retira.
 - Los algoritmos no pasan por el carril de una en una de las demos: pueden ejecutarse varios a la vez.
 
-## 9. Lo que tiene que aprobar el usuario
+## 9. Lo que aprobó el usuario
 
 1. El formato: `params` + lista de `actions`, con respuesta en `results` y `state` (§1, §2, §8).
 2. La curva de error con `errorEvery` (§6).

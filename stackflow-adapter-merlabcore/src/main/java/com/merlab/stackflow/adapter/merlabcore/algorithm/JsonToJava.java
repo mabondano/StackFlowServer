@@ -1,0 +1,326 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.adapter.merlabcore.algorithm;
+
+import com.merlab.signals.core.Signal;
+import com.merlab.signals.nn.processor.ActivationFunctions;
+import java.lang.reflect.Array;
+import java.lang.reflect.Executable;
+import java.lang.reflect.GenericArrayType;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.Type;
+import java.lang.reflect.WildcardType;
+import java.math.BigDecimal;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.function.DoubleUnaryOperator;
+
+/** Turns the values of a request into the arguments that a method of MerLabCore expects (DISENO_ALGORITMOS §4). */
+final class JsonToJava {
+
+    /** Field of an object that names its class; a Java parameter can never have this name. */
+    static final String CLASS = "class";
+
+    /** Texts of MerLabCore that are the name of a file. */
+    private static final Set<String> FILES = Set.of("filePath", "modelSource");
+
+    private final Library library;
+    private final ParameterNames names;
+    private final FileFolder files;
+
+    JsonToJava(Library library, ParameterNames names, FileFolder files) {
+        this.library = library;
+        this.names = names;
+        this.files = files;
+    }
+
+    /** A constructor or method with its arguments. */
+    record Call<E extends Executable>(E target, Object[] arguments) {
+    }
+
+    /**
+     * Finds the one whose parameters have the names of the values.
+     *
+     * @param fixed how many parameters at the beginning are not given by the user; they stay {@code null}
+     */
+    <E extends Executable> Call<E> choose(List<E> candidates, Map<String, Object> values, int fixed, String at) {
+        InputProblem last = null;
+        for (E candidate : candidates) {
+            if (fits(candidate, values, fixed)) {
+                try {
+                    return new Call<>(candidate, arguments(candidate, values, fixed, at));
+                } catch (InputProblem problem) {
+                    last = problem; // another one with the same names may take it
+                }
+            }
+        }
+        if (last != null) {
+            throw last;
+        }
+        throw new InputProblem(at, "needs " + String.join(" or ", new LinkedHashSet<>(candidates.stream()
+                .map(candidate -> given(candidate, fixed).toString()).toList())) + ", got " + values.keySet());
+    }
+
+    private List<String> given(Executable call, int fixed) {
+        List<String> all = names.of(call);
+        return all.subList(fixed, all.size());
+    }
+
+    /** The names are the same; the last one may be missing if it is a Java {@code ...}. */
+    private boolean fits(Executable call, Map<String, Object> values, int fixed) {
+        Set<String> expected = new TreeSet<>(given(call, fixed));
+        Set<String> got = new TreeSet<>(values.keySet());
+        if (call.isVarArgs()) {
+            got.add(names.of(call).get(call.getParameterCount() - 1));
+        }
+        return expected.equals(got);
+    }
+
+    private Object[] arguments(Executable call, Map<String, Object> values, int fixed, String at) {
+        List<String> all = names.of(call);
+        Object[] arguments = new Object[all.size()];
+        for (int i = fixed; i < arguments.length; i++) {
+            String name = all.get(i);
+            Object value = values.get(name);
+            boolean left = call.isVarArgs() && i == arguments.length - 1 && value == null;
+            Class<?> type = call.getParameterTypes()[i];
+            arguments[i] = type == String.class && FILES.contains(name) && value instanceof String file
+                    ? files.resolve(file, at + "." + name).toString()
+                    : convert(left ? List.of() : value, call.getGenericParameterTypes()[i], at + "." + name);
+        }
+        return arguments;
+    }
+
+    Object convert(Object value, Type type, String at) {
+        Class<?> raw = raw(type);
+        if (value == null) {
+            throw new InputProblem(at, "must not be null");
+        }
+        if (raw == int.class || raw == Integer.class) {
+            return (int) whole(value, Integer.MIN_VALUE, Integer.MAX_VALUE, at);
+        }
+        if (raw == long.class || raw == Long.class) {
+            return whole(value, Long.MIN_VALUE, Long.MAX_VALUE, at);
+        }
+        if (raw == double.class || raw == Double.class) {
+            return number(value, at);
+        }
+        if (raw == boolean.class || raw == Boolean.class) {
+            return is(value, Boolean.class, "true or false", at);
+        }
+        if (raw == String.class) {
+            return is(value, String.class, "a text", at);
+        }
+        if (raw == Object.class) {
+            return any(value, at);
+        }
+        if (raw == Random.class) {
+            return new Random(whole(value, Long.MIN_VALUE, Long.MAX_VALUE, at));
+        }
+        if (raw == Path.class) {
+            return files.resolve(is(value, String.class, "the name of a file", at), at);
+        }
+        if (raw == DoubleUnaryOperator.class) {
+            return function(is(value, String.class, "the name of a function", at), at);
+        }
+        if (raw.isEnum()) {
+            return constant(Arrays.stream(raw.getEnumConstants()).<Enum<?>>map(one -> (Enum<?>) one).toList(), value, at);
+        }
+        if (raw == Signal.class) {
+            List<Double> numbers = new ArrayList<>();
+            list(value, at).forEach(one -> numbers.add(number(one, at + "[" + numbers.size() + "]")));
+            return new Signal(numbers);
+        }
+        if (raw.isArray()) {
+            return array(list(value, at), type, raw, at);
+        }
+        if (raw == List.class || raw == Collection.class || raw == Set.class) {
+            Collection<Object> items = raw == Set.class ? new LinkedHashSet<>() : new ArrayList<>();
+            int i = 0;
+            for (Object one : list(value, at)) {
+                items.add(convert(one, argument(type, 0), at + "[" + i++ + "]"));
+            }
+            return items;
+        }
+        if (raw == Map.class) {
+            return map(value, type, at);
+        }
+        return object(value, raw, at);
+    }
+
+    private Object array(List<?> values, Type type, Class<?> raw, String at) {
+        Type item = type instanceof GenericArrayType generic ? generic.getGenericComponentType() : raw.getComponentType();
+        Object array = Array.newInstance(raw.getComponentType(), values.size());
+        for (int i = 0; i < values.size(); i++) {
+            Array.set(array, i, convert(values.get(i), item, at + "[" + i + "]"));
+        }
+        return array;
+    }
+
+    private Map<Object, Object> map(Object value, Type type, String at) {
+        Map<Object, Object> result = new LinkedHashMap<>();
+        is(value, Map.class, "an object", at).forEach((key, one) -> {
+            Object name = key;
+            if (raw(argument(type, 0)) == Integer.class) {
+                try {
+                    name = Integer.valueOf(key.toString());
+                } catch (NumberFormatException e) {
+                    throw new InputProblem(at + "." + key, "its name must be a whole number");
+                }
+            }
+            result.put(name, convert(one, argument(type, 1), at + "." + key));
+        });
+        return result;
+    }
+
+    /** Another class of MerLabCore: the fields are the values of its constructor. */
+    private Object object(Object value, Class<?> wanted, String at) {
+        if (value instanceof String name && !library.constants(wanted).isEmpty()) {
+            return constant(library.constants(wanted), name, at);
+        }
+        if (!wanted.getName().startsWith("com.merlab.")) {
+            throw new InputProblem(at, "needs a formula, which is not possible yet");
+        }
+        Map<String, Object> fields = new LinkedHashMap<>();
+        is(value, Map.class, "an object", at).forEach((name, one) -> fields.put(name.toString(), one));
+        Object name = fields.remove(CLASS);
+        if (name == null) {
+            if (Modifier.isAbstract(wanted.getModifiers())) {
+                throw new InputProblem(at, options(wanted));
+            }
+            return create(choose(Arrays.asList(wanted.getConstructors()), fields, 0, at), at);
+        }
+        Library.Named named = library.find(is(name, String.class, "the name of a class", at + "." + CLASS), wanted,
+                at + "." + CLASS);
+        if (named.method() != null) {
+            List<Method> makers = makers(named.type(), named.method(), wanted);
+            if (makers.isEmpty()) {
+                throw new InputProblem(at + "." + CLASS, name + " does not create a " + Library.shortName(wanted));
+            }
+            return create(choose(makers, fields, 0, at), at);
+        }
+        if (!wanted.isAssignableFrom(named.type()) || Modifier.isAbstract(named.type().getModifiers())) {
+            throw new InputProblem(at + "." + CLASS, options(wanted));
+        }
+        return create(choose(Arrays.asList(named.type().getConstructors()), fields, 0, at), at);
+    }
+
+    private static Object create(Call<?> call, String at) {
+        return Calls.invoke(call.target(), null, call.arguments(), at);
+    }
+
+    /** Static methods of this name that create a {@code wanted}. */
+    static List<Method> makers(Class<?> type, String name, Class<?> wanted) {
+        return Arrays.stream(type.getMethods()).filter(method -> method.getName().equals(name)
+                && Modifier.isStatic(method.getModifiers()) && wanted.isAssignableFrom(method.getReturnType())).toList();
+    }
+
+    private String options(Class<?> wanted) {
+        List<String> options = library.options(wanted);
+        return options.isEmpty() ? "needs a formula, which is not possible yet"
+                : "needs \"" + CLASS + "\" with one of " + options;
+    }
+
+    /** Parameters of any type, such as the ones of a distance: a number, a list or a table of numbers. */
+    private Object any(Object value, String at) {
+        if (value instanceof List<?> list) {
+            return list.stream().allMatch(List.class::isInstance) && !list.isEmpty() ? convert(value, double[][].class, at)
+                    : convert(value, double[].class, at);
+        }
+        return value instanceof String || value instanceof Boolean ? value : number(value, at);
+    }
+
+    static List<String> functions() {
+        List<String> functions = new ArrayList<>(List.of("sin", "cos"));
+        Arrays.stream(ActivationFunctions.values()).forEach(one -> functions.add(one.name().toLowerCase()));
+        return functions;
+    }
+
+    private static DoubleUnaryOperator function(String name, String at) {
+        return switch (name) {
+            case "sin" -> Math::sin;
+            case "cos" -> Math::cos;
+            default -> Arrays.stream(ActivationFunctions.values()).filter(one -> one.name().equalsIgnoreCase(name))
+                    .findFirst().<DoubleUnaryOperator>map(one -> one::apply)
+                    .orElseThrow(() -> new InputProblem(at, "must be one of " + functions()));
+        };
+    }
+
+    private static Enum<?> constant(List<Enum<?>> constants, Object value, String at) {
+        return constants.stream().filter(one -> one.name().equalsIgnoreCase(value.toString())).findFirst()
+                .orElseThrow(() -> new InputProblem(at, "must be one of " + constants.stream().map(Enum::name).toList()));
+    }
+
+    private static <T> T is(Object value, Class<T> type, String expected, String at) {
+        if (!type.isInstance(value)) {
+            throw new InputProblem(at, "must be " + expected);
+        }
+        return type.cast(value);
+    }
+
+    private static List<?> list(Object value, String at) {
+        return is(value, List.class, "a list", at);
+    }
+
+    private static double number(Object value, String at) {
+        // JSON has no such numbers; Jackson writes them as text, so what the server gives it also takes
+        if ("NaN".equals(value) || "Infinity".equals(value) || "-Infinity".equals(value)) {
+            return Double.parseDouble((String) value);
+        }
+        return is(value, Number.class, "a number", at).doubleValue();
+    }
+
+    private static long whole(Object value, long min, long max, String at) {
+        try {
+            long whole = new BigDecimal(is(value, Number.class, "a whole number", at).toString()).longValueExact();
+            if (whole >= min && whole <= max) {
+                return whole;
+            }
+        } catch (ArithmeticException | NumberFormatException e) {
+            // said below
+        }
+        throw new InputProblem(at, "must be a whole number from " + min + " to " + max);
+    }
+
+    static Class<?> raw(Type type) {
+        if (type instanceof Class<?> plain) {
+            return plain;
+        }
+        if (type instanceof ParameterizedType generic) {
+            return (Class<?>) generic.getRawType();
+        }
+        if (type instanceof WildcardType wildcard) {
+            return raw(wildcard.getUpperBounds()[0]);
+        }
+        return type instanceof GenericArrayType array
+                ? Array.newInstance(raw(array.getGenericComponentType()), 0).getClass() : Object.class;
+    }
+
+    static Type argument(Type type, int index) {
+        return type instanceof ParameterizedType generic ? generic.getActualTypeArguments()[index] : Object.class;
+    }
+}
