@@ -228,7 +228,7 @@ final class DirectRecurrent {
     }
 
     /** Everything that a network tells about itself. */
-    private static Map<String, Object> state(Object model) {
+    static Map<String, Object> state(Object model) {
         Map<String, Object> state = new HashMap<>();
         for (Method method : model.getClass().getDeclaredMethods()) {
             if (Modifier.isPublic(method.getModifiers()) && method.getParameterCount() == 0

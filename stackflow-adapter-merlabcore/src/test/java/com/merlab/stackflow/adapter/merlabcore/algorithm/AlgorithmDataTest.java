@@ -33,6 +33,7 @@ import com.merlab.signals.ml.ProphetStyleProcessor;
 import com.merlab.signals.ml.SOMProcessor2;
 import com.merlab.signals.nn.distance.DistanceMetrics;
 import com.merlab.signals.nn.processor.ActivationFunctions;
+import com.merlab.signals.nn.processor.S4Processor;
 import com.merlab.stackflow.adapter.merlabcore.MerLabCoreAdapter;
 import com.merlab.stackflow.domain.error.UnprocessableResultException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
@@ -338,6 +339,29 @@ class AlgorithmDataTest {
                 + "'biases':[[0],[0]],'dilations':[1,2],'activation':'RELU'}").state();
         assertEquals(4, state.get("receptiveField"));
         assertEquals("RELU", state.get("activation"));
+    }
+
+    /** The rule that a model finds and the memory of a network are in the state (E14). */
+    @Test
+    void memories() {
+        Map<String, Object> state = run("com.merlab.signals.ml.StateSpaceSequenceProcessor", null,
+                "{'decay':0.5,'inputGain':2}").state();
+        assertEquals(0.5, state.get("decay"));
+        assertEquals(2.0, state.get("inputGain"));
+
+        // withParameters gives another model, which takes the place of the first one
+        List<Double> values = Collections.nCopies(15, 0.1);
+        state = run("com.merlab.signals.ml.MambaSequenceProcessor", "random",
+                "{'inputWidth':1,'stateWidth':1,'outputWidth':1,'convolutionWidth':1,'seed':42}",
+                Action.of("withParameters", Map.of("newParameters", values))).state();
+        assertEquals(values, state.get("parameters"));
+
+        S4Processor network = new S4Processor(2, 0.5, 0.9, 42);
+        network.step(1);
+        state = run("com.merlab.signals.nn.processor.S4Processor", null,
+                "{'stateSize':2,'decayMin':0.5,'decayMax':0.9,'seed':42}", Action.of("step", Map.of("input", 1))).state();
+        assertEquals(Arrays.stream(network.stateSnapshot()).boxed().toList(), state.get("stateSnapshot"));
+        assertEquals(Arrays.stream(network.getParameters()).boxed().toList(), state.get("parameters"));
     }
 
     /** The report of a model is the text that MerLabCore prints (E8.12). */

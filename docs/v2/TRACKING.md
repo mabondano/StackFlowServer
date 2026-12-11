@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E14.1**  |
-| Último terminado     | E13.8      |
+| Siguiente micropaso  | **E14.2**  |
+| Último terminado     | E14.1      |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -63,7 +63,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E11       | Asociación, recomendación, optimización y refuerzo   | 7/7   | Terminado  |
 | E     | E12       | Series temporales                                    | 4/4   | Terminado  |
 | E     | E13       | Redes recurrentes                                    | 8/8   | Terminado  |
-| E     | E14       | Modelos de espacio de estados                        | 0/9   | Pendiente |
+| E     | E14       | Modelos de espacio de estados                        | 1/9   | En proceso |
 | E     | E15       | Redes con memoria y redes de energía                 | 0/6   | Pendiente |
 | E     | E16       | Texto y modelos de lenguaje                          | 0/8   | Pendiente |
 | E     | E17       | Atención y Transformers                              | 0/13  | Pendiente |
@@ -626,7 +626,7 @@ Total: 70 milestones, 279 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| E14.1 | Modelo de espacio de estados con entrenamiento. |  | Pendiente |  |  |  |
+| E14.1 | Modelo de espacio de estados con entrenamiento. |  | Terminado | 11.12.2026 | [E14.1] | Learns decay and gain |
 | E14.2 | S4. |  | Pendiente |  |  |  |
 | E14.3 | S5. |  | Pendiente |  |  |  |
 | E14.4 | Mamba para secuencias, con entrenamiento. |  | Pendiente |  |  |  |

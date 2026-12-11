@@ -370,7 +370,7 @@ MerLabCore no se modifica, así que el adaptador (`stackflow-adapter-merlabcore`
 | P6 | esas 4 demos quedan fuera de la lista | E4.3 | 1 |
 | P7 | el adaptador recoge el texto para que no llegue al log | E2.3 | 1 |
 | P8 | las demos corren de una en una | E4.1 | no hace falta |
-| P9 | `MambaSequenceExample` se llama por el nombre de su clase | E14.4 | 1 |
+| P9 | ya no hace falta: `MambaSequenceExample` tiene su propia clave, `MAMBA_SEQUENCE` | E14.4 | 1 |
 
 Las pruebas `RpnInventoryTest` y `MerLabCoreCoverageTest` **avisan solas** cuando una versión nueva de MerLabCore cambie algo de esto.
 
@@ -412,6 +412,8 @@ Nada se recorta ni se redondea. Cada familia (E5–E31) comprueba que su clase d
 
 - **Casi ningún entrenador devuelve el error de cada época.** Desde la 0.4.0 lo hacen `BackpropMLPTrainer` y `BackpropLogisticTrainer`, y desde la 0.5.0 también `LayerBackpropLogisticTrainer` y `PerceptronTrainer` (este da la parte de filas mal clasificadas, no el error cuadrático), con `trainWithErrors`. En los demás, el servidor lo mide entrenando por tramos, pero solo en 14 entrenadores el resultado queda igual.
 - **Algunos entrenadores de redes recurrentes modifican el modelo que reciben**, y otros devuelven uno nuevo. Debería ser siempre igual.
+- **Algunas redes cambian sus pesos antes de comprobarlos** (visto en E14): en `updateParameters` de `S4Processor`, `MambaProcessor`, `Mamba2Processor`, `RetNetProcessor` y `RWKVProcessor`, un olvido fuera de rango da error, pero los números malos ya se han copiado. Convendría comprobar primero. Por REST no afecta: la petición termina con el error.
+- **S4, S5, Mamba, Mamba 2, GSS, Hyena, RetNet, RWKV y el híbrido no tienen entrenador** (visto en E14): sus pesos se dan con `updateParameters`.
 
 ---
 

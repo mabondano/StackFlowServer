@@ -3734,3 +3734,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas de E13:** 1324 en verde y 39 de integración contra el servidor empaquetado, con todas las demos; log limpio. 163 ejemplos en Swagger.
 - **Commit:** `[E13.8] …`, con push de `v2`
 - **Siguiente:** E14.1
+
+### [E14.1] Modelo de espacio de estados · 11.12.2026
+- **Agente:** Claude.
+- Encuentra la regla que hay detrás de los números: guardar 0,8 de la memoria y sumar 0,2 del valor nuevo. Lo aprendido (`decay`, `inputGain`) está en `state`.
+- Se entrena con la acción `train` o con el propio entrenador. Los mismos números que Java directo.
+- Las 13 clases de E14 encajan sin cambiar el motor. Los pasos E14.1 a E14.9 se desarrollaron y probaron juntos.
+- Anotado en ACOMODO_MERLABCORE §7: cinco redes copian los pesos antes de comprobarlos.
+- **Commit:** `[E14.1] …`, con push de `v2`
+- **Siguiente:** E14.2
