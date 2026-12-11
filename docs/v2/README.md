@@ -4,7 +4,7 @@ Implementación nueva de StackFlowServer, la runtime de MerLabCore (stack RPN + 
 
 | Documento | Para qué |
 |---|---|
-| [ROADMAP.md](ROADMAP.md) | qué hay que hacer: 17 grupos, 98 milestones y 544 micropasos; el principal es el **grupo E** (MerLabCore completa) con clases, verificación y DoD |
+| [ROADMAP.md](ROADMAP.md) | qué hay que hacer: 17 grupos, 98 milestones y 548 micropasos; el principal es el **grupo E** (MerLabCore completa) con clases, verificación y DoD |
 | [MERLABCORE_COBERTURA.md](MERLABCORE_COBERTURA.md) | en qué paso entra cada clase pública y cada demo de MerLabCore |
 | [TRACKING.md](TRACKING.md) | estado de cada micropaso: Pendiente, En proceso, Terminado o Bloqueado |
 | [UMSETZUNGSPLAN.md](UMSETZUNGSPLAN.md) | registro de lo hecho: resumen corto, clases implicadas, verificación y commit |

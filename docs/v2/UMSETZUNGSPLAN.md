@@ -2813,3 +2813,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Cierre de E1:** build completo en verde (1013 pruebas); servidor empaquetado con `/health/ready` = `database` y `merlabcore` en `UP`; pruebas de integración 22/22; log sin avisos ni errores.
 - **Commit:** `[E1.7] …`, con push de `v2`
 - **Siguiente:** E2.1
+
+### [Plan] Gráficos de los algoritmos reales (DA-009) · 11.12.2026
+- **Agente:** Claude, a petición del usuario, antes de empezar E2. Solo documentación.
+- **Hueco encontrado por el usuario:** el plan devolvía los gráficos de las demos (E4.5), pero no decía quién hace el de un algoritmo real.
+- **Decisión:** números siempre; gráfico Plotly (JSON o página HTML) solo si se pide.
+- **Plan:** cuatro pasos nuevos, E4.11–E4.14, al final de E4 para no renumerar. Grupo E: 287 pasos; total: 548.
+- **Corrige E1.3:** `plot` devolverá un gráfico Plotly, no una imagen de XChart.
+- **Siguiente:** E2.1

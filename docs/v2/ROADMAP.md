@@ -476,10 +476,10 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 
 **El REST existe para MerLabCore** (DA-008). Este grupo la conecta **entera**: 436 clases públicas (955 con las internas), 41 operaciones RPN y 297 demos. No se quita ni se bloquea nada. El reparto de cada clase y cada demo está en [MERLABCORE_COBERTURA.md](MERLABCORE_COBERTURA.md).
 
-**32 milestones y 283 micropasos.** E1–E4 ponen la base; desde E5, cada paso conecta una pieza o una pareja de piezas afines, siempre con la misma forma:
+**32 milestones y 287 micropasos.** E1–E4 ponen la base; desde E5, cada paso conecta una pieza o una pareja de piezas afines, siempre con la misma forma:
 
 1. **Se ejecuta** por el endpoint común de E4.9, con los datos de la petición: construir, entrenar si tiene entrenador, predecir o generar, y leer el resultado. La conexión es automática (E4.7); si la clase necesita algo especial, se escribe en este paso.
-2. **Ejemplo en Swagger** con datos que funcionan al pulsar *Execute*, y un ejemplo `main()`.
+2. **Ejemplo en Swagger** con datos que funcionan al pulsar *Execute*, y un ejemplo `main()`. Si el resultado se puede dibujar, se indica su tipo de gráfico común (DA-009).
 3. **Sus demos** del catálogo se ejecutan desde el servidor.
 4. **Verificación común:** el resultado por REST es igual al de la llamada directa en Java con los mismos datos y la misma semilla; unos datos mal formados dan un error claro; el log queda limpio.
 
@@ -490,7 +490,7 @@ Los entrenamientos de estos pasos son los pequeños de MerLabCore (tablas de eje
 | **E1** | Integración de MerLabCore | 7 | Tu librería entera dentro del servidor, sin cambiarla y sin quitarle nada. Al terminar, el servidor arranca con ella y lo comprueba en cada arranque. |
 | **E2** | Motor RPN y sesiones | 5 | Escribir una expresión como en tu consola (`señal norm fft`) y recibir el resultado por REST, o ir paso a paso con un stack que se conserva entre llamadas. |
 | **E3** | Registry de operaciones | 4 | Un catálogo buscable de todo lo que el servidor sabe hacer, con descripción y ejemplo de cada cosa. |
-| **E4** | Catálogo, demos y forma común de ejecutar algoritmos | 10 | Las 737 entradas de tu catálogo visibles por REST, las demos ejecutables, y la pieza común con la que después se conecta cada algoritmo con tus propios datos. |
+| **E4** | Catálogo, demos y forma común de ejecutar algoritmos | 14 | Las 737 entradas de tu catálogo visibles por REST, las demos ejecutables, y la pieza común con la que después se conecta cada algoritmo con tus propios datos. Números siempre y gráfico Plotly cuando lo pidas (DA-009). |
 | **E5** | Operaciones RPN, una por una | 15 | Cada operación de tu motor probada por REST contra la llamada directa en Java, con su ejemplo en Swagger. |
 | **E6** | Señales: generar, procesar y medir | 7 | Crear señales de prueba y aplicar todo el procesamiento de señal y la estadística de MerLabCore, también lo que no tiene operación RPN. |
 | **E7** | Gráficos, carga de datos y persistencia | 8 | Los gráficos de MerLabCore salen por REST, y sus cargadores leen CSV, JSON, HDF5, HTTP y bases de datos. |
@@ -540,7 +540,7 @@ Los entrenamientos de estos pasos son los pequeños de MerLabCore (tablas de eje
 |---|---|---|---|
 | E2.1 | Crear `stackflow-rpn`; `StackElementCodec`: convierte JSON en objetos de MerLabCore y al revés, sin perder datos, con prueba de ida y vuelta por tipo. | `rpn`, `adapter-merlabcore` | unit tests |
 | E2.2 | `StackSession` (Java puro): push, pop, peek, snapshot, profundidad máxima. | `rpn` | unit tests |
-| E2.3 | `MerLabCoreAdapter.applyRpn` con `RPNEngine`: **las 41 operaciones, también `plot` y `save`**. | `adapter-merlabcore` | unit tests con ops reales |
+| E2.3 | `MerLabCoreAdapter.applyRpn` con `RPNEngine`: **las 41 operaciones, también `plot` y `save`**. `plot` devuelve un gráfico Plotly (DA-009). | `adapter-merlabcore` | unit tests con ops reales |
 | E2.4 | `RPNStackServiceBean`: sesiones en memoria con TTL y límite por usuario; `evaluate(expression)` con `RPNParser`. | `rpn` | JUnit + Mockito |
 | E2.5 | `StackResource`: `/stack/evaluate` y `/stack/sessions…` (crear, push, pop, apply, snapshot, borrar). | `adapter-jakarta` | IT |
 
@@ -564,11 +564,15 @@ Los entrenamientos de estos pasos son los pequeños de MerLabCore (tablas de eje
 | E4.3 | `AlgorithmResource` (`/ml/algorithms…`, `/ml/examples…`, runs 202 o `mode=sync`). **Dos listas separadas:** `/ml/algorithms` tiene solo algoritmos para usar con datos; `/ml/examples`, solo demos. | `adapter-jakarta` | IT (p. ej. KMeans) |
 | E4.4 | IT de paridad: todo lo que hace tu miniserver se puede hacer por REST (cada fila MerLabCore de RU §5.6). | `MerLabCoreParityIT` | verde |
 | E4.5 | Gráficos de las demos: lo que abriría una ventana o el navegador llega en la respuesta o como archivo del job. | `PlotlyCapture` | IT con una demo con gráfico |
-| E4.6 | **Diseño de la conversión automática** (DA-008): el servidor lee de cada clase del catálogo sus parámetros, sus métodos (`fit`, `train`, `predict`, `detect`…) y sus resultados, y la llama. Se fija el formato de la petición (`params`, `data`, acción). Solo lo especial (una clase que recibe otra red o una función) se conecta a mano. 👤 Se acuerda contigo antes de programar. | — | diseño aprobado |
+| E4.6 | **Diseño de la conversión automática** (DA-008): el servidor lee de cada clase del catálogo sus parámetros, sus métodos (`fit`, `train`, `predict`, `detect`…) y sus resultados, y la llama. Se fija el formato de la petición (`params`, `data`, acción, y cómo se pide el gráfico, DA-009). Solo lo especial (una clase que recibe otra red o una función) se conecta a mano. 👤 Se acuerda contigo antes de programar. | — | diseño aprobado |
 | E4.7 | `AlgorithmBinding` **automático** a partir de la propia clase (Java puro) y `AlgorithmBindingRegistry` para los casos especiales; primer algoritmo real: K-Means. Al final, lista de qué clases funcionan solas y cuáles no. | `KMeansProcessor2` | IT de K-Means |
 | E4.8 | Conversión de datos para algoritmos: señales, tablas, matrices, listas de textos, lotes de secuencias. Añadir a `AlgorithmRunDTO` el campo `data` (hoy solo tiene `params` y `mode`). | — | unit tests por tipo |
 | E4.9 | `POST /ml/algorithms/{id}/runs`: **un solo endpoint** para todo el catálogo, con los datos en JSON, directo o como job. Los datos guardados en la base se añaden con el grupo F y el tiempo real con el grupo I, en el mismo endpoint o con la misma pieza. Las demos no pasan por aquí: tienen su propio endpoint, `/ml/examples`. | — | IT |
 | E4.10 | Ejemplos de Swagger por algoritmo: al elegir uno, sus datos de ejemplo aparecen listos para *Execute*. | — | Swagger UI |
+| E4.11 | Gráfico Plotly en JSON (DA-009): el servidor convierte los números del resultado en la descripción del gráfico (datos y diseño) y la añade solo si la petición lo pide. Los números llegan siempre. | Java puro | unit tests |
+| E4.12 | Tipos de gráfico comunes (1): señal (nace en E2.3 con `plot`), espectro, puntos por grupos con sus centros. | — | unit tests por tipo; IT de K-Means con gráfico |
+| E4.13 | Tipos de gráfico comunes (2): real contra predicho, curva de error, matriz de confusión y mapa de calor. | — | unit tests por tipo |
+| E4.14 | El mismo gráfico como página HTML lista para abrir en el navegador. | — | IT; se abre en el navegador |
 
 ### E5 · Operaciones RPN, una por una
 **Objetivo:** Cada operación de tu motor probada por REST contra la llamada directa en Java, con su ejemplo en Swagger. **Depende de:** E3.
@@ -588,7 +592,7 @@ Los entrenamientos de estos pasos son los pequeños de MerLabCore (tablas de eje
 | E5.11 | Dispersión y forma: varianza, desviación, asimetría y curtosis (`var std skew kurt`). | `VarianceOp`, `StdDevOp`, `SkewnessOp`, `KurtosisOp` | común |
 | E5.12 | Cruces por cero y LQR (`zcr lqr`). | `ZeroCrossingRateOp`, `LQROp` | común |
 | E5.13 | Generar señales dentro de una expresión (`gsin gsinall gnorm gnormall`). | `GenerateSineOp`, `GenerateSineAllOp`, `GenerateNormalOp`, `GenerateNormalConfiguredOp` | común |
-| E5.14 | `plot` por REST: el gráfico llega en la respuesta y la señal sigue en el stack, igual que hoy. | `PlotOp` | común |
+| E5.14 | `plot` por REST: el gráfico Plotly llega en la respuesta y la señal sigue en el stack, igual que hoy. | `PlotOp` | común |
 | E5.15 | `save` por REST: guarda la señal en la base de datos y la deja en el stack, igual que hoy. | `SaveOp` | común |
 
 ### E6 · Señales: generar, procesar y medir
