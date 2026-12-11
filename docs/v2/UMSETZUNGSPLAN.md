@@ -3218,3 +3218,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `AlgorithmResourceTest` (REST = Java directo).
 - **Commit:** `[E6.5] …`, con push de `v2`
 - **Siguiente:** E6.6
+
+### [E6.6] Características y escalado estándar · 11.12.2026
+- **Agente:** Claude.
+- `FeatureExtractor`: las características de una señal. `StandardScaler`: se ajusta con `fit` y después transforma y deshace la transformación, todo en la misma petición.
+- `StandardScaler` no enseña la media y la desviación que ha calculado; queda anotado en ACOMODO_MERLABCORE §7.
+- **Pruebas:** `AlgorithmResourceTest` (REST = Java directo).
+- **Commit:** `[E6.6] …`, con push de `v2`
+- **Siguiente:** E6.7

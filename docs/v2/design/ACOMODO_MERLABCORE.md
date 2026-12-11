@@ -403,6 +403,7 @@ Nada se recorta ni se redondea. Cada familia (E5–E31) comprueba que su clase d
 ### Lo que conviene cambiar en MerLabCore
 
 - **Ningún entrenador devuelve el error de cada época.** El servidor lo mide entrenando por tramos, pero solo en 14 entrenadores el resultado queda igual. Lo mejor es que `train` pueda devolver esa lista.
+- **`StandardScaler` no tiene `getMeans` ni `getStds`** (visto en E6.6): el cliente no puede ver ni guardar lo que ha aprendido.
 - **Algunos entrenadores de redes recurrentes modifican el modelo que reciben**, y otros devuelven uno nuevo. Debería ser siempre igual.
 
 ---

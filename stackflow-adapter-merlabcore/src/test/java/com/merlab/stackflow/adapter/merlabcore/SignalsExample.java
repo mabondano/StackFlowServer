@@ -58,6 +58,10 @@ public final class SignalsExample {
                 Action.of("rms", json("{'input':[0.5,-1.2,2.1,-0.4]}")),
                 Action.of("crestFactor", json("{'input':[0.5,-1.2,2.1,-0.4]}")),
                 Action.of("movingMedian", json("{'input':[1,9,2,3,8,4],'window':3}")));
+        System.out.println("\nStandard scaling");
+        show("com.merlab.signals.preprocessing.StandardScaler", "{}",
+                Action.of("fit", json("{'signals':[[1,200],[2,300],[3,700]]}")),
+                Action.of("transform", json("{'signals':[[1,200],[2,300],[3,700]]}")));
         // next signals
     }
 

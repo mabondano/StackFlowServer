@@ -261,6 +261,20 @@ final class SignalExamples {
                        {"name":"gaussianSmoothing","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"sigma":1}},
                        {"name":"gaussianSmoothing2","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"sigma":1}},
                        {"name":"savitzkyGolay5","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}}],
+                     "mode":"sync"}"""),
+            // E6.6
+            new Example("com.merlab.signals.features.FeatureExtractor", "the statistics of a signal as features for a network", """
+                    {"actions":[
+                       {"name":"extractFeatures","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"extractFeatures2","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"extractFeaturesMean","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}}],
+                     "mode":"sync"}"""),
+            new Example("com.merlab.signals.preprocessing.StandardScaler", "each column to mean 0 and deviation 1, and back again", """
+                    {"params":{},
+                     "actions":[
+                       {"name":"fit","data":{"signals":[[1,200],[2,300],[3,700]]}},
+                       {"name":"transform","data":{"signals":[[1,200],[2,300],[3,700]]}},
+                       {"name":"inverseTransform","data":{"signals":[[0,0],[1,-1]]}}],
                      "mode":"sync"}""")
             // next signals
     );

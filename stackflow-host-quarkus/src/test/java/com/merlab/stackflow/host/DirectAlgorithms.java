@@ -28,7 +28,9 @@ import com.merlab.signals.core.Signal;
 import com.merlab.signals.core.SignalGenerator;
 import com.merlab.signals.core.SignalProcessor;
 import com.merlab.signals.core.StatisticalProcessor;
+import com.merlab.signals.features.FeatureExtractor;
 import com.merlab.signals.math.AlignmentPolicy;
+import com.merlab.signals.preprocessing.StandardScaler;
 import com.merlab.stackflow.contract.ml.AlgorithmExamples;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -50,7 +52,9 @@ final class DirectAlgorithms {
             "com.merlab.signals.core.CustomSignalGenerator",
             "com.merlab.signals.core.DistributionGenerator",
             "com.merlab.signals.core.SignalProcessor",
-            "com.merlab.signals.core.StatisticalProcessor"
+            "com.merlab.signals.core.StatisticalProcessor",
+            "com.merlab.signals.features.FeatureExtractor",
+            "com.merlab.signals.preprocessing.StandardScaler"
             // next classes
     );
 
@@ -224,6 +228,16 @@ final class DirectAlgorithms {
                 StatisticalProcessor.gaussianSmoothing(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 1),
                 StatisticalProcessor.gaussianSmoothing2(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 1),
                 StatisticalProcessor.savitzkyGolay5(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3))));
+        CALLS.put("com.merlab.signals.features.FeatureExtractor", () -> results(
+                FeatureExtractor.extractFeatures(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                FeatureExtractor.extractFeatures2(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                FeatureExtractor.extractFeaturesMean(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3))));
+        CALLS.put("com.merlab.signals.preprocessing.StandardScaler", () -> {
+            List<Signal> columns = List.of(signal(1, 200), signal(2, 300), signal(3, 700));
+            StandardScaler scaler = new StandardScaler();
+            scaler.fit(columns);
+            return results(null, scaler.transform(columns), scaler.inverseTransform(List.of(signal(0, 0), signal(1, -1))));
+        });
         // next calls
     }
 
