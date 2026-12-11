@@ -3383,3 +3383,9 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - El perceptrón de MerLabCore se entrena solo con la activación `BINARY_STEP`; con otra, la REST devuelve su motivo.
 - **Commit:** `[E8.5] …`, con push de `v2`
 - **Siguiente:** E8.6
+
+### [E8.6] Modelo lineal y regresión lineal · 11.12.2026
+- **Agente:** Claude.
+- `RegressionModel` encuentra la recta 2x + 1. `LinearRegressionTrainer` guarda además el modelo en un archivo del servidor (`modelOutputPath`).
+- **Commit:** `[E8.6] …`, con push de `v2`
+- **Siguiente:** E8.7

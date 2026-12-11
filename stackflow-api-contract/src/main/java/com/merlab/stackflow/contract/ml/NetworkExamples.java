@@ -130,6 +130,24 @@ final class NetworkExamples {
                     {"actions":[
                        {"name":"trainWithErrors","data":{"initial":{"weights":[0,0],"bias":0,"activation":"BINARY_STEP"},
                          "data":{"inputs":[[0,0],[0,1],[1,0],[1,1]],"targets":[[0],[0],[0],[1]]},"epochs":20,"learningRate":0.5}}],
+                     "mode":"sync"}"""),
+            // E8.6
+            new Example(PROCESSOR + "LinearProcessor", "2 x first - second + 0.5", """
+                    {"params":{"weights":[2,-1],"bias":0.5},
+                     "actions":[
+                       {"name":"predict","data":{"features":[3,4]}}],
+                     "mode":"sync"}"""),
+            new Example(NN + "model.RegressionModel", "it finds the line 2x + 1 in four points", """
+                    {"params":{"weights":[0],"bias":0},
+                     "actions":[
+                       {"name":"train","data":{"dataSet":{"inputs":[[1],[2],[3],[4]],"targets":[[3],[5],[7],[9]]},"epochs":1,"learningRate":0.1}},
+                       {"name":"predict","data":{"features":[10]}}],
+                     "mode":"sync"}"""),
+            new Example(TRAINER + "LinearRegressionTrainer", "the same, and the model stays in a file of the server", """
+                    {"actions":[
+                       {"name":"train","data":{"dataSet":{"inputs":[[1],[2],[3],[4]],"targets":[[3],[5],[7],[9]]},"modelOutputPath":"examples/line.txt"}},
+                       {"name":"train","data":{"inputs":[[1],[2],[3],[4]],"targets":[[3],[5],[7],[9]],"modelOutputPath":"examples/line.txt"}},
+                       {"name":"train","data":{"initial":{"weights":[0],"bias":0},"dataSet":{"inputs":[[1],[2],[3],[4]],"targets":[[3],[5],[7],[9]]},"epochs":1,"learningRate":0.1}}],
                      "mode":"sync"}""")
     );
 

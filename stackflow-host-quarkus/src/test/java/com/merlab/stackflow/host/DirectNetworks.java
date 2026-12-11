@@ -59,7 +59,9 @@ final class DirectNetworks {
             "com.merlab.signals.nn.processor.Layer",
             "com.merlab.signals.nn.processor.DefaultNeuralNetworkProcessor",
             "com.merlab.signals.nn.manager.NeuralNetworkManager",
-            "com.merlab.signals.nn.processor.ConfigPerceptronProcessor");
+            "com.merlab.signals.nn.processor.ConfigPerceptronProcessor",
+            "com.merlab.signals.nn.processor.LinearProcessor",
+            "com.merlab.signals.nn.model.RegressionModel");
 
     private DirectNetworks() {
     }
@@ -147,6 +149,16 @@ final class DirectNetworks {
                     new ConfigPerceptronProcessor(a(0, 0), 0, ActivationFunctions.BINARY_STEP), and(), 20, 0.5);
             return results((Object) Map.of("epochErrors", trained.epochErrors(), "model", Map.of("activation", "BINARY_STEP",
                     "bias", trained.model().getBias(), "weights", trained.model().getWeights())));
+        });
+        // E8.6
+        calls.put("com.merlab.signals.nn.processor.LinearProcessor", () ->
+                results(new LinearProcessor(a(2, -1), 0.5).predict(signal(3, 4))));
+        calls.put("com.merlab.signals.nn.model.RegressionModel", () -> results(null,
+                new LinearRegressionTrainer().train(new RegressionModel(a(0), 0), line(), 1, 0.1).predict(signal(10))));
+        calls.put("com.merlab.signals.nn.trainer.LinearRegressionTrainer", () -> {
+            RegressionModel model = new LinearRegressionTrainer().train(new RegressionModel(a(0), 0), line(), 1, 0.1);
+            Object same = Map.of("weights", model.getWeights(), "bias", model.getBias());
+            return results(same, same, same);
         });
     }
 
