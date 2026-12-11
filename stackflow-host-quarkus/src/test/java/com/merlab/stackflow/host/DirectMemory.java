@@ -48,7 +48,9 @@ final class DirectMemory {
             "com.merlab.signals.ml.BoltzmannMachineProcessor",
             "com.merlab.signals.ml.RestrictedBoltzmannMachineProcessor",
             "com.merlab.signals.ml.DeepBeliefNetworkProcessor",
-            "com.merlab.signals.ml.DeepBoltzmannMachineProcessor");
+            "com.merlab.signals.ml.DeepBoltzmannMachineProcessor",
+            "com.merlab.signals.ml.MemoryNetworkProcessor",
+            "com.merlab.signals.ml.EndToEndMemoryNetworkProcessor");
 
     private DirectMemory() {
     }
@@ -96,6 +98,18 @@ final class DirectMemory {
                     model.energy(new int[][] {{1, 0, 1, 0}, {0, 1}, {0}}),
                     model.probabilityOfOne(0, 1, new int[][] {{1, 0, 0, 0}, {0, 1}, {0}}),
                     model.sample(new int[][] {{1, 1, 0, 0}, {0, 0}, {0}}, 3), model.layerSize(1));
+        });
+        // E15.4
+        calls.put("com.merlab.signals.ml.MemoryNetworkProcessor", () -> {
+            MemoryNetworkProcessor model = new MemoryNetworkProcessor(keys(),
+                    new double[][] {{101, 102, 103}, {201, 202, 203}, {301, 302, 303}}, 1, 0.1);
+            return results(model.attentionWeights(new double[] {0, 1, 0}), model.read(new double[] {0, 1, 0}));
+        });
+        calls.put("com.merlab.signals.ml.EndToEndMemoryNetworkProcessor", () -> {
+            EndToEndMemoryNetworkProcessor model = new EndToEndMemoryNetworkProcessor(keys(),
+                    new double[][] {{0, 1, 0}, {0, 0, 1}, {1, 0, 0}},
+                    new double[][] {{3, 0, 0}, {0, 3, 0}, {0, 0, 3}}, 2, 0.1);
+            return results(model.attentionWeights(new double[] {1, 0, 0}), model.answer(new double[] {1, 0, 0}));
         });
     }
 

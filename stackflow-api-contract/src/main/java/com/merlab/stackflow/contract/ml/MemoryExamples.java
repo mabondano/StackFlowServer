@@ -85,6 +85,23 @@ final class MemoryExamples {
                        {"name":"probabilityOfOne","data":{"layer":0,"unit":1,"state":[[1,0,0,0],[0,1],[0]]}},
                        {"name":"sample","data":{"initialState":[[1,1,0,0],[0,0],[0]],"sweeps":3}},
                        {"name":"layerSize","data":{"layer":1}}],
+                     "mode":"sync"}"""),
+            // E15.4
+            new Example(ML + "MemoryNetworkProcessor",
+                    "it looks for the row whose key fits; the answer is that row plus the question", """
+                    {"params":{"keys":[[1,0,0],[0,1,0],[0,0,1]],
+                       "values":[[101,102,103],[201,202,203],[301,302,303]],"hops":1,"temperature":0.1},
+                     "actions":[
+                       {"name":"attentionWeights","data":{"query":[0,1,0]}},
+                       {"name":"read","data":{"query":[0,1,0]}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "EndToEndMemoryNetworkProcessor",
+                    "two hops: the first row leads to the second, and that one to the third", """
+                    {"params":{"keys":[[1,0,0],[0,1,0],[0,0,1]],"values":[[0,1,0],[0,0,1],[1,0,0]],
+                       "queryUpdate":[[3,0,0],[0,3,0],[0,0,3]],"hops":2,"temperature":0.1},
+                     "actions":[
+                       {"name":"attentionWeights","data":{"query":[1,0,0]}},
+                       {"name":"answer","data":{"query":[1,0,0]}}],
                      "mode":"sync"}""")
     );
 

@@ -3826,3 +3826,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E15.3] …`, con push de `v2`
 - **Siguiente:** E15.4
+
+### [E15.4] Red de memoria y red de memoria de extremo a extremo · 11.12.2026
+- **Agente:** Claude.
+- La red de memoria busca la fila cuya clave encaja; su respuesta es esa fila más la pregunta, como en MerLabCore. La de extremo a extremo da dos saltos: la primera fila lleva a la segunda y esta a la tercera.
+- Los mismos números que Java directo.
+- **Commit:** `[E15.4] …`, con push de `v2`
+- **Siguiente:** E15.5
