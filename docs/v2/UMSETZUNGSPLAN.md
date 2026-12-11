@@ -3573,3 +3573,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E10.4] …`, con push de `v2`
 - **Siguiente:** E10.5
+
+### [E10.5] PCA y PCA en 2D · 11.12.2026
+- **Agente:** Claude.
+- `PcaTransformer`: de tres números por persona a dos. `Pca2DTransformer`: de puntos con dos números a uno.
+- Los mismos números que Java directo.
+- **Commit:** `[E10.5] …`, con push de `v2`
+- **Siguiente:** E10.6

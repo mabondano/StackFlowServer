@@ -42,7 +42,9 @@ final class DirectGroups {
             "com.merlab.signals.ml.KMediansProcessor2",
             "com.merlab.signals.ml.HierarchicalClusteringProcessor",
             "com.merlab.signals.ml.SOMProcessor2",
-            "com.merlab.signals.ml.AdaptiveResonanceTheoryProcessor");
+            "com.merlab.signals.ml.AdaptiveResonanceTheoryProcessor",
+            "com.merlab.signals.ml.PcaTransformer",
+            "com.merlab.signals.ml.Pca2DTransformer");
 
     private DirectGroups() {
     }
@@ -63,6 +65,15 @@ final class DirectGroups {
             AdaptiveResonanceTheoryProcessor model = new AdaptiveResonanceTheoryProcessor(4, 0.6, 1);
             return results(model.learnAll(new double[][] {{1, 1, 0, 0}, {1, 1, 0, 0}, {0, 0, 1, 1}}),
                     model.learn(new double[] {0, 1, 1, 1}), model.predict(new double[] {1, 0, 0, 0}));
+        });
+        // E10.5
+        calls.put("com.merlab.signals.ml.PcaTransformer", () -> {
+            PcaTransformer model = new PcaTransformer(2).fit(people());
+            return results(null, model.transform(signal(165, 60, 40)), new PcaTransformer(2).fitTransform(people()));
+        });
+        calls.put("com.merlab.signals.ml.Pca2DTransformer", () -> {
+            Pca2DTransformer model = new Pca2DTransformer().fit(points().getInputs());
+            return results(null, model.transform(signal(5, 5)), new Pca2DTransformer().fitTransform(points().getInputs()));
         });
     }
 

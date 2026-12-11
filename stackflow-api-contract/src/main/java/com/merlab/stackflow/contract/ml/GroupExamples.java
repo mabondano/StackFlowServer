@@ -66,6 +66,20 @@ final class GroupExamples {
                        {"name":"learnAll","data":{"inputs":[[1,1,0,0],[1,1,0,0],[0,0,1,1]]}},
                        {"name":"learn","data":{"input":[0,1,1,1]}},
                        {"name":"predict","data":{"input":[1,0,0,0]}}],
+                     "mode":"sync"}"""),
+            // E10.5
+            new Example(ML + "PcaTransformer", "height, weight and shoe size of five people become two numbers", """
+                    {"params":{"components":2},
+                     "actions":[
+                       {"name":"fit","data":{"samples":[[170,70,42],[160,55,38],[180,85,44],[155,50,37],[175,78,43]]}},
+                       {"name":"transform","data":{"sample":[165,60,40]}},
+                       {"name":"fitTransform","data":{"samples":[[170,70,42],[160,55,38],[180,85,44],[155,50,37],[175,78,43]]}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "Pca2DTransformer", "points with two numbers become one number", """
+                    {"actions":[
+                       {"name":"fit","data":{"samples":[[1,2],[1.2,1.9],[8,9],[8.2,9.1],[1.1,2.2],[7.9,8.8]]}},
+                       {"name":"transform","data":{"sample":[5,5]}},
+                       {"name":"fitTransform","data":{"samples":[[1,2],[1.2,1.9],[8,9],[8.2,9.1],[1.1,2.2],[7.9,8.8]]}}],
                      "mode":"sync"}""")
     );
 

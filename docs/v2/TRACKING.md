@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E10.5**  |
-| Último terminado     | E10.4      |
+| Siguiente micropaso  | **E10.6**  |
+| Último terminado     | E10.5      |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -59,7 +59,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E7        | Gráficos, carga de datos y persistencia              | 8/8   | Terminado |
 | E     | E8        | Redes neuronales básicas                             | 14/14 | Terminado  |
 | E     | E9        | Clasificación clásica                                | 12/12 | Terminado  |
-| E     | E10       | Agrupar y reducir dimensiones                        | 4/6   | En proceso |
+| E     | E10       | Agrupar y reducir dimensiones                        | 5/6   | En proceso |
 | E     | E11       | Asociación, recomendación, optimización y refuerzo   | 0/7   | Pendiente |
 | E     | E12       | Series temporales                                    | 0/4   | Pendiente |
 | E     | E13       | Redes recurrentes                                    | 0/8   | Pendiente |
@@ -585,7 +585,7 @@ Total: 70 milestones, 279 micropasos.
 | E10.2 | Agrupamiento jerárquico. |  | Terminado | 11.12.2026 | [E10.2] | Clusters and dendrogram; public fields are shown |
 | E10.3 | Mapa autoorganizado (SOM). |  | Terminado | 11.12.2026 | [E10.3] | Weights in the state |
 | E10.4 | Teoría de resonancia adaptativa (ART). |  | Terminado | 11.12.2026 | [E10.4] | New group by vigilance |
-| E10.5 | PCA y PCA en 2D. |  | Pendiente |  |  |  |
+| E10.5 | PCA y PCA en 2D. |  | Terminado | 11.12.2026 | [E10.5] | Three columns to two, two to one |
 | E10.6 | t-SNE. |  | Pendiente |  |  |  |
 
 ### E11 · Asociación, recomendación, optimización y refuerzo
