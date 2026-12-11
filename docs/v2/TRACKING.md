@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E8.5**   |
-| Último terminado     | E8.4       |
+| Siguiente micropaso  | **E8.6**   |
+| Último terminado     | E8.5       |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -57,7 +57,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E5        | Operaciones RPN, una por una                         | 15/15 | Terminado |
 | E     | E6        | Señales: generar, procesar y medir                   | 7/7   | Terminado |
 | E     | E7        | Gráficos, carga de datos y persistencia              | 8/8   | Terminado |
-| E     | E8        | Redes neuronales básicas                             | 4/14  | En proceso |
+| E     | E8        | Redes neuronales básicas                             | 5/14  | En proceso |
 | E     | E9        | Clasificación clásica                                | 0/12  | Pendiente |
 | E     | E10       | Agrupar y reducir dimensiones                        | 0/6   | Pendiente |
 | E     | E11       | Asociación, recomendación, optimización y refuerzo   | 0/7   | Pendiente |
@@ -549,7 +549,7 @@ Total: 70 milestones, 279 micropasos.
 | E8.2 | Funciones de activación por vector, medidas de distancia y modos. |  | Terminado | 11.12.2026 | [E8.2] | SOFTMAX and 14 distances |
 | E8.3 | Capas: densa, BatchNorm y Dropout. |  | Terminado | 11.12.2026 | [E8.3] | Dense, BatchNorm and Dropout |
 | E8.4 | Interfaces comunes de red y de entrenador; gestor de redes. |  | Terminado | 11.12.2026 | [E8.4] | Network manager and default network |
-| E8.5 | Perceptrón con entrenamiento. |  | Pendiente |  |  |  |
+| E8.5 | Perceptrón con entrenamiento. |  | Terminado | 11.12.2026 | [E8.5] | Perceptron learns AND |
 | E8.6 | Modelo lineal y regresión lineal con entrenamiento. |  | Pendiente |  |  |  |
 | E8.7 | Regresión logística. |  | Pendiente |  |  |  |
 | E8.8 | Regresión logística por capas. |  | Pendiente |  |  |  |

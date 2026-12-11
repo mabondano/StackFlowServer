@@ -3376,3 +3376,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - `DefaultNeuralNetworkProcessor` con escala, sesgo y activación. Las interfaces y las `TrainerFactory` no se ejecutan solas: son componentes; cada clase enseña ya sus entrenadores.
 - **Commit:** `[E8.4] …`, con push de `v2`
 - **Siguiente:** E8.5
+
+### [E8.5] Perceptrón con entrenamiento · 11.12.2026
+- **Agente:** Claude.
+- Aprende AND, con su curva de error. `trainWithErrors` de 0.5.0 da los mismos números que Java directo (parte de filas mal clasificadas).
+- El perceptrón de MerLabCore se entrena solo con la activación `BINARY_STEP`; con otra, la REST devuelve su motivo.
+- **Commit:** `[E8.5] …`, con push de `v2`
+- **Siguiente:** E8.6

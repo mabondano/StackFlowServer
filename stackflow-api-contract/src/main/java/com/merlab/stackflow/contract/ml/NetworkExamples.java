@@ -113,6 +113,23 @@ final class NetworkExamples {
                      "actions":[
                        {"name":"runInference"},
                        {"name":"saveResult"}],
+                     "mode":"sync"}"""),
+            // E8.5
+            new Example(PROCESSOR + "ConfigPerceptronProcessor", "a neuron learns AND; errorEvery gives its error curve", """
+                    {"params":{"weights":[0,0],"bias":0,"activation":"BINARY_STEP"},
+                     "actions":[
+                       {"name":"train","data":{"data":{"inputs":[[0,0],[0,1],[1,0],[1,1]],"targets":[[0],[0],[0],[1]]},"epochs":20,"learningRate":0.5},
+                         "errorEvery":2},
+                       {"name":"predict","data":{"features":[1,1]}},
+                       {"name":"predict","data":{"features":[0,1]}},
+                       {"name":"setActivation","data":{"activation":"TANH"}},
+                       {"name":"updateParameters","data":{"weights":[1,2],"bias":0.5}},
+                       {"name":"predict","data":{"features":[1,1]}}],
+                     "mode":"sync"}"""),
+            new Example(TRAINER + "PerceptronTrainer", "the trainer itself; epochErrors is the part of wrong rows after each epoch", """
+                    {"actions":[
+                       {"name":"trainWithErrors","data":{"initial":{"weights":[0,0],"bias":0,"activation":"BINARY_STEP"},
+                         "data":{"inputs":[[0,0],[0,1],[1,0],[1,1]],"targets":[[0],[0],[0],[1]]},"epochs":20,"learningRate":0.5}}],
                      "mode":"sync"}""")
     );
 

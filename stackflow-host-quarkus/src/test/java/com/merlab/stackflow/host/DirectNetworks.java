@@ -58,7 +58,8 @@ final class DirectNetworks {
             "com.merlab.signals.nn.distance.DistanceMetrics",
             "com.merlab.signals.nn.processor.Layer",
             "com.merlab.signals.nn.processor.DefaultNeuralNetworkProcessor",
-            "com.merlab.signals.nn.manager.NeuralNetworkManager");
+            "com.merlab.signals.nn.manager.NeuralNetworkManager",
+            "com.merlab.signals.nn.processor.ConfigPerceptronProcessor");
 
     private DirectNetworks() {
     }
@@ -130,6 +131,23 @@ final class DirectNetworks {
                 new DefaultNeuralNetworkProcessor(2, 1, ActivationFunctions.RELU).predict(signal(1, 2, 3)),
                 DefaultNeuralNetworkProcessor.predict2(signal(1, 2, 3))));
         calls.put("com.merlab.signals.nn.manager.NeuralNetworkManager", () -> results(signal(3, 5, 7), null));
+        // E8.5
+        calls.put("com.merlab.signals.nn.processor.ConfigPerceptronProcessor", () -> {
+            ConfigPerceptronProcessor neuron = new PerceptronTrainer().train(
+                    new ConfigPerceptronProcessor(a(0, 0), 0, ActivationFunctions.BINARY_STEP), and(), 20, 0.5);
+            List<Object> results = new ArrayList<>(results(null, neuron.predict(signal(1, 1)),
+                    neuron.predict(signal(0, 1)), null, null));
+            neuron.setActivation(ActivationFunctions.TANH);
+            neuron.updateParameters(a(1, 2), 0.5);
+            results.add(neuron.predict(signal(1, 1)));
+            return results;
+        });
+        calls.put("com.merlab.signals.nn.trainer.PerceptronTrainer", () -> {
+            TrainingResult<ConfigPerceptronProcessor> trained = new PerceptronTrainer().trainWithErrors(
+                    new ConfigPerceptronProcessor(a(0, 0), 0, ActivationFunctions.BINARY_STEP), and(), 20, 0.5);
+            return results((Object) Map.of("epochErrors", trained.epochErrors(), "model", Map.of("activation", "BINARY_STEP",
+                    "bias", trained.model().getBias(), "weights", trained.model().getWeights())));
+        });
     }
 
     private static double[] a(double... values) {
