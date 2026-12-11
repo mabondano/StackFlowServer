@@ -3201,3 +3201,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `AlgorithmResourceTest` (REST = Java directo).
 - **Commit:** `[E6.3] …`, con push de `v2`
 - **Siguiente:** E6.4
+
+### [E6.4] SignalProcessor: el resto · 11.12.2026
+- **Agente:** Claude.
+- Espectro, remuestreo, derivada e integral, escalado, suavizado y medidas: con esto, **todos** los métodos de `SignalProcessor` tienen ejemplo y prueba.
+- Un número complejo se escribe `[real, imaginario]`, igual que en el stack.
+- `interpolate` tiene el mismo límite de 1 000 000 de valores.
+- **Pruebas:** `AlgorithmResourceTest` (REST = Java directo).
+- **Commit:** `[E6.4] …`, con push de `v2`
+- **Siguiente:** E6.5

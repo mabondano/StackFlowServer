@@ -132,6 +132,9 @@ class AlgorithmDataTest {
     void aSizeHasALimit() {
         assertEquals("must be at most 1000000", assertThrows(ValidationFailedException.class, () -> run(GENERATOR, null, null,
                 action("generateDC", "{'size':2000000000,'level':1}"))).details().get(0).message());
+        assertEquals("would give more than 1000000 values", assertThrows(ValidationFailedException.class,
+                () -> run("com.merlab.signals.core.SignalProcessor", null, null,
+                        action("interpolate", "{'inputSignal':[1,2],'factor':2000000000}"))).details().get(0).message());
     }
 
     /** Two methods with the same names: the data decides. */

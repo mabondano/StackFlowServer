@@ -48,6 +48,11 @@ public final class SignalsExample {
                 Action.of("addSignals", json("{'a':[10,20,30],'b':[1],'mode':'PAD_WITH_ZEROS'}")),
                 Action.of("lowPassFilter", json("{'signal':[0,10,10,10],'alpha':0.5}")),
                 Action.of("convolve", json("{'x':[0,0,5,5,0],'h':[1,0,-1]}")));
+        System.out.println("\nSpectrum and resampling");
+        show(CORE + "SignalProcessor", null,
+                Action.of("fft", json("{'signal':[0,1,0,-1]}")),
+                Action.of("interpolate", json("{'inputSignal':[0,10,20],'factor':4}")),
+                Action.of("derivative", json("{'signal':[0,1,3,6,10]}")));
         // next signals
     }
 

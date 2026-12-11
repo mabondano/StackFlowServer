@@ -154,6 +154,54 @@ final class SignalExamples {
                        {"name":"convolveReversed","data":{"x":[0,0,5,5,5,0,0],"h":[1,0,-1]}},
                        {"name":"convolveReversed","data":{"x":[0,0,5,5,5,0,0],"h":[1,0,-1],"stride":2,"mode":"PAD_WITH_ZEROS"}},
                        {"name":"convolveReversedWithStride","data":{"signal":[0,0,5,5,5,0,0],"kernel":[1,0,-1],"stride":2}}],
+                     "mode":"sync"}"""),
+            // E6.4
+            new Example(CORE + "SignalProcessor spectrum", "Fourier as [re, im], and whether it repeats", """
+                    {"actions":[
+                       {"name":"fft","data":{"signal":[0,1,0,-1,0,1,0,-1]}},
+                       {"name":"fft2","data":{"real":[0,1,0,-1,0,1,0,-1]}},
+                       {"name":"autocorrelation","data":{"x":[0,1,0,-1,0,1,0,-1],"k":4}}],
+                     "mode":"sync"}"""),
+            new Example(CORE + "SignalProcessor resampling", "fewer or more values, derivative and integral", """
+                    {"actions":[
+                       {"name":"decimate","data":{"inputSignal":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"factor":3}},
+                       {"name":"decimateByTwo","data":{"inputSignal":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"interpolate","data":{"inputSignal":[0,10,20],"factor":4}},
+                       {"name":"derivative","data":{"signal":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"derivative","data":{"signal":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"dt":2}},
+                       {"name":"derivative1","data":{"signal":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"derivative2","data":{"x":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"integrate","data":{"signal":[12,8,15,5]}},
+                       {"name":"integrate2","data":{"x":[12,8,15,5]}}],
+                     "mode":"sync"}"""),
+            new Example(CORE + "SignalProcessor scaling", "multiply, divide and bring to a range", """
+                    {"actions":[
+                       {"name":"scale","data":{"inputSignal":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"factor":2,"divide":false}},
+                       {"name":"scale","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"factor":100,"divide":true}},
+                       {"name":"scaleSignal","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"factor":2,"divide":false}},
+                       {"name":"normalizeTo","data":{"inputSignal":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"scale":100}},
+                       {"name":"process","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}}],
+                     "mode":"sync"}"""),
+            new Example(CORE + "SignalProcessor smoothing", "three moving averages", """
+                    {"actions":[
+                       {"name":"movingAverage","data":{"x":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"window":3}},
+                       {"name":"weightedMovingAverage","data":{"x":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"window":3}},
+                       {"name":"gaussianSmoothing","data":{"x":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"window":3}}],
+                     "mode":"sync"}"""),
+            new Example(CORE + "SignalProcessor measures", "mean, median, spread, shape", """
+                    {"actions":[
+                       {"name":"mean","data":{"x":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"median","data":{"x":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"min","data":{"x":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"max","data":{"x":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"range","data":{"x":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"variance","data":{"x":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"stdDev","data":{"x":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"skewness","data":{"x":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"kurtosis","data":{"x":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"percentile","data":{"x":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"p":90}},
+                       {"name":"zeroCrossingRate","data":{"x":[1,-2,3,1,-1,2]}},
+                       {"name":"lqr","data":{"x":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"threshold":104}}],
                      "mode":"sync"}""")
             // next signals
     );

@@ -123,6 +123,10 @@ final class JsonToJava {
                     ? files.resolve((String) value, at + "." + name).toString()
                     : convert(left ? List.of() : value, call.getGenericParameterTypes()[i], at + "." + name);
         }
+        if (call.getName().equals("interpolate") && arguments.length == 2 && arguments[0] instanceof List<?> few
+                && arguments[1] instanceof Integer factor && (long) few.size() * factor > MerLabCorePort.MAX_VALUES) {
+            throw new InputProblem(at + ".factor", "would give more than " + MerLabCorePort.MAX_VALUES + " values");
+        }
         return arguments;
     }
 

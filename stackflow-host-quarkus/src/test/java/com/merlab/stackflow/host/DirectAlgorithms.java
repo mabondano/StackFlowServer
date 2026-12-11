@@ -47,7 +47,8 @@ final class DirectAlgorithms {
     static final List<String> COMPLETE = List.of(
             "com.merlab.signals.core.SignalGenerator",
             "com.merlab.signals.core.CustomSignalGenerator",
-            "com.merlab.signals.core.DistributionGenerator"
+            "com.merlab.signals.core.DistributionGenerator",
+            "com.merlab.signals.core.SignalProcessor"
             // next classes
     );
 
@@ -135,6 +136,42 @@ final class DirectAlgorithms {
                 SignalProcessor.convolveReversed(list(0, 0, 5, 5, 5, 0, 0), list(1, 0, -1)),
                 SignalProcessor.convolveReversed(list(0, 0, 5, 5, 5, 0, 0), list(1, 0, -1), 2, SignalProcessor.LengthMode.PAD_WITH_ZEROS),
                 SignalProcessor.convolveReversedWithStride(list(0, 0, 5, 5, 5, 0, 0), list(1, 0, -1), 2)));
+        CALLS.put("com.merlab.signals.core.SignalProcessor spectrum", () -> results(
+                SignalProcessor.fft(list(0, 1, 0, -1, 0, 1, 0, -1)),
+                SignalProcessor.fft2(new double[] {0, 1, 0, -1, 0, 1, 0, -1}),
+                SignalProcessor.autocorrelation(list(0, 1, 0, -1, 0, 1, 0, -1), 4)));
+        CALLS.put("com.merlab.signals.core.SignalProcessor resampling", () -> results(
+                SignalProcessor.decimate(list(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 3),
+                SignalProcessor.decimateByTwo(list(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                SignalProcessor.interpolate(list(0, 10, 20), 4),
+                SignalProcessor.derivative(list(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                SignalProcessor.derivative(list(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 2),
+                SignalProcessor.derivative1(list(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                SignalProcessor.derivative2(list(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                SignalProcessor.integrate(list(12, 8, 15, 5)), SignalProcessor.integrate2(list(12, 8, 15, 5))));
+        CALLS.put("com.merlab.signals.core.SignalProcessor scaling", () -> results(
+                SignalProcessor.scale(list(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 2, false),
+                SignalProcessor.scale(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 100, true),
+                SignalProcessor.scaleSignal(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 2, false),
+                SignalProcessor.normalizeTo(list(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 100),
+                SignalProcessor.process(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3))));
+        CALLS.put("com.merlab.signals.core.SignalProcessor smoothing", () -> results(
+                SignalProcessor.movingAverage(list(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 3),
+                SignalProcessor.weightedMovingAverage(list(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 3),
+                SignalProcessor.gaussianSmoothing(list(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 3)));
+        CALLS.put("com.merlab.signals.core.SignalProcessor measures", () -> results(
+                SignalProcessor.mean(list(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                SignalProcessor.median(list(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                SignalProcessor.min(list(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                SignalProcessor.max(list(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                SignalProcessor.range(list(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                SignalProcessor.variance(list(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                SignalProcessor.stdDev(list(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                SignalProcessor.skewness(list(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                SignalProcessor.kurtosis(list(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                SignalProcessor.percentile(list(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 90),
+                SignalProcessor.zeroCrossingRate(list(1, -2, 3, 1, -1, 2)),
+                SignalProcessor.lqr(list(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 104)));
         // next calls
     }
 

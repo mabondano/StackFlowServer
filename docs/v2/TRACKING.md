@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E6.4**   |
-| Último terminado     | E6.3       |
+| Siguiente micropaso  | **E6.5**   |
+| Último terminado     | E6.4       |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -55,7 +55,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E3        | Registry de operaciones                  | 4/4   | Terminado  |
 | E     | E4        | Catálogo, demos y forma común de ejecutar algoritmos | 11/11 | Terminado  |
 | E     | E5        | Operaciones RPN, una por una             | 15/15 | Terminado  |
-| E     | E6        | Señales: generar, procesar y medir       | 3/7   | En proceso |
+| E     | E6        | Señales: generar, procesar y medir       | 4/7   | En proceso |
 | E     | E7        | Gráficos, carga de datos y persistencia  | 0/8   | Pendiente  |
 | E     | E8        | Redes neuronales básicas                 | 0/14  | Pendiente  |
 | E     | E9        | Clasificación clásica                    | 0/12  | Pendiente  |
@@ -523,7 +523,7 @@ Total: 70 milestones, 279 micropasos.
 | E6.1 | Generador de señales: senos, ruido y demás formas. |  | Terminado | 11.12.2026 | [E6.1] | SignalGenerator por REST con todas sus formas; prueba común de las familias: REST = Java directo y todos los métodos con ejemplo |
 | E6.2 | Generador a medida y distribuciones estadísticas. |  | Terminado | 11.12.2026 | [E6.2] | CustomSignalGenerator y las 14 distribuciones: REST = Java directo, ejemplos en Swagger |
 | E6.3 | SignalProcessor, primera parte: aritmética, filtros y convoluciones. |  | Terminado | 11.12.2026 | [E6.3] | SignalProcessor: aritmética, filtros y convoluciones, REST = Java directo |
-| E6.4 | SignalProcessor, segunda parte: espectro, remuestreo, suavizado y el resto de sus métodos. |  | Pendiente |  |  |  |
+| E6.4 | SignalProcessor, segunda parte: espectro, remuestreo, suavizado y el resto de sus métodos. |  | Terminado | 11.12.2026 | [E6.4] | SignalProcessor completo: espectro, remuestreo, escalado, suavizado, medidas; límite de interpolate |
 | E6.5 | StatisticalProcessor: todas sus medidas. |  | Pendiente |  |  |  |
 | E6.6 | Extracción de características y escalado estándar. |  | Pendiente |  |  |  |
 | E6.7 | SignalManager y SignalPipelineFacade: encadenar pasos con la fachada de MerLabCore. |  | Pendiente |  |  |  |
