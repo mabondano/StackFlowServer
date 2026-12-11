@@ -45,7 +45,8 @@ final class DirectStateSpace {
     /** Classes whose examples use every method. */
     static final List<String> COMPLETE = List.of(
             "com.merlab.signals.ml.StateSpaceSequenceProcessor",
-            "com.merlab.signals.ml.StateSpaceSequenceTrainer");
+            "com.merlab.signals.ml.StateSpaceSequenceTrainer",
+            "com.merlab.signals.nn.processor.S4Processor");
 
     private static final double[][] BITS = {{1, 0, 1, 1, 0}, {0, 0, 1, 0, 1}};
     private static final double[][] BITS_BEFORE = {{0, 1, 0, 1, 1}, {0, 0, 0, 1, 0}};
@@ -68,6 +69,18 @@ final class DirectStateSpace {
             return results(Map.of("model", state(learned.model()), "loss", learned.loss(), "epochs", learned.epochs()),
                     StateSpaceSequenceTrainer.meanSquaredError(new StateSpaceSequenceProcessor(0.8, 0.2),
                             impulses(), memories()));
+        });
+        // E14.2
+        calls.put("com.merlab.signals.nn.processor.S4Processor", () -> {
+            S4Processor model = new S4Processor(2, 0.5, 0.9, 42);
+            List<Object> results = new ArrayList<>(results(model.predict(signal(0, 0, 2, 4, 3, -1)), null));
+            model.updateParameters(new double[] {0.5, 0.9, 0.5, 0.1, 1, -1, 0});
+            results.add(model.predict(signal(0, 0, 2, 4, 3, -1)));
+            model.resetState();
+            results.add(null);
+            results.add(model.step(2));
+            results.add(model.step(0));
+            return results;
         });
     }
 

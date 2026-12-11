@@ -3743,3 +3743,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Anotado en ACOMODO_MERLABCORE §7: cinco redes copian los pesos antes de comprobarlos.
 - **Commit:** `[E14.1] …`, con push de `v2`
 - **Siguiente:** E14.2
+
+### [E14.2] S4 · 11.12.2026
+- **Agente:** Claude.
+- Dos memorias que olvidan a distinta velocidad: la media rápida menos la lenta. `step` sigue donde se quedó; `resetState` borra la memoria. La memoria se lee en `state`. 
+- MerLabCore no tiene entrenador para esta red: los pesos se dan con `updateParameters`. Los mismos números que Java directo.
+- **Commit:** `[E14.2] …`, con push de `v2`
+- **Siguiente:** E14.3

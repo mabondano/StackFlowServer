@@ -46,6 +46,18 @@ final class StateSpaceExamples {
                        {"name":"meanSquaredError","data":{"model":{"decay":0.8,"inputGain":0.2},
                          "sequences":[[1,0,0,0],[1,1,-1,0]],
                          "targetTrajectories":[[0.2,0.16,0.128,0.1024],[0.2,0.36,0.088,0.0704]]}}],
+                     "mode":"sync"}"""),
+            // E14.2
+            new Example(PROCESSOR + "S4Processor",
+                    "a fast average minus a slow one, with two memories that forget at different speeds", """
+                    {"params":{"stateSize":2,"decayMin":0.5,"decayMax":0.9,"seed":42},
+                     "actions":[
+                       {"name":"predict","data":{"sequence":[0,0,2,4,3,-1]}},
+                       {"name":"updateParameters","data":{"values":[0.5,0.9,0.5,0.1,1,-1,0]}},
+                       {"name":"predict","data":{"sequence":[0,0,2,4,3,-1]}},
+                       {"name":"resetState"},
+                       {"name":"step","data":{"input":2}},
+                       {"name":"step","data":{"input":0}}],
                      "mode":"sync"}""")
     );
 
