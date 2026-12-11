@@ -226,6 +226,20 @@ class AlgorithmDataTest {
                 "com.merlab.signals.nn.processor.BatchNormLayer", null, "{'size':100000}")).details().get(0).field());
     }
 
+    /** The report of a model is the text that MerLabCore prints (E8.12). */
+    @Test
+    void theReportOfAModel() {
+        String id = "com.merlab.signals.reporter.ModelReporter";
+        String text = (String) run(id, null, null, Action.of("report", json(
+                "{'info':{'modelName':'\u00e1rbol','layers':[{'inputs':2,'outputs':1,'activation':'TANH'}],'epochs':7}}")))
+                .results().get(0).value();
+        assertTrue(text.startsWith("=== Modelo: \u00e1rbol ===\n  Capa 1: 2 \u2192 1  (act: TANH)\n"), text);
+        assertEquals("actions[0].data.info.size", assertThrows(ValidationFailedException.class, () -> run(id, null, null,
+                Action.of("report", json("{'info':{'modelName':'a','size':2}}")))).details().get(0).field());
+        assertEquals("actions[0].data.info.modelName", assertThrows(ValidationFailedException.class, () -> run(id, null,
+                null, Action.of("report", json("{'info':{'epochs':2}}")))).details().get(0).field());
+    }
+
     /** A signal of two billion values would take all the memory. */
     @Test
     void aSizeHasALimit() {

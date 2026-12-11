@@ -15,6 +15,7 @@
  */
 package com.merlab.stackflow.adapter.merlabcore;
 
+import com.merlab.stackflow.adapter.merlabcore.algorithm.PrintedText;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.PrintStream;
@@ -34,6 +35,14 @@ final class QuietConsole extends PrintStream {
     private QuietConsole(PrintStream original) {
         super(new Filter(original), true, original.charset());
         this.original = original;
+    }
+
+    /** Before it becomes bytes: the console of Windows has no arrows, for example. */
+    @Override
+    public void print(String text) {
+        if (!PrintedText.keep(String.valueOf(text))) {
+            super.print(text);
+        }
     }
 
     /** Calculates without printing. */
@@ -92,14 +101,14 @@ final class QuietConsole extends PrintStream {
 
         @Override
         public void write(int b) {
-            if (QUIET.get() == null) {
+            if (!PrintedText.keep(String.valueOf((char) (b & 0xFF))) && QUIET.get() == null) {
                 original.write(b);
             }
         }
 
         @Override
         public void write(byte[] bytes, int offset, int length) throws IOException {
-            if (QUIET.get() == null) {
+            if (!PrintedText.keep(new String(bytes, offset, length, original.charset())) && QUIET.get() == null) {
                 original.write(bytes, offset, length);
             }
         }

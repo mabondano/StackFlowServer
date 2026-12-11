@@ -17,6 +17,8 @@ package com.merlab.stackflow.adapter.merlabcore.algorithm;
 
 import com.merlab.signals.nn.processor.ActivationFunction;
 import com.merlab.signals.nn.processor.ELUActivation;
+import com.merlab.signals.nn.processor.LinearProcessor;
+import com.merlab.signals.nn.processor.NeuralNetworkProcessor;
 import com.merlab.signals.nn.processor.VectorActivationFunction;
 import com.merlab.signals.nn.processor.VectorActivationFunctions;
 import java.io.IOException;
@@ -48,7 +50,8 @@ final class ParameterNames {
 
     /** The class file of an interface has no names; a class that implements it does. */
     private static final Map<Class<?>, Class<?>> WRITTEN_IN = Map.of(ActivationFunction.class, ELUActivation.class,
-            VectorActivationFunction.class, VectorActivationFunctions.SOFTMAX.getClass());
+            VectorActivationFunction.class, VectorActivationFunctions.SOFTMAX.getClass(),
+            NeuralNetworkProcessor.class, LinearProcessor.class);
 
     private final Map<Class<?>, Map<String, List<String>>> read = new ConcurrentHashMap<>();
 

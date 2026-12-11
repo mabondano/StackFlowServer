@@ -3449,3 +3449,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas de E8:** 1319 en verde y 39 de integración contra el servidor empaquetado, con todas las demos (258 de 269 funcionan); log limpio. 106 ejemplos en Swagger, comparados con Java directo.
 - **Commit:** `[E8.14] …`, con push de `v2`
 - **Siguiente:** E9.1
+
+### [E8] Código que faltaba en los commits E8.12 a E8.14 · 11.12.2026
+- **Agente:** Claude.
+- Por un error al separar los commits, el cambio del adaptador para `ModelReporter` (E8.12) y el de `ParameterNames` (E8.14) no entró en los suyos. Entra en este: los commits E8.12, E8.13 y E8.14 no pasan las pruebas por separado; desde este, sí.
+- **Pruebas:** 1319 en verde y 39 de integración contra el servidor empaquetado, con todas las demos; log limpio.
+- **Commit:** `[E8] …`, con push de `v2`
+- **Siguiente:** E9.1

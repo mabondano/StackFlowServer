@@ -75,8 +75,8 @@ class AlgorithmResourceTest {
 
     @Test
     void theListsAreSeparateAndComplete() {
-        get("/algorithms").statusCode(200).body("total", equalTo(328));
-        get("/components").body("total", equalTo(114));
+        get("/algorithms").statusCode(200).body("total", equalTo(329));
+        get("/components").body("total", equalTo(113));
         get("/examples").body("total", equalTo(269));
         get("/catalog").body("total", equalTo(738));
         get("/algorithms?limit=500").body("items.id", hasItem(K_MEANS)).body("items.id", not(hasItem("KMeans")));
@@ -149,7 +149,8 @@ class AlgorithmResourceTest {
     private static ValidatableResponse runExample(String name) {
         AlgorithmExamples.Example found = AlgorithmExamples.ALL.stream().filter(example -> example.name().equals(name))
                 .findFirst().orElseThrow();
-        return runAlgorithm(found.id(), "", found.body().replace("localhost:8090", "localhost:" + RestAssured.port)).statusCode(200).body("success", equalTo(true));
+        String body = found.body().replace("localhost:8090", "localhost:" + RestAssured.port);
+        return runAlgorithm(found.id(), "", body).log().ifError().statusCode(200).body("success", equalTo(true));
     }
 
     /** The examples of E7.8 store tables. */

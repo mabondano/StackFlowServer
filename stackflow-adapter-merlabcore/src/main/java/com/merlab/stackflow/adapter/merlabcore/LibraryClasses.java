@@ -61,6 +61,7 @@ final class LibraryClasses {
             case "core" -> CORE.contains(name);
             case "data", "synthetic", "persistence" -> TABLES.contains(name);
             case "manager" -> name.equals("NeuralNetworkManager");
+            case "reporter" -> name.equals("ModelReporter");
             default -> CALCULATE.contains(category) && !HELPERS.contains(name);
         };
         return calculates && concrete(className) ? Kind.ALGORITHM : Kind.COMPONENT;

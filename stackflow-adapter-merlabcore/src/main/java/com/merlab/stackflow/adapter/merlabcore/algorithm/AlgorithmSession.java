@@ -17,6 +17,7 @@ package com.merlab.stackflow.adapter.merlabcore.algorithm;
 
 import com.merlab.signals.data.DataSet;
 import com.merlab.signals.persistence.DatabaseManager;
+import com.merlab.signals.reporter.ModelReporter;
 import com.merlab.stackflow.domain.ml.AlgorithmOutcome;
 import com.merlab.stackflow.domain.ml.AlgorithmOutcome.ActionResult;
 import com.merlab.stackflow.domain.ml.AlgorithmRun;
@@ -157,6 +158,10 @@ final class AlgorithmSession {
         JsonToJava.Call<Method> call = engine.values.choose(own, action.data(), 0, at + ".data");
         if (pipeline != null && name.equals(ServerPipeline.RUN)) {
             return new ActionResult(name, Calls.calculate(() -> pipeline.run(self), at), null);
+        }
+        if (type == ModelReporter.class && !rehearsal) { // its result is the text
+            return new ActionResult(name,
+                    PrintedText.of(() -> Calls.invoke(call.target(), null, call.arguments(), at)), null);
         }
         Object result = null;
         if (!rehearsal) {

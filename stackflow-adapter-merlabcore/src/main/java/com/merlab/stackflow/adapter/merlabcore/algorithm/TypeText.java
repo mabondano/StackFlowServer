@@ -17,6 +17,7 @@ package com.merlab.stackflow.adapter.merlabcore.algorithm;
 
 import com.merlab.signals.core.Signal;
 import com.merlab.signals.core.SignalStack;
+import com.merlab.signals.reporter.ModelInfo;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.GenericArrayType;
 import java.lang.reflect.Modifier;
@@ -106,7 +107,7 @@ final class TypeText {
             return options.isEmpty() ? "formula (not possible yet)"
                     : name + " {class, ...} with class one of " + String.join(", ", options);
         }
-        Set<String> fields = JsonToJava.setters(type).keySet();
+        Collection<String> fields = type == ModelInfo.class ? JsonToJava.MODEL_INFO : JsonToJava.setters(type).keySet();
         if (!fields.isEmpty()) {
             return name + " {" + String.join(", ", fields) + "}, only the ones that are needed";
         }

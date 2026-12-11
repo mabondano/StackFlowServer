@@ -24,6 +24,7 @@ import com.merlab.signals.nn.processor.ActivationFunctions;
 import com.merlab.signals.nn.processor.Layer;
 import com.merlab.signals.persistence.DatabaseManager;
 import com.merlab.signals.persistence.SignalDatabaseLoader;
+import com.merlab.signals.reporter.ModelInfo;
 import com.merlab.stackflow.ports.MerLabCorePort;
 import java.lang.reflect.Array;
 import java.lang.reflect.Constructor;
@@ -58,6 +59,10 @@ final class JsonToJava {
 
     /** Texts of MerLabCore that are the name of a file. */
     private static final Set<String> FILES = Set.of("filePath", "modelSource", "csvPath", "jsonPath", "hdf5Path");
+
+    /** The values of a {@code ModelInfo}; only its name is needed. */
+    static final List<String> MODEL_INFO = List.of("modelName", "layers", "epochs", "learningRate", "accuracy", "mse", "r2",
+            "centroids", "maxIterations");
 
     private static final int MOST_NEURONS = 1000;
 
@@ -301,6 +306,38 @@ final class JsonToJava {
         return result;
     }
 
+    /** It has no constructor, only a {@code Builder}. */
+    private ModelInfo modelInfo(Map<String, Object> fields, String at) {
+        for (String name : fields.keySet()) {
+            if (!MODEL_INFO.contains(name)) {
+                throw new InputProblem(at + "." + name, "is not known; possible: " + MODEL_INFO);
+            }
+        }
+        ModelInfo.Builder info = new ModelInfo.Builder(
+                is(fields.get("modelName"), String.class, "a text", at + ".modelName"));
+        fields.forEach((name, value) -> {
+            String place = at + "." + name;
+            switch (name) {
+                case "layers" -> {
+                    for (Object one : list(value, place)) {
+                        ModelInfo.LayerInfo layer = (ModelInfo.LayerInfo) convert(one, ModelInfo.LayerInfo.class, place);
+                        info.addLayer(layer.inputs, layer.outputs, layer.activation);
+                    }
+                }
+                case "centroids" -> Arrays.stream((double[][]) convert(value, double[][].class, place))
+                        .forEach(info::addClusterCentroid);
+                case "epochs" -> info.epochs((int) convert(value, int.class, place));
+                case "maxIterations" -> info.maxIterations((int) convert(value, int.class, place));
+                case "learningRate" -> info.learningRate(number(value, place));
+                case "accuracy" -> info.accuracy(number(value, place));
+                case "mse" -> info.mse(number(value, place));
+                case "r2" -> info.r2(number(value, place));
+                default -> { } // modelName
+            }
+        });
+        return info.build();
+    }
+
     /** Another class of MerLabCore: the fields are the values of its constructor. */
     private Object object(Object value, Class<?> wanted, String at) {
         if (value instanceof String name && !library.constants(wanted).isEmpty()) {
@@ -311,6 +348,9 @@ final class JsonToJava {
         }
         Map<String, Object> fields = new LinkedHashMap<>();
         is(value, Map.class, "an object", at).forEach((name, one) -> fields.put(name.toString(), one));
+        if (wanted == ModelInfo.class) {
+            return modelInfo(fields, at);
+        }
         Object name = fields.remove(CLASS);
         if (name == null) {
             if (Modifier.isAbstract(wanted.getModifiers())) {
