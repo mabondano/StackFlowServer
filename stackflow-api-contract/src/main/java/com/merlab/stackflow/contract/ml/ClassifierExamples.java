@@ -140,6 +140,26 @@ final class ClassifierExamples {
                          "epochs":1,"learningRate":0.1}},
                        {"name":"predict","data":{"features":[5.8,2.2]}},
                        {"name":"predict","data":{"features":[1.5,0.2]}}],
+                     "mode":"sync"}"""),
+            // E9.6
+            new Example(ML + "RandomForestProcessor features",
+                    "many trees vote; maxFeatures is how many columns each question may look at", """
+                    {"params":{"treeCount":15,"maxDepth":3,"minSamplesSplit":2,"maxFeatures":1,"seed":42},
+                     "actions":[
+                       {"name":"train","data":{"data":{"inputs":[[1.4,0.2],[1.3,0.3],[4.7,1.4],[4.5,1.5],[6,2.5],[5.9,2.1]],
+                           "targets":[[0],[0],[1],[1],[2],[2]]},
+                         "epochs":1,"learningRate":0.1}},
+                       {"name":"predict","data":{"features":[5.8,2.2]}},
+                       {"name":"predict","data":{"features":[1.5,0.2]}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "RandomForestTrainer", "the trainer itself; the actions after train are for the model", """
+                    {"actions":[
+                       {"name":"train","data":{"model":{"treeCount":15,"maxDepth":3,"minSamplesSplit":2,"maxFeatures":1,"seed":42},
+                         "data":{"inputs":[[1.4,0.2],[1.3,0.3],[4.7,1.4],[4.5,1.5],[6,2.5],[5.9,2.1]],
+                           "targets":[[0],[0],[1],[1],[2],[2]]},
+                         "epochs":1,"learningRate":0.1}},
+                       {"name":"predict","data":{"features":[5.8,2.2]}},
+                       {"name":"predict","data":{"features":[1.5,0.2]}}],
                      "mode":"sync"}""")
     );
 

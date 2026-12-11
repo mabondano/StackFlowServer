@@ -3493,3 +3493,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E9.5] …`, con push de `v2`
 - **Siguiente:** E9.6
+
+### [E9.6] Random Forest · 11.12.2026
+- **Agente:** Claude.
+- 15 árboles que votan, con `maxFeatures` y `seed`: con la misma semilla sale siempre lo mismo.
+- Los mismos números que Java directo.
+- **Commit:** `[E9.6] …`, con push de `v2`
+- **Siguiente:** E9.7
