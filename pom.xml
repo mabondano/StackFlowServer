@@ -18,7 +18,7 @@
   stackflow-security              C2.2   (done)     CDI
   stackflow-application           C4.2   (done)     CDI
   stackflow-jobs                  D3.1   (done)     CDI (Orchestrator, Worker)
-  stackflow-adapter-merlabcore    E1.2              pure Java + CDI producer
+  stackflow-adapter-merlabcore    E1.2   (done)     pure Java + CDI producer
   stackflow-rpn                   E2.1              pure Java + RPNStackServiceBean
   stackflow-registry              E3.1              CDI (OperationRegistryBean)
   stackflow-pipeline              G1.1              CDI + pure Java engine
@@ -48,6 +48,7 @@
         <module>stackflow-security</module>
         <module>stackflow-application</module>
         <module>stackflow-jobs</module>
+        <module>stackflow-adapter-merlabcore</module>
         <module>stackflow-api-contract</module>
         <module>stackflow-adapter-jakarta</module>
         <module>stackflow-host-quarkus</module>
@@ -82,6 +83,12 @@
         <jbcrypt.version>0.4</jbcrypt.version>
         <!-- Bean index for Quarkus (same version as the Jandex library of the Quarkus BOM) -->
         <jandex.plugin.version>3.6.0</jandex.plugin.version>
+
+        <!-- MerLabCore, installed with "mvn install" from its own project (E1.1) -->
+        <merlab-core.version>0.1.0-SNAPSHOT</merlab-core.version>
+
+        <!-- The version MerLabCore (waffle-jna) asks for; the Quarkus BOM would go back to 5.8.0 (E1.2) -->
+        <jna.version>5.12.1</jna.version>
 
         <!-- Maven plugins -->
         <maven.compiler.plugin.version>3.13.0</maven.compiler.plugin.version>
@@ -122,6 +129,21 @@
                 <artifactId>jakarta.jakartaee-api</artifactId>
                 <version>${jakartaee.version}</version>
                 <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.merlab</groupId>
+                <artifactId>merlab-core</artifactId>
+                <version>${merlab-core.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>net.java.dev.jna</groupId>
+                <artifactId>jna</artifactId>
+                <version>${jna.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>net.java.dev.jna</groupId>
+                <artifactId>jna-platform</artifactId>
+                <version>${jna.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.mindrot</groupId>

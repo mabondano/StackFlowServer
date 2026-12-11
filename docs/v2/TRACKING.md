@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E1.2**   |
-| Último terminado     | E1.1       |
+| Siguiente micropaso  | **E1.3**   |
+| Último terminado     | E1.2       |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -50,7 +50,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | D     | D4        | REST de jobs                             | 2/2   | Terminado  |
 | D     | D5        | Eventos en tiempo real                   | 1/1   | Terminado  |
 | D     | D6        | Post-proceso y schedules                 | 4/4   | Terminado  |
-| E     | E1        | Integración de MerLabCore                | 1/7   | En proceso |
+| E     | E1        | Integración de MerLabCore                | 2/7   | En proceso |
 | E     | E2        | Motor RPN y sesiones                     | 0/5   | Pendiente  |
 | E     | E3        | Registry de operaciones                  | 0/4   | Pendiente  |
 | E     | E4        | Catálogo, demos y forma común de ejecutar algoritmos | 0/10  | Pendiente  |
@@ -452,7 +452,7 @@ Total: 70 milestones, 279 micropasos.
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | E1.1 | mvn install de MerLabCore (sin cambios) y anotar la versión. | 👤 | Terminado | 11.12.2026 | [E1.1] | merlab-core 0.1.0-SNAPSHOT (01bc0fa), comprobado contra el código |
-| E1.2 | Crear stackflow-adapter-merlabcore con la dependencia completa (DA-007, DA-008) y prueba de arranque. |  | Pendiente |  |  |  |
+| E1.2 | Crear stackflow-adapter-merlabcore con la dependencia completa (DA-007, DA-008) y prueba de arranque. |  | Terminado | 11.12.2026 | [E1.2] | Módulo nuevo; 40 librerías, ninguna excluida; arranca; ITs 22/22 |
 | E1.3 | inventario del motor RPN: los 41 tokens, cuántos argumentos toma cada uno y qué tipos admite el stack (Signal, Complex[], DataSet, Double…); cómo deben funcionar plot y save en un servidor. | Spike | Pendiente |  |  |  |
 | E1.4 | StackElement, ElementType, OperationDescriptor, OperationSource (domain) y MerLabCorePort (ports). |  | Pendiente |  |  |  |
 | E1.5 | MerLabCoreAdapter (Java puro) + producer CDI + health(); integrar en MonitorServiceBean. |  | Pendiente |  |  |  |
@@ -487,10 +487,10 @@ Total: 70 milestones, 279 micropasos.
 | E4.3 | AlgorithmResource (/ml/algorithms…, /ml/examples…, runs 202 o mode=sync). |  | Pendiente |  |  |  |
 | E4.4 | IT de paridad: todo lo que hace tu miniserver se puede hacer por REST (cada fila MerLabCore de RU §5.6). |  | Pendiente |  |  |  |
 | E4.5 | Gráficos de las demos: lo que abriría una ventana o el navegador llega en la respuesta o como archivo del job. |  | Pendiente |  |  |  |
-| E4.6 | Diseño de la pieza común AlgorithmBinding: cómo se describe un algoritmo (parámetros, datos de entrada, acciones como fit o predict, resultado). 👤 Se acuerda contigo antes de programar. | 👤 | Pendiente |  |  |  |
-| E4.7 | AlgorithmBinding y AlgorithmBindingRegistry (Java puro), con el primer algoritmo real: K-Means. |  | Pendiente |  |  |  |
-| E4.8 | Conversión de datos para algoritmos: señales, tablas, matrices, listas de textos, lotes de secuencias. |  | Pendiente |  |  |  |
-| E4.9 | POST /ml/algorithms/{id}/runs ejecuta el algoritmo elegido con tus datos y parámetros, directo o como job. |  | Pendiente |  |  |  |
+| E4.6 | Diseño de la conversión automática (DA-008): el servidor lee de cada clase del catálogo sus parámetros, sus métodos (fit, train, predict, detect…) y sus resultados, y la llama. Se fija el formato de la petición (params, data, acción). Solo lo especial (una clase que recibe otra red o una función) se conecta a mano. 👤 Se acuerda contigo antes de programar. | 👤 | Pendiente |  |  |  |
+| E4.7 | AlgorithmBinding automático a partir de la propia clase (Java puro) y AlgorithmBindingRegistry para los casos especiales; primer algoritmo real: K-Means. Al final, lista de qué clases funcionan solas y cuáles no. |  | Pendiente |  |  |  |
+| E4.8 | Conversión de datos para algoritmos: señales, tablas, matrices, listas de textos, lotes de secuencias. Añadir a AlgorithmRunDTO el campo data (hoy solo tiene params y mode). |  | Pendiente |  |  |  |
+| E4.9 | POST /ml/algorithms/{id}/runs: un solo endpoint para todo el catálogo, con los datos en JSON, directo o como job. Los datos guardados en la base se añaden con el grupo F y el tiempo real con el grupo I, en el mismo endpoint o con la misma pieza. Sin datos, una demo se ejecuta tal cual. |  | Pendiente |  |  |  |
 | E4.10 | Ejemplos de Swagger por algoritmo: al elegir uno, sus datos de ejemplo aparecen listos para *Execute*. |  | Pendiente |  |  |  |
 
 ### E5 · Operaciones RPN, una por una

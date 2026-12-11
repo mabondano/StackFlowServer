@@ -66,7 +66,7 @@ class ArchitectureTest {
     static final ArchRule ONLY_MERLABCORE_ADAPTER_USES_MERLABCORE =
             noClasses().that().resideInAPackage(STACKFLOW)
                     .and().resideOutsideOfPackage(ADAPTER_MERLABCORE)
-                    .should().dependOnClassesThat().resideInAPackage("com.merlab.signals..")
+                    .should().dependOnClassesThat().resideInAnyPackage("com.merlab.signals..", "com.merlab.nn..", "com.merlab.llm..")
                     .because("MerLabCore is reached only through MerLabCorePort (DISENO_REVISION_2 §2)")
                     .allowEmptyShould(true);
 

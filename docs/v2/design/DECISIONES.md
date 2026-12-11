@@ -170,6 +170,7 @@ La usuaria eligió **B**. Con B, las razones a favor de EJB y WildFly (login pro
 1. **El grupo E es el principal.** Tiene ahora 32 milestones y 283 micropasos, por familias. Login, permisos y lo demás son complementos.
 2. **Cobertura total:** cada clase pública y cada demo tiene su paso en [MERLABCORE_COBERTURA.md](../MERLABCORE_COBERTURA.md). Una prueba del build falla si falta alguna.
 3. **No se quita, excluye ni bloquea nada** de MerLabCore ni de MerLabRAG/Pegasus: ni dependencias, ni clases, ni operaciones, ni demos. Un conflicto se resuelve haciendo que funcione.
+4. **Un solo endpoint para todos los algoritmos, con conexión automática** (confirmado por el usuario, 11.12.2026): el servidor busca la clase en el catálogo, lee sus parámetros y métodos y la ejecuta. Los datos llegan en JSON, de la base de datos o en tiempo real; las demos también se ejecutan tal cual. Se escribe código propio solo para las clases que necesiten algo especial. Los pasos por familia (E5–E31) comprueban cada algoritmo y le ponen su ejemplo. El formato se acuerda en E4.6.
 
 **Qué corrige.**
 - `plot` y `save` **sí** se ofrecen por REST (antes: «no se exponen»). El gráfico llega en la respuesta.

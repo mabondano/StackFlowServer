@@ -2728,3 +2728,18 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Corregido:** `plot`, `save`, `LlamaCppLoader` y `slf4j-simple` ya no se bloquean ni se excluyen en ningún documento vigente (`DISENO_REVISION_3`, `DISENO_REST_UNIFICADO`, `POC_QUARKUS`, `ROADMAP`, `TRACKING`, `AGENTS.md`).
 - **Verificación:** el script que genera el plan se detiene si una clase pública falta o se repite. Solo cambian documentos; no se ejecutó el build.
 - **Siguiente:** E1.2 `stackflow-adapter-merlabcore`, con MerLabCore completa
+
+### [E1.2] MerLabCore completa dentro del servidor · 11.12.2026
+- **Agente:** Claude. MerLabCore no se ha tocado.
+- **Módulo nuevo** `stackflow-adapter-merlabcore`: depende de `merlab-core` sin `<exclusions>` (DA-007, DA-008). El host lo incluye; las 40 librerías de MerLabCore están en `quarkus-app/lib/main`. El módulo aún no tiene código propio: llega en E1.5.
+- **Versiones:** las fija el BOM de Quarkus (driver MariaDB 3.5.11, `slf4j-api` 2.0.18, Caffeine 3.2.4, JUnit 6.1.3). **Excepción: JNA**, que el BOM bajaba a 5.8.0; se fija en el POM padre en 5.12.1, la que pide `waffle-jna`.
+- **ArchitectureTest:** solo el adaptador puede usar MerLabCore; la regla cubre ahora también `com.merlab.nn` y `com.merlab.llm`.
+- **Plan (a petición del usuario):** un solo endpoint y conexión automática con cada algoritmo (DA-008, punto 4; pasos E4.6–E4.9). `AlgorithmRunDTO` recibirá el campo `data` en E4.8.
+- **Pruebas:** `MerLabCoreLibraryTest` (25: una clase de cada librería, RPN, K-Means, gráfico XChart a PNG sin ventana, JNA nativa) y `MerLabCoreStartTest` (10, dentro de Quarkus). Ejemplo para *Run File*: `MerLabCoreExample`.
+- **Verificación:** `mvn -P!pegasus,!modelforge install`: BUILD SUCCESS (host 182). Servidor empaquetado: arranca, ITs 22/22, log sin avisos ni errores. Que carguen las 956 clases se prueba en E1.6; las ventanas de JavaFX, la entrada de Windows con waffle y HDF5 con un archivo real no se han ejecutado.
+- **Encontrado, para E1.3:**
+  - `scale` pide un booleano y `RPNParser` solo lee números, variables y operaciones: el ejemplo de la propia clase, `sig1 2.0 scale`, falla. Lo mismo puede pasar con `plot` (pide un título) y `save` (pide un `DatabaseManager`). El adaptador tendrá que ponerlos en el stack.
+  - MerLabCore escribe en la consola (`ADD REQUIRE_EQUAL` al sumar). En el servidor ese texto acabaría en el log: decidir en E1.3 cómo se recoge.
+- **Avisos de compilación (no del servidor):** Maven avisa del POM de JavaFX 17.0.2, y de que el jar del módulo está vacío (hasta que tenga código).
+- **Commit:** `[E1.2] MerLabCore complete …`, con push de `v2`
+- **Siguiente:** E1.3, inventario del motor RPN

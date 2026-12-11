@@ -478,7 +478,7 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 
 **32 milestones y 283 micropasos.** E1–E4 ponen la base; desde E5, cada paso conecta una pieza o una pareja de piezas afines, siempre con la misma forma:
 
-1. **Se conecta** con tus datos y parámetros: construir, entrenar si tiene entrenador, predecir o generar, y leer el resultado.
+1. **Se ejecuta** por el endpoint común de E4.9, con los datos de la petición: construir, entrenar si tiene entrenador, predecir o generar, y leer el resultado. La conexión es automática (E4.7); si la clase necesita algo especial, se escribe en este paso.
 2. **Ejemplo en Swagger** con datos que funcionan al pulsar *Execute*, y un ejemplo `main()`.
 3. **Sus demos** del catálogo se ejecutan desde el servidor.
 4. **Verificación común:** el resultado por REST es igual al de la llamada directa en Java con los mismos datos y la misma semilla; unos datos mal formados dan un error claro; el log queda limpio.
@@ -564,10 +564,10 @@ Los entrenamientos de estos pasos son los pequeños de MerLabCore (tablas de eje
 | E4.3 | `AlgorithmResource` (`/ml/algorithms…`, `/ml/examples…`, runs 202 o `mode=sync`). | `adapter-jakarta` | IT (p. ej. KMeans) |
 | E4.4 | IT de paridad: todo lo que hace tu miniserver se puede hacer por REST (cada fila MerLabCore de RU §5.6). | `MerLabCoreParityIT` | verde |
 | E4.5 | Gráficos de las demos: lo que abriría una ventana o el navegador llega en la respuesta o como archivo del job. | `PlotlyCapture` | IT con una demo con gráfico |
-| E4.6 | **Diseño de la pieza común** `AlgorithmBinding`: cómo se describe un algoritmo (parámetros, datos de entrada, acciones como `fit` o `predict`, resultado). 👤 Se acuerda contigo antes de programar. | — | diseño aprobado |
-| E4.7 | `AlgorithmBinding` y `AlgorithmBindingRegistry` (Java puro), con el primer algoritmo real: K-Means. | `KMeansProcessor2` | IT de K-Means |
-| E4.8 | Conversión de datos para algoritmos: señales, tablas, matrices, listas de textos, lotes de secuencias. | — | unit tests por tipo |
-| E4.9 | `POST /ml/algorithms/{id}/runs` ejecuta el algoritmo elegido con **tus** datos y parámetros, directo o como job. | — | IT |
+| E4.6 | **Diseño de la conversión automática** (DA-008): el servidor lee de cada clase del catálogo sus parámetros, sus métodos (`fit`, `train`, `predict`, `detect`…) y sus resultados, y la llama. Se fija el formato de la petición (`params`, `data`, acción). Solo lo especial (una clase que recibe otra red o una función) se conecta a mano. 👤 Se acuerda contigo antes de programar. | — | diseño aprobado |
+| E4.7 | `AlgorithmBinding` **automático** a partir de la propia clase (Java puro) y `AlgorithmBindingRegistry` para los casos especiales; primer algoritmo real: K-Means. Al final, lista de qué clases funcionan solas y cuáles no. | `KMeansProcessor2` | IT de K-Means |
+| E4.8 | Conversión de datos para algoritmos: señales, tablas, matrices, listas de textos, lotes de secuencias. Añadir a `AlgorithmRunDTO` el campo `data` (hoy solo tiene `params` y `mode`). | — | unit tests por tipo |
+| E4.9 | `POST /ml/algorithms/{id}/runs`: **un solo endpoint** para todo el catálogo, con los datos en JSON, directo o como job. Los datos guardados en la base se añaden con el grupo F y el tiempo real con el grupo I, en el mismo endpoint o con la misma pieza. Sin datos, una demo se ejecuta tal cual. | — | IT |
 | E4.10 | Ejemplos de Swagger por algoritmo: al elegir uno, sus datos de ejemplo aparecen listos para *Execute*. | — | Swagger UI |
 
 ### E5 · Operaciones RPN, una por una
