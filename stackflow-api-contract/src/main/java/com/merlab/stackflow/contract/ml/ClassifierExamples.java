@@ -186,6 +186,16 @@ final class ClassifierExamples {
                        {"name":"fit","data":{"data":{"inputs":[[1.4,0.2],[1.3,0.3],[4.7,1.4],[4.5,1.5]],"targets":[[0],[0],[1],[1]]}}},
                        {"name":"predict","data":{"features":[4.6,1.3]}},
                        {"name":"predict","data":{"features":[1.5,0.2]}}],
+                     "mode":"sync"}"""),
+            // E9.9
+            new Example(ML + "LinearSVMProcessor",
+                    "a line between two classes; decisionFunction is the side and how far", """
+                    {"params":{"epochs":500,"learningRate":0.01,"regularization":0.01},
+                     "actions":[
+                       {"name":"fit","data":{"data":{"inputs":[[1.4,0.2],[1.3,0.3],[4.7,1.4],[4.5,1.5]],"targets":[[0],[0],[1],[1]]}}},
+                       {"name":"predict","data":{"features":[4.6,1.3]}},
+                       {"name":"predict","data":{"features":[1.5,0.2]}},
+                       {"name":"decisionFunction","data":{"features":[4.6,1.3]}}],
                      "mode":"sync"}""")
     );
 

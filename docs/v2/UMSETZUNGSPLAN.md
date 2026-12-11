@@ -3514,3 +3514,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E9.8] …`, con push de `v2`
 - **Siguiente:** E9.9
+
+### [E9.9] SVM lineal · 11.12.2026
+- **Agente:** Claude.
+- `predict` da la clase y `decisionFunction` el lado y la distancia.
+- Los mismos números que Java directo.
+- **Commit:** `[E9.9] …`, con push de `v2`
+- **Siguiente:** E9.10
