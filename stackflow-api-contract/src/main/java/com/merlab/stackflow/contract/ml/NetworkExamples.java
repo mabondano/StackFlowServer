@@ -99,6 +99,20 @@ final class NetworkExamples {
                        {"name":"forward","data":{"x":[1,2,3,4]}},
                        {"name":"setMode","data":{"m":"INFERENCE"}},
                        {"name":"forward","data":{"x":[1,2,3,4]}}],
+                     "mode":"sync"}"""),
+            // E8.4
+            new Example(PROCESSOR + "DefaultNeuralNetworkProcessor", "the simplest network: each value x scale + bias", """
+                    {"params":{"scale":2,"bias":1,"activation":"RELU"},
+                     "actions":[
+                       {"name":"predict","data":{"features":[1,2,3]}},
+                       {"name":"predict2","data":{"features":[1,2,3]}}],
+                     "mode":"sync"}"""),
+            new Example(NN + "manager.NeuralNetworkManager", "a network works on the last signal of a stack and stores the result", """
+                    {"params":{"signalStack":[[1,2,3]],
+                       "nnProcessor":{"class":"DefaultNeuralNetworkProcessor","scale":2,"bias":1,"activation":"IDENTITY"}},
+                     "actions":[
+                       {"name":"runInference"},
+                       {"name":"saveResult"}],
                      "mode":"sync"}""")
     );
 

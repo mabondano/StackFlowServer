@@ -56,7 +56,9 @@ final class DirectNetworks {
             "com.merlab.signals.nn.processor.PReLUActivation",
             "com.merlab.signals.nn.processor.VectorActivationFunctions",
             "com.merlab.signals.nn.distance.DistanceMetrics",
-            "com.merlab.signals.nn.processor.Layer");
+            "com.merlab.signals.nn.processor.Layer",
+            "com.merlab.signals.nn.processor.DefaultNeuralNetworkProcessor",
+            "com.merlab.signals.nn.manager.NeuralNetworkManager");
 
     private DirectNetworks() {
     }
@@ -123,6 +125,11 @@ final class DirectNetworks {
             results.addAll(results(null, layer.forward(a(1, 2, 3, 4))));
             return results;
         });
+        // E8.4
+        calls.put("com.merlab.signals.nn.processor.DefaultNeuralNetworkProcessor", () -> results(
+                new DefaultNeuralNetworkProcessor(2, 1, ActivationFunctions.RELU).predict(signal(1, 2, 3)),
+                DefaultNeuralNetworkProcessor.predict2(signal(1, 2, 3))));
+        calls.put("com.merlab.signals.nn.manager.NeuralNetworkManager", () -> results(signal(3, 5, 7), null));
     }
 
     private static double[] a(double... values) {

@@ -3369,3 +3369,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Una capa admite como máximo 1000 neuronas con `size`: MerLabCore crea una tabla de size x size.
 - **Commit:** `[E8.3] …`, con push de `v2`
 - **Siguiente:** E8.4
+
+### [E8.4] Interfaces de red y de entrenador; gestor de redes · 11.12.2026
+- **Agente:** Claude.
+- `NeuralNetworkManager` recibe la pila y la red, calcula y guarda el resultado como señal del usuario (`save`).
+- `DefaultNeuralNetworkProcessor` con escala, sesgo y activación. Las interfaces y las `TrainerFactory` no se ejecutan solas: son componentes; cada clase enseña ya sus entrenadores.
+- **Commit:** `[E8.4] …`, con push de `v2`
+- **Siguiente:** E8.5
