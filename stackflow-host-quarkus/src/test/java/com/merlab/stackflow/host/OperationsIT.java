@@ -47,7 +47,7 @@ class OperationsIT extends AbstractStackflowIT {
     @Test
     void infoCountsThem() throws Exception {
         InfoDTO info = JSON.readValue(ok(get(ApiPaths.API_BASE + ApiPaths.Info.RESOURCE)).body(), InfoDTO.class);
-        assertEquals(Set.of("rpnOperations", "algorithms"), info.counts().keySet());
+        assertEquals(Set.of("rpnOperations", "algorithms", "examples"), info.counts().keySet());
         PageDTO<OperationDTO> page = JSON.readValue(ok(get(OPERATIONS + "?limit=1")).body(),
                 new TypeReference<PageDTO<OperationDTO>>() {
                 });

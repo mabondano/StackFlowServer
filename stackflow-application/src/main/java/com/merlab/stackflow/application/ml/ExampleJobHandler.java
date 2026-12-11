@@ -33,7 +33,7 @@ import java.util.Map;
 
 /**
  * {@code ML_EXAMPLE} (E4.2): runs a demo of MerLabCore. They run one after the other, because {@code ExampleRunner} takes
- * the console of the whole program. A running demo cannot be stopped; the longest ones take about 20 seconds.
+ * the console of the whole program. A running demo cannot be stopped; the longest one takes about half a minute.
  *
  * <p>Payload: {@code {"key":"KMeans"}}. Result, with the fields of {@code AlgorithmResultDTO}:
  * {@code {"success":true,"consoleOutput":"…","chartHtml":"…"}}; without {@code chartHtml} if the demo draws nothing.</p>

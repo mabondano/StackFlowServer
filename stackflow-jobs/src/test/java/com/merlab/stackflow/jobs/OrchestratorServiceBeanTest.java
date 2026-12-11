@@ -28,20 +28,25 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 import com.merlab.stackflow.domain.error.CapabilityNotSupportedException;
 import com.merlab.stackflow.domain.error.NotFoundException;
 import com.merlab.stackflow.domain.error.UnauthorizedException;
 import com.merlab.stackflow.domain.job.Job;
 import com.merlab.stackflow.domain.job.JobId;
+import com.merlab.stackflow.domain.job.JobResult;
 import com.merlab.stackflow.domain.job.JobStatus;
 import com.merlab.stackflow.domain.job.JobType;
 import com.merlab.stackflow.storage.dao.JobQueueDao;
 import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.entity.Users;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -97,6 +102,19 @@ class OrchestratorServiceBeanTest {
         assertEquals(JobStatus.PENDING, saved.status());
         assertEquals("c0ffee", saved.correlationId());
         assertEquals("ana", saved.createdBy());
+    }
+
+    @Test
+    void theCallerCanWaitForTheEnd() {
+        CompletableFuture<JobResult> end = new CompletableFuture<>();
+        when(worker.execute(any())).thenReturn(end);
+        OrchestratorService.StartedJob started = orchestrator.startJob(JobType.TEST_ECHO, null, null, "ana");
+        assertEquals(Optional.empty(), started.await(Duration.ofMillis(5)), "it still runs");
+        end.complete(JobResult.success("hi"));
+        assertEquals(Optional.of(JobResult.success("hi")), started.await(Duration.ofSeconds(5)));
+        CompletableFuture<JobResult> cancelled = new CompletableFuture<>();
+        cancelled.completeExceptionally(new CancellationException());
+        assertEquals(Optional.empty(), new OrchestratorService.StartedJob(id, cancelled).await(Duration.ofSeconds(5)));
     }
 
     @Test

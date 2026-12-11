@@ -27,18 +27,18 @@ import java.util.List;
  * DISENO_CLASES_REST §3.2). Internal fields ({@code implementationClass}, {@code exampleClass},
  * {@code cliRoute}) are not exposed.</p>
  *
- * <p>Example: {@code {"id":"kmeans","aliases":["k-means"],"displayName":"k-means clustering",
- * "category":"clustering","description":"Partitions points into k clusters","status":"IMPLEMENTED",
- * "parameters":["k","maxIterations"],"executable":true}}</p>
+ * <p>Example: {@code {"id":"com.merlab.signals.ml.KMeansProcessor2","aliases":[],"displayName":"KMeansProcessor2",
+ * "category":"ml","description":"MerLabCore ml component: KMeansProcessor2","status":"IMPLEMENTED",
+ * "parameters":[],"executable":false}}</p>
  *
- * @param id          catalog id, used in {@code /ml/algorithms/{id}}
+ * @param id          full name of the class, used in {@code /ml/algorithms/{id}}; for a demo its key
  * @param aliases     other names that find it; may be empty
  * @param displayName readable name
  * @param category    catalog category
  * @param description what it does
  * @param status      {@code IMPLEMENTED}, {@code INFRASTRUCTURE_ONLY} or {@code EXPERIMENTAL}
  * @param parameters  names of the parameters a run may set; may be empty
- * @param executable  whether {@code POST /ml/algorithms/{id}/runs} can run it
+ * @param executable  whether this server can run it; algorithms from step E4.7 on
  */
 public record AlgorithmDTO(
         @NotBlank String id,

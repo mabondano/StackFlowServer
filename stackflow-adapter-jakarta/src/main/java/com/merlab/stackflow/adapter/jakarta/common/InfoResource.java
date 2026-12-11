@@ -16,12 +16,14 @@
 package com.merlab.stackflow.adapter.jakarta.common;
 
 import com.merlab.stackflow.adapter.jakarta.auth.AuthResource;
+import com.merlab.stackflow.application.ml.MLCoreService;
 import com.merlab.stackflow.contract.auth.AuthExamples;
 import com.merlab.stackflow.contract.auth.Roles;
 import com.merlab.stackflow.contract.common.ApiPaths;
 import com.merlab.stackflow.contract.common.CommonExamples;
 import com.merlab.stackflow.contract.common.ErrorDTO;
 import com.merlab.stackflow.contract.common.InfoDTO;
+import com.merlab.stackflow.domain.ml.CatalogQuery;
 import com.merlab.stackflow.domain.operation.OperationSource;
 import com.merlab.stackflow.registry.OperationRegistry;
 import com.merlab.stackflow.runtime.BuildInfo;
@@ -63,18 +65,20 @@ public class InfoResource {
 
     private final MonitorService monitor;
     private final OperationRegistry registry;
+    private final MLCoreService mlCore;
 
     @Inject
-    public InfoResource(MonitorService monitor, OperationRegistry registry) {
+    public InfoResource(MonitorService monitor, OperationRegistry registry, MLCoreService mlCore) {
         this.monitor = monitor;
         this.registry = registry;
+        this.mlCore = mlCore;
     }
 
     @GET
     @Operation(summary = "Version, engines and counters of this installation",
             description = "Engines are UP, DEGRADED, DOWN or NOT_INSTALLED; clients hide what is not installed. "
-                    + "Engines and counters appear as they are added to the server. GET /operations lists what is "
-                    + "counted here.")
+                    + "Engines and counters appear as they are added to the server. GET /operations and "
+                    + "GET /ml/examples list what is counted here.")
     @APIResponse(responseCode = "200", description = "Information about this installation",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
                     schema = @Schema(implementation = InfoDTO.class),
@@ -90,6 +94,7 @@ public class InfoResource {
         Map<String, Long> counts = new LinkedHashMap<>();
         counts.put("rpnOperations", registry.count(OperationSource.MERLABCORE_RPN));
         counts.put("algorithms", registry.count(OperationSource.MERLABCORE_ALGORITHM));
+        counts.put("examples", (long) mlCore.examples(CatalogQuery.ALL).size());
         return HealthMapper.toInfo(BuildInfo.current(), monitor.health(), counts);
     }
 }

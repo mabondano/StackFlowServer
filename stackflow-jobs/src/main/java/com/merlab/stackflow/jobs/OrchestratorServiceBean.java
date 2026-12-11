@@ -42,15 +42,14 @@ public class OrchestratorServiceBean implements OrchestratorService {
     }
 
     @Override
-    public JobId scheduleJob(JobType type, Map<String, Object> payload, String correlationId, String user) {
+    public StartedJob startJob(JobType type, Map<String, Object> payload, String correlationId, String user) {
         if (user != null && users.findByUsername(user) == null) {
             throw new UnauthorizedException("Missing, invalid or expired token"); // deleted after the login
         }
         Job job = Job.create(type, payload, correlationId, user, Instant.now());
         worker.validate(type, job.payload());
         lifecycle.create(job);
-        worker.execute(job.id());
-        return job.id();
+        return new StartedJob(job.id(), worker.execute(job.id()));
     }
 
     @Override

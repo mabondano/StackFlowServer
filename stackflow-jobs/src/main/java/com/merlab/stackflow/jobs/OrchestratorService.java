@@ -16,8 +16,16 @@
 package com.merlab.stackflow.jobs;
 
 import com.merlab.stackflow.domain.job.JobId;
+import com.merlab.stackflow.domain.job.JobResult;
 import com.merlab.stackflow.domain.job.JobType;
+import java.time.Duration;
 import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 /**
  * The entrance for all background work (D3.4, DISENO_REVISION_3 §7): creates jobs and cancels them. Who may do it is
@@ -35,7 +43,32 @@ public interface OrchestratorService {
      * @throws com.merlab.stackflow.domain.error.StackflowException if the input is wrong or this server cannot run the
      *         type, or if the user does not exist (any more); then there is no job
      */
-    JobId scheduleJob(JobType type, Map<String, Object> payload, String correlationId, String user);
+    default JobId scheduleJob(JobType type, Map<String, Object> payload, String correlationId, String user) {
+        return startJob(type, payload, correlationId, user).id();
+    }
+
+    /** Like {@link #scheduleJob}, for a caller that wants to wait for the end (E4.3). */
+    StartedJob startJob(JobType type, Map<String, Object> payload, String correlationId, String user);
+
+    /**
+     * A job that runs in the background.
+     *
+     * @param end what comes out of it, as soon as it is stored; no result if the job is cancelled
+     */
+    record StartedJob(JobId id, Future<JobResult> end) {
+
+        /** Waits for the result; empty if the job needs longer or is cancelled. The job goes on in any case. */
+        public Optional<JobResult> await(Duration atMost) {
+            try {
+                return Optional.of(end.get(atMost.toMillis(), TimeUnit.MILLISECONDS));
+            } catch (TimeoutException | CancellationException | ExecutionException e) {
+                return Optional.empty(); // the state of the job tells more
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return Optional.empty();
+            }
+        }
+    }
 
     /**
      * Cancels a job. A waiting one never starts; a running one becomes {@code CANCELLING} and stops at its next check, or

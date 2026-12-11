@@ -1,0 +1,135 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.host;
+
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.endsWith;
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasKey;
+import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.not;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import com.merlab.stackflow.contract.ml.MlExamples;
+import io.quarkus.test.junit.QuarkusTest;
+import io.restassured.RestAssured;
+import io.restassured.http.ContentType;
+import io.restassured.path.json.JsonPath;
+import io.restassured.response.ValidatableResponse;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+/** {@code /ml} (E4.3) with the real MerLabCore. */
+@QuarkusTest
+class AlgorithmResourceTest {
+
+    private static final String PATH = "/api/v1/ml";
+    private static final String K_MEANS = "com.merlab.signals.ml.KMeansProcessor2";
+
+    private static String token;
+
+    private static ValidatableResponse get(String path) {
+        return TestAuth.givenAs("VIEWER").when().get(PATH + path).then();
+    }
+
+    private static void sameJson(String expected, ValidatableResponse actual) {
+        assertEquals(JsonPath.from(expected).getMap("$"),
+                JsonPath.from(actual.statusCode(200).extract().asString()).getMap("$"));
+    }
+
+    @Test
+    void theListsAreSeparateAndComplete() {
+        get("/algorithms").statusCode(200).body("total", equalTo(307));
+        get("/components").body("total", equalTo(135));
+        get("/examples").body("total", equalTo(264));
+        get("/catalog").body("total", equalTo(737));
+        get("/algorithms?limit=500").body("items.id", hasItem(K_MEANS)).body("items.id", not(hasItem("KMeans")));
+        get("/examples?limit=500").body("items.key", hasItem("KMeans")).body("items.key", not(hasItem("MLPReg1")));
+    }
+
+    @Test
+    void theFilters() {
+        get("/algorithms?q=kmeans&category=ML&status=IMPLEMENTED").body("items.id", is(List.of(K_MEANS)));
+        get("/examples?category=clustering&q=").body("items.category", everyItem(is("Clustering")));
+        get("/catalog?q=MLPReg1&status=").body("items.find { it.id == 'MLPReg1' }.executable", equalTo(false));
+        get("/algorithms?status=OLD").statusCode(400);
+        get("/components?limit=0").statusCode(400);
+    }
+
+    @Test
+    void theExamplesAreReal() {
+        sameJson(MlExamples.K_MEANS, get("/algorithms/" + K_MEANS));
+        sameJson(MlExamples.ALGORITHMS, get("/algorithms?q=kmeans&limit=1"));
+        sameJson(MlExamples.EXAMPLES, get("/examples?q=kmeans&limit=1"));
+    }
+
+    /** A job belongs to a user of the database. */
+    private static void withAnalyst(Runnable test) {
+        int id = TestAuth.given().contentType(ContentType.JSON).body("{\"username\":\"ml-analyst\",\"email\":"
+                + "\"ml-analyst@merlab.local\",\"password\":\"Ml-Test-2026\",\"roles\":[\"ANALYST\"]}")
+                .when().post("/api/v1/users").then().statusCode(201).extract().path("id");
+        try {
+            token = RestAssured.given().contentType(ContentType.JSON)
+                    .body("{\"username\":\"ml-analyst\",\"password\":\"Ml-Test-2026\"}")
+                    .when().post("/api/v1/auth/login").then().statusCode(200).extract().path("token");
+            test.run();
+        } finally {
+            TestAuth.given().when().delete("/api/v1/users/" + id).then().statusCode(204);
+        }
+    }
+
+    private static ValidatableResponse run(String key, String mode) {
+        return RestAssured.given().header("Authorization", "Bearer " + token).when().post(PATH + "/examples/" + key + "/runs" + mode).then();
+    }
+
+    @Test
+    void runsADemo() {
+        withAnalyst(() -> {
+            String job = run("KMeans", "").statusCode(202).body("type", equalTo("ML_EXAMPLE")).extract().path("jobId");
+            run("KMeans", "?mode=async").statusCode(202).header("Location", containsString("/stackflow/api/v1/jobs/"));
+            run("KMeans", "?mode=").statusCode(202).header("Location", not(endsWith(job)));
+            run("kmeans", "?mode=sync").statusCode(200).body("success", equalTo(true))
+                    .body("consoleOutput", not(equalTo(""))).body("chartHtml", containsString("<html"));
+        });
+    }
+
+    @Test
+    void saysWhyItDoesNotRun() {
+        withAnalyst(() -> {
+            run("MedLogReg", "?mode=sync").statusCode(422).body("code", equalTo("UNPROCESSABLE_RESULT"))
+                    .body("message", containsString("the server does not have the file"));
+            run("MLPReg1", "?mode=sync").statusCode(409)
+                    .body("message", equalTo(JsonPath.from(MlExamples.ERROR_WINDOW).getString("message")));
+            run("smooth", "").statusCode(404);
+            run("KMeans", "?mode=fast").statusCode(400);
+        });
+        get("/algorithms/smooth").statusCode(404).body("message", equalTo("Algorithm not found: smooth"));
+        TestAuth.givenAs("VIEWER").when().post(PATH + "/examples/KMeans/runs").then().statusCode(403);
+        RestAssured.given().when().get(PATH + "/catalog").then().statusCode(401);
+    }
+
+    @Test
+    void swaggerShowsIt() {
+        String path = "paths.'/stackflow/api/v1/ml/";
+        RestAssured.given().queryParam("format", "json").when().get("/q/openapi").then().statusCode(200)
+                .body(path + "examples/{key}/runs'.post.parameters.find { it.name == 'key' }.example", equalTo("KMeans"))
+                .body(path + "examples/{key}/runs'.post.parameters.find { it.name == 'mode' }.example", equalTo("sync"))
+                .body(path + "algorithms'.get.responses.'200'.content.'application/json'.examples.kmeans.value",
+                        hasKey("items"));
+    }
+}

@@ -2940,3 +2940,14 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `MLCoreServiceBeanTest`, `ExampleJobTest` con MerLabCore real.
 - **Commit:** `[E4.2] …`, con push de `v2`
 - **Siguiente:** E4.3
+
+### [E4.3] Endpoints del catálogo y de las demos · 11.12.2026
+- **Agente:** Claude.
+- `AlgorithmResource` (`/ml`), listas separadas y con búsqueda: `GET /ml/algorithms` (307), `/ml/components` (135), `/ml/examples` (264) y `/ml/catalog` (las 737). `GET /ml/algorithms/{id}` da una clase.
+- `POST /ml/examples/{key}/runs` (rol ANALYST) ejecuta una demo. Con `mode=sync` responde con el resultado; con `async`, o si tarda más de 30 segundos, con `202` y un job.
+- Una demo que abre ventana responde 409. Está en `/ml/catalog` con `executable=false`, para que no se pierda de vista.
+- `OrchestratorService.startJob` permite esperar al final de un job. `/info` cuenta también las demos.
+- `POST /ml/algorithms/{id}/runs` se hace en E4.9, con el formato de E4.6.
+- **Pruebas:** `AlgorithmResourceTest`, `AlgorithmMapperTest`, `MlExamplesTest`, `OrchestratorServiceBeanTest`.
+- **Commit:** `[E4.3] …`, con push de `v2`
+- **Siguiente:** E4.4

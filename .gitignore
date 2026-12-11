@@ -17,6 +17,9 @@ hs_err_pid*
 .DS_Store
 Thumbs.db
 
+# Files that some demos of MerLabCore write where the server runs (E4.2)
+model*.txt
+
 # Local configuration and secrets (never commit)
 *.local.properties
 .env
