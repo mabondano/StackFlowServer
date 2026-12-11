@@ -3657,3 +3657,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E12.2] …`, con push de `v2`
 - **Siguiente:** E12.3
+
+### [E12.3] Red convolucional temporal (TCN) · 11.12.2026
+- **Agente:** Claude.
+- Dos capas con pesos conocidos; cada valor solo mira hacia atrás, hasta 4 valores (`receptiveField`). Antes del primer valor cuenta 0, así que los primeros resultados no valen como predicción.
+- La clase calcula con los pesos que recibe; MerLabCore no tiene un entrenador para ella.
+- Los mismos números que Java directo.
+- **Commit:** `[E12.3] …`, con push de `v2`
+- **Siguiente:** E12.4

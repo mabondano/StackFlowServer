@@ -38,6 +38,14 @@ final class SeriesExamples {
                      "actions":[
                        {"name":"fit","data":{"series":[10,13,11,8,12,15,13,10,14,17,15,12]}},
                        {"name":"forecast","data":{"horizon":4}}],
+                     "mode":"sync"}"""),
+            // E12.3
+            new Example(ML + "TemporalConvolutionalNetworkProcessor",
+                    "two layers with known weights: each value only looks back, up to 4 values", """
+                    {"params":{"kernels":[[[0.5,0.5]],[[-1,1]]],"biases":[[0],[0]],"dilations":[1,2],"activation":"IDENTITY"},
+                     "actions":[
+                       {"name":"predict","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"predictAll","data":{"inputs":[[1,2,3,4],[4,3,2,1]]}}],
                      "mode":"sync"}""")
     );
 
