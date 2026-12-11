@@ -8,112 +8,112 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E8.1**   |
-| Último terminado     | E7.8       |
+| Siguiente micropaso  | **E8.2**   |
+| Último terminado     | E8.1       |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
 
-| Grupo | Milestone | Título                                   | Pasos | Estado     |
-| ----- | --------- | ---------------------------------------- | ----- | ---------- |
-| 0     | 0.1       | Rama v2 y retirada del código v1         | 5/5   | Terminado  |
-| 0     | 0.2       | Proyecto Maven multi-módulo              | 6/6   | Terminado  |
-| 0     | 0.3       | NetBeans y WildFly                       | 5/5   | Terminado  |
-| 0     | 0.4       | Guardarraíles                            | 4/4   | Terminado  |
-| 0     | 0.5       | Documentación de trabajo                 | 4/4   | Terminado  |
-| A     | A0        | Soporte de pruebas                       | 2/2   | Terminado  |
-| A     | A1        | Comunes                                  | 5/5   | Terminado  |
-| A     | A2        | Seguridad y administración               | 6/6   | Terminado  |
-| A     | A3        | Jobs                                     | 6/6   | Terminado  |
-| A     | A4        | Operaciones, stack RPN y ML              | 6/6   | Terminado  |
-| A     | A5        | Archivos y datos                         | 5/5   | Terminado  |
-| A     | A6        | Pipelines, escenarios y archivo          | 5/5   | Terminado  |
-| A     | A7        | Streaming y alertas                      | 4/4   | Terminado  |
-| A     | A8        | Modelos y ModelForge                     | 4/4   | Terminado  |
-| A     | A9        | PegasusRAG                               | 6/6   | Terminado  |
-| A     | A10       | Administración y plugins                 | 2/2   | Terminado  |
-| Q     | Q0        | PoC Quarkus frente a WildFly             | 8/8   | Terminado  |
-| B     | B0        | Base Quarkus                             | 5/5   | Terminado  |
-| B     | B1        | Aplicación JAX-RS                        | 2/2   | Terminado  |
-| B     | B2        | Modelo de errores                        | 4/4   | Terminado  |
-| B     | B3        | Filtros                                  | 3/3   | Terminado  |
-| B     | B4        | Health, info y OpenAPI                   | 4/4   | Terminado  |
-| B     | B5        | ITs base                                 | 2/2   | Terminado  |
-| C     | C1        | Base de datos y migraciones              | 7/7   | Terminado  |
-| C     | C2        | Usuarios y roles                         | 3/3   | Terminado  |
-| C     | C3        | Autenticación                            | 5/5   | Terminado  |
-| C     | C4        | Ajustes y proyectos                      | 4/4   | Terminado  |
-| C     | C5        | Configuración e historial                | 4/4   | Terminado  |
-| D     | D1        | Dominio de jobs                          | 2/2   | Terminado  |
-| D     | D2        | Persistencia                             | 2/2   | Terminado  |
-| D     | D3        | Ejecución                                | 7/7   | Terminado  |
-| D     | D4        | REST de jobs                             | 2/2   | Terminado  |
-| D     | D5        | Eventos en tiempo real                   | 1/1   | Terminado  |
-| D     | D6        | Post-proceso y schedules                 | 4/4   | Terminado  |
-| E     | E1        | Integración de MerLabCore                | 7/7   | Terminado  |
-| E     | E2        | Motor RPN y sesiones                     | 5/5   | Terminado  |
-| E     | E3        | Registry de operaciones                  | 4/4   | Terminado  |
-| E     | E4        | Catálogo, demos y forma común de ejecutar algoritmos | 11/11 | Terminado  |
-| E     | E5        | Operaciones RPN, una por una             | 15/15 | Terminado  |
-| E     | E6        | Señales: generar, procesar y medir       | 7/7   | Terminado  |
-| E     | E7        | Gráficos, carga de datos y persistencia  | 8/8   | Terminado  |
-| E     | E8        | Redes neuronales básicas                 | 0/14  | Pendiente  |
-| E     | E9        | Clasificación clásica                    | 0/12  | Pendiente  |
-| E     | E10       | Agrupar y reducir dimensiones            | 0/6   | Pendiente  |
-| E     | E11       | Asociación, recomendación, optimización y refuerzo | 0/7   | Pendiente  |
-| E     | E12       | Series temporales                        | 0/4   | Pendiente  |
-| E     | E13       | Redes recurrentes                        | 0/8   | Pendiente  |
-| E     | E14       | Modelos de espacio de estados            | 0/9   | Pendiente  |
-| E     | E15       | Redes con memoria y redes de energía     | 0/6   | Pendiente  |
-| E     | E16       | Texto y modelos de lenguaje              | 0/8   | Pendiente  |
-| E     | E17       | Atención y Transformers                  | 0/13  | Pendiente  |
-| E     | E18       | Imagen: redes convolucionales            | 0/12  | Pendiente  |
-| E     | E19       | Imagen: segmentar, detectar y Vision Transformers | 0/9   | Pendiente  |
-| E     | E20       | Autoencoders                             | 0/8   | Pendiente  |
-| E     | E21       | GAN                                      | 0/9   | Pendiente  |
-| E     | E22       | Difusión y otros modelos generativos     | 0/13  | Pendiente  |
-| E     | E23       | Grafos: capas y operaciones              | 0/6   | Pendiente  |
-| E     | E24       | Grafos: redes completas                  | 0/13  | Pendiente  |
-| E     | E25       | Geometría y nubes de puntos              | 0/7   | Pendiente  |
-| E     | E26       | Ciencia y física                         | 0/9   | Pendiente  |
-| E     | E27       | Redes neuromórficas                      | 0/6   | Pendiente  |
-| E     | E28       | Comparar, componer y aprender a aprender | 0/9   | Pendiente  |
-| E     | E29       | Multimodal                               | 0/12  | Pendiente  |
-| E     | E30       | Modelos fundacionales y modelos del mundo | 0/8   | Pendiente  |
-| E     | E31       | Frontera                                 | 0/13  | Pendiente  |
-| E     | E32       | Demos completas y cierre                 | 0/6   | Pendiente  |
-| F     | F1        | Archivos                                 | 0/3   | Pendiente  |
-| F     | F2        | Señales y datasets                       | 0/4   | Pendiente  |
-| F     | F3        | Importadores                             | 0/6   | Pendiente  |
-| F     | F4        | BD externas (DBAdapter v1)               | 0/4   | Pendiente  |
-| G     | G1        | Pipelines                                | 0/4   | Pendiente  |
-| G     | G2        | Ejecución de pipelines                   | 0/3   | Pendiente  |
-| G     | G3        | Batch (BatchProcessor + Worker v1)       | 0/3   | Pendiente  |
-| G     | G4        | Escenarios (ScenarioManager v1)          | 0/4   | Pendiente  |
-| G     | G5        | Archivo (Archiving v1)                   | 0/3   | Pendiente  |
-| U     | U1        | Audio                                    | 0/4   | Pendiente  |
-| U     | U2        | Trading                                  | 0/5   | Pendiente  |
-| I     | I1        | Streams                                  | 0/4   | Pendiente  |
-| I     | I2        | Ingesta                                  | 0/3   | Pendiente  |
-| I     | I3        | Alertas                                  | 0/3   | Pendiente  |
-| I     | I4        | Fuentes externas (opcional)              | 0/4   | Pendiente  |
-| H     | H1        | Modelos y archivos                       | 0/2   | Pendiente  |
-| H     | H2        | Inferencia local (MerLabCore)            | 0/3   | Pendiente  |
-| H     | H3        | ModelForge remoto (Mac mini)             | 0/5   | Pendiente  |
-| J     | J1        | API Pegasus sin Pegasus                  | 0/5   | Pendiente  |
-| J     | J2        | Perfil `pegasus` y arranque              | 0/5   | Pendiente  |
-| J     | J3        | Consultas                                | 0/4   | Pendiente  |
-| J     | J4        | Casos de uso, memoria, logs e indexado   | 0/4   | Pendiente  |
-| J     | J5        | Exportar resultados al stack (puente S5) | 0/3   | Pendiente  |
-| J     | J6        | Paridad y regresión                      | 0/2   | Pendiente  |
-| K     | K1        | Métricas y Monitor                       | 0/4   | Pendiente  |
-| K     | K2        | Administración y logs                    | 0/3   | Pendiente  |
-| L     | L1        | Plugins                                  | 0/5   | Pendiente  |
-| M     | M1        | Pruebas y rendimiento                    | 0/3   | Pendiente  |
-| M     | M2        | Documentación y seguridad                | 0/3   | Pendiente  |
-| M     | M3        | Release                                  | 0/3   | Pendiente  |
-| N     | N1        | Diseño del lenguaje                      | 0/2   | Pendiente  |
-| N     | N2        | Integración                              | 0/4   | Pendiente  |
+| Grupo | Milestone | Título                                               | Pasos | Estado    |
+| ----- | --------- | ---------------------------------------------------- | ----- | --------- |
+| 0     | 0.1       | Rama v2 y retirada del código v1                     | 5/5   | Terminado |
+| 0     | 0.2       | Proyecto Maven multi-módulo                          | 6/6   | Terminado |
+| 0     | 0.3       | NetBeans y WildFly                                   | 5/5   | Terminado |
+| 0     | 0.4       | Guardarraíles                                        | 4/4   | Terminado |
+| 0     | 0.5       | Documentación de trabajo                             | 4/4   | Terminado |
+| A     | A0        | Soporte de pruebas                                   | 2/2   | Terminado |
+| A     | A1        | Comunes                                              | 5/5   | Terminado |
+| A     | A2        | Seguridad y administración                           | 6/6   | Terminado |
+| A     | A3        | Jobs                                                 | 6/6   | Terminado |
+| A     | A4        | Operaciones, stack RPN y ML                          | 6/6   | Terminado |
+| A     | A5        | Archivos y datos                                     | 5/5   | Terminado |
+| A     | A6        | Pipelines, escenarios y archivo                      | 5/5   | Terminado |
+| A     | A7        | Streaming y alertas                                  | 4/4   | Terminado |
+| A     | A8        | Modelos y ModelForge                                 | 4/4   | Terminado |
+| A     | A9        | PegasusRAG                                           | 6/6   | Terminado |
+| A     | A10       | Administración y plugins                             | 2/2   | Terminado |
+| Q     | Q0        | PoC Quarkus frente a WildFly                         | 8/8   | Terminado |
+| B     | B0        | Base Quarkus                                         | 5/5   | Terminado |
+| B     | B1        | Aplicación JAX-RS                                    | 2/2   | Terminado |
+| B     | B2        | Modelo de errores                                    | 4/4   | Terminado |
+| B     | B3        | Filtros                                              | 3/3   | Terminado |
+| B     | B4        | Health, info y OpenAPI                               | 4/4   | Terminado |
+| B     | B5        | ITs base                                             | 2/2   | Terminado |
+| C     | C1        | Base de datos y migraciones                          | 7/7   | Terminado |
+| C     | C2        | Usuarios y roles                                     | 3/3   | Terminado |
+| C     | C3        | Autenticación                                        | 5/5   | Terminado |
+| C     | C4        | Ajustes y proyectos                                  | 4/4   | Terminado |
+| C     | C5        | Configuración e historial                            | 4/4   | Terminado |
+| D     | D1        | Dominio de jobs                                      | 2/2   | Terminado |
+| D     | D2        | Persistencia                                         | 2/2   | Terminado |
+| D     | D3        | Ejecución                                            | 7/7   | Terminado |
+| D     | D4        | REST de jobs                                         | 2/2   | Terminado |
+| D     | D5        | Eventos en tiempo real                               | 1/1   | Terminado |
+| D     | D6        | Post-proceso y schedules                             | 4/4   | Terminado |
+| E     | E1        | Integración de MerLabCore                            | 7/7   | Terminado |
+| E     | E2        | Motor RPN y sesiones                                 | 5/5   | Terminado |
+| E     | E3        | Registry de operaciones                              | 4/4   | Terminado |
+| E     | E4        | Catálogo, demos y forma común de ejecutar algoritmos | 11/11 | Terminado |
+| E     | E5        | Operaciones RPN, una por una                         | 15/15 | Terminado |
+| E     | E6        | Señales: generar, procesar y medir                   | 7/7   | Terminado |
+| E     | E7        | Gráficos, carga de datos y persistencia              | 8/8   | Terminado |
+| E     | E8        | Redes neuronales básicas                             | 1/14  | En proceso |
+| E     | E9        | Clasificación clásica                                | 0/12  | Pendiente |
+| E     | E10       | Agrupar y reducir dimensiones                        | 0/6   | Pendiente |
+| E     | E11       | Asociación, recomendación, optimización y refuerzo   | 0/7   | Pendiente |
+| E     | E12       | Series temporales                                    | 0/4   | Pendiente |
+| E     | E13       | Redes recurrentes                                    | 0/8   | Pendiente |
+| E     | E14       | Modelos de espacio de estados                        | 0/9   | Pendiente |
+| E     | E15       | Redes con memoria y redes de energía                 | 0/6   | Pendiente |
+| E     | E16       | Texto y modelos de lenguaje                          | 0/8   | Pendiente |
+| E     | E17       | Atención y Transformers                              | 0/13  | Pendiente |
+| E     | E18       | Imagen: redes convolucionales                        | 0/12  | Pendiente |
+| E     | E19       | Imagen: segmentar, detectar y Vision Transformers    | 0/9   | Pendiente |
+| E     | E20       | Autoencoders                                         | 0/8   | Pendiente |
+| E     | E21       | GAN                                                  | 0/9   | Pendiente |
+| E     | E22       | Difusión y otros modelos generativos                 | 0/13  | Pendiente |
+| E     | E23       | Grafos: capas y operaciones                          | 0/6   | Pendiente |
+| E     | E24       | Grafos: redes completas                              | 0/13  | Pendiente |
+| E     | E25       | Geometría y nubes de puntos                          | 0/7   | Pendiente |
+| E     | E26       | Ciencia y física                                     | 0/9   | Pendiente |
+| E     | E27       | Redes neuromórficas                                  | 0/6   | Pendiente |
+| E     | E28       | Comparar, componer y aprender a aprender             | 0/9   | Pendiente |
+| E     | E29       | Multimodal                                           | 0/12  | Pendiente |
+| E     | E30       | Modelos fundacionales y modelos del mundo            | 0/8   | Pendiente |
+| E     | E31       | Frontera                                             | 0/13  | Pendiente |
+| E     | E32       | Demos completas y cierre                             | 0/6   | Pendiente |
+| F     | F1        | Archivos                                             | 0/3   | Pendiente |
+| F     | F2        | Señales y datasets                                   | 0/4   | Pendiente |
+| F     | F3        | Importadores                                         | 0/6   | Pendiente |
+| F     | F4        | BD externas (DBAdapter v1)                           | 0/4   | Pendiente |
+| G     | G1        | Pipelines                                            | 0/4   | Pendiente |
+| G     | G2        | Ejecución de pipelines                               | 0/3   | Pendiente |
+| G     | G3        | Batch (BatchProcessor + Worker v1)                   | 0/3   | Pendiente |
+| G     | G4        | Escenarios (ScenarioManager v1)                      | 0/4   | Pendiente |
+| G     | G5        | Archivo (Archiving v1)                               | 0/3   | Pendiente |
+| U     | U1        | Audio                                                | 0/4   | Pendiente |
+| U     | U2        | Trading                                              | 0/5   | Pendiente |
+| I     | I1        | Streams                                              | 0/4   | Pendiente |
+| I     | I2        | Ingesta                                              | 0/3   | Pendiente |
+| I     | I3        | Alertas                                              | 0/3   | Pendiente |
+| I     | I4        | Fuentes externas (opcional)                          | 0/4   | Pendiente |
+| H     | H1        | Modelos y archivos                                   | 0/2   | Pendiente |
+| H     | H2        | Inferencia local (MerLabCore)                        | 0/3   | Pendiente |
+| H     | H3        | ModelForge remoto (Mac mini)                         | 0/5   | Pendiente |
+| J     | J1        | API Pegasus sin Pegasus                              | 0/5   | Pendiente |
+| J     | J2        | Perfil `pegasus` y arranque                          | 0/5   | Pendiente |
+| J     | J3        | Consultas                                            | 0/4   | Pendiente |
+| J     | J4        | Casos de uso, memoria, logs e indexado               | 0/4   | Pendiente |
+| J     | J5        | Exportar resultados al stack (puente S5)             | 0/3   | Pendiente |
+| J     | J6        | Paridad y regresión                                  | 0/2   | Pendiente |
+| K     | K1        | Métricas y Monitor                                   | 0/4   | Pendiente |
+| K     | K2        | Administración y logs                                | 0/3   | Pendiente |
+| L     | L1        | Plugins                                              | 0/5   | Pendiente |
+| M     | M1        | Pruebas y rendimiento                                | 0/3   | Pendiente |
+| M     | M2        | Documentación y seguridad                            | 0/3   | Pendiente |
+| M     | M3        | Release                                              | 0/3   | Pendiente |
+| N     | N1        | Diseño del lenguaje                                  | 0/2   | Pendiente |
+| N     | N2        | Integración                                          | 0/4   | Pendiente |
 c
 Total: 70 milestones, 279 micropasos.
 
@@ -545,7 +545,7 @@ Total: 70 milestones, 279 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| E8.1 | Funciones de activación por número. |  | Pendiente |  |  |  |
+| E8.1 | Funciones de activación por número. |  | Terminado | 11.12.2026 | [E8.1] | Enums created by name; 3 more classes |
 | E8.2 | Funciones de activación por vector, medidas de distancia y modos. |  | Pendiente |  |  |  |
 | E8.3 | Capas: densa, BatchNorm y Dropout. |  | Pendiente |  |  |  |
 | E8.4 | Interfaces comunes de red y de entrenador; gestor de redes. |  | Pendiente |  |  |  |

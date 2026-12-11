@@ -82,6 +82,13 @@ final class AlgorithmSession {
     }
 
     private void create() {
+        if (type.isEnum()) {
+            self = Arrays.stream(type.getEnumConstants()).filter(one -> ((Enum<?>) one).name().equals(run.create()))
+                    .findFirst().orElseThrow(() -> new InputProblem("create",
+                            "must be one of " + AlgorithmEngine.constants(type)));
+            created = true;
+            return;
+        }
         List<Executable> ways = new ArrayList<>();
         Map<String, Object> params = AlgorithmEngine.orEmpty(run.params());
         if (run.create() != null && !run.create().equals(AlgorithmEngine.NEW)) {

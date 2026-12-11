@@ -145,7 +145,7 @@ public final class AlgorithmExamples {
             new Example(MOVING_AVERAGE_ID, "only a function, the moving average", MOVING_AVERAGE));
 
     /** All of them, in the order of Swagger UI; each family has its own class. */
-    public static final List<Example> ALL = Stream.of(WAYS, SignalExamples.ALL, DataExamples.ALL).flatMap(List::stream).toList();
+    public static final List<Example> ALL = Stream.of(WAYS, SignalExamples.ALL, DataExamples.ALL, NetworkExamples.ALL).flatMap(List::stream).toList();
 
     private AlgorithmExamples() {
     }

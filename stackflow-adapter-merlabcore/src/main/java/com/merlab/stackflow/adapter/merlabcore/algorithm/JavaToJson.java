@@ -39,7 +39,7 @@ import java.util.Set;
 final class JavaToJson {
 
     /** Methods without arguments that do something instead of telling something. */
-    static final Set<String> NOT_STATE = Set.of("copy", "fit", "trainStep", "hashCode", "toString", "getClass");
+    static final Set<String> NOT_STATE = Set.of("copy", "fit", "trainStep", "runInference", "hashCode", "toString", "getClass");
 
     /** Objects inside objects; deeper than any class of MerLabCore. */
     private static final int DEEPEST = 10;
@@ -145,7 +145,7 @@ final class JavaToJson {
     private static boolean reads(Method method) {
         return method.getParameterCount() == 0 && method.getReturnType() != void.class && !method.isBridge()
                 && !Modifier.isStatic(method.getModifiers()) && method.getDeclaringClass() != Object.class
-                && !asks(method);
+                && !asks(method) && !AlgorithmEngine.ofEveryEnum(method);
     }
 
     /** Not a value of the object, but work: {@code getSignal} of a generator gives other random numbers each time, {@code load} reads. */

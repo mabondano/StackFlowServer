@@ -44,6 +44,9 @@ final class LibraryClasses {
             "DataSetDatabaseLoader", "SimpleDataSetDatabaseLoader",
             "SyntheticCirclesDataset", "SyntheticCirclesLoader");
 
+    /** Enums whose constants calculate (E8): one of them is created by its name. */
+    private static final Set<String> CHOICES = Set.of("ActivationFunctions", "VectorActivationFunctions");
+
     /** They receive a function written in Java; as a formula it comes with the step of their family (DA-012). */
     private static final Set<String> FORMULA = Set.of("DeepEquilibriumProcessor", "GeneticAlgorithmProcessor",
             "MixtureOfExpertsProcessor", "MoETransformerProcessor", "PhysicsInformedOperatorProcessor",
@@ -57,6 +60,7 @@ final class LibraryClasses {
         boolean calculates = switch (category) {
             case "core" -> CORE.contains(name);
             case "data", "synthetic", "persistence" -> TABLES.contains(name);
+            case "manager" -> name.equals("NeuralNetworkManager");
             default -> CALCULATE.contains(category) && !HELPERS.contains(name);
         };
         return calculates && concrete(className) ? Kind.ALGORITHM : Kind.COMPONENT;
@@ -70,7 +74,7 @@ final class LibraryClasses {
     private static boolean concrete(String className) {
         try {
             Class<?> type = Class.forName(className, false, LibraryClasses.class.getClassLoader());
-            return !type.isEnum() && !Modifier.isAbstract(type.getModifiers());
+            return type.isEnum() ? CHOICES.contains(type.getSimpleName()) : !Modifier.isAbstract(type.getModifiers());
         } catch (ClassNotFoundException | LinkageError e) {
             return false;
         }

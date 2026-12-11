@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.merlab.signals.nn.processor.ActivationFunctions;
 import com.merlab.stackflow.adapter.merlabcore.MerLabCoreAdapter;
 import com.merlab.stackflow.domain.error.UnprocessableResultException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
@@ -204,6 +205,25 @@ class AlgorithmDataTest {
         } finally {
             DriverManager.deregisterDriver(driver);
         }
+    }
+
+    /** Each function of an enum is created by its name (E8.1). */
+    @Test
+    void everyActivationFunction() {
+        String id = "com.merlab.signals.nn.processor.ActivationFunctions";
+        for (ActivationFunctions one : ActivationFunctions.values()) {
+            for (double x : new double[] {-1.5, 0, 2}) {
+                assertEquals(one.apply(x), first(run(id, one.name(), null, Action.of("apply", Map.of("x", x)))), one.name());
+                assertEquals(one.derivative(x), first(run(id, one.name(), null, Action.of("derivative", Map.of("x", x)))));
+            }
+        }
+        assertEquals(Map.of(), run(id, "TANH", null).state());
+        for (String wrong : new String[] {null, "tan", "new"}) {
+            assertTrue(assertThrows(ValidationFailedException.class, () -> run(id, wrong, null)).details().get(0).message()
+                    .startsWith("must be one of [SIGMOID, RELU"), wrong);
+        }
+        assertEquals("params.size", assertThrows(ValidationFailedException.class, () -> run(
+                "com.merlab.signals.nn.processor.BatchNormLayer", null, "{'size':100000}")).details().get(0).field());
     }
 
     /** A signal of two billion values would take all the memory. */

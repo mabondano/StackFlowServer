@@ -11,7 +11,7 @@
 | Campo | Qué es | ¿Obligatorio? |
 |---|---|---|
 | `params` | valores para crear el algoritmo (su constructor) | no, si sus funciones se llaman sin crear nada |
-| `create` | otra forma de crearlo, si la clase la ofrece, por ejemplo `randomModel` | no |
+| `create` | otra forma de crearlo, si la clase la ofrece, por ejemplo `randomModel`; en un enum, su función, por ejemplo `SIGMOID` (E8.1) | no |
 | `actions` | lista de acciones, en orden | sí |
 | `actions[].name` | el método: `fit`, `train`, `predict`, `detect`… | sí |
 | `actions[].data` | todo lo que recibe ese método | según el método |

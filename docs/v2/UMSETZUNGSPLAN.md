@@ -3346,3 +3346,13 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** 1317 en verde y 39 de integración contra el servidor empaquetado, con todas las demos; log limpio.
 - **Commit:** `[E7] …`, con push de `v2`
 - **Siguiente:** E8.1
+
+### [E8.1] Funciones de activación por número · 11.12.2026
+- **Agente:** Claude.
+- Las funciones de un enum se crean por su nombre: `"create":"SIGMOID"`. `describe` las ofrece todas.
+- `ELUActivation`, `LeakyReLUActivation` y `PReLUActivation` con su `alpha`.
+- Los nombres de sus parámetros salen de una clase que las implementa: la interfaz compilada no los lleva.
+- Tres clases más utilizables (`ActivationFunctions`, `VectorActivationFunctions`, `NeuralNetworkManager`): **328 algoritmos**, 114 componentes, 369 operaciones.
+- Los pasos E8.1 a E8.7 se desarrollaron y probaron juntos; cada uno tiene su commit.
+- **Commit:** `[E8.1] …`, con push de `v2`
+- **Siguiente:** E8.2

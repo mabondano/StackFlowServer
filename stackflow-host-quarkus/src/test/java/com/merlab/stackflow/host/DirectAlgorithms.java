@@ -48,6 +48,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 /**
  * The examples of the algorithms from E6 on, calculated with MerLabCore directly and nothing of StackFlow: the numbers must
@@ -56,7 +57,7 @@ import java.util.function.Supplier;
 final class DirectAlgorithms {
 
     /** Classes whose examples use every method. */
-    static final List<String> COMPLETE = List.of(
+    static final List<String> COMPLETE = with(DirectNetworks.COMPLETE,
             "com.merlab.signals.core.SignalGenerator",
             "com.merlab.signals.core.CustomSignalGenerator",
             "com.merlab.signals.core.DistributionGenerator",
@@ -306,12 +307,17 @@ final class DirectAlgorithms {
         CALLS.put("com.merlab.signals.data.DataSetDatabaseLoader", () -> results(points));
         CALLS.put("com.merlab.signals.experimental.data.SimpleDataSetDatabaseLoader", () -> results(points));
         CALLS.put("com.merlab.signals.persistence.SignalPersistenceFacade", () -> results((Object) null));
+        DirectNetworks.addTo(CALLS);
     }
 
     private DirectAlgorithms() {
     }
 
-    private static List<Object> results(Object... results) {
+    private static List<String> with(List<String> more, String... own) {
+        return Stream.concat(Stream.of(own), more.stream()).toList();
+    }
+
+    static List<Object> results(Object... results) {
         return Arrays.asList(results);
     }
 

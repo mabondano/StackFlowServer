@@ -69,7 +69,7 @@ public final class AlgorithmEngine {
     /** What the algorithm asks for. */
     public AlgorithmShape describe(String algorithm) {
         Class<?> type = library.algorithm(algorithm);
-        List<Call> create = new ArrayList<>();
+        List<Call> create = new ArrayList<>(constants(type).stream().map(name -> new Call(name, List.of())).toList());
         Arrays.stream(type.getConstructors()).sorted(Comparator.comparingInt(Executable::getParameterCount))
                 .forEach(constructor -> create.add(describe(NEW, constructor)));
         List<Method> methods = Arrays.stream(type.getMethods()).filter(AlgorithmEngine::callable)
@@ -104,14 +104,24 @@ public final class AlgorithmEngine {
         return inputs;
     }
 
+    /** The functions of an enum such as {@code ActivationFunctions}, for the field {@code create}; none for the others. */
+    static List<String> constants(Class<?> type) {
+        return type.isEnum() ? Arrays.stream(type.getEnumConstants()).map(one -> ((Enum<?>) one).name()).toList() : List.of();
+    }
+
     /** A method for the list of actions; what only tells something is in the state at the end. */
     private static boolean callable(Method method) {
-        if (method.isBridge() || method.getDeclaringClass() == Object.class || method.getName().equals("main")
+        if (method.isBridge() || method.getDeclaringClass() == Object.class || ofEveryEnum(method) || method.getName().equals("main")
                 || Stream.of("equals", "hashCode", "toString", "copy").anyMatch(method.getName()::equals)) {
             return false;
         }
         return method.getParameterCount() > 0 || method.getReturnType() == void.class
                 || Modifier.isStatic(method.getModifiers()) || JavaToJson.asks(method);
+    }
+
+    static boolean ofEveryEnum(Method method) {
+        return method.getDeclaringClass() == Enum.class || method.getDeclaringClass().isEnum()
+                && (method.getName().equals("values") || method.getName().equals("valueOf"));
     }
 
     static boolean creates(Method method, Class<?> type) {

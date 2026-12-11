@@ -15,6 +15,10 @@
  */
 package com.merlab.stackflow.adapter.merlabcore.algorithm;
 
+import com.merlab.signals.nn.processor.ActivationFunction;
+import com.merlab.signals.nn.processor.ELUActivation;
+import com.merlab.signals.nn.processor.VectorActivationFunction;
+import com.merlab.signals.nn.processor.VectorActivationFunctions;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -42,6 +46,10 @@ import org.objectweb.asm.Type;
  */
 final class ParameterNames {
 
+    /** The class file of an interface has no names; a class that implements it does. */
+    private static final Map<Class<?>, Class<?>> WRITTEN_IN = Map.of(ActivationFunction.class, ELUActivation.class,
+            VectorActivationFunction.class, VectorActivationFunctions.SOFTMAX.getClass());
+
     private final Map<Class<?>, Map<String, List<String>>> read = new ConcurrentHashMap<>();
 
     List<String> of(Executable call) {
@@ -56,6 +64,9 @@ final class ParameterNames {
         String key = call instanceof Constructor<?> constructor ? "<init>" + Type.getConstructorDescriptor(constructor)
                 : call.getName() + Type.getMethodDescriptor((Method) call);
         List<String> names = read.computeIfAbsent(owner, ParameterNames::read).get(key);
+        if (names == null && WRITTEN_IN.containsKey(owner)) {
+            names = read.computeIfAbsent(WRITTEN_IN.get(owner), ParameterNames::read).get(key);
+        }
         if (names == null) { // compiled without them
             names = new ArrayList<>();
             for (int i = 1; i <= call.getParameterCount(); i++) {

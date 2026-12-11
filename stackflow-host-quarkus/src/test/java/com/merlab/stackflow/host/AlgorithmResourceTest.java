@@ -75,8 +75,8 @@ class AlgorithmResourceTest {
 
     @Test
     void theListsAreSeparateAndComplete() {
-        get("/algorithms").statusCode(200).body("total", equalTo(325));
-        get("/components").body("total", equalTo(117));
+        get("/algorithms").statusCode(200).body("total", equalTo(328));
+        get("/components").body("total", equalTo(114));
         get("/examples").body("total", equalTo(269));
         get("/catalog").body("total", equalTo(738));
         get("/algorithms?limit=500").body("items.id", hasItem(K_MEANS)).body("items.id", not(hasItem("KMeans")));

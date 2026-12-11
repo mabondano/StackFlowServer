@@ -21,6 +21,7 @@ import com.merlab.signals.data.DataLoader;
 import com.merlab.signals.data.DataLoaderConfig;
 import com.merlab.signals.data.DataSet;
 import com.merlab.signals.nn.processor.ActivationFunctions;
+import com.merlab.signals.nn.processor.Layer;
 import com.merlab.signals.persistence.DatabaseManager;
 import com.merlab.signals.persistence.SignalDatabaseLoader;
 import com.merlab.stackflow.ports.MerLabCorePort;
@@ -57,6 +58,8 @@ final class JsonToJava {
 
     /** Texts of MerLabCore that are the name of a file. */
     private static final Set<String> FILES = Set.of("filePath", "modelSource", "csvPath", "jsonPath", "hdf5Path");
+
+    private static final int MOST_NEURONS = 1000;
 
     /** Texts of MerLabCore that are a web address. */
     private static final Set<String> ADDRESSES = Set.of("url", "httpUrl");
@@ -176,6 +179,10 @@ final class JsonToJava {
                     list.forEach(column -> AlgorithmDatabase.checkColumn(column.toString(), at));
                 }
             }
+        }
+        if (call instanceof Constructor<?> && Layer.class.isAssignableFrom(call.getDeclaringClass())
+                && values.get("size") instanceof Number size && size.doubleValue() > MOST_NEURONS) {
+            throw new InputProblem(at + ".size", "must be at most " + MOST_NEURONS); // it creates a table of size x size
         }
         if (call.getName().equals("interpolate") && arguments.length == 2 && arguments[0] instanceof List<?> few
                 && arguments[1] instanceof Integer factor && (long) few.size() * factor > MerLabCorePort.MAX_VALUES) {
