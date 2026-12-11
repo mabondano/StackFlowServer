@@ -3794,3 +3794,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - MerLabCore no tiene entrenador para esta red: los pesos se dan con `updateParameters`. Los mismos números que Java directo.
 - **Commit:** `[E14.8] …`, con push de `v2`
 - **Siguiente:** E14.9
+
+### [E14.9] Híbrido Transformer y espacio de estados · 11.12.2026
+- **Agente:** Claude.
+- Mezcla 0,6 de una red con memoria y 0,4 de un Transformer; las dos piezas se dan dentro de `params`.
+- MerLabCore no tiene entrenador para esta red: usa los pesos con los que se crea. Los mismos números que Java directo.
+- Ejemplo para el IDE: `StateSpaceExample` (Run File). Las 11 demos de E14 funcionan.
+- **Pruebas de E14:** 1325 en verde y 39 de integración contra el servidor empaquetado, con todas las demos; log limpio. 176 ejemplos en Swagger.
+- **Commit:** `[E14.9] …`, con push de `v2`
+- **Siguiente:** E15.1

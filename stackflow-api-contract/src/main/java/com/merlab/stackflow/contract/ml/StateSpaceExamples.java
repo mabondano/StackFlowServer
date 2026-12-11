@@ -168,6 +168,15 @@ final class StateSpaceExamples {
                        {"name":"resetState"},
                        {"name":"step","data":{"input":1}},
                        {"name":"step","data":{"input":0}}],
+                     "mode":"sync"}"""),
+            // E14.9
+            new Example(PROCESSOR + "TransformerSSMHybridProcessor",
+                    "0.6 of a network with memory and 0.4 of a Transformer", """
+                    {"params":{"stateSpace":{"stateSize":4,"seed":151},
+                       "transformer":{"temperature":1,"feedForwardScale":0.5,"feedForwardBias":0},"stateSpaceWeight":0.6},
+                     "actions":[
+                       {"name":"predict","data":{"sequence":[1,0.5,0,-0.5]}},
+                       {"name":"resetState"}],
                      "mode":"sync"}""")
     );
 

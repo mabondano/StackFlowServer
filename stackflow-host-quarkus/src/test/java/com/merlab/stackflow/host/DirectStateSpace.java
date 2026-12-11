@@ -55,7 +55,8 @@ final class DirectStateSpace {
             "com.merlab.signals.nn.processor.GatedStateSpaceProcessor",
             "com.merlab.signals.nn.processor.HyenaProcessor",
             "com.merlab.signals.nn.processor.RetNetProcessor",
-            "com.merlab.signals.nn.processor.RWKVProcessor");
+            "com.merlab.signals.nn.processor.RWKVProcessor",
+            "com.merlab.signals.nn.processor.TransformerSSMHybridProcessor");
 
     private static final double[][] BITS = {{1, 0, 1, 1, 0}, {0, 0, 1, 0, 1}};
     private static final double[][] BITS_BEFORE = {{0, 1, 0, 1, 1}, {0, 0, 0, 1, 0}};
@@ -190,6 +191,11 @@ final class DirectStateSpace {
             results.add(model.step(0));
             return results;
         });
+        // E14.9
+        calls.put("com.merlab.signals.nn.processor.TransformerSSMHybridProcessor", () -> results(
+                new TransformerSSMHybridProcessor(new GatedStateSpaceProcessor(4, 151), new TransformerProcessor(1,
+                        0.5, 0), 0.6)
+                        .predict(signal(1, 0.5, 0, -0.5)), null));
     }
 
     private static List<double[]> impulses() {
