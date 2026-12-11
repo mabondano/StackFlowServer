@@ -190,6 +190,12 @@ public class JobQueueDaoBean implements JobQueueDao {
         return typed;
     }
 
+    @Override
+    public void keepWithoutOwner(Long userId) {
+        em.createNativeQuery("UPDATE job_queue SET created_by = NULL WHERE created_by = :user").setParameter("user", userId)
+                .executeUpdate();
+    }
+
     private static NotFoundException notFound(JobId id) {
         return new NotFoundException("Job not found: " + id);
     }

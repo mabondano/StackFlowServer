@@ -80,4 +80,7 @@ public interface JobQueueDao {
      * {@code CANCELLED}. The value comes back as plain JSON data: maps, lists, texts, numbers.
      */
     Optional<JobResult> result(JobId id);
+
+    /** The jobs of a user stay without them. */
+    void keepWithoutOwner(Long userId);
 }

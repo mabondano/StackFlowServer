@@ -20,6 +20,7 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Executable;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.nio.file.NoSuchFileException;
 import java.util.function.Supplier;
 
 /** Calls MerLabCore. Whatever goes wrong inside becomes a readable error. */
@@ -58,6 +59,9 @@ final class Calls {
         }
         if (cause instanceof Error error && !(error instanceof LinkageError) && !(error instanceof StackOverflowError)) {
             throw error;
+        }
+        if (cause instanceof NoSuchFileException file) {
+            return new UnprocessableResultException(at + ": the server does not have the file " + file.getFile(), null);
         }
         String reason = cause.getMessage() == null ? cause.getClass().getSimpleName() : cause.getMessage();
         return new UnprocessableResultException(at + ": " + reason, null);

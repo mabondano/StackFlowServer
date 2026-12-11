@@ -20,6 +20,7 @@ import com.merlab.stackflow.domain.error.NotFoundException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.history.EntityChangedEvent;
 import com.merlab.stackflow.storage.dao.ApiKeyDao;
+import com.merlab.stackflow.storage.dao.JobQueueDao;
 import com.merlab.stackflow.storage.dao.ProjectDao;
 import com.merlab.stackflow.storage.dao.RoleDao;
 import com.merlab.stackflow.storage.dao.SignalDao;
@@ -55,17 +56,20 @@ public class UserServiceBean implements UserService {
     private final UserSettingDao settingDao;
     private final ProjectDao projectDao;
     private final SignalDao signalDao;
+    private final JobQueueDao jobDao;
     private final Event<EntityChangedEvent> changes;
 
     @Inject
     public UserServiceBean(UserDao userDao, RoleDao roleDao, ApiKeyDao apiKeyDao,
-            UserSettingDao settingDao, ProjectDao projectDao, SignalDao signalDao, Event<EntityChangedEvent> changes) {
+            UserSettingDao settingDao, ProjectDao projectDao, SignalDao signalDao, JobQueueDao jobDao,
+            Event<EntityChangedEvent> changes) {
         this.userDao = userDao;
         this.roleDao = roleDao;
         this.apiKeyDao = apiKeyDao;
         this.settingDao = settingDao;
         this.projectDao = projectDao;
         this.signalDao = signalDao;
+        this.jobDao = jobDao;
         this.changes = changes;
     }
 
@@ -147,6 +151,7 @@ public class UserServiceBean implements UserService {
 
     @Override
     public void deleteUser(String by, Long id) {
+        jobDao.keepWithoutOwner(id); // before reading anything: a job may be ending now, and MariaDB would refuse the rest
         Users existing = userDao.findById(id);
         if (existing != null) {
             long owned = projectDao.countByOwner(id);

@@ -3265,3 +3265,13 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `ChartClassesTest`, `AlgorithmResourceTest.whatDrawsIsNotOffered`.
 - **Commit:** `[E7.2] …`, con push de `v2`
 - **Siguiente:** E7.3
+
+### [E7.3] Conjuntos de datos: construir, guardar y leer · 11.12.2026
+- **Agente:** Claude.
+- `DataSetBuilder` convierte una tabla en entradas y objetivos. `DataSetIO` guarda y lee CSV, y devuelve la tabla como números. Los dos se usan ahora como cualquier algoritmo.
+- Los archivos solo se leen y escriben en `stackflow.ml.filesDir`. Si falta uno, el motivo es claro: «the server does not have the file nothing.csv».
+- Los métodos de `DataSetIO` que usan la base de datos van en E7.8.
+- **Fallo encontrado y arreglado (era anterior):** borrar un usuario mientras terminaba uno de sus trabajos daba un error 500 (MariaDB 1020). Ahora `UserServiceBean.deleteUser` suelta primero sus trabajos y después lee.
+- **Pruebas:** `AlgorithmResourceTest` (REST = Java directo, `theFilesOfATable`, `theUserLeavesBeforeTheJobsEnd`), `UserServiceBeanTest`.
+- **Commit:** `[E7.3] …`, con push de `v2`
+- **Siguiente:** E7.4

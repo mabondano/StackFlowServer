@@ -32,6 +32,7 @@ import com.merlab.stackflow.domain.error.NotFoundException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.history.EntityChangedEvent;
 import com.merlab.stackflow.storage.dao.ApiKeyDao;
+import com.merlab.stackflow.storage.dao.JobQueueDao;
 import com.merlab.stackflow.storage.dao.ProjectDao;
 import com.merlab.stackflow.storage.dao.RoleDao;
 import com.merlab.stackflow.storage.dao.UserDao;
@@ -70,6 +71,9 @@ class UserServiceBeanTest {
     SignalDao signalDao;
 
     @Mock
+    JobQueueDao jobDao;
+
+    @Mock
     ProjectDao projectDao;
 
     @Mock
@@ -79,7 +83,7 @@ class UserServiceBeanTest {
 
     @BeforeEach
     void setUp() {
-        service = new UserServiceBean(userDao, roleDao, apiKeyDao, settingDao, projectDao, signalDao, changes);
+        service = new UserServiceBean(userDao, roleDao, apiKeyDao, settingDao, projectDao, signalDao, jobDao, changes);
     }
 
     private Roles role(long id, String name) {
@@ -217,6 +221,7 @@ class UserServiceBeanTest {
         verify(apiKeyDao).deleteByUser(3L);
         verify(settingDao).deleteByUser(3L);
         verify(signalDao).keepWithoutOwner(3L);
+        verify(jobDao).keepWithoutOwner(3L);
         verify(projectDao).removeMember(3L);
         verify(userDao).delete(ada);
         service.deleteUser("admin", 99L);

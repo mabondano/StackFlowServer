@@ -19,6 +19,7 @@ import com.merlab.signals.core.Complex;
 import com.merlab.signals.core.Signal;
 import com.merlab.signals.core.SignalProcessor;
 import com.merlab.signals.core.SignalProvider;
+import com.merlab.signals.data.DataLoader;
 import java.lang.reflect.Array;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -147,10 +148,11 @@ final class JavaToJson {
                 && !asks(method);
     }
 
-    /** Not a value of the object, but work: {@code getSignal} of a generator gives other random numbers each time. */
+    /** Not a value of the object, but work: {@code getSignal} of a generator gives other random numbers each time, {@code load} reads. */
     static boolean asks(Method method) {
         return NOT_STATE.contains(method.getName())
-                || method.getName().equals("getSignal") && SignalProvider.class.isAssignableFrom(method.getDeclaringClass());
+                || method.getName().equals("getSignal") && SignalProvider.class.isAssignableFrom(method.getDeclaringClass())
+                || method.getName().equals("load") && DataLoader.class.isAssignableFrom(method.getDeclaringClass());
     }
 
     /** {@code labels} for {@code getLabels}. */

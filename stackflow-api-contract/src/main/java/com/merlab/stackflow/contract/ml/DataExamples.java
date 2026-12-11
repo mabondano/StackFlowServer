@@ -1,0 +1,53 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.contract.ml;
+
+import com.merlab.stackflow.contract.ml.AlgorithmExamples.Example;
+import java.util.List;
+
+/** The requests of {@link AlgorithmExamples} for tables of numbers (E7): build, store and load them. */
+final class DataExamples {
+
+    private static final String DATA = "com.merlab.signals.data.";
+
+    static final List<Example> ALL = List.of(
+            // E7.3
+            new Example(DATA + "DataSetBuilder", "a table becomes inputs and targets", """
+                    {"actions":[
+                       {"name":"fromArray","data":{"data":[[750,2,10,150000],[900,3,5,200000]],"numInputs":3}},
+                       {"name":"fromArray","data":{"data":[[0,0,0],[0,1,1],[1,0,1],[1,1,0]]}},
+                       {"name":"fromArray2","data":{"data":[[0.5,0.2,0],[2.1,-0.3,1]]}}],
+                     "mode":"sync"}"""),
+            new Example(DATA + "DataSetIO", "save as CSV on the server and load it again", """
+                    {"actions":[
+                       {"name":"saveToCsv","data":{"ds":{"inputs":[[0,0],[0,1],[1,0],[1,1]],"targets":[[0],[1],[1],[0]]},
+                         "path":"examples/xor.csv"}},
+                       {"name":"loadFromCsv","data":{"path":"examples/xor.csv"}},
+                       {"name":"toArray","data":{"ds":{"inputs":[[0,0],[0,1]],"targets":[[0],[1]]}}}],
+                     "mode":"sync"}"""),
+            // E7.4
+            new Example(DATA + "synthetic.SyntheticCirclesDataset", "points in two circles, always the same ones", """
+                    {"actions":[{"name":"generate","data":{"n":8,"rInt":1,"rExt":2.5}}],
+                     "mode":"sync"}"""),
+            new Example(DATA + "synthetic.SyntheticCirclesLoader", "points in two circles, other ones each time", """
+                    {"params":{"n":100,"rInt":1,"rExt":2.5},
+                     "actions":[{"name":"load"}],
+                     "mode":"sync"}""")
+    );
+
+    private DataExamples() {
+    }
+}

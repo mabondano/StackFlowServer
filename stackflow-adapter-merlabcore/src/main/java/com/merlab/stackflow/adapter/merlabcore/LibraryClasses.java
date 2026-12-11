@@ -21,7 +21,8 @@ import java.util.Set;
 
 /**
  * Tells the algorithms of MerLabCore from the classes that help them (E4.1, DA-008 point 4): its catalog marks both the
- * same way. An algorithm is a class one can create or call, in a category that calculates.
+ * same way. An algorithm is a class one can create or call, in a category that calculates, or
+ * that gets data for them.
  */
 final class LibraryClasses {
 
@@ -36,6 +37,10 @@ final class LibraryClasses {
     private static final Set<String> CORE = Set.of("SignalProcessor", "StatisticalProcessor", "SignalGenerator",
             "CustomSignalGenerator", "DistributionGenerator", "SignalManager", "SignalPipelineFacade");
 
+    /** In {@code data}, {@code synthetic} and {@code persistence}: they read, build or store tables of numbers (E7). */
+    private static final Set<String> TABLES = Set.of("DataSetBuilder", "DataSetIO",
+            "SyntheticCirclesDataset", "SyntheticCirclesLoader");
+
     /** They receive a function written in Java; as a formula it comes with the step of their family (DA-012). */
     private static final Set<String> FORMULA = Set.of("DeepEquilibriumProcessor", "GeneticAlgorithmProcessor",
             "MixtureOfExpertsProcessor", "MoETransformerProcessor", "PhysicsInformedOperatorProcessor",
@@ -46,8 +51,11 @@ final class LibraryClasses {
 
     static Kind kind(String className, String category) {
         String name = className.substring(className.lastIndexOf('.') + 1);
-        boolean calculates = "core".equals(category) ? CORE.contains(name)
-                : CALCULATE.contains(category) && !HELPERS.contains(name);
+        boolean calculates = switch (category) {
+            case "core" -> CORE.contains(name);
+            case "data", "synthetic", "persistence" -> TABLES.contains(name);
+            default -> CALCULATE.contains(category) && !HELPERS.contains(name);
+        };
         return calculates && concrete(className) ? Kind.ALGORITHM : Kind.COMPONENT;
     }
 

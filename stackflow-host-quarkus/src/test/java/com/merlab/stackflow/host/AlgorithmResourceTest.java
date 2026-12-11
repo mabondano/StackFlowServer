@@ -27,6 +27,7 @@ import static org.hamcrest.Matchers.lessThan;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.merlab.stackflow.contract.ml.AlgorithmExamples;
 import com.merlab.stackflow.contract.ml.MlExamples;
@@ -65,8 +66,8 @@ class AlgorithmResourceTest {
 
     @Test
     void theListsAreSeparateAndComplete() {
-        get("/algorithms").statusCode(200).body("total", equalTo(309));
-        get("/components").body("total", equalTo(133));
+        get("/algorithms").statusCode(200).body("total", equalTo(313));
+        get("/components").body("total", equalTo(129));
         get("/examples").body("total", equalTo(269));
         get("/catalog").body("total", equalTo(738));
         get("/algorithms?limit=500").body("items.id", hasItem(K_MEANS)).body("items.id", not(hasItem("KMeans")));
@@ -159,6 +160,47 @@ class AlgorithmResourceTest {
                     .body("results[1].value[0]", greaterThan(0.9f)).body("results[2].value[0]", lessThan(0.1f));
             runExample(AlgorithmExamples.MOVING_AVERAGE_ID).body("results[0].value", equalTo(List.of(2.0f, 3.0f, 4.0f)));
             runExample(AlgorithmExamples.BIG_GAN_ID).body("results[0].value.size()", equalTo(3));
+        });
+    }
+
+    /** The label is right for the place of every point: 0 inside, 1 in the ring. */
+    @Test
+    void theCircles() {
+        withAnalyst(() -> {
+            JsonPath table = runExample("com.merlab.signals.data.synthetic.SyntheticCirclesLoader").extract().jsonPath();
+            List<List<Float>> points = table.getList("results[0].value.inputs");
+            List<List<Float>> labels = table.getList("results[0].value.targets");
+            assertEquals(100, points.size());
+            for (int i = 0; i < points.size(); i++) {
+                double radius = Math.hypot(points.get(i).get(0), points.get(i).get(1));
+                assertTrue(labels.get(i).get(0) == 0 ? radius <= 1.0001 : radius >= 1.2499 && radius <= 2.5001, "point " + i);
+            }
+            runAlgorithm("com.merlab.signals.data.synthetic.SyntheticCirclesDataset", "", "{\"actions\":[{\"name\":"
+                    + "\"generate\",\"data\":{\"n\":2000000000,\"rInt\":1,\"rExt\":2}}]}").statusCode(400)
+                    .body("details[0].message", equalTo("must be at most 1000000"));
+        });
+    }
+
+    /** A file only inside the folder of the server, and a clear reason if it is not there (E7.3). */
+    @Test
+    void theFilesOfATable() {
+        withAnalyst(() -> {
+            String load = "{\"actions\":[{\"name\":\"loadFromCsv\",\"data\":{\"path\":\"%s\"}}]}";
+            runAlgorithm("com.merlab.signals.data.DataSetIO", "", load.formatted("../../pom.xml")).statusCode(400)
+                    .body("details[0].field", equalTo("actions[0].data.path"));
+            runAlgorithm("com.merlab.signals.data.DataSetIO", "?mode=sync", load.formatted("nothing.csv")).statusCode(422)
+                    .body("message", equalTo("actions[0]: the server does not have the file nothing.csv"));
+        });
+    }
+
+    /** {@code withAnalyst} deletes the user while the jobs are still ending: it must not fail (E7.3). */
+    @Test
+    void theUserLeavesBeforeTheJobsEnd() {
+        withAnalyst(() -> {
+            for (int i = 0; i < 5; i++) {
+                runAlgorithm("com.merlab.signals.data.synthetic.SyntheticCirclesLoader", "?mode=async",
+                        "{\"params\":{\"n\":1000,\"rInt\":1,\"rExt\":2},\"actions\":[{\"name\":\"load\"}]}").statusCode(202);
+            }
         });
     }
 

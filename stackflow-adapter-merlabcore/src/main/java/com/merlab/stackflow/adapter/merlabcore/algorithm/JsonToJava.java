@@ -52,8 +52,8 @@ final class JsonToJava {
     /** Texts of MerLabCore that are the name of a file. */
     private static final Set<String> FILES = Set.of("filePath", "modelSource");
 
-    /** How many values a signal gets. */
-    private static final Set<String> SIZES = Set.of("size", "length");
+    /** How many values a signal gets, or how many points a table. */
+    private static final Set<String> SIZES = Set.of("size", "length", "n");
 
     private final Library library;
     private final ParameterNames names;

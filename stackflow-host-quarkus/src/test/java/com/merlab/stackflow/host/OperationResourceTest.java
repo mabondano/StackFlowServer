@@ -47,9 +47,9 @@ class OperationResourceTest {
 
     @Test
     void everythingByPages() {
-        TestAuth.givenAs("VIEWER").when().get(PATH).then().statusCode(200).body("total", equalTo(350))
+        TestAuth.givenAs("VIEWER").when().get(PATH).then().statusCode(200).body("total", equalTo(354))
                 .body("items", hasSize(50)).body("items.token", hasItem("fft"));
-        TestAuth.given().queryParam("offset", 347).when().get(PATH).then().statusCode(200).body("items", hasSize(3));
+        TestAuth.given().queryParam("offset", 351).when().get(PATH).then().statusCode(200).body("items", hasSize(3));
         TestAuth.given().queryParam("offset", 9999).when().get(PATH).then().statusCode(200).body("items", empty());
         TestAuth.given().queryParam("limit", 501).when().get(PATH).then().statusCode(400);
     }
@@ -78,7 +78,7 @@ class OperationResourceTest {
     @Test
     void everyTokenIsFound() {
         List<String> tokens = TestAuth.given().queryParam("limit", 500).when().get(PATH).then().extract().path("items.token");
-        assertEquals(350, tokens.size());
+        assertEquals(354, tokens.size());
         for (String token : tokens) {
             TestAuth.given().pathParam("token", token).when().get(PATH + "/{token}").then().statusCode(200)
                     .body("token", equalTo(token));

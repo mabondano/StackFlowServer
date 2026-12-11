@@ -28,6 +28,9 @@ import com.merlab.signals.core.Signal;
 import com.merlab.signals.core.SignalGenerator;
 import com.merlab.signals.core.SignalProcessor;
 import com.merlab.signals.core.StatisticalProcessor;
+import com.merlab.signals.data.DataSet;
+import com.merlab.signals.data.DataSetBuilder;
+import com.merlab.signals.data.synthetic.SyntheticCirclesDataset;
 import com.merlab.signals.features.FeatureExtractor;
 import com.merlab.signals.math.AlignmentPolicy;
 import com.merlab.signals.preprocessing.StandardScaler;
@@ -57,12 +60,18 @@ final class DirectAlgorithms {
             "com.merlab.signals.features.FeatureExtractor",
             "com.merlab.signals.preprocessing.StandardScaler",
             "com.merlab.signals.core.SignalPipelineFacade",
-            "com.merlab.signals.core.SignalManager"
+            "com.merlab.signals.core.SignalManager",
+            "com.merlab.signals.data.DataSetBuilder",
+            "com.merlab.signals.data.synthetic.SyntheticCirclesDataset",
+            "com.merlab.signals.data.synthetic.SyntheticCirclesLoader"
     );
 
     /** They read a file ({@code AlgorithmDataTest}), give other random numbers each time, or only print text. */
     static final Set<String> WITHOUT_EXAMPLE = Set.of("loadSignalFromFile [filePath]", "loadSignalFromFile2 [filePath]",
             "generateWhiteNoise [amplitude, size]", "printOperations []");
+
+    /** Examples with other random numbers each time; {@code AlgorithmResourceTest} looks at them. */
+    private static final Set<String> RANDOM = Set.of("com.merlab.signals.data.synthetic.SyntheticCirclesLoader");
 
     private static final ObjectMapper JSON = new ObjectMapper();
 
@@ -248,6 +257,16 @@ final class DirectAlgorithms {
                 true)));
         CALLS.put("com.merlab.signals.core.SignalManager steps", () -> results(null, null, null, null, null,
                 signal(11, 22), null, null, null, null, null, null, null, null, null, null));
+        CALLS.put("com.merlab.signals.data.DataSetBuilder", () -> results(
+                DataSetBuilder.fromArray(new double[][] {{750, 2, 10, 150000}, {900, 3, 5, 200000}}, 3),
+                DataSetBuilder.fromArray(new double[][] {{0, 0, 0}, {0, 1, 1}, {1, 0, 1}, {1, 1, 0}}),
+                DataSetBuilder.fromArray2(new double[][] {{0.5, 0.2, 0}, {2.1, -0.3, 1}})));
+        CALLS.put("com.merlab.signals.data.DataSetIO", () -> results(null,
+                DataSetBuilder.fromArray(new double[][] {{0, 0, 0}, {0, 1, 1}, {1, 0, 1}, {1, 1, 0}}),
+                new double[][] {{0, 0, 0}, {0, 1, 1}}));
+        CALLS.put("com.merlab.signals.data.synthetic.SyntheticCirclesDataset", () -> results(
+                (Object) SyntheticCirclesDataset.generate(8, 1, 2.5)));
+        // next data
     }
 
     private DirectAlgorithms() {
@@ -294,7 +313,8 @@ final class DirectAlgorithms {
     static void compare(AlgorithmExamples.Example example, String answer) {
         Supplier<List<Object>> call = CALLS.get(example.name());
         if (call == null) {
-            assertTrue(AlgorithmExamples.ALL.indexOf(example) < 12, example.name() + " is not compared");
+            assertTrue(AlgorithmExamples.ALL.indexOf(example) < 12 || RANDOM.contains(example.name()),
+                    example.name() + " is not compared");
             return;
         }
         List<Object> actual = new ArrayList<>();
@@ -310,6 +330,9 @@ final class DirectAlgorithms {
     private static Object plain(Object value) {
         if (value instanceof Signal signal) {
             return List.copyOf(signal.getValues());
+        }
+        if (value instanceof DataSet table) {
+            return Map.of("inputs", plain(table.getInputs()), "targets", plain(table.getTargets()));
         }
         if (value instanceof Complex number) {
             return List.of(number.re, number.im);

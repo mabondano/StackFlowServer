@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E7.3**   |
-| Último terminado     | E7.2       |
+| Siguiente micropaso  | **E7.4**   |
+| Último terminado     | E7.3       |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -56,7 +56,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E4        | Catálogo, demos y forma común de ejecutar algoritmos | 11/11 | Terminado  |
 | E     | E5        | Operaciones RPN, una por una             | 15/15 | Terminado  |
 | E     | E6        | Señales: generar, procesar y medir       | 7/7   | Terminado  |
-| E     | E7        | Gráficos, carga de datos y persistencia  | 2/8   | En proceso |
+| E     | E7        | Gráficos, carga de datos y persistencia  | 3/8   | En proceso |
 | E     | E8        | Redes neuronales básicas                 | 0/14  | Pendiente  |
 | E     | E9        | Clasificación clásica                    | 0/12  | Pendiente  |
 | E     | E10       | Agrupar y reducir dimensiones            | 0/6   | Pendiente  |
@@ -534,7 +534,7 @@ Total: 70 milestones, 279 micropasos.
 |---|---|---|---|---|---|---|
 | E7.1 | Clases de gráficos XChart: cargan en el servidor, pero no abren ventanas ni se ofrecen por REST (DA-010). Los valores de la señal salen en números y los dibuja el frontend. |  | Terminado | 11.12.2026 | [E7.1] | Las clases de gráficos cargan sin abrir ventanas; 409 con el motivo |
 | E7.2 | PlotlyBrowserViewer: entrega la página de las demos (E4.5). Las aplicaciones de prueba que abren una ventana o el navegador cargan, pero no se ofrecen por REST (DA-010). |  | Terminado | 11.12.2026 | [E7.2] | PlotlyBrowserViewer entrega la página de las demos; las apps de prueba no se ofrecen |
-| E7.3 | Conjuntos de datos: construir, guardar y leer. |  | Pendiente |  |  |  |
+| E7.3 | Conjuntos de datos: construir, guardar y leer. |  | Terminado | 11.12.2026 | [E7.3] | DataSetBuilder y DataSetIO por REST; borrar un usuario ya no choca con sus trabajos |
 | E7.4 | Datos sintéticos de círculos. |  | Pendiente |  |  |  |
 | E7.5 | Cargar CSV y JSON. |  | Pendiente |  |  |  |
 | E7.6 | Cargar por HTTP: CSV y JSON. |  | Pendiente |  |  |  |
