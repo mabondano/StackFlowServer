@@ -121,6 +121,18 @@ final class StateSpaceExamples {
                        {"name":"resetState"},
                        {"name":"step","data":{"input":1}},
                        {"name":"step","data":{"input":0}}],
+                     "mode":"sync"}"""),
+            // E14.6
+            new Example(PROCESSOR + "GatedStateSpaceProcessor",
+                    "a gate opens for positive values and closes for negative ones", """
+                    {"params":{"stateSize":1,"seed":42},
+                     "actions":[
+                       {"name":"predict","data":{"sequence":[-1,1,-1,-1]}},
+                       {"name":"updateParameters","data":{"values":[2,8,1,0]}},
+                       {"name":"predict","data":{"sequence":[-1,1,-1,-1]}},
+                       {"name":"resetState"},
+                       {"name":"step","data":{"input":1}},
+                       {"name":"step","data":{"input":0}}],
                      "mode":"sync"}""")
     );
 

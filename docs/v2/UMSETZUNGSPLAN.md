@@ -3773,3 +3773,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - MerLabCore no tiene entrenador para esta red: los pesos se dan con `updateParameters`. Los mismos números que Java directo.
 - **Commit:** `[E14.5] …`, con push de `v2`
 - **Siguiente:** E14.6
+
+### [E14.6] Espacio de estados con puertas (GSS) · 11.12.2026
+- **Agente:** Claude.
+- Una puerta se abre con valores positivos y se cierra con negativos. `step` sigue donde se quedó; `resetState` borra la memoria. La memoria se lee en `state`. 
+- MerLabCore no tiene entrenador para esta red: los pesos se dan con `updateParameters`. Los mismos números que Java directo.
+- **Commit:** `[E14.6] …`, con push de `v2`
+- **Siguiente:** E14.7
