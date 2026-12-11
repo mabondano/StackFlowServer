@@ -146,13 +146,7 @@ public class OperationResource {
     @Operation(summary = "Run one operation", description = "Needs the role ANALYST. inputs are the values it takes, in the "
             + "order of its example; arity says how many. For several operations in a row use POST /stack/evaluate.")
     @RequestBody(required = true, content = @Content(mediaType = MediaType.APPLICATION_JSON,
-            schema = @Schema(implementation = OperationExecuteDTO.class),
-            examples = {
-                @ExampleObject(name = "fft", summary = "For the token fft", value = OperationExamples.EXECUTE_FFT),
-                @ExampleObject(name = "plus", summary = "For the token + (add two signals)",
-                        value = OperationExamples.EXECUTE_PLUS),
-                @ExampleObject(name = "movavg", summary = "For the token movavg (a signal and its window)",
-                        value = OperationExamples.EXECUTE_MOVAVG)}))
+            schema = @Schema(implementation = OperationExecuteDTO.class))) // examples: OperationExamplesFilter
     @APIResponse(responseCode = "200", description = "What the operation leaves, bottom first",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
                     schema = @Schema(implementation = OperationResultDTO.class),

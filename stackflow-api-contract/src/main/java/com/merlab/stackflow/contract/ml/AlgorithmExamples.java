@@ -19,7 +19,7 @@ import java.util.List;
 
 /**
  * Requests of {@code POST /ml/algorithms/{id}/runs} that work as they are (E4.10), one for each way to use an algorithm.
- * In Swagger UI each one has the id as its name: {@code swagger-algorithms.js} puts it into the path when it is chosen.
+ * In Swagger UI each one has the id as its name: {@code swagger-examples.js} puts it into the path when it is chosen.
  * {@code AlgorithmResourceTest} runs all of them.
  */
 public final class AlgorithmExamples {

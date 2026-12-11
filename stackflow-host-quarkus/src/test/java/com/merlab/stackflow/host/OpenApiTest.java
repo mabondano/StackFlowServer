@@ -153,7 +153,7 @@ class OpenApiTest {
                 .statusCode(200)
                 .contentType(containsString("text/html"))
                 .body(containsString("/stackflow/swagger-login.js"))
-                .body(containsString("/stackflow/swagger-algorithms.js"))
+                .body(containsString("/stackflow/swagger-examples.js"))
                 .body(containsString("stackflowLogin(ui)"))
                 // the JSON editor is open from the start, without "Try it out"
                 .body(containsString("tryItOutEnabled: true"));

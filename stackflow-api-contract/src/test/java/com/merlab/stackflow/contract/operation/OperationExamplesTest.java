@@ -39,10 +39,12 @@ class OperationExamplesTest {
         assertValid(fromJson(json, ErrorDTO.class));
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {OperationExamples.EXECUTE_FFT, OperationExamples.EXECUTE_PLUS, OperationExamples.EXECUTE_MOVAVG})
-    void requests(String json) {
-        assertValid(fromJson(json, OperationExecuteDTO.class));
+    @Test
+    void requests() {
+        assertValid(fromJson(OperationExamples.EXECUTE_MOVAVG, OperationExecuteDTO.class));
+        OperationRequests.ALL.forEach(request -> assertValid(fromJson(request.body(), OperationExecuteDTO.class)));
+        assertEquals(OperationRequests.ALL.size(), OperationRequests.ALL.stream().map(OperationRequests.Request::name)
+                .distinct().count());
     }
 
     @ParameterizedTest

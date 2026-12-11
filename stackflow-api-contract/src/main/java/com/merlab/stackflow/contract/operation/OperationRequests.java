@@ -1,0 +1,70 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.contract.operation;
+
+import java.util.List;
+
+/**
+ * Requests of {@code POST /operations/{token}/execute} that work as they are (E5), at least one for each RPN operation of
+ * MerLabCore. {@code OperationExamplesFilter} puts them into the OpenAPI document; {@code swagger-examples.js} also writes
+ * the token into the path when one is chosen in Swagger UI. {@code OperationParityTest} runs them all and compares the
+ * answers with MerLabCore.
+ */
+public final class OperationRequests {
+
+    /**
+     * One request.
+     *
+     * @param name    the token; a second example of the same operation adds a word after a space
+     * @param summary what it calculates, for the list in Swagger UI
+     * @param body    the JSON text
+     */
+    public record Request(String name, String summary, String body) {
+
+        /** The operation for the path. */
+        public String token() {
+            return name.split(" ")[0];
+        }
+    }
+
+    private static final String PRICES = "{\"type\":\"SIGNAL\",\"value\":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}";
+
+    /** All of them, in the order of Swagger UI; the first one fits the token that the path starts with. */
+    public static final List<Request> ALL = List.of(
+            new Request("fft", "Spectrum of a signal", OperationExamples.EXECUTE_FFT),
+            // E5.1
+            new Request("+", "Add two signals", OperationExamples.EXECUTE_PLUS),
+            new Request("-", "What two sensors differ", inputs("{\"type\":\"SIGNAL\",\"value\":[20.1,20.4,21.0,21.3]}",
+                    "{\"type\":\"SIGNAL\",\"value\":[20.0,20.5,20.8,21.0]}")),
+            new Request("*", "Fade a signal out, value by value", inputs("{\"type\":\"SIGNAL\",\"value\":[4,4,4,4]}",
+                    "{\"type\":\"SIGNAL\",\"value\":[1,0.75,0.5,0.25]}")),
+            new Request("* number", "Multiply a signal by a number", inputs(PRICES, number(1.19))),
+            new Request("/", "Ratio of two prices", inputs("{\"type\":\"SIGNAL\",\"value\":[50,51,54,52]}",
+                    "{\"type\":\"SIGNAL\",\"value\":[100,102,100,104]}"))
+            // next operations
+    );
+
+    private OperationRequests() {
+    }
+
+    private static String inputs(String... elements) {
+        return "{\"inputs\":[" + String.join(",", elements) + "]}";
+    }
+
+    private static String number(double value) {
+        return "{\"type\":\"SCALAR\",\"value\":" + value + "}";
+    }
+}

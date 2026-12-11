@@ -3043,3 +3043,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** 1191 en verde, y 37 ITs contra el servidor empaquetado, con todas las demos; log limpio.
 - **Commit:** `[E1.1] …`, con push de `v2`
 - **Siguiente:** E5.1
+
+### [E5.1] Sumar, restar, multiplicar y dividir · 11.12.2026
+- **Agente:** Claude.
+- **Pieza común de E5:** `OperationRequests` guarda un ejemplo por operación para `POST /operations/{token}/execute`. `OperationExamplesFilter` los pone en Swagger y `swagger-examples.js` (antes `swagger-algorithms.js`) escribe también el token al elegir uno.
+- **Prueba común:** `OperationParityTest` ejecuta todos los ejemplos por REST y los compara, con todos los decimales, con el motor de MerLabCore llamado directamente (`DirectOperation`). También envía datos mal formados: siempre 400 con un mensaje que nombra la operación.
+- `OperationsExample`: ejemplo `main()` con todas las operaciones.
+- Antes de empezar se sondearon las 41 operaciones con señales vacías y números raros (0, negativos, enormes): ninguna se cuelga ni da un 500.
+- **Commit:** `[E5.1] …`, con push de `v2`
+- **Siguiente:** E5.2

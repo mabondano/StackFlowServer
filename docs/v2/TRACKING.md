@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E5.1**   |
-| Último terminado     | E4.11      |
+| Siguiente micropaso  | **E5.2**   |
+| Último terminado     | E5.1       |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -54,7 +54,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E2        | Motor RPN y sesiones                     | 5/5   | Terminado  |
 | E     | E3        | Registry de operaciones                  | 4/4   | Terminado  |
 | E     | E4        | Catálogo, demos y forma común de ejecutar algoritmos | 11/11 | Terminado  |
-| E     | E5        | Operaciones RPN, una por una             | 0/15  | Pendiente  |
+| E     | E5        | Operaciones RPN, una por una             | 1/15  | En proceso |
 | E     | E6        | Señales: generar, procesar y medir       | 0/7   | Pendiente  |
 | E     | E7        | Gráficos, carga de datos y persistencia  | 0/8   | Pendiente  |
 | E     | E8        | Redes neuronales básicas                 | 0/14  | Pendiente  |
@@ -500,7 +500,7 @@ Total: 70 milestones, 279 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| E5.1 | Sumar, restar, multiplicar y dividir señales (+ - * /). |  | Pendiente |  |  |  |
+| E5.1 | Sumar, restar, multiplicar y dividir señales (+ - * /). |  | Terminado | 11.12.2026 | [E5.1] | Pieza común de E5: ejemplos por operación en Swagger y prueba REST = Java directo; + - * / con todos los decimales |
 | E5.2 | Señales de distinta longitud: rellenar con ceros y políticas de alineación (+pwz), con sus variantes alternativas. |  | Pendiente |  |  |  |
 | E5.3 | Ajustar valores: normalizar, escalar, recortar y mezclar (norm scale clamp blend). |  | Pendiente |  |  |  |
 | E5.4 | Cambiar la resolución: reducir e interpolar muestras (dec ip). |  | Pendiente |  |  |  |
