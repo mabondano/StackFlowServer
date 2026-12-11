@@ -2978,3 +2978,9 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Cierre de la parte de demos:** build completo con 1148 pruebas y 33 ITs en verde, más `DemosIT`.
 - **Commit:** `[E4.5] …`, con push de `v2`
 - **Siguiente:** E4.6, con el usuario: formato de la petición y del resultado de los algoritmos
+
+### [E4.6] Formato de los algoritmos: propuesta · 11.12.2026
+- **Agente:** Claude.
+- Propuesta en [DISENO_ALGORITMOS](design/DISENO_ALGORITMOS.md): `params` + lista de `actions`; la respuesta trae `results` y `state`.
+- Comprobado con un prototipo desechable, fuera del proyecto: 295 de las 307 clases encajan solas. Las otras 12 piden un archivo (5) o una fórmula (7).
+- **Estado:** esperando la aprobación del usuario. Nada programado.
