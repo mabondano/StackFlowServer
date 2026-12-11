@@ -16,6 +16,7 @@
 package com.merlab.stackflow.adapter.merlabcore.algorithm;
 
 import com.merlab.stackflow.domain.error.ErrorDetail;
+import com.merlab.stackflow.domain.error.UnprocessableResultException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.ml.AlgorithmOutcome;
 import com.merlab.stackflow.domain.ml.AlgorithmRun;
@@ -50,6 +51,7 @@ public final class AlgorithmEngine {
     final JsonToJava values;
     final Trainers trainers;
     private final TypeText types;
+    private final FileFolder folder;
 
     /**
      * @param algorithms full names of the classes that calculate
@@ -58,7 +60,8 @@ public final class AlgorithmEngine {
      */
     public AlgorithmEngine(Collection<String> algorithms, Collection<String> components, Supplier<Path> files) {
         library = new Library(Stream.concat(algorithms.stream(), components.stream()).toList());
-        values = new JsonToJava(library, names, new FileFolder(files));
+        folder = new FileFolder(files);
+        values = new JsonToJava(library, names, folder);
         trainers = new Trainers(algorithms.stream().map(library::algorithm).toList());
         types = new TypeText(library, names);
     }
@@ -106,7 +109,7 @@ public final class AlgorithmEngine {
             return false;
         }
         return method.getParameterCount() > 0 || method.getReturnType() == void.class
-                || Modifier.isStatic(method.getModifiers()) || JavaToJson.NOT_STATE.contains(method.getName());
+                || Modifier.isStatic(method.getModifiers()) || JavaToJson.asks(method);
     }
 
     static boolean creates(Method method, Class<?> type) {
@@ -138,10 +141,14 @@ public final class AlgorithmEngine {
      * Runs it.
      *
      * @throws ValidationFailedException like {@link #check}
-     * @throws com.merlab.stackflow.domain.error.UnprocessableResultException if MerLabCore cannot calculate with the values
+     * @throws UnprocessableResultException if MerLabCore cannot calculate with the values
      */
     public AlgorithmOutcome run(AlgorithmRun run) {
-        return guard(() -> new AlgorithmSession(this, run, false).run());
+        try {
+            return guard(() -> new AlgorithmSession(this, run, false).run());
+        } catch (UnprocessableResultException e) {
+            throw new UnprocessableResultException(folder.hide(e.getMessage()), e.getCause());
+        }
     }
 
     private static <T> T guard(Supplier<T> work) {

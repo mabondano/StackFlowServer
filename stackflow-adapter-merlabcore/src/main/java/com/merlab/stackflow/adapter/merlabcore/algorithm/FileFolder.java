@@ -15,6 +15,7 @@
  */
 package com.merlab.stackflow.adapter.merlabcore.algorithm;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -53,5 +54,10 @@ final class FileFolder {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    /** A message of MerLabCore without the place of the folder on the server. */
+    String hide(String message) {
+        return message.replace(folder.get().toAbsolutePath().normalize() + File.separator, "");
     }
 }

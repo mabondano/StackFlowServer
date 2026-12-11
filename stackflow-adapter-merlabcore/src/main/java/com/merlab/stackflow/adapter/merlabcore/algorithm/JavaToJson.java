@@ -15,7 +15,10 @@
  */
 package com.merlab.stackflow.adapter.merlabcore.algorithm;
 
+import com.merlab.signals.core.Complex;
 import com.merlab.signals.core.Signal;
+import com.merlab.signals.core.SignalProcessor;
+import com.merlab.signals.core.SignalProvider;
 import java.lang.reflect.Array;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -57,6 +60,12 @@ final class JavaToJson {
         }
         if (value instanceof Signal signal) {
             return List.copyOf(signal.getValues());
+        }
+        if (value instanceof Complex number) { // as on the stack
+            return List.of(number.re, number.im);
+        }
+        if (value instanceof SignalProcessor.Complex2 number) {
+            return List.of(number.re, number.im);
         }
         if (value instanceof Optional<?> optional) {
             return value(optional.orElse(null), depth);
@@ -135,7 +144,13 @@ final class JavaToJson {
     private static boolean reads(Method method) {
         return method.getParameterCount() == 0 && method.getReturnType() != void.class && !method.isBridge()
                 && !Modifier.isStatic(method.getModifiers()) && method.getDeclaringClass() != Object.class
-                && !NOT_STATE.contains(method.getName());
+                && !asks(method);
+    }
+
+    /** Not a value of the object, but work: {@code getSignal} of a generator gives other random numbers each time. */
+    static boolean asks(Method method) {
+        return NOT_STATE.contains(method.getName())
+                || method.getName().equals("getSignal") && SignalProvider.class.isAssignableFrom(method.getDeclaringClass());
     }
 
     /** {@code labels} for {@code getLabels}. */

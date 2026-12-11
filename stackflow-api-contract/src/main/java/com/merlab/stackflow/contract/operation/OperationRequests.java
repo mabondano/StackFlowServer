@@ -19,7 +19,7 @@ import java.util.List;
 
 /**
  * Requests of {@code POST /operations/{token}/execute} that work as they are (E5), at least one for each RPN operation of
- * MerLabCore. {@code OperationExamplesFilter} puts them into the OpenAPI document; {@code swagger-examples.js} also writes
+ * MerLabCore. {@code SwaggerExamplesFilter} puts them into the OpenAPI document; {@code swagger-examples.js} also writes
  * the token into the path when one is chosen in Swagger UI. {@code OperationParityTest} runs them all and compares the
  * answers with MerLabCore.
  */

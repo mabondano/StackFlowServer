@@ -16,10 +16,11 @@
 package com.merlab.stackflow.contract.ml;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
- * Requests of {@code POST /ml/algorithms/{id}/runs} that work as they are (E4.10), one for each way to use an algorithm.
- * In Swagger UI each one has the id as its name: {@code swagger-examples.js} puts it into the path when it is chosen.
+ * Requests of {@code POST /ml/algorithms/{id}/runs} that work as they are (E4.10), one for each way to use an algorithm,
+ * and then the ones of each family. In Swagger UI the name begins with the id: {@code swagger-examples.js} puts it into the path when it is chosen.
  * {@code AlgorithmResourceTest} runs all of them.
  */
 public final class AlgorithmExamples {
@@ -115,24 +116,36 @@ public final class AlgorithmExamples {
             {"actions":[{"name":"movingAverage","data":{"input":[1,2,3,4,5],"window":3}}],
              "mode":"sync"}""";
 
-    /** One example: the id for the path and the body. */
-    public record Example(String id, String body) {
+    /**
+     * One example.
+     *
+     * @param name    the id for the path; with a word after a space, if there are several for one algorithm
+     * @param summary what it does, in a few words
+     */
+    public record Example(String name, String summary, String body) {
+
+        public String id() {
+            return name.split(" ")[0];
+        }
     }
 
-    /** All of them, in the order of Swagger UI. */
-    public static final List<Example> ALL = List.of(
-            new Example(K_MEANS_ID, K_MEANS),
-            new Example(RANDOM_FOREST_ID, RANDOM_FOREST),
-            new Example(K_NEAREST_ID, K_NEAREST),
-            new Example(RBF_SVM_ID, RBF_SVM),
-            new Example(MLP_ID, MLP),
-            new Example(LSTM_ID, LSTM),
-            new Example(GRAPH_ID, GRAPH),
-            new Example(BIG_GAN_ID, BIG_GAN),
-            new Example(MINI_GPT_ID, MINI_GPT),
-            new Example(NEURAL_ODE_ID, NEURAL_ODE),
-            new Example(APRIORI_ID, APRIORI),
-            new Example(MOVING_AVERAGE_ID, MOVING_AVERAGE));
+    /** One for each way to use an algorithm. */
+    private static final List<Example> WAYS = List.of(
+            new Example(K_MEANS_ID, "groups points by itself", K_MEANS),
+            new Example(RANDOM_FOREST_ID, "learns two classes and predicts", RANDOM_FOREST),
+            new Example(K_NEAREST_ID, "the class of the nearest points", K_NEAREST),
+            new Example(RBF_SVM_ID, "a support vector machine", RBF_SVM),
+            new Example(MLP_ID, "a network learns XOR, with its error curve", MLP),
+            new Example(LSTM_ID, "continues a sequence, with its error curve", LSTM),
+            new Example(GRAPH_ID, "a graph, and a trainer with its own values", GRAPH),
+            new Example(BIG_GAN_ID, "created at random, generates a sample", BIG_GAN),
+            new Example(MINI_GPT_ID, "continues a text (not trained)", MINI_GPT),
+            new Example(NEURAL_ODE_ID, "a class inside another one", NEURAL_ODE),
+            new Example(APRIORI_ID, "what is bought together", APRIORI),
+            new Example(MOVING_AVERAGE_ID, "only a function, the moving average", MOVING_AVERAGE));
+
+    /** All of them, in the order of Swagger UI; each family has its own class. */
+    public static final List<Example> ALL = Stream.of(WAYS, SignalExamples.ALL).flatMap(List::stream).toList();
 
     private AlgorithmExamples() {
     }

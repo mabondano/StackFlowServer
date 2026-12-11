@@ -150,7 +150,7 @@ public class OperationResource {
             + "params is only for + - * /: alignment PAD_WITH_ZEROS fills up the shorter signal with zeros; variant chooses "
             + "another class of MerLabCore, such as AddOpSimpleAlternative for +.")
     @RequestBody(required = true, content = @Content(mediaType = MediaType.APPLICATION_JSON,
-            schema = @Schema(implementation = OperationExecuteDTO.class))) // examples: OperationExamplesFilter
+            schema = @Schema(implementation = OperationExecuteDTO.class))) // examples: SwaggerExamplesFilter
     @APIResponse(responseCode = "200", description = "What the operation leaves, bottom first",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
                     schema = @Schema(implementation = OperationResultDTO.class),

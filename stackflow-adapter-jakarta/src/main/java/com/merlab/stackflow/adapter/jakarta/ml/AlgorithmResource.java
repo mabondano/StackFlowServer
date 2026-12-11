@@ -178,32 +178,7 @@ public class AlgorithmResource {
             + "also puts its id into the field above. With mode=sync you get "
             + "the numbers; with async, or if it takes longer than 30 seconds, you get a job to follow under /jobs.")
     @RequestBody(required = true, content = @Content(mediaType = MediaType.APPLICATION_JSON,
-            schema = @Schema(implementation = AlgorithmRunDTO.class),
-            examples = {
-                @ExampleObject(name = AlgorithmExamples.K_MEANS_ID, value = AlgorithmExamples.K_MEANS,
-                        summary = "KMeansProcessor2: groups points by itself"),
-                @ExampleObject(name = AlgorithmExamples.RANDOM_FOREST_ID, value = AlgorithmExamples.RANDOM_FOREST,
-                        summary = "RandomForestProcessor: learns two classes and predicts"),
-                @ExampleObject(name = AlgorithmExamples.K_NEAREST_ID, value = AlgorithmExamples.K_NEAREST,
-                        summary = "KNearestProcessor2: the class of the nearest points"),
-                @ExampleObject(name = AlgorithmExamples.RBF_SVM_ID, value = AlgorithmExamples.RBF_SVM,
-                        summary = "RBFSVMProcessor: a support vector machine"),
-                @ExampleObject(name = AlgorithmExamples.MLP_ID, value = AlgorithmExamples.MLP,
-                        summary = "MultiLayerPerceptronProcessor: a network learns XOR, with its error curve"),
-                @ExampleObject(name = AlgorithmExamples.LSTM_ID, value = AlgorithmExamples.LSTM,
-                        summary = "LSTMProcessor: continues a sequence, with its error curve"),
-                @ExampleObject(name = AlgorithmExamples.GRAPH_ID, value = AlgorithmExamples.GRAPH,
-                        summary = "GraphSAGENetworkProcessor: a graph, and a trainer with its own values"),
-                @ExampleObject(name = AlgorithmExamples.BIG_GAN_ID, value = AlgorithmExamples.BIG_GAN,
-                        summary = "BigGANProcessor: created at random, generates a sample"),
-                @ExampleObject(name = AlgorithmExamples.MINI_GPT_ID, value = AlgorithmExamples.MINI_GPT,
-                        summary = "MiniGPTProcessor: continues a text (not trained)"),
-                @ExampleObject(name = AlgorithmExamples.NEURAL_ODE_ID, value = AlgorithmExamples.NEURAL_ODE,
-                        summary = "NeuralODEProcessor: a class inside another one"),
-                @ExampleObject(name = AlgorithmExamples.APRIORI_ID, value = AlgorithmExamples.APRIORI,
-                        summary = "AprioriProcessor: what is bought together"),
-                @ExampleObject(name = AlgorithmExamples.MOVING_AVERAGE_ID, value = AlgorithmExamples.MOVING_AVERAGE,
-                        summary = "StatisticalProcessor: only a function, the moving average")}))
+            schema = @Schema(implementation = AlgorithmRunDTO.class))) // the examples: SwaggerExamplesFilter
     @APIResponse(responseCode = "200", description = "mode=sync: what each action gave back, and what can be read from "
             + "the algorithm at the end",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,

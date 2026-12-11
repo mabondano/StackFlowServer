@@ -3171,3 +3171,15 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **E5 terminado.**
 - **Commit:** `[E5] …`, con push de `v2`
 - **Siguiente:** E6.1
+
+### [E6.1] Generador de señales · 11.12.2026
+- **Agente:** Claude.
+- `SignalGenerator` por REST con todas sus formas: senos, cuadrada, triangular, diente de sierra, delta, nivel constante, ruido y desde un archivo. Con `seed`, el ruido da siempre los mismos números.
+- **Ejemplos de las familias:** cada milestone tiene ahora su propia clase (`SignalExamples`), y `SwaggerExamplesFilter` los pone en Swagger junto con los de las operaciones. Un algoritmo puede tener varios ejemplos.
+- **Prueba común desde E6** (`DirectAlgorithms`): cada ejemplo da lo mismo que Java directo, con todos los decimales, y los ejemplos usan **todos** los métodos de la clase.
+- `getSignal` es una acción y no aparece en `state`: en un generador aleatorio daría otros números.
+- Una señal nueva tiene como mucho 1 000 000 de valores. Si falta un archivo, el error ya no enseña la carpeta del servidor.
+- **Ejemplo para el IDE:** `SignalsExample`.
+- **Pruebas:** `AlgorithmResourceTest`, `AlgorithmDataTest`.
+- **Commit:** `[E6.1] …`, con push de `v2`
+- **Siguiente:** E6.2

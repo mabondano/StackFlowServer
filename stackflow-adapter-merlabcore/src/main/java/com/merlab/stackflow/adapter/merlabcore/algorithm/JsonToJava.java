@@ -17,7 +17,9 @@ package com.merlab.stackflow.adapter.merlabcore.algorithm;
 
 import com.merlab.signals.core.Signal;
 import com.merlab.signals.nn.processor.ActivationFunctions;
+import com.merlab.stackflow.ports.MerLabCorePort;
 import java.lang.reflect.Array;
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Executable;
 import java.lang.reflect.GenericArrayType;
 import java.lang.reflect.Method;
@@ -47,6 +49,9 @@ final class JsonToJava {
 
     /** Texts of MerLabCore that are the name of a file. */
     private static final Set<String> FILES = Set.of("filePath", "modelSource");
+
+    /** How many values a signal gets. */
+    private static final Set<String> SIZES = Set.of("size", "length");
 
     private final Library library;
     private final ParameterNames names;
@@ -108,8 +113,14 @@ final class JsonToJava {
             Object value = values.get(name);
             boolean left = call.isVarArgs() && i == arguments.length - 1 && value == null;
             Class<?> type = call.getParameterTypes()[i];
-            arguments[i] = type == String.class && FILES.contains(name) && value instanceof String file
-                    ? files.resolve(file, at + "." + name).toString()
+            if (type == int.class && SIZES.contains(name) && value instanceof Number size
+                    && size.doubleValue() > MerLabCorePort.MAX_VALUES) {
+                throw new InputProblem(at + "." + name, "must be at most " + MerLabCorePort.MAX_VALUES);
+            }
+            boolean file = type == String.class && FILES.contains(name) && value instanceof String text
+                    && !(text.isBlank() && call instanceof Constructor<?>); // SignalGenerator needs one only for FROM_FILE
+            arguments[i] = file
+                    ? files.resolve((String) value, at + "." + name).toString()
                     : convert(left ? List.of() : value, call.getGenericParameterTypes()[i], at + "." + name);
         }
         return arguments;

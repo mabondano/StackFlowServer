@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E6.1**   |
-| Último terminado     | E5.15      |
+| Siguiente micropaso  | **E6.2**   |
+| Último terminado     | E6.1       |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -55,7 +55,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E3        | Registry de operaciones                  | 4/4   | Terminado  |
 | E     | E4        | Catálogo, demos y forma común de ejecutar algoritmos | 11/11 | Terminado  |
 | E     | E5        | Operaciones RPN, una por una             | 15/15 | Terminado  |
-| E     | E6        | Señales: generar, procesar y medir       | 0/7   | Pendiente  |
+| E     | E6        | Señales: generar, procesar y medir       | 1/7   | En proceso |
 | E     | E7        | Gráficos, carga de datos y persistencia  | 0/8   | Pendiente  |
 | E     | E8        | Redes neuronales básicas                 | 0/14  | Pendiente  |
 | E     | E9        | Clasificación clásica                    | 0/12  | Pendiente  |
@@ -520,7 +520,7 @@ Total: 70 milestones, 279 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| E6.1 | Generador de señales: senos, ruido y demás formas. |  | Pendiente |  |  |  |
+| E6.1 | Generador de señales: senos, ruido y demás formas. |  | Terminado | 11.12.2026 | [E6.1] | SignalGenerator por REST con todas sus formas; prueba común de las familias: REST = Java directo y todos los métodos con ejemplo |
 | E6.2 | Generador a medida y distribuciones estadísticas. |  | Pendiente |  |  |  |
 | E6.3 | SignalProcessor, primera parte: aritmética, filtros y convoluciones. |  | Pendiente |  |  |  |
 | E6.4 | SignalProcessor, segunda parte: espectro, remuestreo, suavizado y el resto de sus métodos. |  | Pendiente |  |  |  |

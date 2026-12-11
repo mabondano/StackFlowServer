@@ -25,6 +25,7 @@ import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.lessThan;
 import static org.hamcrest.Matchers.not;
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.merlab.stackflow.contract.ml.AlgorithmExamples;
@@ -34,10 +35,15 @@ import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.path.json.JsonPath;
 import io.restassured.response.ValidatableResponse;
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
 /** {@code /ml} (E4.3) with the real MerLabCore. */
 @QuarkusTest
@@ -119,17 +125,22 @@ class AlgorithmResourceTest {
                 .when().post(PATH + "/algorithms/" + id + "/runs" + mode).then();
     }
 
-    private static ValidatableResponse runExample(String id) {
-        String body = AlgorithmExamples.ALL.stream().filter(example -> example.id().equals(id)).findFirst().orElseThrow()
-                .body();
-        return runAlgorithm(id, "", body).statusCode(200).body("success", equalTo(true));
+    private static ValidatableResponse runExample(String name) {
+        AlgorithmExamples.Example found = AlgorithmExamples.ALL.stream().filter(example -> example.name().equals(name))
+                .findFirst().orElseThrow();
+        return runAlgorithm(found.id(), "", found.body()).statusCode(200).body("success", equalTo(true));
     }
 
     /** Each example of Swagger UI works as it is, with the right numbers. */
     @Test
     void theExamplesOfSwaggerWork() {
         withAnalyst(() -> {
-            AlgorithmExamples.ALL.forEach(example -> runExample(example.id()));
+            List<Executable> comparisons = new ArrayList<>();
+            for (AlgorithmExamples.Example example : AlgorithmExamples.ALL) {
+                String answer = runExample(example.name()).extract().asString();
+                comparisons.add(() -> DirectAlgorithms.compare(example, answer));
+            }
+            assertAll(comparisons);
             runExample(AlgorithmExamples.RANDOM_FOREST_ID).body("results[1].value", equalTo(List.of(1.0f)));
             runExample(AlgorithmExamples.K_NEAREST_ID).body("results[0].value", equalTo(List.of(1.0f)));
             runExample(AlgorithmExamples.RBF_SVM_ID).body("results[1].value", equalTo(List.of(1.0f)));
@@ -138,6 +149,29 @@ class AlgorithmResourceTest {
             runExample(AlgorithmExamples.MOVING_AVERAGE_ID).body("results[0].value", equalTo(List.of(2.0f, 3.0f, 4.0f)));
             runExample(AlgorithmExamples.BIG_GAN_ID).body("results[0].value.size()", equalTo(3));
         });
+    }
+
+    /** From E6 on, the examples of a family use every method of its classes. */
+    @Test
+    void theExamplesUseEveryMethod() {
+        for (String id : DirectAlgorithms.COMPLETE) {
+            Set<String> methods = new TreeSet<>();
+            for (Map<String, Object> action : get("/algorithms/" + id).statusCode(200).extract().jsonPath()
+                    .<Map<String, Object>>getList("actions")) {
+                Set<Object> inputs = new TreeSet<>();
+                if (action.get("data") instanceof List<?> data) {
+                    data.forEach(input -> inputs.add(((Map<?, ?>) input).get("name")));
+                }
+                methods.add(action.get("name") + " " + inputs);
+            }
+            Set<String> used = new TreeSet<>(DirectAlgorithms.WITHOUT_EXAMPLE);
+            AlgorithmExamples.ALL.stream().filter(example -> example.id().equals(id))
+                    .flatMap(example -> JsonPath.from(example.body()).<Map<String, Object>>getList("actions").stream())
+                    .forEach(action -> used.add(action.get("name") + " " + (action.get("data") instanceof Map<?, ?> data
+                            ? new TreeSet<>(data.keySet()) : "[]")));
+            methods.removeAll(used);
+            assertEquals(Set.of(), methods, id);
+        }
     }
 
     @Test
@@ -212,7 +246,7 @@ class AlgorithmResourceTest {
                 .body(path + "examples/{key}/runs'.post.parameters.find { it.name == 'key' }.example", equalTo("KMeans"))
                 .body(path + "examples/{key}/runs'.post.parameters.find { it.name == 'mode' }.example", equalTo("sync"))
                 .body(path + "algorithms/{id}/runs'.post.requestBody.content.'application/json'.examples.keySet()",
-                        equalTo(AlgorithmExamples.ALL.stream().map(AlgorithmExamples.Example::id)
+                        equalTo(AlgorithmExamples.ALL.stream().map(AlgorithmExamples.Example::name)
                                 .collect(Collectors.toCollection(LinkedHashSet::new))))
                 .body(path + "algorithms'.get.responses.'200'.content.'application/json'.examples.kmeans.value",
                         hasKey("items"));

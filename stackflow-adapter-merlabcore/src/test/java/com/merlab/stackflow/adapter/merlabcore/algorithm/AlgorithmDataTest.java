@@ -24,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.merlab.stackflow.adapter.merlabcore.MerLabCoreAdapter;
+import com.merlab.stackflow.domain.error.UnprocessableResultException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.ml.AlgorithmOutcome;
 import com.merlab.stackflow.domain.ml.AlgorithmRun;
@@ -44,6 +45,7 @@ import org.junit.jupiter.api.io.TempDir;
 class AlgorithmDataTest {
 
     private static final String ML = "com.merlab.signals.ml.";
+    private static final String GENERATOR = "com.merlab.signals.core.SignalGenerator";
     private static final String PROCESSOR = "com.merlab.signals.nn.processor.";
 
     private static Object first(AlgorithmOutcome outcome) {
@@ -125,6 +127,13 @@ class AlgorithmDataTest {
                 .message();
     }
 
+    /** A signal of two billion values would take all the memory. */
+    @Test
+    void aSizeHasALimit() {
+        assertEquals("must be at most 1000000", assertThrows(ValidationFailedException.class, () -> run(GENERATOR, null, null,
+                action("generateDC", "{'size':2000000000,'level':1}"))).details().get(0).message());
+    }
+
     /** Two methods with the same names: the data decides. */
     @Test
     void sameNames() {
@@ -151,6 +160,19 @@ class AlgorithmDataTest {
                     ValidationFailedException.class, () -> merLabCore.runAlgorithm(run), outside).details().get(0).message());
         }
 
+        AlgorithmRun missing = load("missing.txt");
+        String reason = assertThrows(UnprocessableResultException.class, () -> merLabCore.runAlgorithm(missing)).getMessage();
+        assertTrue(reason.startsWith("actions[0]: missing.txt"), reason); // not the folder of the server
+
+        String generator = "{'type':'%s','size':3,'amplitude':1,'frequency':1,'phase':0,'normalizeToPercent':false,"
+                + "'deltaPos':1,'level':0,'filePath':'%s'}";
+        assertEquals(List.of(1.0, 2.0, 3.0), first(merLabCore.runAlgorithm(new AlgorithmRun(GENERATOR, null,
+                json(generator.formatted("FROM_FILE", "signal.txt")), List.of(action("getSignal", null))))));
+        assertEquals(List.of(0.0, 100.0, 0.0), first(run(GENERATOR, null, generator.formatted("DELTA", ""),
+                action("getSignal", null))), "no file, no file name");
+        assertEquals("actions[0]: A file path is required for FROM_FILE", assertThrows(UnprocessableResultException.class,
+                () -> run(GENERATOR, null, generator.formatted("FROM_FILE", ""), action("getSignal", null))).getMessage());
+
         Map<String, Object> data = json("{'dataSet':{'inputs':[[1],[2],[3]],'targets':[[2],[4],[6]]},"
                 + "'modelOutputPath':'models/line.txt'}");
         merLabCore.runAlgorithm(new AlgorithmRun("com.merlab.signals.nn.trainer.LinearRegressionTrainer", null, null,
@@ -159,7 +181,7 @@ class AlgorithmDataTest {
     }
 
     private static AlgorithmRun load(String file) {
-        return new AlgorithmRun("com.merlab.signals.core.SignalGenerator", null, null,
+        return new AlgorithmRun(GENERATOR, null, null,
                 List.of(Action.of("loadSignalFromFile", Map.of("filePath", file))));
     }
 
