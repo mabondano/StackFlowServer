@@ -47,7 +47,7 @@ final class Trainers {
 
     /**
      * Training with them in several parts gives exactly the same as all at once, so the error can be measured in between.
-     * {@code AlgorithmEngineTest} checks each one. Not here: the ones that use random numbers in each call.
+     * {@code ErrorCurveTest} checks each one. Not here: the ones that use random numbers in each call.
      */
     static final Set<Class<?>> STEADY = Set.of(BackpropLogisticTrainer.class, BackpropLogisticTrainer2.class,
             BackpropMLPTrainer.class, BidirectionalLSTMTrainer.class, BidirectionalRNNTrainer.class,
@@ -85,6 +85,10 @@ final class Trainers {
             for (int i = 0; i < data.getInputs().size(); i++) {
                 Signal output = (Signal) Calls.invoke(predict, algorithm, new Object[] {data.getInputs().get(i)}, at);
                 Signal target = data.getTargets().get(i);
+                if (output.size() != target.size()) {
+                    throw new InputProblem(at, "is not possible: the algorithm predicts " + output.size()
+                            + " numbers, the targets have " + target.size());
+                }
                 for (int j = 0; j < target.size(); j++) {
                     double difference = output.get(j) - target.get(j);
                     sum += difference * difference;

@@ -100,7 +100,7 @@ public class RPNStackServiceBean implements RPNStackService {
     public List<StackElement> execute(OperationDescriptor operation, List<StackElement> inputs) {
         if (operation.source() != OperationSource.MERLABCORE_RPN) {
             throw new CapabilityNotSupportedException(
-                    operation.token() + " is an algorithm; this server cannot run algorithms yet");
+                    operation.token() + " is an algorithm; run it with POST /ml/algorithms/{id}/runs");
         }
         refuseReferences(inputs);
         int arity = operation.arity();

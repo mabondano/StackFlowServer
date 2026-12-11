@@ -3022,3 +3022,13 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `AlgorithmResourceTest` ejecuta los 12. El cambio de `id` se comprobó en un Swagger real.
 - **Commit:** `[E4.10] …`, con push de `v2`
 - **Siguiente:** E4.11
+
+### [E4.11] Números para dibujar y curva de error · 11.12.2026
+- **Agente:** Claude.
+- `"errorEvery": 10` en `train` devuelve el error cada 10 épocas (`errors`). Solo con los 14 entrenadores en los que el resultado **no cambia**; con los demás, un 400 lo explica.
+- Qué campo da los números de cada gráfico: tabla en ACOMODO_MERLABCORE §7. Allí quedan también dos mejoras para MerLabCore.
+- Las 7 clases que esperan una fórmula RPN quedan anotadas en su paso del ROADMAP (E11, E17, E26, E31).
+- El mensaje de `/operations` para un algoritmo dice ahora dónde se ejecuta.
+- **Pruebas:** `ErrorCurveTest`, `AlgorithmRunIT` (REST = Java directo, con todos los decimales). 1191 pruebas y 36 ITs en verde; log limpio; jar de MerLabCore sin cambios.
+- **Commit:** `[E4.11] …`, con push de `v2`
+- **Milestone E4 terminado.** **Siguiente:** E5.1

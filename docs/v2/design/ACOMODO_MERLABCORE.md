@@ -386,7 +386,24 @@ El REST no dibuja, pero debe dar **todo** lo necesario. Si solo diera el resulta
 
 - Los **puntos originales** los tiene el frontend, porque los envió él. No hace falta devolverlos, salvo que vengan de la base de datos.
 - **Con muchos datos**, el frontend no puede dibujar un millón de puntos. Habrá que poder pedir una versión reducida; se decide al llegar al paso, no ahora.
-- El formato exacto se acuerda en **E4.6** y se hace en **E4.11**.
+- El formato se aprobó en E4.6 ([DA-012](DECISIONES.md)) y está hecho en E4.11.
+
+**Dónde está cada número en la respuesta** de `POST /ml/algorithms/{id}/runs`:
+
+| Gráfico | Campo |
+|---|---|
+| Puntos por grupos | `state.labels` y `state.centroids` |
+| Real contra predicho | `results[i].value` de cada `predict`; los valores reales los envió el frontend en `targets` |
+| Curva de error | `results[i].errors` de `train`, con `"errorEvery": 10` en la acción |
+| Frontera de decisión | `results[i].value`: un `predict` por cada punto de la rejilla |
+| Pesos, árbol, grafo | `state`, completo |
+
+Nada se recorta ni se redondea. Cada familia (E5–E31) comprueba que su clase da los números de su gráfico. Si una clase de MerLabCore no los deja leer, se anota aquí.
+
+### Lo que conviene cambiar en MerLabCore
+
+- **Ningún entrenador devuelve el error de cada época.** El servidor lo mide entrenando por tramos, pero solo en 14 entrenadores el resultado queda igual. Lo mejor es que `train` pueda devolver esa lista.
+- **Algunos entrenadores de redes recurrentes modifican el modelo que reciben**, y otros devuelven uno nuevo. Debería ser siempre igual.
 
 ---
 
@@ -455,6 +472,9 @@ Para marcar cuando se haga. Nada está empezado.
 - [ ] Las 6 demos que leen `src/main/resources/data/...` usan el classpath (P12, visto en E4.5)
 - [ ] Las demos `RPNParser` y `HousePriceReg12b` terminan sin error (P12, visto en E4.5)
 - [ ] `ExampleRunner` captura también `Error` (P12, visto en E4.5)
+
+- [ ] Los entrenadores pueden devolver el error de cada época (§7, visto en E4.6)
+- [ ] Los entrenadores no modifican el modelo que reciben (§7, visto en E4.6)
 
 **Fase 2 · RPN completo desde texto**
 - [ ] El lector entiende `true`, `false` y textos entre comillas (P4)

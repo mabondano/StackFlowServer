@@ -80,7 +80,7 @@ public final class OperationExamples {
     /** 409: an algorithm is no RPN operation. */
     public static final String ERROR_ALGORITHM = """
             {"code":"CAPABILITY_NOT_SUPPORTED","status":409,
-             "message":"com.merlab.signals.ml.KMeansProcessor2 is an algorithm; this server cannot run algorithms yet",
+             "message":"com.merlab.signals.ml.KMeansProcessor2 is an algorithm; run it with POST /ml/algorithms/{id}/runs",
              "correlationId":"7e41c0b9-28d5-4a17-9f63-c5d8a2e6b104","details":[]}""";
 
     private OperationExamples() {

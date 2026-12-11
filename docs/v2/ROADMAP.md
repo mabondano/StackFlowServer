@@ -686,8 +686,8 @@ Los entrenamientos de estos pasos son los pequeños de MerLabCore (tablas de eje
 | E11.1 | Apriori: conjuntos frecuentes y reglas. | `AprioriProcessor` | común |
 | E11.2 | Eclat. | `EclatProcessor` | común |
 | E11.3 | Recomendación por usuarios y por artículos. | `UserBasedCollaborativeFilteringProcessor`, `ItemBasedCollaborativeFilteringProcessor` | común |
-| E11.4 | Algoritmo genético. | `GeneticAlgorithmProcessor` | común |
-| E11.5 | Recocido simulado. | `SimulatedAnnealingProcessor` | común |
+| E11.4 | Algoritmo genético. Recibe la función a optimizar como fórmula RPN (DA-012). | `GeneticAlgorithmProcessor` | común |
+| E11.5 | Recocido simulado. Recibe la función a optimizar como fórmula RPN (DA-012). | `SimulatedAnnealingProcessor` | común |
 | E11.6 | Q-Learning con tabla. | `TabularQLearningProcessor` | común |
 | E11.7 | Deep Q-Network (DQN). | `DQNProcessor` | común |
 
@@ -772,8 +772,8 @@ Los entrenamientos de estos pasos son los pequeños de MerLabCore (tablas de eje
 | E17.9 | Performer. | `PerformerProcessor` | común |
 | E17.10 | Perceiver. | `PerceiverProcessor` | común |
 | E17.11 | Perceiver IO. | `PerceiverIOProcessor` | común |
-| E17.12 | Mixture of Experts, fija y entrenable. | `MixtureOfExpertsProcessor`, `TrainableMixtureOfExpertsProcessor`, `TrainableMixtureOfExpertsTrainer` | común |
-| E17.13 | Transformer MoE. | `MoETransformerProcessor` | común |
+| E17.12 | Mixture of Experts, fija y entrenable. Recibe los expertos como fórmula RPN (DA-012). | `MixtureOfExpertsProcessor`, `TrainableMixtureOfExpertsProcessor`, `TrainableMixtureOfExpertsTrainer` | común |
+| E17.13 | Transformer MoE. Recibe los expertos como fórmula RPN (DA-012). | `MoETransformerProcessor` | común |
 
 ### E18 · Imagen: redes convolucionales
 **Objetivo:** Clasificar imágenes con las arquitecturas conocidas. **Depende de:** E4.
@@ -912,8 +912,8 @@ Los entrenamientos de estos pasos son los pequeños de MerLabCore (tablas de eje
 | E26.5 | Red simpléctica. | `SymplecticNeuralNetworkProcessor` | común |
 | E26.6 | DeepONet. | `DeepONetProcessor` | común |
 | E26.7 | Operador neuronal de Fourier (FNO). | `FourierNeuralOperatorProcessor` | común |
-| E26.8 | Redes informadas por la física (PINN). | `PhysicsResidualProcessor` | común |
-| E26.9 | Operador por puntos y operador informado por la física. | `PointwiseFunctionOperatorProcessor`, `PhysicsInformedOperatorProcessor` | común |
+| E26.8 | Redes informadas por la física (PINN). Recibe la ecuación como fórmula RPN (DA-012). | `PhysicsResidualProcessor` | común |
+| E26.9 | Operador por puntos y operador informado por la física. Recibe la ecuación como fórmula RPN (DA-012). | `PointwiseFunctionOperatorProcessor`, `PhysicsInformedOperatorProcessor` | común |
 
 ### E27 · Redes neuromórficas
 **Objetivo:** Neuronas que se comunican por impulsos, como en el cerebro. **Depende de:** E4.
@@ -991,7 +991,7 @@ Los entrenamientos de estos pasos son los pequeños de MerLabCore (tablas de eje
 | E31.10 | Red neurosimbólica. | `NeuroSymbolicNetworkProcessor` | común |
 | E31.11 | Razonamiento neuronal simbólico. | `NeuralSymbolicReasoningProcessor` | común |
 | E31.12 | Programa diferenciable. | `DifferentiableProgramProcessor` | común |
-| E31.13 | Modelo de equilibrio profundo. | `DeepEquilibriumProcessor` | común |
+| E31.13 | Modelo de equilibrio profundo. Recibe la función de equilibrio como fórmula RPN (DA-012). | `DeepEquilibriumProcessor` | común |
 
 ### E32 · Demos completas y cierre
 **Objetivo:** Todas las demos comprobadas desde el servidor y la prueba final de que no falta nada. **Depende de:** todos los anteriores del grupo.
