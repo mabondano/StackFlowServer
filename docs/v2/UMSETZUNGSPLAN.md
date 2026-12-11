@@ -3257,3 +3257,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los valores que dibujarían salen en números: `plot` en el RPN (E5.14) y `runPipeline` (E6.7). `MultiStyleChart` sigue siendo del IDE.
 - **Commit:** `[E7.1] …`, con push de `v2`
 - **Siguiente:** E7.2
+
+### [E7.2] PlotlyBrowserViewer y sus pruebas · 11.12.2026
+- **Agente:** Claude.
+- `PlotlyBrowserViewer` entrega la página de las demos, en `chartHtml` (E4.5): 24 demos la usan.
+- `PlotlyTestApp` y `PlotlyTestApp2` cargan, pero abren una ventana o el navegador: mismo 409 que E7.1.
+- **Pruebas:** `ChartClassesTest`, `AlgorithmResourceTest.whatDrawsIsNotOffered`.
+- **Commit:** `[E7.2] …`, con push de `v2`
+- **Siguiente:** E7.3
