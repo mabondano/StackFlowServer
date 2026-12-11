@@ -3275,3 +3275,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `AlgorithmResourceTest` (REST = Java directo, `theFilesOfATable`, `theUserLeavesBeforeTheJobsEnd`), `UserServiceBeanTest`.
 - **Commit:** `[E7.3] …`, con push de `v2`
 - **Siguiente:** E7.4
+
+### [E7.4] Datos sintéticos de círculos · 11.12.2026
+- **Agente:** Claude.
+- `SyntheticCirclesDataset` da siempre los mismos puntos. `SyntheticCirclesLoader` da otros cada vez, porque en MerLabCore usa la otra clase del mismo nombre, sin semilla (anotado en ACOMODO_MERLABCORE).
+- `load` es una acción: solo se ejecuta si se pide. Como mucho 1 000 000 de puntos.
+- Ahora hay **313 algoritmos** y 129 clases de apoyo.
+- **Pruebas:** `AlgorithmResourceTest.theCircles` comprueba que la etiqueta de cada punto corresponde a su sitio. El código entró en el commit de E7.3.
+- **Commit:** `[E7.4] …`, con push de `v2`
+- **Siguiente:** E7.5
