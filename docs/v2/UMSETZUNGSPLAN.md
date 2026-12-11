@@ -3294,3 +3294,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `AlgorithmResourceTest` (REST = Java directo), `AlgorithmDataTest.aTableFromALoader`.
 - **Commit:** `[E7.5] …`, con push de `v2`
 - **Siguiente:** E7.6
+
+### [E7.6] Cargar por HTTP: CSV y JSON · 11.12.2026
+- **Agente:** Claude.
+- `HTTPCSVDataLoader` y `HTTPJSONDataLoader` leen una tabla de otra dirección.
+- **Seguridad (DA-013):** el servidor solo lee de los sitios de `stackflow.ml.httpHosts`. Sin esa lista, quien use el REST podría hacer que el servidor pregunte a cualquier máquina de su red. De fábrica solo se permite el propio servidor, que sirve las muestras en `/stackflow/samples/`. Se puede cambiar en marcha con `PUT /admin/config`.
+- Ahora hay **319 algoritmos** y 123 clases de apoyo.
+- **Pruebas:** `AlgorithmResourceTest` (REST = Java directo, por HTTP de verdad), `AlgorithmDataTest.aTableFromALoader` (9 direcciones rechazadas). El código entró en el commit de E7.5.
+- **Commit:** `[E7.6] …`, con push de `v2`
+- **Siguiente:** E7.7

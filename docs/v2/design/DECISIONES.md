@@ -249,3 +249,17 @@ La usuaria eligió **B**. Con B, las razones a favor de EJB y WildFly (login pro
 4. **Fórmulas:** las 7 clases que en Java reciben una función la recibirán escrita en RPN. Cada una se conecta en el paso de su familia.
 
 **Pasos.** E4.7–E4.11; las fórmulas, en E5–E31.
+
+## DA-013 · Qué puede alcanzar un algoritmo fuera de sus números
+
+**Fecha:** 11.12.2026 · **Estado:** aplicada en E7 con los valores más seguros; se cambia en la configuración.
+
+**Contexto.** Los cargadores de MerLabCore leen archivos, direcciones web y bases de datos. Por REST, eso lo pediría cualquiera con el rol ANALYST, desde dentro del servidor.
+
+**Decisión.**
+1. **Archivos:** solo en `stackflow.ml.filesDir` (ya estaba en DA-012).
+2. **HTTP:** solo los servidores de `stackflow.ml.httpHosts`, separados por comas. De fábrica, el propio servidor.
+3. **Base de datos:** la petición nunca da una dirección ni una contraseña; las pone el servidor. De fábrica usa la base de StackFlow, pero **solo tablas que empiezan por `ml_`**, para que nadie lea ni cambie las de StackFlow. Con `stackflow.ml.db.url`, `.user` y `.password` se usa otra base, con cualquier tabla.
+4. **Señales:** `saveSignal` guarda en la base de StackFlow, a nombre de quien lanza el trabajo, igual que en E6.7.
+
+**Pasos.** E7.5–E7.8.
