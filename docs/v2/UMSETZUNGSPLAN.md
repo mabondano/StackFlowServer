@@ -3682,3 +3682,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Las 15 clases de E13 encajan sin cambiar el motor. Los pasos E13.1 a E13.8 se desarrollaron y probaron juntos.
 - **Commit:** `[E13.1] …`, con push de `v2`
 - **Siguiente:** E13.2
+
+### [E13.2] LSTM · 11.12.2026
+- **Agente:** Claude.
+- La misma tarea; con 2 neuronas necesita 1500 épocas. El ejemplo de E4 se conserva.
+- Los mismos números que Java directo, también todos los pesos que devuelve el entrenador.
+- **Commit:** `[E13.2] …`, con push de `v2`
+- **Siguiente:** E13.3

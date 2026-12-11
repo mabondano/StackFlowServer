@@ -56,6 +56,41 @@ final class RecurrentExamples {
                        {"name":"trainWithErrors","data":{"model":{"hiddenSize":2,"seed":42},
                          "data":{"inputs":[[1,0,1,1,0],[0,0,1,0,1]],
                          "targets":[[0,1,0,1,1],[0,0,0,1,0]]},"epochs":20,"learningRate":0.2}}],
+                     "mode":"sync"}"""),
+            // E13.2
+            new Example(PROCESSOR + "LSTMProcessor memory",
+                    "the same task; its gates decide what to keep and what to forget", """
+                    {"params":{"hiddenSize":2,"seed":42},
+                     "actions":[
+                       {"name":"train","data":{"data":{"inputs":[[1,0,1,1,0],[0,0,1,0,1]],
+                         "targets":[[0,1,0,1,1],[0,0,0,1,0]]},
+                         "epochs":1500,"learningRate":0.5},"errorEvery":300},
+                       {"name":"predict","data":{"sequence":[0,1,1,0,0]}},
+                       {"name":"predictStateful","data":{"sequence":[1,0]}},
+                       {"name":"predictStateful","data":{"sequence":[1]}},
+                       {"name":"step","data":{"input":0}},
+                       {"name":"resetState"},
+                       {"name":"step","data":{"input":0}},
+                       {"name":"setOutputBias","data":{"value":0.5}},
+                       {"name":"step","data":{"input":0}},
+                       {"name":"updateParameters","data":{
+                         "inputGateWeights":[0.5,-0.3],"forgetGateWeights":[0.2,0.4],"outputGateWeights":[0.3,0.1],
+                         "candidateWeights":[1,-1],"inputGateRecurrentWeights":[[0.1,0.2],[-0.2,0.3]],
+                         "forgetGateRecurrentWeights":[[0.3,0],[0,0.3]],"outputGateRecurrentWeights":[[0,0.1],[0.1,0]],
+                         "candidateRecurrentWeights":[[0.5,0],[0,-0.5]],"inputGateBiases":[0,0],
+                         "forgetGateBiases":[1,1],"outputGateBiases":[0,0.2],"candidateBiases":[0,0],
+                         "outputWeights":[1,0.5],"outputBias":0.1}},
+                       {"name":"predict","data":{"sequence":[1,0,1]}}],
+                     "mode":"sync"}"""),
+            new Example(TRAINER + "LSTMTrainer",
+                    "the trainer itself; the answer is the trained network with all its weights", """
+                    {"actions":[
+                       {"name":"train","data":{"model":{"hiddenSize":2,"seed":42},
+                         "data":{"inputs":[[1,0,1,1,0],[0,0,1,0,1]],
+                         "targets":[[0,1,0,1,1],[0,0,0,1,0]]},"epochs":20,"learningRate":0.2}},
+                       {"name":"trainWithErrors","data":{"model":{"hiddenSize":2,"seed":42},
+                         "data":{"inputs":[[1,0,1,1,0],[0,0,1,0,1]],
+                         "targets":[[0,1,0,1,1],[0,0,0,1,0]]},"epochs":20,"learningRate":0.2}}],
                      "mode":"sync"}""")
     );
 
