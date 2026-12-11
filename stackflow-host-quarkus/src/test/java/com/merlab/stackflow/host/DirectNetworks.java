@@ -19,6 +19,9 @@ import static com.merlab.stackflow.host.DirectAlgorithms.results;
 import static com.merlab.stackflow.host.DirectAlgorithms.signal;
 
 import com.merlab.signals.data.DataSet;
+import com.merlab.signals.experimental.nn.processor.BasicLayerLogisticRegressionAlternative;
+import com.merlab.signals.experimental.nn.processor.BasicLinearProcessorAlternative;
+import com.merlab.signals.experimental.nn.processor.BasicPerceptronProcessorAlternative;
 import com.merlab.signals.nn.distance.DistanceMetrics;
 import com.merlab.signals.nn.model.RegressionModel;
 import com.merlab.signals.nn.processor.ActivationFunctions;
@@ -28,18 +31,28 @@ import com.merlab.signals.nn.processor.DefaultNeuralNetworkProcessor;
 import com.merlab.signals.nn.processor.DropoutLayer;
 import com.merlab.signals.nn.processor.ELUActivation;
 import com.merlab.signals.nn.processor.Layer;
+import com.merlab.signals.nn.processor.LayerLogisticRegressionProcessor;
 import com.merlab.signals.nn.processor.LeakyReLUActivation;
 import com.merlab.signals.nn.processor.LinearProcessor;
 import com.merlab.signals.nn.processor.LogisticRegressionProcessor;
 import com.merlab.signals.nn.processor.Mode;
+import com.merlab.signals.nn.processor.MultiLayerPerceptronProcessor;
 import com.merlab.signals.nn.processor.PReLUActivation;
 import com.merlab.signals.nn.processor.VectorActivationFunctions;
 import com.merlab.signals.nn.trainer.BackpropLogisticTrainer;
 import com.merlab.signals.nn.trainer.BackpropLogisticTrainer2;
+import com.merlab.signals.nn.trainer.BackpropMLPTrainer;
+import com.merlab.signals.nn.trainer.LayerBackpropLogisticTrainer;
 import com.merlab.signals.nn.trainer.LegacyLogisticTrainerAdapter;
+import com.merlab.signals.nn.trainer.LegacyMLPTrainerAdapter;
 import com.merlab.signals.nn.trainer.LinearRegressionTrainer;
 import com.merlab.signals.nn.trainer.PerceptronTrainer;
 import com.merlab.signals.nn.trainer.TrainingResult;
+import com.merlab.signals.reporter.ModelInfo;
+import com.merlab.signals.reporter.ModelReporter;
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -65,7 +78,8 @@ final class DirectNetworks {
             "com.merlab.signals.nn.processor.LogisticRegressionProcessor",
             "com.merlab.signals.nn.trainer.BackpropLogisticTrainer",
             "com.merlab.signals.nn.trainer.BackpropLogisticTrainer2",
-            "com.merlab.signals.nn.trainer.LegacyLogisticTrainerAdapter");
+            "com.merlab.signals.nn.trainer.LegacyLogisticTrainerAdapter",
+            "com.merlab.signals.nn.processor.LayerLogisticRegressionProcessor");
 
     private DirectNetworks() {
     }
@@ -175,6 +189,18 @@ final class DirectNetworks {
         calls.put("com.merlab.signals.nn.trainer.BackpropLogisticTrainer2", () -> logistic(new BackpropLogisticTrainer2()));
         calls.put("com.merlab.signals.nn.trainer.LegacyLogisticTrainerAdapter", () ->
                 logistic(new LegacyLogisticTrainerAdapter()));
+        // E8.8
+        calls.put("com.merlab.signals.nn.processor.LayerLogisticRegressionProcessor", () -> {
+            LayerLogisticRegressionProcessor model =
+                    new LayerBackpropLogisticTrainer().train(oneLayer(), and(), 2000, 0.5);
+            return results(null, model.predict(signal(1, 1)), model.predict(signal(0, 1)));
+        });
+        calls.put("com.merlab.signals.nn.trainer.LayerBackpropLogisticTrainer", () -> {
+            TrainingResult<LayerLogisticRegressionProcessor> trained =
+                    new LayerBackpropLogisticTrainer().trainWithErrors(oneLayer(), and(), 20, 0.5);
+            return results(Map.of("epochErrors", trained.epochErrors(), "model",
+                    Map.of("layer", layer(trained.model().getLayer()))), trained.finalError());
+        });
     }
 
     private static double[] a(double... values) {
@@ -197,5 +223,55 @@ final class DirectNetworks {
                 new LogisticRegressionProcessor(a(0, 0), 0), and(), 20, 0.5);
         Object model = Map.of("bias", trained.model().getBias(), "weights", trained.model().getWeights());
         return results(Map.of("epochErrors", trained.epochErrors(), "model", model), model);
+    }
+
+    private static DataSet xor() {
+        return new DataSet(and().getInputs(), List.of(signal(0), signal(1), signal(1), signal(0)));
+    }
+
+    private static LayerLogisticRegressionProcessor oneLayer() {
+        return new LayerLogisticRegressionProcessor(
+                new Layer(new double[][] {{0, 0}}, a(0), ActivationFunctions.SIGMOID));
+    }
+
+    private static MultiLayerPerceptronProcessor twoLayers() {
+        return new MultiLayerPerceptronProcessor(List.of(
+                new Layer(new double[][] {{0.5, -0.4}, {0.3, 0.8}}, a(0.1, -0.1), ActivationFunctions.TANH),
+                new Layer(new double[][] {{0.6, -0.7}}, a(0.2), ActivationFunctions.SIGMOID)));
+    }
+
+    private static List<Object> multiLayer(BackpropMLPTrainer trainer) {
+        TrainingResult<MultiLayerPerceptronProcessor> trained = trainer.trainWithErrors(twoLayers(), xor(), 20, 0.5);
+        return results(Map.of("epochErrors", trained.epochErrors(), "model", Map.of("mode", "TRAIN", "layers",
+                trained.model().getLayers().stream().map(DirectNetworks::layer).toList())), trained.finalError());
+    }
+
+    /** What the REST shows of a layer. */
+    private static Map<String, Object> layer(Layer layer) {
+        return Map.of("activation", layer.getActivation().toString(), "activationFunction", layer.getActivation().toString(),
+                "biases", layer.getBiases(), "inputsPerNeuron", layer.getInputsPerNeuron(), "neurons", layer.getNeurons(),
+                "weights", layer.getWeights());
+    }
+
+    /** The line 2x + 1; the older trainers calculate it the same way as the one of today. */
+    private static List<Object> older(ActivationFunctions activation) {
+        RegressionModel line = new LinearRegressionTrainer().train(new RegressionModel(a(0), 0), line(), 1, 0.1);
+        if (activation == null) {
+            return results(Map.of("weights", line.getWeights(), "bias", line.getBias()), line.predict(signal(10)));
+        }
+        return results(Map.of("weights", line.getWeights(), "bias", line.getBias(), "activation", activation.name()),
+                new ConfigPerceptronProcessor(line.getWeights(), line.getBias(), activation).predict(signal(10)));
+    }
+
+    private static String printed(Runnable report) {
+        PrintStream before = System.out;
+        ByteArrayOutputStream text = new ByteArrayOutputStream();
+        System.setOut(new PrintStream(text, true, StandardCharsets.UTF_8));
+        try {
+            report.run();
+        } finally {
+            System.setOut(before);
+        }
+        return text.toString(StandardCharsets.UTF_8).replace(System.lineSeparator(), "\n");
     }
 }

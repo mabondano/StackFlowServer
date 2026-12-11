@@ -3397,3 +3397,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas de E8.1 a E8.7:** 1318 en verde y 39 de integración contra el servidor empaquetado, con todas las demos (258 de 269 funcionan); log limpio. 87 ejemplos en Swagger, comparados con Java directo.
 - **Commit:** `[E8.7] …`, con push de `v2`
 - **Siguiente:** E8.8
+
+### [E8.8] Regresión logística por capas · 11.12.2026
+- **Agente:** Claude.
+- Aprende AND con su curva de error. `trainWithErrors` de 0.5.0 y `finalError` dan los mismos números que Java directo.
+- Los pasos E8.8 a E8.14 se desarrollaron y probaron juntos; cada uno tiene su commit.
+- **Commit:** `[E8.8] …`, con push de `v2`
+- **Siguiente:** E8.9

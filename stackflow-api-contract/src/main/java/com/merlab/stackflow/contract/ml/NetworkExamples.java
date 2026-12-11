@@ -25,6 +25,9 @@ final class NetworkExamples {
     private static final String PROCESSOR = NN + "processor.";
     private static final String TRAINER = NN + "trainer.";
 
+    /** Earlier versions of these classes, which MerLabCore keeps. */
+    private static final String OLDER = "com.merlab.signals.experimental.nn.";
+
     static final List<Example> ALL = List.of(
             // E8.1
             new Example(PROCESSOR + "ActivationFunctions", "one function by its name: SIGMOID, RELU, TANH ...", """
@@ -181,6 +184,23 @@ final class NetworkExamples {
                          "data":{"inputs":[[0,0],[0,1],[1,0],[1,1]],"targets":[[0],[0],[0],[1]]},"epochs":20,"learningRate":0.5}},
                        {"name":"train","data":{"initial":{"weights":[0,0],"bias":0},
                          "data":{"inputs":[[0,0],[0,1],[1,0],[1,1]],"targets":[[0],[0],[0],[1]]},"epochs":20,"learningRate":0.5}}],
+                     "mode":"sync"}"""),
+            // E8.8
+            new Example(PROCESSOR + "LayerLogisticRegressionProcessor",
+                    "a logistic regression made of one layer; it learns AND", """
+                    {"params":{"layer":{"weights":[[0,0]],"biases":[0],"activation":"SIGMOID"}},
+                     "actions":[
+                       {"name":"train","data":{"data":{"inputs":[[0,0],[0,1],[1,0],[1,1]],"targets":[[0],[0],[0],[1]]},"epochs":2000,"learningRate":0.5},
+                         "errorEvery":200},
+                       {"name":"predict","data":{"features":[1,1]}},
+                       {"name":"predict","data":{"features":[0,1]}}],
+                     "mode":"sync"}"""),
+            new Example(TRAINER + "LayerBackpropLogisticTrainer",
+                    "the trainer itself; epochErrors is the error after each epoch", """
+                    {"actions":[
+                       {"name":"trainWithErrors","data":{"initial":{"layer":{"weights":[[0,0]],"biases":[0],"activation":"SIGMOID"}},
+                         "data":{"inputs":[[0,0],[0,1],[1,0],[1,1]],"targets":[[0],[0],[0],[1]]},"epochs":20,"learningRate":0.5}},
+                       {"name":"finalError"}],
                      "mode":"sync"}""")
     );
 
