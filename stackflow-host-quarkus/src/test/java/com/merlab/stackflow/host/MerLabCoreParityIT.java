@@ -83,7 +83,7 @@ class MerLabCoreParityIT extends AbstractStackflowIT {
         Set<String> inTheIde = new TreeSet<>(ExampleRegistry.all().keySet());
         assertTrue(inTheIde.containsAll(demos));
         inTheIde.removeAll(demos);
-        assertEquals(31, inTheIde.size(), inTheIde.toString());
+        assertEquals(27, inTheIde.size(), inTheIde.toString());
         assertTrue(ids("/catalog").containsAll(inTheIde), "they are in the catalog, too");
     }
 

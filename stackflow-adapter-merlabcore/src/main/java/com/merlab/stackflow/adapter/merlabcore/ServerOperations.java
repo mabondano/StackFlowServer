@@ -53,12 +53,9 @@ final class ServerOperations {
         help(engine, "acor", 2, "sig1 1 acor", args -> with(args, 1, whole(args.get(1))));
         help(engine, "wma", 2, null, args -> with(affordable(args, ((Signal) args.get(0)).size(),
                 ((Signal) args.get(1)).size()), 1, weights(args.get(1))));
-        // says it takes one argument, but reads two
-        help(engine, "lqr", 2, "sig1 0.5 lqr", args -> with(args, 0, ((Signal) args.get(0)).getValues()));
-        // says in its example that it takes three numbers, but takes none
-        help(engine, "gsin", 0, "gsin", args -> args);
 
-        // min, max and mean are operations too, so nobody can type these examples as MerLabCore writes them
+        // the examples of MerLabCore name their numbers (threshold, min, max), so nobody can type them as they are
+        help(engine, "lqr", 2, "sig1 0.5 lqr", args -> args);
         help(engine, "clamp", 3, "sig1 0 1 clamp", args -> args);
 
         help(engine, "gsinall", 5, null, args -> limited(args, ((Number) args.get(0)).doubleValue()));

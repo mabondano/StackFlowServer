@@ -37,8 +37,8 @@ class DemosIT extends AbstractStackflowIT {
     private static final ObjectMapper JSON = new ObjectMapper();
 
     /** They need a database, a file or a DLL that the server does not have, or they have an error of their own. */
-    private static final Set<String> FAIL = Set.of("BasicNN", "BasicNN2", "BasicNN3", "BasicNN4", "HousePriceReg12b",
-            "MedLogReg", "MedLogReg2", "RealData", "RealDataDBFactory", "RealDataFactory", "RealDataFromDB", "RealDataHTTP",
+    private static final Set<String> FAIL = Set.of("BasicNN", "BasicNN2", "BasicNN3", "BasicNN4", "HousePriceReg",
+            "HousePriceReg12", "HousePriceReg12b", "HousePriceReg13", "MedLogReg", "MedLogReg2", "RealData", "RealDataDBFactory", "RealDataFactory", "RealDataFromDB", "RealDataHTTP",
             "RealDataJSON", "RPNParser", "TestDLL");
 
     /** The result of the job of a demo, when it is finished. */

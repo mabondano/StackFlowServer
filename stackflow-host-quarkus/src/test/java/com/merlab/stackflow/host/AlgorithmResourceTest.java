@@ -61,8 +61,8 @@ class AlgorithmResourceTest {
     void theListsAreSeparateAndComplete() {
         get("/algorithms").statusCode(200).body("total", equalTo(307));
         get("/components").body("total", equalTo(135));
-        get("/examples").body("total", equalTo(264));
-        get("/catalog").body("total", equalTo(737));
+        get("/examples").body("total", equalTo(269));
+        get("/catalog").body("total", equalTo(738));
         get("/algorithms?limit=500").body("items.id", hasItem(K_MEANS)).body("items.id", not(hasItem("KMeans")));
         get("/examples?limit=500").body("items.key", hasItem("KMeans")).body("items.key", not(hasItem("MLPReg1")));
     }

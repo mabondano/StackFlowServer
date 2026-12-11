@@ -40,8 +40,8 @@ import org.junit.jupiter.params.provider.CsvSource;
  */
 class RpnInventoryTest {
 
-    /** Cannot run from text: they need an Integer, a Boolean, an array, a text or a database on the stack. */
-    private static final Set<String> NEED_HELP = Set.of("scale", "acor", "wma", "lqr", "plot", "save");
+    /** They open a window or need a database. */
+    private static final Set<String> NOT_ON_A_SERVER = Set.of("plot", "save");
 
     private static final Map<String, Signal> VARIABLES = Map.of(
             "a", signal(1, 2, 4, 3, 5, 2, 1, 3),
@@ -49,7 +49,7 @@ class RpnInventoryTest {
             "short", signal(1, 1),
             "k", signal(0.5, 0.5));
 
-    /** 35 operations: expression and first value of the result (or the number itself). */
+    /** Expression and first value of the result (or the number itself). */
     @ParameterizedTest
     @CsvSource(textBlock = """
             a b +,            3.0
@@ -82,6 +82,10 @@ class RpnInventoryTest {
             a kurt,           2.065
             a b 0.5 blend,    1.5
             a 2 4 clamp,      2.0
+            a 2 false scale,  2.0
+            a 1 acor,         0.0349
+            a k wma,          1.5
+            a 2.5 lqr,        0.5
             8 1 0.2 0 0 gsinall, 0.0
             gsin,             50.0
             gnorm,            0.228
@@ -106,9 +110,9 @@ class RpnInventoryTest {
                 .collect(Collectors.toCollection(TreeSet::new));
         assertEquals(41, tokens.size());
 
-        Set<String> checked = new TreeSet<>(NEED_HELP);
+        Set<String> checked = new TreeSet<>(NOT_ON_A_SERVER);
         Stream.of("+ +pwz - * / norm dec ip deriv intg conv convR convRS lpf hpf bpf fft mean var std median min max"
-                + " range movavg gsmooth zcr skew kurt blend clamp gsinall gsin gnorm gnormall").flatMap(
+                + " range movavg gsmooth zcr skew kurt blend clamp gsinall gsin gnorm gnormall scale acor wma lqr").flatMap(
                         line -> Stream.of(line.split(" "))).forEach(checked::add);
         assertEquals(checked, tokens);
     }
@@ -122,10 +126,6 @@ class RpnInventoryTest {
 
     @ParameterizedTest
     @CsvSource(textBlock = """
-            a 2 false scale
-            a 1 acor
-            a k wma
-            a 1 lqr
             title a plot
             db a save
             """)
@@ -133,12 +133,9 @@ class RpnInventoryTest {
         assertThrows(RuntimeException.class, () -> evaluate(expression));
     }
 
-    /** {@code lqr} says it takes one argument and reads two: the engine of MerLabCore alone can never run it. */
     @Test
-    void lqrDeclaresOneArgumentAndReadsTwo() {
-        RPNOperation lqr = engine().findOperationByName("lqr");
-        assertEquals(1, lqr.arity());
-        assertThrows(IndexOutOfBoundsException.class, () -> lqr.apply(List.of(List.of(1.0, 2.0))));
+    void lqrTakesTheSignalAndTheThreshold() {
+        assertEquals(2, engine().findOperationByName("lqr").arity());
     }
 
     private static RPNEngine engine() {

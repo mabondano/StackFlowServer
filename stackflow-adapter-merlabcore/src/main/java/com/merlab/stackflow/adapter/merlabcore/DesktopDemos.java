@@ -18,20 +18,18 @@ package com.merlab.stackflow.adapter.merlabcore;
 import java.util.Set;
 
 /**
- * Demos that open a window or the browser on the computer where they run. On a server nobody would see it, so they are
+ * Demos that open a window (Swing, XChart) on the computer where they run. On a server nobody would see it, so they are
  * not offered (DA-010, point 4); they run in the IDE. The list comes from running every demo of MerLabCore
- * {@code 0.1.0-SNAPSHOT} (E4.1); {@code DemoCheckExample} does it again.
+ * {@code 0.1.0-SNAPSHOT} (E4.1); {@code DemoCheckExample} does it again. The four that opened the browser are offered
+ * since {@code 0.2.0-SNAPSHOT}.
  */
 final class DesktopDemos {
 
     private static final Set<String> KEYS = Set.of(
-            // a window (Swing, XChart)
             "BasicPipeline", "LogReg2", "LogRegLinear", "LogRegRadial", "LogicGateChart", "LogicGateScatter", "MLPClass1",
             "MLPClass10", "MLPClass10b", "MLPClass11", "MLPClass11Log", "MLPReg1", "MLPReg12", "MLPReg2", "MLPReg3",
             "MLPReg4", "MLPReg5b", "MLPReg6", "MLPReg7", "MLPReg8", "MLPReg9", "Main", "MinPipeline", "MultiStyleChart",
-            "PlotPersistPipeline", "RPNSignalPlotSave", "XORMLPPlot",
-            // the browser, without asking PlotlyCapture
-            "HousePriceReg", "HousePriceReg12", "HousePriceReg13", "MLPClass11Log3");
+            "PlotPersistPipeline", "RPNSignalPlotSave", "XORMLPPlot");
 
     private DesktopDemos() {
     }

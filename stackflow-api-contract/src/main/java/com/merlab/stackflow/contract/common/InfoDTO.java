@@ -29,7 +29,7 @@ import java.util.Map;
  * <p>Example:</p>
  * <pre>{"version":"2.0.0-SNAPSHOT","buildTime":"2026-12-05T10:15:00Z",
  *  "engines":{"merlabcore":"UP","pegasus":"NOT_INSTALLED","modelforge":"NOT_INSTALLED"},
- *  "counts":{"rpnOperations":41,"algorithms":307,"examples":264}}</pre>
+ *  "counts":{"rpnOperations":41,"algorithms":307,"examples":269}}</pre>
  *
  * @param version   application version (from the build)
  * @param buildTime build time as ISO-8601 text; optional

@@ -453,7 +453,7 @@ Total: 70 milestones, 279 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| E1.1 | mvn install de MerLabCore (sin cambios) y anotar la versión. | 👤 | Terminado | 11.12.2026 | [E1.1] | merlab-core 0.1.0-SNAPSHOT (01bc0fa), comprobado contra el código |
+| E1.1 | mvn install de MerLabCore (sin cambios) y anotar la versión. | 👤 | Terminado | 11.12.2026 | [E1.1] | merlab-core 0.1.0-SNAPSHOT (01bc0fa), comprobado contra el código; desde el 11.12.2026, 0.2.0-SNAPSHOT (544904d) |
 | E1.2 | Crear stackflow-adapter-merlabcore con la dependencia completa (DA-007, DA-008) y prueba de arranque. |  | Terminado | 11.12.2026 | [E1.2] | Módulo nuevo; 40 librerías, ninguna excluida; arranca; ITs 22/22 |
 | E1.3 | inventario del motor RPN: los 41 tokens, cuántos argumentos toma cada uno y qué tipos admite el stack (Signal, Complex[], DataSet, Double…); cómo deben funcionar plot y save en un servidor. | Spike | Terminado | 11.12.2026 | [E1.3] | 41 operaciones ejecutadas: 35 tal cual, 6 con ayuda del adaptador (E2.3) |
 | E1.4 | StackElement, ElementType, OperationDescriptor, OperationSource (domain) y MerLabCorePort (ports). |  | Terminado | 11.12.2026 | [E1.4] | StackElement, OperationDescriptor (domain); MerLabCorePort (ports) |
@@ -891,7 +891,7 @@ Total: 70 milestones, 279 micropasos.
 | E32.3 | Dar a las demos anteriores lo que les falte, hasta que todas terminen. 👤 Si alguna necesita un dato tuyo. | 👤 | Pendiente |  |  |  |
 | E32.4 | Ejecución a la vez: qué algoritmos aguantan varias peticiones simultáneas y cuáles van en fila. |  | Pendiente |  |  |  |
 | E32.5 | Ejemplos main() por familia, para *Run As* / *Run File*, sin argumentos. |  | Pendiente |  |  |  |
-| E32.6 | Cobertura final: 436 clases públicas, 41 operaciones y 297 demos, todas en verde. |  | Pendiente |  |  |  |
+| E32.6 | Cobertura final: 436 clases públicas, 41 operaciones y 296 demos, todas en verde. |  | Pendiente |  |  |  |
 
 ## Grupo F · Archivos y datos
 

@@ -3032,3 +3032,14 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `ErrorCurveTest`, `AlgorithmRunIT` (REST = Java directo, con todos los decimales). 1191 pruebas y 36 ITs en verde; log limpio; jar de MerLabCore sin cambios.
 - **Commit:** `[E4.11] …`, con push de `v2`
 - **Milestone E4 terminado.** **Siguiente:** E5.1
+
+### [E1.1] MerLabCore 0.2.0-SNAPSHOT · 11.12.2026
+- **Agente:** Claude. Es el punto R1-M3-P4 del plan de Codex en MerLabCore.
+- StackFlow usa ahora `merlab-core` **0.2.0-SNAPSHOT**: commit `544904d`, sha256 `d413ebb6…`. Para volver a la 0.1.0 hay que deshacer este commit; su jar sigue en `~/.m2`.
+- **JUnit** llegaba a `stackflow-adapter-merlabcore` a través de MerLabCore. La 0.2.0 ya no lo arrastra, así que el módulo lo declara.
+- **RPN:** se quitan los remiendos de `lqr` y `gsin`. De `lqr` queda solo un ejemplo con números. `scale`, `acor` y `wma` conservan sus límites y sus mensajes.
+- **Demos:** 269 en la lista (antes 264). Vuelven las 4 que abrían el navegador y aparece `MAMBA_SEQUENCE`. Funcionan 251; las otras 18 explican por qué no (ACOMODO_MERLABCORE §8). El catálogo tiene 738 entradas.
+- **Encontrado para MerLabCore:** la demo `HousePriceReg` falla también con su archivo delante (`invalid layer parameters`). Anotado en ACOMODO_MERLABCORE.
+- **Pruebas:** 1191 en verde, y 37 ITs contra el servidor empaquetado, con todas las demos; log limpio.
+- **Commit:** `[E1.1] …`, con push de `v2`
+- **Siguiente:** E5.1

@@ -67,7 +67,7 @@ class MerLabCoreAdapterTest {
         Map<CatalogEntry.Kind, Long> count = adapter.catalog().stream()
                 .collect(Collectors.groupingBy(CatalogEntry::kind, Collectors.counting()));
         assertEquals(Map.of(CatalogEntry.Kind.ALGORITHM, 307L, CatalogEntry.Kind.COMPONENT, 135L,
-                CatalogEntry.Kind.EXAMPLE, 295L), count);
+                CatalogEntry.Kind.EXAMPLE, 296L), count);
         Map<String, CatalogEntry> byId = adapter.catalog().stream()
                 .collect(Collectors.toMap(CatalogEntry::id, Function.identity()));
         for (String helper : List.of("com.merlab.signals.core.Signal", "com.merlab.signals.ml.GraphDataSet",
@@ -82,7 +82,7 @@ class MerLabCoreAdapterTest {
         List<String> demos = adapter.catalog().stream().filter(entry -> entry.kind() == CatalogEntry.Kind.EXAMPLE)
                 .map(CatalogEntry::id).toList();
         assertTrue(demos.containsAll(DesktopDemos.keys()), "a key that MerLabCore no longer has");
-        assertEquals(264, adapter.catalog().stream().filter(entry -> demos.contains(entry.id()) && entry.executable())
+        assertEquals(269, adapter.catalog().stream().filter(entry -> demos.contains(entry.id()) && entry.executable())
                 .count());
         assertThrows(AlgorithmNotExecutableException.class, () -> adapter.runExample("MLPReg1"));
         assertThrows(NotFoundException.class, () -> adapter.runExample("KMeans3"));

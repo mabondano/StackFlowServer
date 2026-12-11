@@ -1,6 +1,6 @@
 # Cobertura de MerLabCore
 
-En qué paso del [grupo E](ROADMAP.md) entra cada clase pública y cada demo de MerLabCore (`com.merlab:merlab-core:0.1.0-SNAPSHOT`, commit `01bc0fa`). No falta ninguna: 436 clases públicas, 297 demos del catálogo y 11 demos que el catálogo no lista (marcadas con `*`).
+En qué paso del [grupo E](ROADMAP.md) entra cada clase pública y cada demo de MerLabCore (`com.merlab:merlab-core:0.2.0-SNAPSHOT`, commit `544904d`). No falta ninguna: 436 clases públicas, 296 demos del catálogo y 11 demos que el catálogo no lista (marcadas con `*`).
 
 Las clases internas y las no públicas van con la clase que las usa. Todas, 955, se cargan en la prueba E1.6. La prueba E1.7 compara esta lista con el jar.
 
@@ -110,7 +110,7 @@ Las clases internas y las no públicas van con la clase que las usa. Todas, 955,
 | E10.3 | `com.merlab.signals.ml.SOMProcessor2` | `SOM` |
 | E10.4 | `com.merlab.signals.ml.AdaptiveResonanceTheoryProcessor` | `ART` |
 | E10.5 | `com.merlab.signals.ml.PcaTransformer`<br>`com.merlab.signals.ml.Pca2DTransformer` | `Pca2D`, `PCA` |
-| E10.6 | `com.merlab.signals.ml.TsneTransformer`<br>`com.merlab.signals.experimental.ml.Fixed2DTsneAlternative` | `TSNE`, `TSNE` |
+| E10.6 | `com.merlab.signals.ml.TsneTransformer`<br>`com.merlab.signals.experimental.ml.Fixed2DTsneAlternative` | `TSNE` |
 
 ## E11 · Asociación, recomendación, optimización y refuerzo
 
@@ -153,7 +153,7 @@ Las clases internas y las no públicas van con la clase que las usa. Todas, 955,
 | E14.1 | `com.merlab.signals.ml.StateSpaceSequenceProcessor`<br>`com.merlab.signals.ml.StateSpaceSequenceTrainer` | `STATE_SPACE` |
 | E14.2 | `com.merlab.signals.nn.processor.S4Processor` | `S4` |
 | E14.3 | `com.merlab.signals.nn.processor.S5Processor` | `S5` |
-| E14.4 | `com.merlab.signals.ml.MambaSequenceProcessor`<br>`com.merlab.signals.ml.MambaSequenceTrainer` | `MAMBA` |
+| E14.4 | `com.merlab.signals.ml.MambaSequenceProcessor`<br>`com.merlab.signals.ml.MambaSequenceTrainer` | `MAMBA_SEQUENCE` |
 | E14.5 | `com.merlab.signals.nn.processor.MambaProcessor`<br>`com.merlab.signals.nn.processor.Mamba2Processor` | `MAMBA`, `MAMBA2` |
 | E14.6 | `com.merlab.signals.nn.processor.GatedStateSpaceProcessor` | `GATED_STATE_SPACE` |
 | E14.7 | `com.merlab.signals.nn.processor.HyenaProcessor` | `HYENA` |

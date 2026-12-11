@@ -52,7 +52,12 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- JUnit for the tests of this module comes with MerLabCore; the version is the one of the Quarkus BOM. -->
+        <!-- Version from the Quarkus BOM -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>

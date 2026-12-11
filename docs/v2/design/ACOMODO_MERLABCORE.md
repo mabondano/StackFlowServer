@@ -1,6 +1,6 @@
 # Acomodar MerLabCore para el servidor
 
-**Fecha:** 11.12.2026 · **Estado:** propuesta de trabajo, **sin fecha**. MerLabCore no se ha tocado.
+**Fecha:** 11.12.2026 · **Estado:** fases 1 y 2 hechas en parte por Codex (MerLabCore `0.2.0-SNAPSHOT`, commit `544904d`); el estado está en la [lista de control](#10-lista-de-control).
 **Versión revisada:** `com.merlab:merlab-core:0.1.0-SNAPSHOT`, commit `01bc0fa`.
 **Decisión relacionada:** [DA-010](DECISIONES.md) (el REST da números; el frontend dibuja) y [DA-011](DECISIONES.md) (cómo se acomoda). **Donde este documento diga otra cosa, vale DA-011.**
 
@@ -414,22 +414,24 @@ Nada se recorta ni se redondea. Cada familia (E5–E31) comprueba que su clase d
 **Abren una ventana (27):**
 `BasicPipeline`, `LogicGateChart`, `LogicGateScatter`, `LogReg2`, `LogRegLinear`, `LogRegRadial`, `Main`, `MinPipeline`, `MLPClass1`, `MLPClass10`, `MLPClass10b`, `MLPClass11`, `MLPClass11Log`, `MLPReg1`, `MLPReg12`, `MLPReg2`, `MLPReg3`, `MLPReg4`, `MLPReg5b`, `MLPReg6`, `MLPReg7`, `MLPReg8`, `MLPReg9`, `MultiStyleChart`, `PlotPersistPipeline`, `RPNSignalPlotSave`, `XORMLPPlot`.
 
-**Abren el navegador sin poder capturarlo (4):**
-`HousePriceReg`, `HousePriceReg12`, `HousePriceReg13`, `MLPClass11Log3`. Vuelven a la lista con la fase 1 (P6).
+**Volvieron a la lista con la 0.2.0 (4):**
+`HousePriceReg`, `HousePriceReg12`, `HousePriceReg13`, `MLPClass11Log3`. Antes abrían el navegador sin poder capturarlo (P6).
 
-**Siguen en la lista: 264** (el catálogo tiene 297 entradas con 295 claves distintas, ver P9). Se ejecutaron todas por REST en E4.5:
+**En la lista: 269** (el catálogo tiene 296 demos, cada una con su clave). Se ejecutaron todas por REST con la 0.2.0:
 
 | Resultado | Cuántas |
 |---|---|
-| Funcionan | 249; 17 de ellas traen su gráfico Plotly, que llega en la respuesta como página HTML |
-| No funcionan, y la respuesta dice por qué | 15 |
+| Funcionan | 251; 18 de ellas traen su gráfico Plotly, que llega en la respuesta como página HTML |
+| No funcionan, y la respuesta dice por qué | 18 |
 
-Las 15 que no funcionan:
+Las 18 que no funcionan:
 
 | Demo | Motivo |
 |---|---|
 | `BasicNN`, `BasicNN2`, `BasicNN3`, `BasicNN4`, `RealDataDBFactory`, `RealDataFromDB` | necesitan `config/local-db.properties` con una base de datos |
 | `MedLogReg`, `MedLogReg2`, `RealData`, `RealDataFactory`, `RealDataJSON` | leen `src/main/resources/data/...` del disco; en el servidor no existe esa carpeta |
+| `HousePriceReg12`, `HousePriceReg13` | lo mismo; con el archivo delante funcionan y dan su gráfico |
+| `HousePriceReg` | lo mismo, y con el archivo delante falla por su cuenta: `invalid layer parameters` |
 | `HousePriceReg12b` | lo mismo, y con el archivo delante falla por su cuenta: `input width must match first layer` |
 | `RealDataHTTP` | necesita un servidor HTTP; el error llega sin texto |
 | `RPNParser` (la demo) | falla por su cuenta: suma señales de longitudes distintas |
@@ -455,30 +457,30 @@ Las 15 que no funcionan:
 
 ## 10. Lista de control
 
-Para marcar cuando se haga. Nada está empezado.
+Marcado lo que trae la `0.2.0-SNAPSHOT` (`544904d`), comprobado desde StackFlow o en el código.
 
 **Fase 1 · Arreglos seguros**
-- [ ] `showInBrowser2` respeta `PlotlyCapture` (P6)
-- [ ] Cerrar una ventana ya no apaga el programa (P3)
-- [ ] `MambaSequenceExample` tiene su propia clave; `TSNE` aparece una vez (P9)
-- [ ] Sumar señales no escribe en la consola (P7)
-- [ ] Leer una señal de un archivo funciona (P12)
-- [ ] `lqr` declara 2 argumentos (P4)
-- [ ] Ejemplos de `scale`, `acor`, `lqr` y `gsin` corregidos (P4, P12)
+- [x] `showInBrowser2` respeta `PlotlyCapture` (P6)
+- [x] Cerrar una ventana ya no apaga el programa (P3)
+- [x] `MambaSequenceExample` tiene su propia clave (`MAMBA_SEQUENCE`); `TSNE` aparece una vez (P9)
+- [x] Sumar señales no escribe en la consola (P7)
+- [x] Leer una señal de un archivo funciona (P12)
+- [x] `lqr` declara 2 argumentos (P4)
+- [x] Ejemplos de `scale`, `acor`, `lqr` y `gsin` corregidos (P4, P12). Los de `acor` y `lqr` llevan nombres (`lag`, `threshold`) en vez de números, así que no se pueden ejecutar tal cual
 - [ ] Ejemplos de `clamp` (`sig1 min max clamp`) y `gnormall` (`size mean stddev gnormall`) corregidos: `min`, `max` y `mean` son también operaciones y el lector las ejecuta (P12, visto en E2.3)
-- [ ] `gsinall` acepta `true`/`false` como último argumento, igual que `scale`; hoy solo `0` o `1` (P4, visto en E2.5)
+- [x] `gsinall` acepta `true`/`false` como último argumento, igual que `scale` (P4, visto en E2.5)
 - [ ] Prueba: el ejemplo de cada operación se ejecuta
 - [ ] Prueba: ninguna clave de demo se repite
-- [ ] Las 6 demos que leen `src/main/resources/data/...` usan el classpath (P12, visto en E4.5)
-- [ ] Las demos `RPNParser` y `HousePriceReg12b` terminan sin error (P12, visto en E4.5)
+- [ ] Las 9 demos que leen `src/main/resources/data/...` usan el classpath (P12, visto en E4.5)
+- [ ] Las demos `RPNParser`, `HousePriceReg` y `HousePriceReg12b` terminan sin error (P12, visto en E4.5 y con la 0.2.0)
 - [ ] `ExampleRunner` captura también `Error` (P12, visto en E4.5)
 
 - [ ] Los entrenadores pueden devolver el error de cada época (§7, visto en E4.6)
 - [ ] Los entrenadores no modifican el modelo que reciben (§7, visto en E4.6)
 
 **Fase 2 · RPN completo desde texto**
-- [ ] El lector entiende `true`, `false` y textos entre comillas (P4)
-- [ ] `acor` acepta `1.0`; `wma` acepta una señal como pesos (P4)
+- [x] El lector entiende `true`, `false` y textos entre comillas (P4)
+- [x] `acor` acepta `1.0`; `wma` acepta una señal como pesos (P4)
 
 **Fase 3 · Separar el dibujo**
 - [ ] `SignalView` en `core`; el pipeline ya no abre ventanas por su cuenta (P2)

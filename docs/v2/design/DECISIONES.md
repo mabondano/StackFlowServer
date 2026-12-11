@@ -230,6 +230,7 @@ La usuaria eligió **B**. Con B, las razones a favor de EJB y WildFly (login pro
 
 **Consecuencias.**
 - StackFlowServer sigue con la `0.1.0-SNAPSHOT` y con E4, sin esperar. La rama de MerLabCore usa la `0.2.0-SNAPSHOT`, para no reemplazar ese jar.
+- **11.12.2026, después de E4:** StackFlowServer pasa a la `0.2.0-SNAPSHOT` (`544904d`). La `0.1.0-SNAPSHOT` se conserva en `~/.m2` para poder volver.
 - `new RPNParser()` seguirá registrando `plot` y `save`. Para calcular sin dibujo ni base de datos se usa el perfil nuevo con `new RPNParser(engine)`.
 - `SignalView` y `SignalStore` van en la rama 2, no en la primera.
 

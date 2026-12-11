@@ -483,7 +483,7 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 > 5. **MerLabCore se acomodará después**, en su propio proyecto y solo cuando el usuario lo pida. Todo lo encontrado, con su arreglo y su orden: **[design/ACOMODO_MERLABCORE.md](design/ACOMODO_MERLABCORE.md)**. No frena ningún paso: mientras tanto, lo resuelve el adaptador.
 > 6. **Si encuentras otro defecto en MerLabCore**, no lo arregles desde aquí: añádelo a ese documento.
 
-**El REST existe para MerLabCore** (DA-008). Este grupo la conecta **entera**: 436 clases públicas (955 con las internas), 41 operaciones RPN y 297 demos. No se quita ni se bloquea nada. El reparto de cada clase y cada demo está en [MERLABCORE_COBERTURA.md](MERLABCORE_COBERTURA.md).
+**El REST existe para MerLabCore** (DA-008). Este grupo la conecta **entera**: 436 clases públicas (955 con las internas), 41 operaciones RPN y 296 demos. No se quita ni se bloquea nada. El reparto de cada clase y cada demo está en [MERLABCORE_COBERTURA.md](MERLABCORE_COBERTURA.md).
 
 **32 milestones y 284 micropasos.** E1–E4 ponen la base; desde E5, cada paso conecta una pieza o una pareja de piezas afines, siempre con la misma forma:
 
@@ -499,7 +499,7 @@ Los entrenamientos de estos pasos son los pequeños de MerLabCore (tablas de eje
 | **E1** | Integración de MerLabCore | 7 | Tu librería entera dentro del servidor, sin cambiarla y sin quitarle nada. Al terminar, el servidor arranca con ella y lo comprueba en cada arranque. |
 | **E2** | Motor RPN y sesiones | 5 | Escribir una expresión como en tu consola (`señal norm fft`) y recibir el resultado por REST, o ir paso a paso con un stack que se conserva entre llamadas. |
 | **E3** | Registry de operaciones | 4 | Un catálogo buscable de todo lo que el servidor sabe hacer, con descripción y ejemplo de cada cosa. |
-| **E4** | Catálogo, demos y forma común de ejecutar algoritmos | 11 | Las 737 entradas de tu catálogo visibles por REST, las demos ejecutables, y la pieza común con la que después se conecta cada algoritmo con tus propios datos. El resultado son siempre números, con todo lo que el frontend necesita para dibujarlos (DA-010). |
+| **E4** | Catálogo, demos y forma común de ejecutar algoritmos | 11 | Las 738 entradas de tu catálogo visibles por REST, las demos ejecutables, y la pieza común con la que después se conecta cada algoritmo con tus propios datos. El resultado son siempre números, con todo lo que el frontend necesita para dibujarlos (DA-010). |
 | **E5** | Operaciones RPN, una por una | 15 | Cada operación de tu motor probada por REST contra la llamada directa en Java, con su ejemplo en Swagger. |
 | **E6** | Señales: generar, procesar y medir | 7 | Crear señales de prueba y aplicar todo el procesamiento de señal y la estadística de MerLabCore, también lo que no tiene operación RPN. |
 | **E7** | Gráficos, carga de datos y persistencia | 8 | Los datos de los gráficos de MerLabCore salen en números por REST, y sus cargadores leen CSV, JSON, HDF5, HTTP y bases de datos. |
@@ -564,7 +564,7 @@ Los entrenamientos de estos pasos son los pequeños de MerLabCore (tablas de eje
 | E3.4 | Recuentos en `/info` (operaciones RPN, algoritmos). | `adapter-jakarta` | IT |
 
 ### E4 · Catálogo, demos y forma común de ejecutar algoritmos
-**Objetivo:** Las 737 entradas de tu catálogo visibles por REST, las demos ejecutables, y la pieza común con la que después se conecta cada algoritmo con tus propios datos. **Depende de:** E3, D4. **Diseño:** CL §3.5, §5.3
+**Objetivo:** Las 738 entradas de tu catálogo visibles por REST, las demos ejecutables, y la pieza común con la que después se conecta cada algoritmo con tus propios datos. **Depende de:** E3, D4. **Diseño:** CL §3.5, §5.3
 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
@@ -1003,7 +1003,7 @@ Los entrenamientos de estos pasos son los pequeños de MerLabCore (tablas de eje
 | E32.3 | Dar a las demos anteriores lo que les falte, hasta que todas terminen. 👤 Si alguna necesita un dato tuyo. | — | común |
 | E32.4 | Ejecución a la vez: qué algoritmos aguantan varias peticiones simultáneas y cuáles van en fila. | — | IT con varios hilos |
 | E32.5 | Ejemplos `main()` por familia, para *Run As* / *Run File*, sin argumentos. | — | se ejecutan |
-| E32.6 | Cobertura final: 436 clases públicas, 41 operaciones y 297 demos, todas en verde. | — | test de cobertura verde |
+| E32.6 | Cobertura final: 436 clases públicas, 41 operaciones y 296 demos, todas en verde. | — | test de cobertura verde |
 
 **DoD del grupo E:** toda MerLabCore utilizable por REST, sin nada fuera: cada clase pública, operación y demo de la lista de cobertura, en verde.
 
