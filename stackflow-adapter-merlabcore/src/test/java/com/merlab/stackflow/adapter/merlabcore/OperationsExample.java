@@ -55,6 +55,8 @@ public final class OperationsExample {
         EXPRESSIONS.put("Add, subtract, multiply, divide", List.of("prices other +", "prices other -", "prices other *",
                 "prices 1.19 *", "prices other /"));
         EXPRESSIONS.put("Signals of different length", List.of("prices three +pwz", "pad prices three +"));
+        EXPRESSIONS.put("Adjust values",
+                List.of("prices norm", "prices 2 false scale", "prices 102 105 clamp", "prices other 0.25 blend"));
         // next operations
     }
 }

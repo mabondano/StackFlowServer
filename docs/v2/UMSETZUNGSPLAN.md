@@ -3061,3 +3061,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `OperationOptionsTest`, `OperationParityTest`.
 - **Commit:** `[E5.2] …`, con push de `v2`
 - **Siguiente:** E5.3
+
+### [E5.3] Ajustar valores: norm, scale, clamp, blend · 11.12.2026
+- **Agente:** Claude.
+- Ejemplos en Swagger para las cuatro. En `scale`, el último valor es `true` (dividir) o `false` (multiplicar).
+- **Pruebas:** `OperationParityTest` (REST = Java directo, con todos los decimales; datos mal formados = 400).
+- **Commit:** `[E5.3] …`, con push de `v2`
+- **Siguiente:** E5.4

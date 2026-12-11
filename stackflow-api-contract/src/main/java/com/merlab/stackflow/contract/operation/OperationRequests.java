@@ -62,7 +62,15 @@ public final class OperationRequests {
             new Request("+ pad", "The same with +, chosen in params", with(SHORT, "\"alignment\":\"PAD_WITH_ZEROS\"")),
             new Request("- pad", "Subtract a short signal", with(SHORT, "\"alignment\":\"PAD_WITH_ZEROS\"")),
             new Request("* variant", "The other class of MerLabCore for *",
-                    with(OperationExamples.EXECUTE_PLUS, "\"variant\":\"MultiplyOpSignalOnlyAlternative\""))
+                    with(OperationExamples.EXECUTE_PLUS, "\"variant\":\"MultiplyOpSignalOnlyAlternative\"")),
+            // E5.3
+            new Request("norm", "Bring prices to the range 0 to 1", inputs(PRICES)),
+            new Request("scale", "Percent to fraction: divide by 100 (true = divide)",
+                    inputs("{\"type\":\"SIGNAL\",\"value\":[12,55,100]}", number(100), text("true"))),
+            new Request("clamp", "Cut off everything below 0 and above 1",
+                    inputs("{\"type\":\"SIGNAL\",\"value\":[-0.4,0.2,1.7,0.9]}", number(0), number(1))),
+            new Request("blend", "Mix two signals, weight 0.25",
+                    inputs("{\"type\":\"SIGNAL\",\"value\":[1,1,1,1]}", "{\"type\":\"SIGNAL\",\"value\":[5,6,7,8]}", number(0.25)))
             // next operations
     );
 
@@ -75,6 +83,10 @@ public final class OperationRequests {
 
     private static String with(String request, String params) {
         return request.substring(0, request.length() - 1) + ",\"params\":{" + params + "}}";
+    }
+
+    private static String text(String value) {
+        return "{\"type\":\"TEXT\",\"value\":\"" + value + "\"}";
     }
 
     private static String number(double value) {
