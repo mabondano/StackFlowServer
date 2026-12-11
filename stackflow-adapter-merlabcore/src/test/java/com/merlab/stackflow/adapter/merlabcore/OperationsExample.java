@@ -66,6 +66,7 @@ public final class OperationsExample {
         EXPRESSIONS.put("Basic measures",
                 List.of("prices mean", "prices median", "prices min", "prices max", "prices range"));
         EXPRESSIONS.put("Spread and shape", List.of("prices var", "prices std", "prices skew", "prices kurt"));
+        EXPRESSIONS.put("Zero crossings and long tail", List.of("wave zcr", "prices 104 lqr"));
         // next operations
     }
 }

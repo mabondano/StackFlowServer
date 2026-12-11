@@ -3125,3 +3125,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `OperationParityTest` (REST = Java directo, con todos los decimales; datos mal formados = 400).
 - **Commit:** `[E5.11] …`, con push de `v2`
 - **Siguiente:** E5.12
+
+### [E5.12] Cruces por cero y LQR: zcr, lqr · 11.12.2026
+- **Agente:** Claude.
+- Ejemplos en Swagger para los dos. `lqr` es la parte de los valores que pasa de un límite (*long-tail ratio*), no el regulador de control con las mismas letras.
+- **Pruebas:** `OperationParityTest` (REST = Java directo, con todos los decimales; datos mal formados = 400).
+- **Commit:** `[E5.12] …`, con push de `v2`
+- **Siguiente:** E5.13

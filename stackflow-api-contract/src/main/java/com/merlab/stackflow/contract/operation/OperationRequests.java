@@ -110,7 +110,11 @@ public final class OperationRequests {
             new Request("var", "Variance of prices", inputs(PRICES)),
             new Request("std", "Standard deviation of prices", inputs(PRICES)),
             new Request("skew", "Are there more low or more high prices?", inputs(PRICES)),
-            new Request("kurt", "How strong are the outliers?", inputs(PRICES))
+            new Request("kurt", "How strong are the outliers?", inputs(PRICES)),
+            // E5.12
+            new Request("zcr", "How often does the signal change its sign?",
+                    inputs("{\"type\":\"SIGNAL\",\"value\":[1,-2,3,1,-1,2]}")),
+            new Request("lqr", "Share of prices above 104", inputs(PRICES, number(104)))
             // next operations
     );
 
