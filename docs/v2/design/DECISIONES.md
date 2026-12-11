@@ -14,6 +14,7 @@ Cada decisión se registra solo cuando el usuario la confirma con **ROGER**. Las
 | DA-008 | 11.12.2026 | **El REST existe para MerLabCore:** el grupo E es el principal y la conecta entera; nunca se quita ni se bloquea nada de MerLabCore ni de Pegasus | Indicada por el usuario |
 | DA-009 | 11.12.2026 | **Números siempre, gráfico si se pide:** el servidor describe el gráfico Plotly y el navegador lo dibuja | **Sustituida** por DA-010 |
 | DA-010 | 11.12.2026 | **El REST da números; el frontend dibuja.** Las demos que abren ventana quedan fuera de la lista del REST | Indicada por el usuario |
+| DA-011 | 11.12.2026 | **Cómo se acomoda MerLabCore:** sin romper su API pública, con un registro nuevo solo de cálculo, y Maven después de E4 | Aprobada por el usuario |
 
 ---
 
@@ -213,3 +214,21 @@ La usuaria eligió **B**. Con B, las razones a favor de EJB y WildFly (login pro
 7. Ese acoplamiento y los demás puntos encontrados en MerLabCore se recogen en [ACOMODO_MERLABCORE.md](ACOMODO_MERLABCORE.md). Se arreglarán en MerLabCore más adelante, cuando el usuario lo pida.
 
 **Pasos.** E2.3 y E5.14 (`plot`), E4.3 y E4.5 (demos), E4.6 (formato), E4.11 (números completos), E7.1 y E7.2. Los pasos E4.12–E4.14 de DA-009 desaparecen.
+
+## DA-011 · Cómo se acomoda MerLabCore
+
+**Fecha:** 11.12.2026 · **Estado:** aprobada por el usuario («de acuerdo a los 3 puntos»). **El trabajo no está empezado:** empieza cuando el usuario lo pida.
+
+**Contexto.** Codex y Claude analizaron MerLabCore por separado y acordaron el mismo camino: [análisis de Codex](ACOMODO_MERLABCORE_CODEX_E3_E4_ANALYSIS.md) y [respuesta de Claude](ACOMODO_MERLABCORE_RESPUESTA_CLAUDE.md).
+
+**Decisión.**
+1. **Se conserva toda la API pública.** Lo viejo se marca `@Deprecated`; todavía no se mueve ningún paquete.
+2. **Se añade un perfil solo de cálculo** (por ejemplo, `registerCalculation`). `registerGeneral` no cambia: sigue con las 41 operaciones, también `plot` y `save`.
+3. **Primero los cambios compatibles.** Los módulos de Maven (`merlab-plot`, `merlab-examples`) se separan después de E4.
+
+**Sigue pendiente de decidir.** Que `save` deje de esconder los errores cambia su comportamiento: se pregunta antes de la rama 2.
+
+**Consecuencias.**
+- StackFlowServer sigue con la `0.1.0-SNAPSHOT` y con E4, sin esperar. La rama de MerLabCore usa la `0.2.0-SNAPSHOT`, para no reemplazar ese jar.
+- `new RPNParser()` seguirá registrando `plot` y `save`. Para calcular sin dibujo ni base de datos se usa el perfil nuevo con `new RPNParser(engine)`.
+- `SignalView` y `SignalStore` van en la rama 2, no en la primera.

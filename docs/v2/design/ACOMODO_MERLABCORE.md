@@ -2,7 +2,7 @@
 
 **Fecha:** 11.12.2026 · **Estado:** propuesta de trabajo, **sin fecha**. MerLabCore no se ha tocado.
 **Versión revisada:** `com.merlab:merlab-core:0.1.0-SNAPSHOT`, commit `01bc0fa`.
-**Decisión relacionada:** [DA-010](DECISIONES.md) (el REST da números; el frontend dibuja).
+**Decisión relacionada:** [DA-010](DECISIONES.md) (el REST da números; el frontend dibuja) y [DA-011](DECISIONES.md) (cómo se acomoda). **Donde este documento diga otra cosa, vale DA-011.**
 
 > **En una frase:** MerLabCore calcula bien, pero en algunos sitios calcular, dibujar, guardar y escribir en la consola están mezclados. En un programa de escritorio no se nota; en un servidor sí. Este documento dice dónde pasa, por qué molesta y cómo separarlo, paso a paso y sin perder nada.
 
@@ -110,6 +110,8 @@ engine.register("save", new SaveOp());
 **Por qué molesta.** Para calcular una media hay que tener en el programa una librería de ventanas y otra de base de datos. Sin XChart dejarían de cargar 36 clases, entre ellas `RPNParser`.
 
 **Cómo se arregla.**
+> **Cambiado por DA-011:** `registerGeneral` se queda con sus 41 operaciones. Se **añade** un perfil solo de cálculo (39), por ejemplo `registerCalculation`, y no se mueve ningún paquete todavía. Así no se rompe ningún programa. Lo que sigue es la primera propuesta.
+
 1. `registerGeneral` registra solo operaciones de **cálculo** (39).
 2. `plot` y `save` se registran aparte, por quien las quiera:
 
@@ -331,7 +333,7 @@ De lo pequeño y seguro a lo grande. Cada fase se puede hacer sola, y después d
 |---|---|---|---|---|
 | **1. Arreglos seguros** | captura de las 4 demos, cierre de ventanas, clave `MAMBA`, `FROM_FILE`, mensajes de depuración, `lqr`, textos de ejemplo | P3, P6, parte de P4, P7, P9 y P12 | pequeño | no; solo se corrigen fallos |
 | **2. RPN completo desde texto** | `true`/`false`, textos entre comillas, `acor` y `wma` más flexibles | P4 | pequeño | no; lo de antes sigue valiendo |
-| **3. Separar el dibujo** | `SignalView`, `plot` fuera del perfil general, una sola `SignalPlotter` | P1, P2, P9 | mediano | sí: quien quiera ventanas lo pide con una línea |
+| **3. Separar el dibujo** | `SignalView`, perfil nuevo solo de cálculo, una sola `SignalPlotter` | P1, P2, P9 | mediano | no en el RPN: `registerGeneral` sigue igual (DA-011) |
 | **4. Guardar sin esconder errores** | `SignalStore`, excepciones en vez de mensajes | P5 | mediano | sí: un fallo de la base ya no pasa en silencio |
 | **5. Ordenar paquetes** | `pipeline` fuera de `core` | P10 | mediano | sí: cambian algunos `import` |
 | **6. Separar módulos** (opcional) | `merlab-plot` y `merlab-examples` | P11 | grande | sí: cambian las dependencias de Maven |
@@ -437,12 +439,12 @@ Para marcar cuando se haga. Nada está empezado.
 
 **Fase 3 · Separar el dibujo**
 - [ ] `SignalView` en `core`; el pipeline ya no abre ventanas por su cuenta (P2)
-- [ ] `plot` fuera de `registerGeneral` (P1)
+- [ ] Perfil nuevo solo de cálculo, sin `plot` ni `save`; `registerGeneral` no cambia (P1, DA-011)
 - [ ] Una sola `SignalPlotter` y un solo `ChartType` (P9)
-- [ ] Prueba: `RPNParser` carga y calcula **sin XChart**
+- [ ] Prueba: `RPNParser` con el perfil nuevo calcula **sin XChart**
 
 **Fase 4 · Guardar sin esconder errores**
-- [ ] `SignalStore`; `save` fuera de `registerGeneral` (P1, P5)
+- [ ] `SignalStore` (P5)
 - [ ] `saveSignal` lanza el error (P5)
 
 **Fase 5 · Ordenar paquetes**
