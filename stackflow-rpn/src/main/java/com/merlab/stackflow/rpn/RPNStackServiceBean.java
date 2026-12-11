@@ -21,6 +21,7 @@ import com.merlab.stackflow.domain.error.ErrorDetail;
 import com.merlab.stackflow.domain.error.NotFoundException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.operation.OperationDescriptor;
+import com.merlab.stackflow.domain.operation.OperationSource;
 import com.merlab.stackflow.domain.stack.RpnResult;
 import com.merlab.stackflow.domain.stack.StackElement;
 import com.merlab.stackflow.ports.MerLabCorePort;
@@ -93,6 +94,27 @@ public class RPNStackServiceBean implements RPNStackService {
             throw invalid("expression", e.getMessage());
         }
         return merLabCore.evaluate(tokens, inputs, variables);
+    }
+
+    @Override
+    public List<StackElement> execute(OperationDescriptor operation, List<StackElement> inputs) {
+        if (operation.source() != OperationSource.MERLABCORE_RPN) {
+            throw new CapabilityNotSupportedException(
+                    operation.token() + " is an algorithm; this server cannot run algorithms yet");
+        }
+        refuseReferences(inputs);
+        int arity = operation.arity();
+        if (inputs.size() != arity) {
+            throw invalid("inputs", operation.token() + " needs " + arity + (arity == 1 ? " input" : " inputs") + ", not "
+                    + inputs.size());
+        }
+        try {
+            return merLabCore.applyRpn(operation.token(), inputs);
+        } catch (CapabilityNotSupportedException e) {
+            throw e;
+        } catch (ConflictException e) {
+            throw invalid("inputs", e.getMessage()); // the stack came with the request
+        }
     }
 
     @Override

@@ -33,9 +33,22 @@ class OperationExamplesTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {OperationExamples.ERROR_SOURCE, OperationExamples.ERROR_NOT_FOUND})
+    @ValueSource(strings = {OperationExamples.ERROR_SOURCE, OperationExamples.ERROR_NOT_FOUND,
+        OperationExamples.ERROR_INPUTS, OperationExamples.ERROR_ALGORITHM})
     void errors(String json) {
         assertValid(fromJson(json, ErrorDTO.class));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {OperationExamples.EXECUTE_FFT, OperationExamples.EXECUTE_PLUS, OperationExamples.EXECUTE_MOVAVG})
+    void requests(String json) {
+        assertValid(fromJson(json, OperationExecuteDTO.class));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {OperationExamples.RESULT_FFT, OperationExamples.RESULT_PLUS})
+    void results(String json) {
+        assertValid(fromJson(json, OperationResultDTO.class));
     }
 
     @Test

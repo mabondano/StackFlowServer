@@ -62,12 +62,17 @@ public final class StackMapper {
         return result;
     }
 
-    /** @throws ValidationFailedException (400) if there are options: no operation of MerLabCore has some */
+    /** @throws ValidationFailedException (400) if there are options */
     public static String toToken(StackApplyDTO body) {
-        if (body.params() != null && !body.params().isEmpty()) {
-            throw invalid("params", body.token() + " has no options; push its arguments on the stack");
-        }
+        refuseOptions(body.token(), body.params());
         return body.token();
+    }
+
+    /** @throws ValidationFailedException (400) if there are options: no operation of MerLabCore has some */
+    public static void refuseOptions(String token, Map<String, Object> params) {
+        if (params != null && !params.isEmpty()) {
+            throw invalid("params", token + " has no options; it takes all its arguments from the stack");
+        }
     }
 
     public static RpnResultDTO toDTO(RpnResult result) {
@@ -91,7 +96,7 @@ public final class StackMapper {
         }
     }
 
-    private static List<StackElementDTO> toDTOs(List<StackElement> elements) {
+    public static List<StackElementDTO> toDTOs(List<StackElement> elements) {
         return elements.stream().map(StackMapper::toDTO).toList();
     }
 

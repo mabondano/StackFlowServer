@@ -30,11 +30,11 @@ import java.util.Map;
  * once. The number of inputs must match the operation's {@code arity}; the server checks it and answers 400
  * otherwise. Operations with side effects run like the others (DA-008).</p>
  *
- * <p>Example ({@code POST /operations/lp/execute}):
- * {@code {"inputs":[{"type":"SIGNAL","ref":"signal:12"},{"type":"SCALAR","value":8000}],"params":{"order":4}}}</p>
+ * <p>Example ({@code POST /operations/movavg/execute}):
+ * {@code {"inputs":[{"type":"SIGNAL","value":[1,2,3,4]},{"type":"SCALAR","value":2}]}}</p>
  *
  * @param inputs stack elements to work on, bottom first; at most {@value #MAX_INPUTS}
- * @param params named options of the operation (e.g. window size); optional
+ * @param params named options, for operations that have some; those of MerLabCore have none, a window size is an input
  */
 public record OperationExecuteDTO(
         @NotNull @Size(max = MAX_INPUTS) List<@NotNull @Valid StackElementDTO> inputs,

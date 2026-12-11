@@ -29,7 +29,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.merlab.stackflow.contract.operation.OperationExamples;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
+import io.restassured.http.ContentType;
 import io.restassured.path.json.JsonPath;
+import io.restassured.response.ValidatableResponse;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -86,12 +88,49 @@ class OperationResourceTest {
         RestAssured.given().when().get(PATH).then().statusCode(401);
     }
 
+    private static ValidatableResponse execute(String token, String body) {
+        return TestAuth.given().contentType(ContentType.JSON).pathParam("token", token).body(body)
+                .when().post(PATH + "/{token}/execute").then();
+    }
+
+    @Test
+    void runsOneOperation() {
+        sameJson(OperationExamples.RESULT_FFT,
+                execute("fft", OperationExamples.EXECUTE_FFT).statusCode(200).extract().asString());
+        sameJson(OperationExamples.RESULT_PLUS,
+                execute("+", OperationExamples.EXECUTE_PLUS).statusCode(200).extract().asString());
+        execute("/", OperationExamples.EXECUTE_PLUS).statusCode(200).body("outputs[0].value[0]", equalTo(0.1f));
+        execute("movavg", OperationExamples.EXECUTE_MOVAVG).statusCode(200).body("outputs[0].value", hasSize(8));
+        execute("gsin", "{\"inputs\":[]}").statusCode(200).body("outputs[0].type", equalTo("SIGNAL"));
+        execute("plot", "{\"inputs\":[{\"type\":\"TEXT\",\"value\":\"Raw\"},{\"type\":\"SIGNAL\",\"value\":[1,2]}]}")
+                .statusCode(200).body("outputs[0].meta.title", equalTo("Raw"));
+    }
+
+    @Test
+    void refusesWhatItCannotRun() {
+        String kMeans = "com.merlab.signals.ml.KMeansProcessor2";
+        execute("+", OperationExamples.EXECUTE_FFT).statusCode(400).body("details[0].field", equalTo("inputs"))
+                .body("details[0].message", equalTo("+ needs 2 inputs, not 1"));
+        execute("fft", "{\"inputs\":[{\"type\":\"SCALAR\",\"value\":1}]}").statusCode(400)
+                .body("details[0].message", equalTo("fft: does not work with SCALAR"));
+        execute("fft", "{\"inputs\":[{\"type\":\"SIGNAL\",\"value\":[1]}],\"params\":{\"size\":8}}").statusCode(400)
+                .body("details[0].field", equalTo("params"));
+        execute("fft", "{}").statusCode(400);
+        execute("smooth", OperationExamples.EXECUTE_FFT).statusCode(404);
+        execute("save", OperationExamples.EXECUTE_FFT).statusCode(409).body("code", equalTo("CAPABILITY_NOT_SUPPORTED"));
+        execute(kMeans, OperationExamples.EXECUTE_FFT).statusCode(409)
+                .body("message", equalTo(JsonPath.from(OperationExamples.ERROR_ALGORITHM).getString("message")));
+        TestAuth.givenAs("VIEWER").contentType(ContentType.JSON).body(OperationExamples.EXECUTE_FFT).when()
+                .post(PATH + "/fft/execute").then().statusCode(403);
+    }
+
     @Test
     void swaggerShowsIt() {
         String path = "paths.'/stackflow/api/v1/operations";
         RestAssured.given().queryParam("format", "json").when().get("/q/openapi").then().statusCode(200)
                 .body(path + "'.get.tags", contains("Operations"))
                 .body(path + "/{token}'.get.parameters[0].example", equalTo("fft"))
+                .body(path + "/{token}/execute'.post.requestBody.content.'application/json'.examples.fft.value", hasKey("inputs"))
                 .body(path + "'.get.responses.'200'.content.'application/json'.examples.filters.value", hasKey("items"));
     }
 }

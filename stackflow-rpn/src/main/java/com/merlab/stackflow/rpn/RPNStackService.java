@@ -15,6 +15,7 @@
  */
 package com.merlab.stackflow.rpn;
 
+import com.merlab.stackflow.domain.operation.OperationDescriptor;
 import com.merlab.stackflow.domain.stack.RpnResult;
 import com.merlab.stackflow.domain.stack.StackElement;
 import java.util.List;
@@ -39,6 +40,16 @@ public interface RPNStackService {
      *         wrong, or an operation cannot work with its arguments
      */
     RpnResult evaluate(String expression, List<StackElement> inputs, Map<String, StackElement> variables);
+
+    /**
+     * Runs one operation on its own (E3.3).
+     *
+     * @param inputs exactly as many as it takes, the last one on top
+     * @return what it leaves, bottom first
+     * @throws com.merlab.stackflow.domain.error.ValidationFailedException if it cannot work with the inputs
+     * @throws com.merlab.stackflow.domain.error.CapabilityNotSupportedException if it is no RPN operation
+     */
+    List<StackElement> execute(OperationDescriptor operation, List<StackElement> inputs);
 
     /** @throws com.merlab.stackflow.domain.error.ConflictException if the user has too many sessions */
     StackState createSession(String username);

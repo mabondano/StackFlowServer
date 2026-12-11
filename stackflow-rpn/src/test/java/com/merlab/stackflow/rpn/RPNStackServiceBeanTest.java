@@ -29,6 +29,7 @@ import com.merlab.stackflow.domain.error.ConflictException;
 import com.merlab.stackflow.domain.error.NotFoundException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.operation.OperationDescriptor;
+import com.merlab.stackflow.domain.operation.OperationSource;
 import com.merlab.stackflow.domain.stack.ElementType;
 import com.merlab.stackflow.domain.stack.RpnResult;
 import com.merlab.stackflow.domain.stack.StackElement;
@@ -92,6 +93,29 @@ class RPNStackServiceBeanTest {
         assertThrows(CapabilityNotSupportedException.class, () -> service.evaluate("mean", List.of(STORED), Map.of()));
         assertThrows(CapabilityNotSupportedException.class, () -> service.evaluate("a", List.of(), Map.of("a", STORED)));
         verify(merLabCore, never()).evaluate(any(), any(), any());
+    }
+
+    private static OperationDescriptor operation(String token, OperationSource source) {
+        return new OperationDescriptor(token, token, "c", 1, null, null, source, false);
+    }
+
+    @Test
+    void executeRunsOneOperation() {
+        OperationDescriptor mean = operation("mean", OperationSource.MERLABCORE_RPN);
+        when(merLabCore.applyRpn("mean", List.of(ONE))).thenReturn(List.of(TWO));
+        assertEquals(List.of(TWO), service.execute(mean, List.of(ONE)));
+        assertEquals("mean needs 1 input, not 2", assertThrows(ValidationFailedException.class,
+                () -> service.execute(mean, List.of(ONE, TWO))).details().get(0).message());
+        assertThrows(CapabilityNotSupportedException.class, () -> service.execute(mean, List.of(STORED)));
+        assertThrows(CapabilityNotSupportedException.class,
+                () -> service.execute(operation("x.KMeans", OperationSource.MERLABCORE_ALGORITHM), List.of(ONE)));
+
+        when(merLabCore.applyRpn("mean", List.of(TWO))).thenThrow(new ConflictException("mean: no"));
+        assertEquals("inputs", assertThrows(ValidationFailedException.class,
+                () -> service.execute(mean, List.of(TWO))).details().get(0).field());
+        when(merLabCore.applyRpn("save", List.of(TWO))).thenThrow(new CapabilityNotSupportedException("not yet"));
+        assertThrows(CapabilityNotSupportedException.class,
+                () -> service.execute(operation("save", OperationSource.MERLABCORE_RPN), List.of(TWO)));
     }
 
     @Test

@@ -23,11 +23,9 @@ import java.util.List;
 /**
  * Response of {@code POST /operations/{token}/execute}: what the operation left on the stack.
  *
- * <p>{@code outputs} are bottom first, like the inputs. Small results come inline ({@code value}); large
- * ones (e.g. a filtered signal) are stored by the server and come back as a {@code ref}, so they follow the
- * same rules as any {@link StackElementDTO}.</p>
+ * <p>{@code outputs} are bottom first, like the inputs.</p>
  *
- * <p>Example: {@code {"outputs":[{"type":"SIGNAL","ref":"signal:31"}]}}</p>
+ * <p>Example: {@code {"outputs":[{"type":"SCALAR","value":2.5}]}}</p>
  *
  * @param outputs resulting stack elements, bottom first; empty if the operation leaves nothing
  */

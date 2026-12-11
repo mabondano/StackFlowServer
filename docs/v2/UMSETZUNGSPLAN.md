@@ -2900,3 +2900,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `OperationMapperTest`, `OperationExamplesTest`, `OperationResourceTest`. Los ejemplos de Swagger se comparan con la respuesta real.
 - **Commit:** `[E3.2] …`, con push de `v2`
 - **Siguiente:** E3.3
+
+### [E3.3] Ejecutar una operación suelta · 11.12.2026
+- **Agente:** Claude.
+- `POST /operations/{token}/execute` (rol ANALYST): recibe en `inputs` los valores que la operación toma y devuelve en `outputs` lo que deja. El número de valores debe coincidir con `arity`.
+- **Errores:** 400 si los valores no valen para la operación; 404 si no existe; 409 para un algoritmo (se ejecutan desde E4), para `save` (E5.15) y para datos guardados (F2.3).
+- **Pruebas:** `RPNStackServiceBeanTest`, `OperationResourceTest`, `OperationsIT` con `fft`.
+- **Commit:** `[E3.3] …`, con push de `v2`
+- **Siguiente:** E3.4
