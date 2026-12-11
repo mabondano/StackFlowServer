@@ -110,7 +110,8 @@ package "StackFlowServer · ports" {
     +listRpnOperations()
     +listAlgorithms()
     +applyRpn(token, session)
-    +runAlgorithm(id, session, params)
+    +evaluate(tokens, inputs, variables)
+    +runAlgorithm(id, session, params)  // futuro E4
     +health()
   }
 }
@@ -125,9 +126,9 @@ package "StackFlowServer · adapter-merlabcore" {
 
 package "StackFlowServer · E3/E4" {
   class OperationRegistryBean <<ApplicationScoped>> {
-    +all()
-    +find(token)
+    +get(token)
     +search(query)
+    +count()
   }
   class RPNStackServiceBean <<ApplicationScoped>> {
     +createSession(user)
@@ -176,7 +177,7 @@ AlgorithmResource --> MLCoreServiceBean
 MLCoreServiceBean --> MerLabCorePort
 
 RPNParser --> RPNEngine
-RPNEngine --> RPNOperationProfiles
+RPNOperationProfiles --> RPNEngine
 RPNEngine o-- RPNOperation
 RPNEngine --> RPNStack
 RPNStack --> Signal
@@ -234,7 +235,7 @@ DTOs.
 
 ### Bloque B: efectos opcionales
 
-`SignalView`, `SignalStore`, `PlotOperation`, `SaveOperation` y adaptadores.
+`SignalView`, `SignalStore`, `PlotOp`, `SaveOp` y adaptadores.
 Los efectos se registran explícitamente. Un servidor puede guardar datos sin
 que el cálculo conozca la base de datos y puede devolver números sin abrir una
 ventana.
@@ -288,16 +289,16 @@ algoritmos; sirve para demos y debe permanecer serializado.
 
 La primera rama de limpieza debe ser aditiva:
 
-1. Añadir `SignalView` y `SignalStore` sin eliminar constructores actuales.
-2. Añadir un perfil nuevo, por ejemplo `registerCalculation`, sin cambiar
+1. Añadir un perfil nuevo, por ejemplo `registerCalculation`, sin cambiar
    `registerGeneral`, que debe seguir registrando las 41 operaciones actuales.
-3. Mantener `RPNEngine`, `AlgorithmCatalog` y los métodos consumidos por el
+2. Mantener `RPNEngine`, `AlgorithmCatalog` y los métodos consumidos por el
    adaptador.
-4. Mantener resultados numéricos y tipos aceptados por `StackElementCodec`.
-5. Marcar APIs antiguas como `@Deprecated` solo después de comprobar usos.
-6. Ejecutar el mismo smoke test de E3.3 contra la rama nueva.
-7. Cambiar la versión de MerLabCore a `0.2.0-SNAPSHOT` para que el JAR nuevo
+3. Mantener resultados numéricos y tipos aceptados por `StackElementCodec`.
+4. Marcar APIs antiguas como `@Deprecated` solo después de comprobar usos.
+5. Ejecutar el mismo smoke test de E3.3 contra la rama nueva.
+6. Cambiar la versión de MerLabCore a `0.2.0-SNAPSHOT` para que el JAR nuevo
    pueda convivir con `0.1.0-SNAPSHOT` mientras Claude termina E4.
+7. Añadir `SignalView` y `SignalStore` únicamente en la rama 2, después de E4.
 8. Antes de pedir a StackFlowServer el cambio de versión: pasar todos los
    tests de MerLabCore; después Claude debe cambiar la versión y ejecutar el
    build completo y los ITs de StackFlowServer.
@@ -332,18 +333,20 @@ explícita antes de implementarse.
 Revisar orden de paquetes, clases repetidas y separación Maven en
 `merlab-core`, `merlab-plot` y `merlab-examples`.
 
-## 9. Decisiones recomendadas antes del roadmap
+## 9. Decisiones aprobadas para el roadmap
 
-1. Conservar toda la API pública actual en la primera rama; usar deprecaciones,
-   no mover paquetes todavía.
-2. Mantener `plot` y `save`, pero añadir un registro explícito de efectos y un
+1. **Aprobado:** conservar toda la API pública actual en la primera rama; usar
+   deprecaciones, no mover paquetes todavía.
+2. **Aprobado:** mantener `plot` y `save`, pero añadir un registro explícito de efectos y un
    perfil separado de cálculo; `registerGeneral` permanece compatible y sigue
    registrando las 41 operaciones.
-3. Hacer primero cambios compatibles y dejar Maven para después de E4.
-4. Usar `0.2.0-SNAPSHOT` para que el JAR nuevo pueda coexistir con la versión
+3. **Aprobado:** hacer primero cambios compatibles y dejar Maven para después de E4.
+4. **Aprobado:** usar `0.2.0-SNAPSHOT` para que el JAR nuevo pueda coexistir con la versión
    que Claude consume actualmente.
-5. Cambiar StackFlowServer a `0.2.0-SNAPSHOT` solo después de que MerLabCore
+5. **Aprobado:** cambiar StackFlowServer a `0.2.0-SNAPSHOT` solo después de que MerLabCore
    tenga todos sus tests verdes y Claude haya ejecutado build completo e ITs.
+6. **Pendiente de decisión:** antes de la rama 2 se debe aprobar expresamente
+   que `save` deje de esconder errores.
 
 Hasta recibir estas decisiones, este archivo es solo análisis y prototipo.
 
@@ -354,6 +357,6 @@ clases ficticias del diagrama, el estado real de E3.4, la operación
 `evaluate(...)`, la distinción entre demos y algoritmos reales, los puntos P12,
 la versión `0.2.0-SNAPSHOT` y la comprobación completa entre ambos repositorios.
 
-No queda una discrepancia técnica pendiente con la respuesta de Claude. La
-única cautela es de proceso: las decisiones de esta sección siguen siendo
-recomendaciones hasta que la usuaria las apruebe explícitamente.
+No queda una discrepancia técnica pendiente con la respuesta de Claude. Las
+decisiones 1–5 de este apartado fueron aprobadas por la usuaria; únicamente el
+cambio de comportamiento de `save` queda pendiente antes de la rama 2.
