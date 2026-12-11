@@ -148,6 +148,39 @@ final class NetworkExamples {
                        {"name":"train","data":{"dataSet":{"inputs":[[1],[2],[3],[4]],"targets":[[3],[5],[7],[9]]},"modelOutputPath":"examples/line.txt"}},
                        {"name":"train","data":{"inputs":[[1],[2],[3],[4]],"targets":[[3],[5],[7],[9]],"modelOutputPath":"examples/line.txt"}},
                        {"name":"train","data":{"initial":{"weights":[0],"bias":0},"dataSet":{"inputs":[[1],[2],[3],[4]],"targets":[[3],[5],[7],[9]]},"epochs":1,"learningRate":0.1}}],
+                     "mode":"sync"}"""),
+            // E8.7
+            new Example(PROCESSOR + "LogisticRegressionProcessor", "learns AND as a probability; errorEvery gives its error curve", """
+                    {"params":{"weights":[0,0],"bias":0},
+                     "actions":[
+                       {"name":"train","data":{"data":{"inputs":[[0,0],[0,1],[1,0],[1,1]],"targets":[[0],[0],[0],[1]]},"epochs":2000,"learningRate":0.5},
+                         "errorEvery":200},
+                       {"name":"predict","data":{"features":[1,1]}},
+                       {"name":"predict","data":{"features":[0,1]}},
+                       {"name":"setBias","data":{"bias":0.5}},
+                       {"name":"updateWeights","data":{"weights":[1,2]}},
+                       {"name":"predict","data":{"features":[1,1]}}],
+                     "mode":"sync"}"""),
+            new Example(TRAINER + "BackpropLogisticTrainer", "the trainer itself; epochErrors is the error after each epoch", """
+                    {"actions":[
+                       {"name":"trainWithErrors","data":{"initial":{"weights":[0,0],"bias":0},
+                         "data":{"inputs":[[0,0],[0,1],[1,0],[1,1]],"targets":[[0],[0],[0],[1]]},"epochs":20,"learningRate":0.5}},
+                       {"name":"train","data":{"initial":{"weights":[0,0],"bias":0},
+                         "data":{"inputs":[[0,0],[0,1],[1,0],[1,1]],"targets":[[0],[0],[0],[1]]},"epochs":20,"learningRate":0.5}}],
+                     "mode":"sync"}"""),
+            new Example(TRAINER + "BackpropLogisticTrainer2", "the same numbers, for the older interface Trainer2", """
+                    {"actions":[
+                       {"name":"trainWithErrors","data":{"initial":{"weights":[0,0],"bias":0},
+                         "data":{"inputs":[[0,0],[0,1],[1,0],[1,1]],"targets":[[0],[0],[0],[1]]},"epochs":20,"learningRate":0.5}},
+                       {"name":"train","data":{"initial":{"weights":[0,0],"bias":0},
+                         "data":{"inputs":[[0,0],[0,1],[1,0],[1,1]],"targets":[[0],[0],[0],[1]]},"epochs":20,"learningRate":0.5}}],
+                     "mode":"sync"}"""),
+            new Example(TRAINER + "LegacyLogisticTrainerAdapter", "the same numbers, under its older name", """
+                    {"actions":[
+                       {"name":"trainWithErrors","data":{"initial":{"weights":[0,0],"bias":0},
+                         "data":{"inputs":[[0,0],[0,1],[1,0],[1,1]],"targets":[[0],[0],[0],[1]]},"epochs":20,"learningRate":0.5}},
+                       {"name":"train","data":{"initial":{"weights":[0,0],"bias":0},
+                         "data":{"inputs":[[0,0],[0,1],[1,0],[1,1]],"targets":[[0],[0],[0],[1]]},"epochs":20,"learningRate":0.5}}],
                      "mode":"sync"}""")
     );
 

@@ -61,7 +61,11 @@ final class DirectNetworks {
             "com.merlab.signals.nn.manager.NeuralNetworkManager",
             "com.merlab.signals.nn.processor.ConfigPerceptronProcessor",
             "com.merlab.signals.nn.processor.LinearProcessor",
-            "com.merlab.signals.nn.model.RegressionModel");
+            "com.merlab.signals.nn.model.RegressionModel",
+            "com.merlab.signals.nn.processor.LogisticRegressionProcessor",
+            "com.merlab.signals.nn.trainer.BackpropLogisticTrainer",
+            "com.merlab.signals.nn.trainer.BackpropLogisticTrainer2",
+            "com.merlab.signals.nn.trainer.LegacyLogisticTrainerAdapter");
 
     private DirectNetworks() {
     }
@@ -160,6 +164,17 @@ final class DirectNetworks {
             Object same = Map.of("weights", model.getWeights(), "bias", model.getBias());
             return results(same, same, same);
         });
+        // E8.7
+        calls.put("com.merlab.signals.nn.processor.LogisticRegressionProcessor", () -> {
+            LogisticRegressionProcessor model = new BackpropLogisticTrainer().train(
+                    new LogisticRegressionProcessor(a(0, 0), 0), and(), 2000, 0.5);
+            return results(null, model.predict(signal(1, 1)), model.predict(signal(0, 1)), null, null,
+                    new LogisticRegressionProcessor(a(1, 2), 0.5).predict(signal(1, 1)));
+        });
+        calls.put("com.merlab.signals.nn.trainer.BackpropLogisticTrainer", () -> logistic(new BackpropLogisticTrainer()));
+        calls.put("com.merlab.signals.nn.trainer.BackpropLogisticTrainer2", () -> logistic(new BackpropLogisticTrainer2()));
+        calls.put("com.merlab.signals.nn.trainer.LegacyLogisticTrainerAdapter", () ->
+                logistic(new LegacyLogisticTrainerAdapter()));
     }
 
     private static double[] a(double... values) {

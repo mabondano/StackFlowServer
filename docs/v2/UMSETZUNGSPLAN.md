@@ -3389,3 +3389,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - `RegressionModel` encuentra la recta 2x + 1. `LinearRegressionTrainer` guarda además el modelo en un archivo del servidor (`modelOutputPath`).
 - **Commit:** `[E8.6] …`, con push de `v2`
 - **Siguiente:** E8.7
+
+### [E8.7] Regresión logística · 11.12.2026
+- **Agente:** Claude.
+- Aprende AND como probabilidad, con su curva de error. Los tres entrenadores dan los mismos números que Java directo.
+- Ejemplo para el IDE: `NeuronsExample` (Run File).
+- **Pruebas de E8.1 a E8.7:** 1318 en verde y 39 de integración contra el servidor empaquetado, con todas las demos (258 de 269 funcionan); log limpio. 87 ejemplos en Swagger, comparados con Java directo.
+- **Commit:** `[E8.7] …`, con push de `v2`
+- **Siguiente:** E8.8
