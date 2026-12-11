@@ -2858,3 +2858,14 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `RpnCalculationTest`; el ejemplo de cada operación se ejecuta de verdad.
 - **Commit:** `[E2.3] …`, con push de `v2`
 - **Siguiente:** E2.4
+
+### [E2.4] Sesiones y expresiones · 11.12.2026
+- **Agente:** Claude.
+- `RPNStackService` / `RPNStackServiceBean`: calcula una expresión entera (`evaluate`, con `inputs` y **variables con nombre**) o trabaja paso a paso sobre una sesión.
+- **Sesiones en memoria:** un reinicio del servidor las borra. Cada una es solo de quien la creó; para los demás, también ADMIN, da 404. Si una operación falla, la pila queda como estaba.
+- **Tres ajustes nuevos** (se pueden cambiar en marcha con `PUT /admin/config`): `stackflow.stack.sessionTtl` (30 min sin uso), `stackflow.stack.sessionsPerUser` (10), `stackflow.stack.maxDepth` (256). Un valor malo no para nada: aviso en el log y vale el valor por defecto.
+- **Protección del servidor:** como mucho 1 000 000 de valores a la vez por cálculo o por sesión. Las convoluciones y las ventanas móviles no pasan de 10⁹ multiplicaciones por operación; más allá, 400 con el motivo.
+- **Referencias** (`signal:12`): 409 `CAPABILITY_NOT_SUPPORTED` hasta F2.3, que carga los datos guardados.
+- **Pruebas:** `RPNStackServiceBeanTest`, `StackLimitsBeanTest`, límites en `RpnCalculationTest`.
+- **Commit:** `[E2.4] …`, con push de `v2`
+- **Siguiente:** E2.5

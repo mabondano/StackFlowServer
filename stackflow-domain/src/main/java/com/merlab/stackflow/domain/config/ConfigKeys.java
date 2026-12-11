@@ -35,6 +35,15 @@ public final class ConfigKeys {
     /** {@code true} allows jobs of the type {@code TEST_ECHO} (D3.7), from the next start on. Default: {@code false}. */
     public static final String JOBS_TEST_ECHO = "stackflow.jobs.testEcho";
 
+    /** How long a stack session without use stays in the memory (E2.4), as an ISO-8601 duration. Default: 30 minutes. */
+    public static final String STACK_SESSION_TTL = "stackflow.stack.sessionTtl";
+
+    /** Most stack sessions of one user at the same time (E2.4), 1 to 100. Default: 10. */
+    public static final String STACK_SESSIONS_PER_USER = "stackflow.stack.sessionsPerUser";
+
+    /** Most elements on the stack of a new session (E2.4), 1 to 10000. Default: 256. */
+    public static final String STACK_MAX_DEPTH = "stackflow.stack.maxDepth";
+
     private static final String JOB_TIMEOUT = "stackflow.jobs.timeout.";
     private static final String JOB_RETRIES = "stackflow.jobs.retries.";
 
@@ -43,7 +52,10 @@ public final class ConfigKeys {
 
     private static final Map<String, String> DEFAULTS = Map.of(
             CORS_ORIGINS, "http://localhost:5173",
-            JOBS_TEST_ECHO, "false");
+            JOBS_TEST_ECHO, "false",
+            STACK_SESSION_TTL, "PT30M",
+            STACK_SESSIONS_PER_USER, "10",
+            STACK_MAX_DEPTH, "256");
 
     private ConfigKeys() {
     }

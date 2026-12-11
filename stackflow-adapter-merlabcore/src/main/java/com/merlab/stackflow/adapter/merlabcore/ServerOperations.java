@@ -34,6 +34,9 @@ import java.util.function.UnaryOperator;
  */
 final class ServerOperations {
 
+    /** Most multiplications of one operation, a few seconds: a request may not keep a processor busy for hours. */
+    private static final double MAX_STEPS = 1e9;
+
     private ServerOperations() {
     }
 
@@ -48,7 +51,8 @@ final class ServerOperations {
 
         help(engine, "scale", 3, "sig1 2.0 false scale", args -> with(args, 2, truth(args.get(2))));
         help(engine, "acor", 2, "sig1 1 acor", args -> with(args, 1, whole(args.get(1))));
-        help(engine, "wma", 2, null, args -> with(args, 1, weights(args.get(1))));
+        help(engine, "wma", 2, null, args -> with(affordable(args, ((Signal) args.get(0)).size(),
+                ((Signal) args.get(1)).size()), 1, weights(args.get(1))));
         // says it takes one argument, but reads two
         help(engine, "lqr", 2, "sig1 0.5 lqr", args -> with(args, 0, ((Signal) args.get(0)).getValues()));
         // says in its example that it takes three numbers, but takes none
@@ -61,6 +65,15 @@ final class ServerOperations {
         help(engine, "gnormall", 3, "8 0 1 gnormall", args -> limited(args, ((Number) args.get(0)).doubleValue()));
         help(engine, "ip", 2, null,
                 args -> limited(args, ((Signal) args.get(0)).size() * ((Number) args.get(1)).doubleValue()));
+
+        for (String convolution : List.of("conv", "convR", "convRS")) {
+            help(engine, convolution, engine.findOperationByName(convolution).arity(), null,
+                    args -> affordable(args, ((Signal) args.get(0)).size(), ((Signal) args.get(1)).size()));
+        }
+        for (String window : List.of("movavg", "gsmooth")) {
+            help(engine, window, 2, null,
+                    args -> affordable(args, ((Signal) args.get(0)).size(), ((Number) args.get(1)).doubleValue()));
+        }
 
         // MerLabCore opens a window, and closing it would end the server (DA-010)
         replace(engine, "plot", 2, null, args -> {
@@ -139,6 +152,14 @@ final class ServerOperations {
 
     private static double[] weights(Object value) {
         return ((Signal) value).getValues().stream().mapToDouble(Double::doubleValue).toArray();
+    }
+
+    /** These operations multiply every value of the signal with every value of the kernel or window. */
+    private static List<Object> affordable(List<Object> args, double signal, double kernel) {
+        if (signal * kernel > MAX_STEPS) {
+            throw new IllegalArgumentException("too much to calculate: " + (long) signal + " x " + (long) kernel + " values");
+        }
+        return args;
     }
 
     /** One number in the expression could ask for more values than the memory of the server holds. */

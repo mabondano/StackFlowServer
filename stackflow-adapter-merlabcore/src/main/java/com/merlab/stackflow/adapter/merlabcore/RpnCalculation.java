@@ -23,6 +23,7 @@ import com.merlab.signals.rpn.RPNStack;
 import com.merlab.stackflow.domain.error.StackflowException;
 import com.merlab.stackflow.domain.stack.RpnResult;
 import com.merlab.stackflow.domain.stack.StackElement;
+import com.merlab.stackflow.ports.MerLabCorePort;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -43,6 +44,8 @@ final class RpnCalculation {
     private final RPNEngine engine = ServerOperations.engine(this::plot);
     private final RPNParser parser = new RPNParser(engine);
     private final RPNStack stack = new RPNStack();
+    private final Deque<Integer> sizes = new ArrayDeque<>();
+    private long values;
     private boolean pad;
 
     /** A token that cannot be done; the message is for the client and names it. */
@@ -64,7 +67,7 @@ final class RpnCalculation {
     }
 
     RpnCalculation(List<StackElement> inputs) {
-        inputs.forEach(element -> stack.push(codec.decode(element)));
+        inputs.forEach(this::push);
     }
 
     /** @throws Problem if a token is unknown, before anything is calculated, or an operation fails */
@@ -103,11 +106,26 @@ final class RpnCalculation {
         } else if (engine.hasOp(token)) {
             operation(token);
         } else if (variables.containsKey(token)) {
-            stack.push(codec.decode(variables.get(token)));
+            push(variables.get(token));
         } else if (literal(token)) {
-            stack.push(quoted(token) ? token.substring(1, token.length() - 1) : token);
+            push(StackElement.text(quoted(token) ? token.substring(1, token.length() - 1) : token));
         } else {
             parse(List.of(token));
+            grow(1);
+        }
+    }
+
+    private void push(StackElement element) {
+        stack.push(codec.decode(element));
+        grow(element.size());
+    }
+
+    /** A long expression could fill the memory of the server with large signals, one after the other. */
+    private void grow(int size) {
+        sizes.push(size);
+        values += size;
+        if (values > MerLabCorePort.MAX_VALUES) {
+            throw new IllegalArgumentException("more than " + MerLabCorePort.MAX_VALUES + " values at the same time");
         }
     }
 
@@ -124,6 +142,10 @@ final class RpnCalculation {
             if (addition || "+pwz".equals(token)) {
                 pad = false; // as in the parser: it counts for one addition
             }
+            for (int i = 0; i < arity; i++) {
+                values -= sizes.pop();
+            }
+            grow(size(stack.peek()));
         } catch (StackflowException ex) {
             throw ex;
         } catch (RuntimeException ex) {
@@ -141,6 +163,14 @@ final class RpnCalculation {
         StackElement shown = codec.encode(signal).withMeta("title", title);
         codec.remember(signal, shown);
         plots.add(shown);
+        values += shown.size(); // it stays until the end
+    }
+
+    private static int size(Object value) {
+        if (value instanceof Signal signal) {
+            return signal.size();
+        }
+        return value instanceof List<?> complex ? 2 * complex.size() : 1;
     }
 
     /** The types of the top elements, bottom first. */

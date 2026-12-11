@@ -179,6 +179,17 @@ class RpnCalculationTest {
         assertTrue(problem("2000000000 1 1 0 0 gsinall").contains("more than 1000000 values"));
         assertTrue(problem("2000000000 0 1 gnormall").contains("more than 1000000 values"));
         assertTrue(problem("a 1000000 ip").contains("more than 1000000 values"));
+        assertEquals("Token 12, gnormall: more than 1000000 values at the same time",
+                problem("400000 0 1 gnormall 400000 0 1 gnormall 400000 0 1 gnormall"));
+        assertTrue(problem("'Big' 600000 0 1 gnormall plot mean").contains("at the same time"), "a plot stays too");
+        assertEquals(1, evaluate("600000 0 1 gnormall mean 600000 0 1 gnormall mean gsin").stack().size() - 2);
+    }
+
+    @Test
+    void anOperationCannotCalculateForHours() {
+        assertEquals("Token 9, conv: too much to calculate: 400000 x 400000 values",
+                problem("400000 0 1 gnormall 400000 0 1 gnormall conv"));
+        assertTrue(problem("400000 0 1 gnormall 400000 movavg").contains("too much to calculate"));
     }
 
     /** A single operation leaves what lies below untouched: the same object, with its meta. */

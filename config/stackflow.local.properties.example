@@ -26,6 +26,12 @@ stackflow.jwt.secret=CHANGE_ME
 # Job type TEST_ECHO, to try the background jobs (D3.7). Default: only in development. Read at start.
 #stackflow.jobs.testEcho=true
 
+# Stack sessions of /stack (E2.4): how long one without use stays in the memory, how many a user may have at the same time,
+# and how many elements a stack may hold. They can also be set while the server runs, with PUT /admin/config.
+#stackflow.stack.sessionTtl=PT30M
+#stackflow.stack.sessionsPerUser=10
+#stackflow.stack.maxDepth=256
+
 # Account of the black-box tests (C3.3, mvn -Pit verify): a normal user with role ADMIN, created once via
 # POST /users. The ITs log in with it, because every API call except health and login needs a token.
 #stackflow.it.username=it-runner

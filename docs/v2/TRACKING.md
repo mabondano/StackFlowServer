@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E2.4**   |
-| Último terminado     | E2.3       |
+| Siguiente micropaso  | **E2.5**   |
+| Último terminado     | E2.4       |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -51,7 +51,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | D     | D5        | Eventos en tiempo real                   | 1/1   | Terminado  |
 | D     | D6        | Post-proceso y schedules                 | 4/4   | Terminado  |
 | E     | E1        | Integración de MerLabCore                | 7/7   | Terminado  |
-| E     | E2        | Motor RPN y sesiones                     | 3/5   | En proceso |
+| E     | E2        | Motor RPN y sesiones                     | 4/5   | En proceso |
 | E     | E3        | Registry de operaciones                  | 0/4   | Pendiente  |
 | E     | E4        | Catálogo, demos y forma común de ejecutar algoritmos | 0/11  | Pendiente  |
 | E     | E5        | Operaciones RPN, una por una             | 0/15  | Pendiente  |
@@ -468,7 +468,7 @@ Total: 70 milestones, 279 micropasos.
 | E2.1 | Crear stackflow-rpn; StackElementCodec: convierte JSON en objetos de MerLabCore y al revés, sin perder datos, con prueba de ida y vuelta por tipo. |  | Terminado | 11.12.2026 | [E2.1] | stackflow-rpn con RpnExpression; StackElementCodec en el adaptador |
 | E2.2 | StackSession (Java puro): push, pop, peek, snapshot, profundidad máxima. |  | Terminado | 11.12.2026 | [E2.2] | StackSession con límite de elementos y de valores |
 | E2.3 | MerLabCoreAdapter.applyRpn con RPNEngine: las 41 operaciones, también plot y save. plot devuelve el título y los valores de la señal, sin dibujar (DA-010). |  | Terminado | 11.12.2026 | [E2.3] | 40 de 41 operaciones calculan; save responde 409 hasta E5.15 |
-| E2.4 | RPNStackServiceBean: sesiones en memoria con TTL y límite por usuario; evaluate(expression) con RPNParser. |  | Pendiente |  |  |  |
+| E2.4 | RPNStackServiceBean: sesiones en memoria con TTL y límite por usuario; evaluate(expression) con RPNParser. |  | Terminado | 11.12.2026 | [E2.4] | Sesiones en memoria por usuario; variables con nombre; límites de memoria y cálculo |
 | E2.5 | StackResource: /stack/evaluate y /stack/sessions… (crear, push, pop, apply, snapshot, borrar). |  | Pendiente |  |  |  |
 
 ### E3 · Registry de operaciones
