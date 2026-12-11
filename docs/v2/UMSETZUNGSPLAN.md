@@ -3544,3 +3544,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas de E9:** 1320 en verde y 39 de integración contra el servidor empaquetado, con todas las demos (258 de 269 funcionan); log limpio. 128 ejemplos en Swagger, comparados con Java directo.
 - **Commit:** `[E9.12] …`, con push de `v2`
 - **Siguiente:** E10.1
+
+### [E10.1] K-Medians · 11.12.2026
+- **Agente:** Claude.
+- Da el grupo de cada punto; los centros quedan en `state`.
+- El `DataSet` de MerLabCore pide siempre `targets`: aquí se ponen ceros y no se usan.
+- Ejemplo para el IDE: `GroupsExample` (Run File).
+- Los pasos E10.1 a E10.6 se desarrollaron y probaron juntos; cada uno tiene su commit.
+- **Commit:** `[E10.1] …`, con push de `v2`
+- **Siguiente:** E10.2

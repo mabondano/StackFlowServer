@@ -21,6 +21,7 @@ import com.merlab.signals.core.SignalProcessor;
 import com.merlab.signals.core.SignalProvider;
 import com.merlab.signals.data.DataLoader;
 import java.lang.reflect.Array;
+import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
@@ -137,6 +138,16 @@ final class JavaToJson {
                 }
             } catch (InvocationTargetException | IllegalAccessException e) {
                 // nothing to read yet, for example before fit
+            }
+        }
+        for (Field open : value.getClass().getFields()) { // a few small classes have no getters, such as Cluster
+            if (!Modifier.isStatic(open.getModifiers())) {
+                try {
+                    open.setAccessible(true);
+                    fields.putIfAbsent(open.getName(), value(open.get(value), depth + 1));
+                } catch (IllegalAccessException e) {
+                    throw new IllegalStateException(e); // it is public
+                }
             }
         }
         return fields;

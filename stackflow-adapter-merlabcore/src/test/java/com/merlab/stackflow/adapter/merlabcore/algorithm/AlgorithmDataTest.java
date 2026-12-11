@@ -23,6 +23,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.merlab.signals.core.Signal;
+import com.merlab.signals.data.DataSet;
+import com.merlab.signals.ml.HierarchicalClusteringProcessor;
+import com.merlab.signals.ml.SOMProcessor2;
+import com.merlab.signals.nn.distance.DistanceMetrics;
 import com.merlab.signals.nn.processor.ActivationFunctions;
 import com.merlab.stackflow.adapter.merlabcore.MerLabCoreAdapter;
 import com.merlab.stackflow.domain.error.UnprocessableResultException;
@@ -37,6 +42,8 @@ import com.merlab.stackflow.domain.stack.StackElement;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.DriverManager;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
@@ -234,6 +241,31 @@ class AlgorithmDataTest {
         assertEquals(Map.of("model", Map.of(), "epochErrors", List.of()), run(
                 "com.merlab.signals.ml.GaussianNaiveBayesTrainer", null, null, Action.of("trainWithErrors", data)).results()
                 .get(0).value());
+    }
+
+    /** What these two have learned is only in the state (E10). */
+    @Test
+    void theStateOfGroupsAndMaps() {
+        String points = "{'inputs':[[1,2],[1.2,1.9],[8,9],[8.2,9.1]],'targets':[[0],[0],[0],[0]]}";
+        DataSet data = new DataSet(List.of(new Signal(List.of(1.0, 2.0)), new Signal(List.of(1.2, 1.9)),
+                new Signal(List.of(8.0, 9.0)), new Signal(List.of(8.2, 9.1))),
+                Collections.nCopies(4, new Signal(List.of(0.0))));
+
+        SOMProcessor2 map = new SOMProcessor2(2, 2, 2, 100, 0.5, 1, 42);
+        map.train(data);
+        assertEquals(map.getWeights().stream().map(row -> Arrays.stream(row).boxed().toList()).toList(),
+                run("com.merlab.signals.ml.SOMProcessor2", null, "{'rows':2,'cols':2,'inputDim':2,'totalIterations':100,"
+                        + "'initialLearningRate':0.5,'initialRadius':1,'seed':42}", Action.of("train",
+                        json("{'ds':" + points + "}"))).state().get("weights"));
+
+        HierarchicalClusteringProcessor groups = new HierarchicalClusteringProcessor(data, DistanceMetrics.Metric.EUCLIDEAN);
+        groups.fit(2);
+        assertEquals(groups.getDendrogram().stream().map(fusion -> Map.of("distance", fusion.distance, "c1",
+                        Map.of("indices", fusion.c1.indices), "c2", Map.of("indices", fusion.c2.indices), "merged",
+                        Map.of("indices", fusion.merged.indices))).toList(),
+                run("com.merlab.signals.ml.HierarchicalClusteringProcessor", null, "{'ds':" + points
+                        + ",'metric':'EUCLIDEAN'}", Action.of("fit", json("{'targetClusters':2}"))).state()
+                        .get("dendrogram"));
     }
 
     /** The report of a model is the text that MerLabCore prints (E8.12). */
