@@ -3486,3 +3486,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E9.4] …`, con push de `v2`
 - **Siguiente:** E9.5
+
+### [E9.5] Árbol condicional · 11.12.2026
+- **Agente:** Claude.
+- Solo hace una pregunta si ayuda lo suficiente (`minImpurityDecrease`).
+- Los mismos números que Java directo.
+- **Commit:** `[E9.5] …`, con push de `v2`
+- **Siguiente:** E9.6

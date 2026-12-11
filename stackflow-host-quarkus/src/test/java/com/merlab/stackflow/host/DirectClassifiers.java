@@ -55,7 +55,8 @@ final class DirectClassifiers {
             "com.merlab.signals.experimental.ml.BasicKNearestProcessorAlternative",
             "com.merlab.signals.ml.GaussianNaiveBayesProcessor",
             "com.merlab.signals.ml.MultinomialNaiveBayesProcessor",
-            "com.merlab.signals.ml.DecisionTreeProcessor");
+            "com.merlab.signals.ml.DecisionTreeProcessor",
+            "com.merlab.signals.ml.ConditionalDecisionTreeProcessor");
 
     private DirectClassifiers() {
     }
@@ -107,6 +108,17 @@ final class DirectClassifiers {
         calls.put("com.merlab.signals.ml.DecisionTreeTrainer", () -> {
             DecisionTreeProcessor model = new DecisionTreeTrainer().train(
                     new DecisionTreeProcessor(3, 2, 0.01), threeKinds(), 1, 0.1);
+            return results(Map.of(), model.predict(signal(5.8, 2.2)), model.predict(signal(1.5, 0.2)));
+        });
+        // E9.5
+        calls.put("com.merlab.signals.ml.ConditionalDecisionTreeProcessor", () -> {
+            ConditionalDecisionTreeProcessor model = new ConditionalDecisionTreeTrainer().train(
+                    new ConditionalDecisionTreeProcessor(3, 2, 0.3), threeKinds(), 1, 0.1);
+            return results(null, model.predict(signal(5.8, 2.2)), model.predict(signal(1.5, 0.2)));
+        });
+        calls.put("com.merlab.signals.ml.ConditionalDecisionTreeTrainer", () -> {
+            ConditionalDecisionTreeProcessor model = new ConditionalDecisionTreeTrainer().train(
+                    new ConditionalDecisionTreeProcessor(3, 2, 0.3), threeKinds(), 1, 0.1);
             return results(Map.of(), model.predict(signal(5.8, 2.2)), model.predict(signal(1.5, 0.2)));
         });
     }
