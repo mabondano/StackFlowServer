@@ -63,6 +63,8 @@ public final class OperationsExample {
         EXPRESSIONS.put("Filters", List.of("prices 0.3 lpf", "prices 0.9 hpf", "prices 0.3 0.9 bpf"));
         EXPRESSIONS.put("Spectrum and autocorrelation", List.of("wave fft", "wave 4 acor"));
         EXPRESSIONS.put("Smoothing", List.of("prices 3 movavg", "prices weights wma", "prices 1 gsmooth"));
+        EXPRESSIONS.put("Basic measures",
+                List.of("prices mean", "prices median", "prices min", "prices max", "prices range"));
         // next operations
     }
 }

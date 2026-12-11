@@ -99,7 +99,13 @@ public final class OperationRequests {
             new Request("movavg", "Moving average of three prices", OperationExamples.EXECUTE_MOVAVG),
             new Request("wma", "Weighted average: the newest price counts most",
                     inputs(PRICES, "{\"type\":\"VECTOR\",\"value\":[0.2,0.3,0.5]}")),
-            new Request("gsmooth", "Gaussian smoothing, sigma 1", inputs(PRICES, number(1)))
+            new Request("gsmooth", "Gaussian smoothing, sigma 1", inputs(PRICES, number(1))),
+            // E5.10
+            new Request("mean", "Average price", inputs(PRICES)),
+            new Request("median", "Middle price", inputs(PRICES)),
+            new Request("min", "Lowest price", inputs(PRICES)),
+            new Request("max", "Highest price", inputs(PRICES)),
+            new Request("range", "Highest minus lowest price", inputs(PRICES))
             // next operations
     );
 

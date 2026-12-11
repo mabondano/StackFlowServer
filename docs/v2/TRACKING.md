@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E5.10**  |
-| Último terminado     | E5.9       |
+| Siguiente micropaso  | **E5.11**  |
+| Último terminado     | E5.10      |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -54,7 +54,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E2        | Motor RPN y sesiones                     | 5/5   | Terminado  |
 | E     | E3        | Registry de operaciones                  | 4/4   | Terminado  |
 | E     | E4        | Catálogo, demos y forma común de ejecutar algoritmos | 11/11 | Terminado  |
-| E     | E5        | Operaciones RPN, una por una             | 9/15  | En proceso |
+| E     | E5        | Operaciones RPN, una por una             | 10/15 | En proceso |
 | E     | E6        | Señales: generar, procesar y medir       | 0/7   | Pendiente  |
 | E     | E7        | Gráficos, carga de datos y persistencia  | 0/8   | Pendiente  |
 | E     | E8        | Redes neuronales básicas                 | 0/14  | Pendiente  |
@@ -509,7 +509,7 @@ Total: 70 milestones, 279 micropasos.
 | E5.7 | Filtros paso bajo, paso alto y paso banda (lpf hpf bpf). |  | Terminado | 11.12.2026 | [E5.7] | lpf hpf bpf: REST = Java directo, ejemplos en Swagger |
 | E5.8 | Espectro y autocorrelación (fft acor). |  | Terminado | 11.12.2026 | [E5.8] | fft acor: REST = Java directo, ejemplos en Swagger |
 | E5.9 | Suavizado: media móvil, media ponderada y gaussiano (movavg wma gsmooth). |  | Terminado | 11.12.2026 | [E5.9] | movavg wma gsmooth: REST = Java directo, ejemplos en Swagger |
-| E5.10 | Medidas básicas: media, mediana, mínimo, máximo y rango (mean median min max range). |  | Pendiente |  |  |  |
+| E5.10 | Medidas básicas: media, mediana, mínimo, máximo y rango (mean median min max range). |  | Terminado | 11.12.2026 | [E5.10] | mean median min max range: REST = Java directo, ejemplos en Swagger |
 | E5.11 | Dispersión y forma: varianza, desviación, asimetría y curtosis (var std skew kurt). |  | Pendiente |  |  |  |
 | E5.12 | Cruces por cero y LQR (zcr lqr). |  | Pendiente |  |  |  |
 | E5.13 | Generar señales dentro de una expresión (gsin gsinall gnorm gnormall). |  | Pendiente |  |  |  |
