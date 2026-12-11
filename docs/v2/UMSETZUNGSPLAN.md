@@ -3192,3 +3192,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `AlgorithmResourceTest` (REST = Java directo).
 - **Commit:** `[E6.2] …`, con push de `v2`
 - **Siguiente:** E6.3
+
+### [E6.3] SignalProcessor: aritmética, filtros y convoluciones · 11.12.2026
+- **Agente:** Claude.
+- 26 métodos de `SignalProcessor`, en tres ejemplos de Swagger: aritmética, filtros y convoluciones. También los métodos antiguos (`addSignals2`, `convolve_`…).
+- Una lista de acciones aplica varios métodos en una sola petición.
+- La demo `PlotPersistPipeline` abre una ventana y sigue siendo del IDE (DA-010).
+- **Pruebas:** `AlgorithmResourceTest` (REST = Java directo).
+- **Commit:** `[E6.3] …`, con push de `v2`
+- **Siguiente:** E6.4

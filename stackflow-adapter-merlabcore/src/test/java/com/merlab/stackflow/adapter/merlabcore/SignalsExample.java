@@ -43,6 +43,11 @@ public final class SignalsExample {
             show(CORE + "DistributionGenerator", "{'type':'" + type + "','size':6,'p1':10,'p2':0.5,'seed':42}",
                     Action.of("getSignal", null));
         }
+        System.out.println("\nArithmetic, filters, convolutions");
+        show(CORE + "SignalProcessor", null,
+                Action.of("addSignals", json("{'a':[10,20,30],'b':[1],'mode':'PAD_WITH_ZEROS'}")),
+                Action.of("lowPassFilter", json("{'signal':[0,10,10,10],'alpha':0.5}")),
+                Action.of("convolve", json("{'x':[0,0,5,5,0],'h':[1,0,-1]}")));
         // next signals
     }
 

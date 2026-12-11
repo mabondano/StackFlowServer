@@ -115,6 +115,45 @@ final class SignalExamples {
             new Example(CORE + "DistributionGenerator gamma", "gamma: p1 = shape, p2 = scale", """
                     {"params":{"type":"GAMMA","size":8,"p1":2,"p2":3,"seed":42},
                      "actions":[{"name":"getSignal"}],
+                     "mode":"sync"}"""),
+            // E6.3
+            new Example(CORE + "SignalProcessor", "add, subtract, multiply, divide; also with different lengths", """
+                    {"actions":[
+                       {"name":"addSignals","data":{"signal1":[10,20,30,40],"signal2":[1,2,3,4]}},
+                       {"name":"subtractSignals","data":{"signal1":[10,20,30,40],"signal2":[1,2,3,4]}},
+                       {"name":"addSignals","data":{"a":[10,20,30,40],"b":[1,2],"policy":"PAD_WITH_ZEROS"}},
+                       {"name":"addSignals","data":{"a":[10,20,30,40],"b":[1,2],"mode":"PAD_WITH_ZEROS"}},
+                       {"name":"addSignals2","data":{"a":[10,20,30,40],"b":[1,2],"mode":"PAD_WITH_ZEROS"}},
+                       {"name":"addSignals_","data":{"a":[10,20,30,40],"b":[1,2],"mode":"PAD_WITH_ZEROS"}},
+                       {"name":"subtractSignals","data":{"a":[10,20,30,40],"b":[1,2],"policy":"PAD_WITH_ZEROS"}},
+                       {"name":"subtractSignals","data":{"a":[10,20,30,40],"b":[1,2],"mode":"PAD_WITH_ZEROS"}},
+                       {"name":"subtractSignals2","data":{"a":[10,20,30,40],"b":[1,2],"mode":"PAD_WITH_ZEROS"}},
+                       {"name":"multiplySignals","data":{"a":[10,20,30,40],"b":[1,2,3,4],"policy":"REQUIRE_EQUAL"}},
+                       {"name":"multiplySignals","data":{"a":[10,20,30,40],"b":[1,2,3,4],"mode":"REQUIRE_EQUAL"}},
+                       {"name":"multiplySignals2","data":{"a":[10,20,30,40],"b":[1,2,3,4],"mode":"REQUIRE_EQUAL"}},
+                       {"name":"divideSignals","data":{"a":[10,20,30,40],"b":[1,2,3,4],"policy":"THROW_ERROR"}},
+                       {"name":"divideSignals","data":{"a":[10,20,30,40],"b":[1,2,3,4],"mode":"THROW_ERROR"}},
+                       {"name":"divideSignals2","data":{"a":[10,20,30,40],"b":[1,2,3,4],"mode":"THROW_ERROR"}},
+                       {"name":"validateAlignment","data":{"a":[10,20,30,40],"b":[1,2,3,4],"mode":"REQUIRE_EQUAL"}}],
+                     "mode":"sync"}"""),
+            new Example(CORE + "SignalProcessor filters", "low-pass, high-pass and band-pass", """
+                    {"actions":[
+                       {"name":"lowPassFilter","data":{"signal":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"alpha":0.3}},
+                       {"name":"lowPassFilter2","data":{"x":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"alpha":0.3}},
+                       {"name":"highPassFilter","data":{"signal":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"alpha":0.9}},
+                       {"name":"highPassFilter2","data":{"x":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"alpha":0.9}},
+                       {"name":"bandPassFilter","data":{"signal":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"alphaHP":0.9,"alphaLP":0.3}},
+                       {"name":"bandPassFilter2","data":{"x":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"lowAlpha":0.3,"highAlpha":0.9}}],
+                     "mode":"sync"}"""),
+            new Example(CORE + "SignalProcessor convolutions", "a signal and a kernel; also turned around and in steps", """
+                    {"actions":[
+                       {"name":"convolve","data":{"x":[0,0,5,5,5,0,0],"h":[1,0,-1]}},
+                       {"name":"convolve","data":{"a":[0,0,5,5,5,0,0],"b":[1,0,-1],"mode":"REQUIRE_EQUAL"}},
+                       {"name":"convolve2","data":{"x":[0,0,5,5,5,0,0],"h":[1,0,-1]}},
+                       {"name":"convolve_","data":{"signal":[0,0,5,5,5,0,0],"kernel":[1,0,-1]}},
+                       {"name":"convolveReversed","data":{"x":[0,0,5,5,5,0,0],"h":[1,0,-1]}},
+                       {"name":"convolveReversed","data":{"x":[0,0,5,5,5,0,0],"h":[1,0,-1],"stride":2,"mode":"PAD_WITH_ZEROS"}},
+                       {"name":"convolveReversedWithStride","data":{"signal":[0,0,5,5,5,0,0],"kernel":[1,0,-1],"stride":2}}],
                      "mode":"sync"}""")
             // next signals
     );

@@ -27,6 +27,7 @@ import com.merlab.signals.core.DistributionGenerator;
 import com.merlab.signals.core.Signal;
 import com.merlab.signals.core.SignalGenerator;
 import com.merlab.signals.core.SignalProcessor;
+import com.merlab.signals.math.AlignmentPolicy;
 import com.merlab.stackflow.contract.ml.AlgorithmExamples;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -103,6 +104,37 @@ final class DirectAlgorithms {
                 distribution(DistributionGenerator.DistType.STUDENT_T, 5, 0)));
         CALLS.put("com.merlab.signals.core.DistributionGenerator gamma", () -> results(
                 distribution(DistributionGenerator.DistType.GAMMA, 2, 3)));
+        CALLS.put("com.merlab.signals.core.SignalProcessor", () -> results(
+                SignalProcessor.addSignals(list(10, 20, 30, 40), list(1, 2, 3, 4)),
+                SignalProcessor.subtractSignals(list(10, 20, 30, 40), list(1, 2, 3, 4)),
+                SignalProcessor.addSignals(list(10, 20, 30, 40), list(1, 2), AlignmentPolicy.PAD_WITH_ZEROS),
+                SignalProcessor.addSignals(list(10, 20, 30, 40), list(1, 2), SignalProcessor.LengthMode.PAD_WITH_ZEROS),
+                SignalProcessor.addSignals2(list(10, 20, 30, 40), list(1, 2), SignalProcessor.LengthMode.PAD_WITH_ZEROS),
+                SignalProcessor.addSignals_(list(10, 20, 30, 40), list(1, 2), SignalProcessor.LengthMode.PAD_WITH_ZEROS),
+                SignalProcessor.subtractSignals(list(10, 20, 30, 40), list(1, 2), AlignmentPolicy.PAD_WITH_ZEROS),
+                SignalProcessor.subtractSignals(list(10, 20, 30, 40), list(1, 2), SignalProcessor.LengthMode.PAD_WITH_ZEROS),
+                SignalProcessor.subtractSignals2(list(10, 20, 30, 40), list(1, 2), SignalProcessor.LengthMode.PAD_WITH_ZEROS),
+                SignalProcessor.multiplySignals(list(10, 20, 30, 40), list(1, 2, 3, 4), AlignmentPolicy.REQUIRE_EQUAL),
+                SignalProcessor.multiplySignals(list(10, 20, 30, 40), list(1, 2, 3, 4), SignalProcessor.LengthMode.REQUIRE_EQUAL),
+                SignalProcessor.multiplySignals2(list(10, 20, 30, 40), list(1, 2, 3, 4), SignalProcessor.LengthMode.REQUIRE_EQUAL),
+                SignalProcessor.divideSignals(list(10, 20, 30, 40), list(1, 2, 3, 4), AlignmentPolicy.THROW_ERROR),
+                SignalProcessor.divideSignals(list(10, 20, 30, 40), list(1, 2, 3, 4), SignalProcessor.LengthMode.THROW_ERROR),
+                SignalProcessor.divideSignals2(list(10, 20, 30, 40), list(1, 2, 3, 4), SignalProcessor.LengthMode.THROW_ERROR),
+                null));
+        CALLS.put("com.merlab.signals.core.SignalProcessor filters", () -> results(
+                SignalProcessor.lowPassFilter(list(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 0.3),
+                SignalProcessor.lowPassFilter2(list(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 0.3),
+                SignalProcessor.highPassFilter(list(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 0.9),
+                SignalProcessor.highPassFilter2(list(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 0.9),
+                SignalProcessor.bandPassFilter(list(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 0.9, 0.3), SignalProcessor.bandPassFilter2(list(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 0.3, 0.9)));
+        CALLS.put("com.merlab.signals.core.SignalProcessor convolutions", () -> results(
+                SignalProcessor.convolve(list(0, 0, 5, 5, 5, 0, 0), list(1, 0, -1)),
+                SignalProcessor.convolve(list(0, 0, 5, 5, 5, 0, 0), list(1, 0, -1), SignalProcessor.LengthMode.REQUIRE_EQUAL),
+                SignalProcessor.convolve2(list(0, 0, 5, 5, 5, 0, 0), list(1, 0, -1)),
+                SignalProcessor.convolve_(list(0, 0, 5, 5, 5, 0, 0), list(1, 0, -1)),
+                SignalProcessor.convolveReversed(list(0, 0, 5, 5, 5, 0, 0), list(1, 0, -1)),
+                SignalProcessor.convolveReversed(list(0, 0, 5, 5, 5, 0, 0), list(1, 0, -1), 2, SignalProcessor.LengthMode.PAD_WITH_ZEROS),
+                SignalProcessor.convolveReversedWithStride(list(0, 0, 5, 5, 5, 0, 0), list(1, 0, -1), 2)));
         // next calls
     }
 
