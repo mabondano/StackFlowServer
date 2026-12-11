@@ -3418,3 +3418,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Sin código nuevo: funcionan con la forma común de E4.
 - **Commit:** `[E8.10] …`, con push de `v2`
 - **Siguiente:** E8.11
+
+### [E8.11] Demos de clasificación con MLP · 11.12.2026
+- **Agente:** Claude.
+- De las 7 demos, 2 se ejecutan por REST con su gráfico: `MLPClass11Log2` y `MLPClass11Log3` (unos 20 segundos cada una).
+- Las otras 5 siguen en MerLabCore y se usan en el IDE: las que abren una ventana no se ofrecen (DA-010, punto 4).
+- Sin código nuevo.
+- **Commit:** `[E8.11] …`, con push de `v2`
+- **Siguiente:** E8.12
