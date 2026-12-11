@@ -2838,3 +2838,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** ida y vuelta por tipo (`StackElementCodecTest`), `StackElementTest`, `RpnExpressionTest`.
 - **Commit:** `[E2.1] …`, con push de `v2`
 - **Siguiente:** E2.2
+
+### [E2.2] La pila de una sesión · 11.12.2026
+- **Agente:** Claude.
+- `StackSession` (Java puro): `push`, `pop`, `peek`, `snapshot` y `replace`. Añadir varios elementos es todo o nada.
+- **Dos límites:** número de elementos y número total de valores, para que una sesión no llene la memoria del servidor. Pasarse da un 409 y la pila queda como estaba.
+- **Pruebas:** `StackSessionTest`.
+- **Commit:** `[E2.2] …`, con push de `v2`
+- **Siguiente:** E2.3
