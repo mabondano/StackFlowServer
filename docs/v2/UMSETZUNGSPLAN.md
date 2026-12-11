@@ -3609,3 +3609,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E11.3] …`, con push de `v2`
 - **Siguiente:** E11.4
+
+### [E11.4] Algoritmo genético · 11.12.2026
+- **Agente:** Claude.
+- `fitness` es una fórmula en RPN (DA-012): `x` es la lista, `x0`, `x1`… sus números. Encuentra 0.4998 y -0.2501 (exacto: 0.5 y -0.25).
+- En una fórmula, `+ - * /` aceptan números sueltos: calcula siempre el motor de MerLabCore, que solo trabaja con listas. Un token desconocido responde 400 antes de calcular; `save` no se admite en una fórmula.
+- Los mismos números que Java directo.
+- **Commit:** `[E11.4] …`, con push de `v2`
+- **Siguiente:** E11.5

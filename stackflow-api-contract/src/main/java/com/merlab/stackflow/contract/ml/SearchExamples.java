@@ -45,6 +45,14 @@ final class SearchExamples {
                           {"Ana":{"Matrix":5,"Alien":4,"Titanic":1},"Luis":{"Matrix":5,"Alien":5,"Dune":4},
                            "Eva":{"Titanic":5,"Notting Hill":4,"Alien":1}}}},
                        {"name":"recommend","data":{"userId":"Ana","similarityNeighborCount":2,"limit":2}}],
+                     "mode":"sync"}"""),
+            // E11.4
+            new Example(ML + "GeneticAlgorithmProcessor",
+                    "looks for two numbers; fitness is a formula in RPN: -(x0 - 0.5)² - (x1 + 0.25)²", """
+                    {"params":{"populationSize":12,"chromosomeLength":2,"generations":40,"crossoverRate":0.8,"mutationRate":0.2,"seed":42},
+                     "actions":[
+                       {"name":"optimize","data":{"fitness":
+                         "0 x0 0.5 - x0 0.5 - * - x1 0.25 + x1 0.25 + * -"}}],
                      "mode":"sync"}""")
     );
 

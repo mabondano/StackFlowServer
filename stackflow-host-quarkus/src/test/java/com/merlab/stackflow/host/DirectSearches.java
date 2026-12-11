@@ -40,7 +40,8 @@ final class DirectSearches {
             "com.merlab.signals.ml.AprioriProcessor",
             "com.merlab.signals.ml.EclatProcessor",
             "com.merlab.signals.ml.UserBasedCollaborativeFilteringProcessor",
-            "com.merlab.signals.ml.ItemBasedCollaborativeFilteringProcessor");
+            "com.merlab.signals.ml.ItemBasedCollaborativeFilteringProcessor",
+            "com.merlab.signals.ml.GeneticAlgorithmProcessor");
 
     private DirectSearches() {
     }
@@ -55,6 +56,13 @@ final class DirectSearches {
         calls.put("com.merlab.signals.ml.ItemBasedCollaborativeFilteringProcessor", () ->
                 results(null, new ItemBasedCollaborativeFilteringProcessor().fit(ratings()).recommend("Ana", 2, 2).stream()
                 .map(one -> Map.of("item", one.item(), "score", one.score())).toList()));
+        // E11.4
+        calls.put("com.merlab.signals.ml.GeneticAlgorithmProcessor", () -> {
+            GeneticAlgorithmProcessor.Result best = new GeneticAlgorithmProcessor(12, 2, 40, 0.8, 0.2, 42).optimize(
+                    x -> 0 - (x[0] - 0.5) * (x[0] - 0.5) - (x[1] + 0.25) * (x[1] + 0.25));
+            return results(Map.of("bestChromosome", best.bestChromosome(), "bestFitness", best.bestFitness(),
+                    "generations", best.generations()));
+        });
     }
 
     /** How much three people like some films, from 1 to 5. */
