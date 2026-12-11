@@ -3160,3 +3160,14 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `SaveSignalTest`, `SignalBytesTest`, `RpnCalculationTest`.
 - **Commit:** `[E5.15] …`, con push de `v2`
 - **Siguiente:** E6.1
+
+### [E5] MerLabCore 0.3.0-SNAPSHOT e integración completa · 11.12.2026
+- **Agente:** Claude.
+- StackFlow usa ahora `merlab-core` **0.3.0-SNAPSHOT**: commit `8ce33f3`, sha256 `0c31b5b5…`. Los jars 0.1.0 y 0.2.0 siguen en `~/.m2`.
+- **Demos:** 257 de 269 funcionan (antes 251) y 24 traen gráfico (antes 18).
+- Los ejemplos de `lqr`, `clamp`, `acor`, `scale` y `gnormall` vienen ya de MerLabCore; se quitó la ayuda que los sustituía en `ServerOperations`.
+- **Pruebas nuevas:** cada una de las 41 operaciones tiene su ejemplo (`OperationParityTest`), y todos se ejecutan contra el servidor empaquetado (`OperationsIT`).
+- **Integración:** 38 pruebas contra el servidor empaquetado, con las 269 demos; log limpio.
+- **E5 terminado.**
+- **Commit:** `[E5] …`, con push de `v2`
+- **Siguiente:** E6.1

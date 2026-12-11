@@ -87,7 +87,7 @@
         <jandex.plugin.version>3.6.0</jandex.plugin.version>
 
         <!-- MerLabCore, installed with "mvn install" from its own project (E1.1) -->
-        <merlab-core.version>0.2.0-SNAPSHOT</merlab-core.version>
+        <merlab-core.version>0.3.0-SNAPSHOT</merlab-core.version>
 
         <!-- The version MerLabCore (waffle-jna) asks for; the Quarkus BOM would go back to 5.8.0 (E1.2) -->
         <jna.version>5.12.1</jna.version>

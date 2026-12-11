@@ -25,8 +25,11 @@ import com.merlab.stackflow.contract.common.InfoDTO;
 import com.merlab.stackflow.contract.common.PageDTO;
 import com.merlab.stackflow.contract.operation.OperationDTO;
 import com.merlab.stackflow.contract.operation.OperationExamples;
+import com.merlab.stackflow.contract.operation.OperationRequests;
 import com.merlab.stackflow.contract.operation.OperationResultDTO;
+import java.net.URLEncoder;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -52,6 +55,20 @@ class OperationsIT extends AbstractStackflowIT {
                 new TypeReference<PageDTO<OperationDTO>>() {
                 });
         assertEquals(page.total(), info.counts().get("rpnOperations") + info.counts().get("algorithms"));
+    }
+
+    /** The examples of Swagger (E5) against the packaged server; {@code save} would leave a signal in its database. */
+    @Test
+    void runsEveryExample() throws Exception {
+        for (OperationRequests.Request example : OperationRequests.ALL) {
+            if (!example.token().equals("save")) {
+                String path = OPERATIONS + "/" + URLEncoder.encode(example.token(), StandardCharsets.UTF_8) + "/execute";
+                Object answer = DirectOperation.answer(ok(sendJson("POST", path, example.body())).body());
+                if (!example.token().startsWith("gnorm")) { // random numbers
+                    assertEquals(DirectOperation.run(example), answer, example.name());
+                }
+            }
+        }
     }
 
     @Test

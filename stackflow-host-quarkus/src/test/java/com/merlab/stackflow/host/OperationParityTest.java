@@ -30,6 +30,8 @@ import io.restassured.response.ValidatableResponse;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -101,6 +103,14 @@ class OperationParityTest {
     void plotGivesTheTitle() {
         execute("plot", request("plot").body()).statusCode(200).body("outputs[0].meta.title", equalTo("Prices"))
                 .body("outputs[0].value.size()", equalTo(8));
+    }
+
+    @Test
+    void everyOperationOfMerLabCoreHasAnExample() {
+        List<String> tokens = TestAuth.given().queryParam("source", "MERLABCORE_RPN").queryParam("limit", 500).when()
+                .get("/api/v1/operations").then().statusCode(200).extract().path("items.token");
+        assertEquals(new TreeSet<>(tokens), OperationRequests.ALL.stream().map(OperationRequests.Request::token)
+                .collect(Collectors.toCollection(TreeSet::new)));
     }
 
     @Test

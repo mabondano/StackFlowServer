@@ -50,19 +50,15 @@ final class ServerOperations {
         RPNEngine engine = new RPNEngine();
         RPNOperationProfiles.registerGeneral(engine);
 
-        help(engine, "scale", 3, "sig1 2.0 false scale", args -> with(args, 2, truth(args.get(2))));
-        help(engine, "acor", 2, "sig1 1 acor", args -> with(args, 1, whole(args.get(1))));
+        help(engine, "scale", 3, null, args -> with(args, 2, truth(args.get(2))));
+        help(engine, "acor", 2, null, args -> with(args, 1, whole(args.get(1))));
         help(engine, "wma", 2, null, args -> with(affordable(args, ((Signal) args.get(0)).size(),
                 ((Signal) args.get(1)).size()), 1, weights(args.get(1))));
-
-        // the examples of MerLabCore name their numbers (threshold, min, max), so nobody can type them as they are
-        help(engine, "lqr", 2, "sig1 0.5 lqr", args -> args);
-        help(engine, "clamp", 3, "sig1 0 1 clamp", args -> args);
 
         help(engine, "gsinall", 5, null, args -> limited(
                 args.get(4) instanceof String ? with(args, 4, truth(args.get(4))) : args,
                 ((Number) args.get(0)).doubleValue()));
-        help(engine, "gnormall", 3, "8 0 1 gnormall", args -> limited(args, ((Number) args.get(0)).doubleValue()));
+        help(engine, "gnormall", 3, null, args -> limited(args, ((Number) args.get(0)).doubleValue()));
         help(engine, "ip", 2, null,
                 args -> limited(args, ((Signal) args.get(0)).size() * ((Number) args.get(1)).doubleValue()));
 

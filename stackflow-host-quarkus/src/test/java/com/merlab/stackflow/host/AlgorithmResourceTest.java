@@ -193,8 +193,8 @@ class AlgorithmResourceTest {
     @Test
     void saysWhyItDoesNotRun() {
         withAnalyst(() -> {
-            run("MedLogReg", "?mode=sync").statusCode(422).body("code", equalTo("UNPROCESSABLE_RESULT"))
-                    .body("message", containsString("the server does not have the file"));
+            run("RealDataFromDB", "?mode=sync").statusCode(422).body("code", equalTo("UNPROCESSABLE_RESULT"))
+                    .body("message", containsString("Missing database config"));
             run("MLPReg1", "?mode=sync").statusCode(409)
                     .body("message", equalTo(JsonPath.from(MlExamples.ERROR_WINDOW).getString("message")));
             run("smooth", "").statusCode(404);

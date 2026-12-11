@@ -1,6 +1,6 @@
 # Acomodar MerLabCore para el servidor
 
-**Fecha:** 11.12.2026 · **Estado:** fases 1 y 2 hechas en parte por Codex (MerLabCore `0.2.0-SNAPSHOT`, commit `544904d`); el estado está en la [lista de control](#10-lista-de-control).
+**Fecha:** 11.12.2026 · **Estado:** fases 1 y 2 hechas en parte por Codex (MerLabCore `0.3.0-SNAPSHOT`, commit `8ce33f3`); el estado está en la [lista de control](#10-lista-de-control).
 **Versión revisada:** `com.merlab:merlab-core:0.1.0-SNAPSHOT`, commit `01bc0fa`.
 **Decisión relacionada:** [DA-010](DECISIONES.md) (el REST da números; el frontend dibuja) y [DA-011](DECISIONES.md) (cómo se acomoda). **Donde este documento diga otra cosa, vale DA-011.**
 
@@ -417,25 +417,24 @@ Nada se recorta ni se redondea. Cada familia (E5–E31) comprueba que su clase d
 **Volvieron a la lista con la 0.2.0 (4):**
 `HousePriceReg`, `HousePriceReg12`, `HousePriceReg13`, `MLPClass11Log3`. Antes abrían el navegador sin poder capturarlo (P6).
 
-**En la lista: 269** (el catálogo tiene 296 demos, cada una con su clave). Se ejecutaron todas por REST con la 0.2.0:
+**En la lista: 269** (el catálogo tiene 296 demos, cada una con su clave). Se ejecutaron todas por REST con la 0.3.0:
 
 | Resultado | Cuántas |
 |---|---|
-| Funcionan | 251; 18 de ellas traen su gráfico Plotly, que llega en la respuesta como página HTML |
-| No funcionan, y la respuesta dice por qué | 18 |
+| Funcionan | 257; 24 de ellas traen su gráfico Plotly, que llega en la respuesta como página HTML |
+| No funcionan, y la respuesta dice por qué | 12 (con la 0.2.0 eran 18) |
 
-Las 18 que no funcionan:
+Las 12 que no funcionan:
 
 | Demo | Motivo |
 |---|---|
 | `BasicNN`, `BasicNN2`, `BasicNN3`, `BasicNN4`, `RealDataDBFactory`, `RealDataFromDB` | necesitan `config/local-db.properties` con una base de datos |
-| `MedLogReg`, `MedLogReg2`, `RealData`, `RealDataFactory`, `RealDataJSON` | leen `src/main/resources/data/...` del disco; en el servidor no existe esa carpeta |
-| `HousePriceReg12`, `HousePriceReg13` | lo mismo; con el archivo delante funcionan y dan su gráfico |
-| `HousePriceReg` | lo mismo, y con el archivo delante falla por su cuenta: `invalid layer parameters` |
-| `HousePriceReg12b` | lo mismo, y con el archivo delante falla por su cuenta: `input width must match first layer` |
+| `RealData`, `RealDataFactory`, `RealDataJSON` | ya leen su archivo del JAR, pero después necesitan también esa base de datos |
 | `RealDataHTTP` | necesita un servidor HTTP; el error llega sin texto |
 | `RPNParser` (la demo) | falla por su cuenta: suma señales de longitudes distintas |
 | `TestDLL` | necesita la DLL `LlamaCppLoader` |
+
+Con la 0.3.0 funcionan `HousePriceReg`, `HousePriceReg12`, `HousePriceReg12b`, `HousePriceReg13`, `MedLogReg` y `MedLogReg2`. Para ello, `HousePriceReg` y `HousePriceReg12b` ya no llevan las capas BatchNorm y Dropout; las clases siguen en MerLabCore y las usan `HousePriceReg13` y `MLPRegressionExample12`.
 
 **Importante:**
 - La lista es **definitiva** (E4.5): sale de ejecutar las demos una por una. `DemosIT` avisa si cambia.
@@ -457,7 +456,7 @@ Las 18 que no funcionan:
 
 ## 10. Lista de control
 
-Marcado lo que trae la `0.2.0-SNAPSHOT` (`544904d`), comprobado desde StackFlow o en el código.
+Marcado lo que trae la `0.3.0-SNAPSHOT` (`8ce33f3`), comprobado desde StackFlow o en el código.
 
 **Fase 1 · Arreglos seguros**
 - [x] `showInBrowser2` respeta `PlotlyCapture` (P6)
@@ -466,13 +465,14 @@ Marcado lo que trae la `0.2.0-SNAPSHOT` (`544904d`), comprobado desde StackFlow 
 - [x] Sumar señales no escribe en la consola (P7)
 - [x] Leer una señal de un archivo funciona (P12)
 - [x] `lqr` declara 2 argumentos (P4)
-- [x] Ejemplos de `scale`, `acor`, `lqr` y `gsin` corregidos (P4, P12). Los de `acor` y `lqr` llevan nombres (`lag`, `threshold`) en vez de números, así que no se pueden ejecutar tal cual
-- [ ] Ejemplos de `clamp` (`sig1 min max clamp`) y `gnormall` (`size mean stddev gnormall`) corregidos: `min`, `max` y `mean` son también operaciones y el lector las ejecuta (P12, visto en E2.3)
+- [x] Ejemplos de `scale`, `acor`, `lqr` y `gsin` corregidos (P4, P12); desde la 0.3.0 los de `acor` y `lqr` llevan números
+- [x] Ejemplos de `clamp` (`sig1 min max clamp`) y `gnormall` (`size mean stddev gnormall`) corregidos: `min`, `max` y `mean` son también operaciones y el lector las ejecuta (P12, visto en E2.3)
 - [x] `gsinall` acepta `true`/`false` como último argumento, igual que `scale` (P4, visto en E2.5)
 - [ ] Prueba: el ejemplo de cada operación se ejecuta
 - [ ] Prueba: ninguna clave de demo se repite
-- [ ] Las 9 demos que leen `src/main/resources/data/...` usan el classpath (P12, visto en E4.5)
-- [ ] Las demos `RPNParser`, `HousePriceReg` y `HousePriceReg12b` terminan sin error (P12, visto en E4.5 y con la 0.2.0)
+- [x] Las 9 demos que leen `src/main/resources/data/...` usan el classpath (P12, visto en E4.5)
+- [x] Las demos `HousePriceReg` y `HousePriceReg12b` terminan sin error (P12)
+- [ ] La demo `RPNParser` termina sin error: suma señales de longitudes distintas (P12, visto en E4.5 y con la 0.3.0)
 - [ ] `ExampleRunner` captura también `Error` (P12, visto en E4.5)
 
 - [ ] Los entrenadores pueden devolver el error de cada época (§7, visto en E4.6)

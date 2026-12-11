@@ -103,8 +103,9 @@ class MerLabCoreAdapterTest {
     /** The reason is clear and does not show where the server keeps its files. */
     @Test
     void aFailedDemoSaysWhy() {
-        assertEquals("The demo MedLogReg failed: the server does not have the file "
-                + Path.of("src", "main", "resources", "data", "medical_data.csv"), reason("MedLogReg"));
+        assertEquals("The demo RealDataFromDB failed: Missing database config: "
+                + Path.of("config", "local-db.properties") + ". Copy config/local-db.example.properties to "
+                + "config/local-db.properties and adjust it.", reason("RealDataFromDB"));
         assertEquals("The demo TestDLL failed: no LlamaCppLoader in java.library.path", reason("TestDLL"));
     }
 

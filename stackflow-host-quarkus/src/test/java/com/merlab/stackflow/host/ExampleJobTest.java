@@ -59,8 +59,8 @@ class ExampleJobTest {
 
     @Test
     void aFailureSaysWhy() throws Exception {
-        JobResult failed = run("MedLogReg");
+        JobResult failed = run("RealDataFromDB");
         assertEquals(ErrorCode.UNPROCESSABLE_RESULT.name(), failed.errorCode());
-        assertTrue(failed.errorMessage().contains("the server does not have the file"), failed.errorMessage());
+        assertTrue(failed.errorMessage().contains("Missing database config"), failed.errorMessage());
     }
 }
