@@ -57,7 +57,8 @@ import java.util.stream.Stream;
 final class DirectAlgorithms {
 
     /** Classes whose examples use every method. */
-    static final List<String> COMPLETE = with(DirectNetworks.COMPLETE,
+    static final List<String> COMPLETE = with(Stream.of(
+            DirectNetworks.COMPLETE, DirectClassifiers.COMPLETE).flatMap(List::stream).toList(),
             "com.merlab.signals.core.SignalGenerator",
             "com.merlab.signals.core.CustomSignalGenerator",
             "com.merlab.signals.core.DistributionGenerator",
@@ -308,6 +309,7 @@ final class DirectAlgorithms {
         CALLS.put("com.merlab.signals.experimental.data.SimpleDataSetDatabaseLoader", () -> results(points));
         CALLS.put("com.merlab.signals.persistence.SignalPersistenceFacade", () -> results((Object) null));
         DirectNetworks.addTo(CALLS);
+        DirectClassifiers.addTo(CALLS);
     }
 
     private DirectAlgorithms() {

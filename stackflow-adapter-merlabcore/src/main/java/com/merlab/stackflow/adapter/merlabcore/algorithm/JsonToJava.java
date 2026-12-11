@@ -22,6 +22,7 @@ import com.merlab.signals.data.DataLoaderConfig;
 import com.merlab.signals.data.DataSet;
 import com.merlab.signals.nn.processor.ActivationFunctions;
 import com.merlab.signals.nn.processor.Layer;
+import com.merlab.signals.nn.trainer.ModelTrainer;
 import com.merlab.signals.persistence.DatabaseManager;
 import com.merlab.signals.persistence.SignalDatabaseLoader;
 import com.merlab.signals.reporter.ModelInfo;
@@ -34,6 +35,7 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
+import java.lang.reflect.TypeVariable;
 import java.lang.reflect.WildcardType;
 import java.math.BigDecimal;
 import java.nio.file.Path;
@@ -104,11 +106,17 @@ final class JsonToJava {
      * @param fixed how many parameters at the beginning are not given by the user; they stay {@code null}
      */
     <E extends Executable> Call<E> choose(List<E> candidates, Map<String, Object> values, int fixed, String at) {
+        return choose(null, candidates, values, fixed, at);
+    }
+
+    /** @param owner the class that has or inherits them; {@code null} if it does not matter */
+    <E extends Executable> Call<E> choose(Class<?> owner, List<E> candidates, Map<String, Object> values, int fixed,
+            String at) {
         InputProblem last = null;
         for (E candidate : candidates) {
             if (fits(candidate, values, fixed)) {
                 try {
-                    return new Call<>(candidate, arguments(candidate, values, fixed, at));
+                    return new Call<>(candidate, arguments(owner, candidate, values, fixed, at));
                 } catch (InputProblem problem) {
                     last = problem; // another one with the same names may take it
                 }
@@ -119,6 +127,17 @@ final class JsonToJava {
         }
         throw new InputProblem(at, "needs " + String.join(" or ", new LinkedHashSet<>(candidates.stream()
                 .map(candidate -> given(candidate, fixed).toString()).toList())) + ", got " + values.keySet());
+    }
+
+    /** In {@code trainWithErrors}, which a trainer may inherit from {@code ModelTrainer<P>}, the model that it trains. */
+    static Type typeOf(Class<?> owner, Executable call, int i) {
+        Type type = call.getGenericParameterTypes()[i];
+        if (owner == null || call.getDeclaringClass() != ModelTrainer.class || !(type instanceof TypeVariable<?>)) {
+            return type;
+        }
+        return Arrays.stream(owner.getMethods()).filter(method -> method.getName().equals(Trainers.TRAIN)
+                && !method.isBridge() && method.getParameterCount() == 4)
+                .<Type>map(method -> method.getParameterTypes()[0]).findFirst().orElse(type);
     }
 
     /** The names that the user must give. */
@@ -159,7 +178,7 @@ final class JsonToJava {
         return expected.equals(got);
     }
 
-    private Object[] arguments(Executable call, Map<String, Object> values, int fixed, String at) {
+    private Object[] arguments(Class<?> owner, Executable call, Map<String, Object> values, int fixed, String at) {
         List<String> all = names.of(call);
         Object[] arguments = new Object[all.size()];
         for (int i = fixed; i < arguments.length; i++) {
@@ -171,7 +190,7 @@ final class JsonToJava {
                 arguments[i] = owned(name, type);
                 continue;
             }
-            arguments[i] = parameter(name, left ? List.of() : value, call.getGenericParameterTypes()[i],
+            arguments[i] = parameter(name, left ? List.of() : value, typeOf(owner, call, i),
                     call instanceof Constructor<?>, at + "." + name); // SignalGenerator needs a file only for FROM_FILE
         }
         if (call.getDeclaringClass() == SignalDatabaseLoader.class && !database.get().own()) {

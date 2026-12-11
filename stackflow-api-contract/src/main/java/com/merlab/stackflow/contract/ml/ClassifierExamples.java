@@ -1,0 +1,69 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.contract.ml;
+
+import com.merlab.stackflow.contract.ml.AlgorithmExamples.Example;
+import java.util.List;
+
+/**
+ * The requests of {@link AlgorithmExamples} for classic classification (E9). Most of them learn kinds of flowers (0, 1, 2)
+ * from the length and the width of their petals.
+ */
+final class ClassifierExamples {
+
+    private static final String ML = "com.merlab.signals.ml.";
+
+    static final List<Example> ALL = List.of(
+            // E9.1
+            new Example(ML + "KNearestProcessor2 distance",
+                    "another distance (MINKOWSKI with p = 3); train changes the examples it knows", """
+                    {"params":{"ds":{"inputs":[[1.4,0.2],[1.3,0.3],[4.7,1.4],[4.5,1.5]],"targets":[[0],[0],[1],[1]]},"k":1,"metric":"MINKOWSKI","metricParams":[3]},
+                     "actions":[
+                       {"name":"predict","data":{"query":[4.6,1.3]}},
+                       {"name":"train","data":{"data":{"inputs":[[1.4,0.2],[1.3,0.3],[4.7,1.4],[4.5,1.5],[6,2.5],[5.9,2.1]],
+                           "targets":[[0],[0],[1],[1],[2],[2]]},
+                         "epochs":1,"learningRate":0.1}},
+                       {"name":"predict","data":{"query":[5.8,2.2]}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "KNearestTrainer", "the trainer itself; the actions after train are for the model", """
+                    {"actions":[
+                       {"name":"train","data":{"model":{"ds":{"inputs":[[1.4,0.2],[1.3,0.3],[4.7,1.4],[4.5,1.5]],"targets":[[0],[0],[1],[1]]},
+                           "k":1,"metric":"EUCLIDEAN"},
+                         "data":{"inputs":[[1.4,0.2],[1.3,0.3],[4.7,1.4],[4.5,1.5],[6,2.5],[5.9,2.1]],
+                           "targets":[[0],[0],[1],[1],[2],[2]]},
+                         "epochs":1,"learningRate":0.1}},
+                       {"name":"predict","data":{"query":[5.8,2.2]}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "KNearestTrainer2", "the same, for the older interface Trainer2", """
+                    {"actions":[
+                       {"name":"train","data":{"model":{"ds":{"inputs":[[1.4,0.2],[1.3,0.3],[4.7,1.4],[4.5,1.5]],"targets":[[0],[0],[1],[1]]},
+                           "k":1,"metric":"EUCLIDEAN"},
+                         "data":{"inputs":[[1.4,0.2],[1.3,0.3],[4.7,1.4],[4.5,1.5],[6,2.5],[5.9,2.1]],
+                           "targets":[[0],[0],[1],[1],[2],[2]]},
+                         "epochs":1,"learningRate":0.1}},
+                       {"name":"predict","data":{"query":[5.8,2.2]}}],
+                     "mode":"sync"}"""),
+            new Example("com.merlab.signals.experimental.ml.BasicKNearestProcessorAlternative",
+                    "an older way to write it", """
+                    {"params":{"data":{"inputs":[[1.4,0.2],[1.3,0.3],[4.7,1.4],[4.5,1.5]],"targets":[[0],[0],[1],[1]]},"k":3,"metric":"MANHATTAN"},
+                     "actions":[
+                       {"name":"predict","data":{"query":[4.6,1.3]}}],
+                     "mode":"sync"}""")
+    );
+
+    private ClassifierExamples() {
+    }
+}

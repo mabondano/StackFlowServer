@@ -3456,3 +3456,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** 1319 en verde y 39 de integración contra el servidor empaquetado, con todas las demos; log limpio.
 - **Commit:** `[E8] …`, con push de `v2`
 - **Siguiente:** E9.1
+
+### [E9.1] Vecinos más próximos (KNN) · 11.12.2026
+- **Agente:** Claude.
+- Las seis distancias sin parámetros y las que los piden (`MINKOWSKI` con su p). `train` cambia los ejemplos que conoce.
+- `KNearestTrainer`, `KNearestTrainer2` y la versión antigua `BasicKNearestProcessorAlternative`. La clase experimental `KNearestTrainer` está vacía en MerLabCore: no calcula nada.
+- Mejora común: un entrenador que hereda `trainWithErrors` pide ya su modelo de verdad; antes contestaba «must be a number». Si no mide errores por época, la lista sale vacía.
+- Los pasos E9.1 a E9.12 se desarrollaron y probaron juntos; cada uno tiene su commit.
+- **Commit:** `[E9.1] …`, con push de `v2`
+- **Siguiente:** E9.2

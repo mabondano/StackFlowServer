@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E9.1**   |
-| Último terminado     | E8.14      |
+| Siguiente micropaso  | **E9.2**   |
+| Último terminado     | E9.1       |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -58,7 +58,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E6        | Señales: generar, procesar y medir                   | 7/7   | Terminado |
 | E     | E7        | Gráficos, carga de datos y persistencia              | 8/8   | Terminado |
 | E     | E8        | Redes neuronales básicas                             | 14/14 | Terminado  |
-| E     | E9        | Clasificación clásica                                | 0/12  | Pendiente |
+| E     | E9        | Clasificación clásica                                | 1/12  | En proceso |
 | E     | E10       | Agrupar y reducir dimensiones                        | 0/6   | Pendiente |
 | E     | E11       | Asociación, recomendación, optimización y refuerzo   | 0/7   | Pendiente |
 | E     | E12       | Series temporales                                    | 0/4   | Pendiente |
@@ -564,7 +564,7 @@ Total: 70 milestones, 279 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| E9.1 | Vecinos más próximos (KNN). |  | Pendiente |  |  |  |
+| E9.1 | Vecinos más próximos (KNN). |  | Terminado | 11.12.2026 | [E9.1] | Every distance; inherited trainWithErrors fixed |
 | E9.2 | Naive Bayes gaussiano (números). |  | Pendiente |  |  |  |
 | E9.3 | Naive Bayes multinomial (conteos, textos). |  | Pendiente |  |  |  |
 | E9.4 | Árbol de decisión. |  | Pendiente |  |  |  |

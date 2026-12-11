@@ -78,7 +78,7 @@ public final class AlgorithmEngine {
                 .forEach(method -> create.add(describe(method.getName(), method)));
         List<Call> actions = new ArrayList<>();
         methods.stream().filter(method -> !creates(method, type))
-                .forEach(method -> actions.add(describe(method.getName(), method)));
+                .forEach(method -> actions.add(new Call(method.getName(), inputs(type, method, 0))));
         if (methods.stream().noneMatch(method -> method.getName().equals(Trainers.TRAIN))) {
             trainers.of(type).stream().findFirst().ifPresent(trainer -> trainers.methods(trainer, type)
                     .forEach(method -> actions.add(new Call(Trainers.TRAIN, inputs(method, 1),
@@ -94,11 +94,15 @@ public final class AlgorithmEngine {
     }
 
     private List<Input> inputs(Executable call, int fixed) {
+        return inputs(null, call, fixed);
+    }
+
+    private List<Input> inputs(Class<?> owner, Executable call, int fixed) {
         List<String> all = names.of(call);
         List<Input> inputs = new ArrayList<>();
         for (int i = fixed; i < all.size(); i++) {
             if (!JsonToJava.ownedByServer(call, all, i)) {
-                inputs.add(new Input(all.get(i), types.of(call.getGenericParameterTypes()[i])));
+                inputs.add(new Input(all.get(i), types.of(JsonToJava.typeOf(owner, call, i))));
             }
         }
         return inputs;

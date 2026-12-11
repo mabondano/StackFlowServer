@@ -155,7 +155,7 @@ final class AlgorithmSession {
             throw new InputProblem(at + ".name", "there is no " + name + "; possible: "
                     + AlgorithmEngine.possible(engine.describe(run.algorithm())));
         }
-        JsonToJava.Call<Method> call = engine.values.choose(own, action.data(), 0, at + ".data");
+        JsonToJava.Call<Method> call = engine.values.choose(type, own, action.data(), 0, at + ".data");
         if (pipeline != null && name.equals(ServerPipeline.RUN)) {
             return new ActionResult(name, Calls.calculate(() -> pipeline.run(self), at), null);
         }

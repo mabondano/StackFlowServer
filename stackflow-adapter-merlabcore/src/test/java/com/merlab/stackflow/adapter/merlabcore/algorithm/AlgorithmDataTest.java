@@ -226,6 +226,16 @@ class AlgorithmDataTest {
                 "com.merlab.signals.nn.processor.BatchNormLayer", null, "{'size':100000}")).details().get(0).field());
     }
 
+    /** A trainer without errors of its own inherits the method; the model still has its real type (E9). */
+    @Test
+    void theInheritedTrainWithErrors() {
+        Map<String, Object> data = json("{'model':{'varianceFloor':0.1},'data':{'inputs':[[1],[2],[8],[9]],"
+                + "'targets':[[0],[0],[1],[1]]},'epochs':1,'learningRate':0.1}");
+        assertEquals(Map.of("model", Map.of(), "epochErrors", List.of()), run(
+                "com.merlab.signals.ml.GaussianNaiveBayesTrainer", null, null, Action.of("trainWithErrors", data)).results()
+                .get(0).value());
+    }
+
     /** The report of a model is the text that MerLabCore prints (E8.12). */
     @Test
     void theReportOfAModel() {
