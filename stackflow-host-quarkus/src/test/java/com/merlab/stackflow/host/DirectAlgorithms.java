@@ -58,7 +58,8 @@ final class DirectAlgorithms {
 
     /** Classes whose examples use every method. */
     static final List<String> COMPLETE = with(Stream.of(
-            DirectNetworks.COMPLETE, DirectClassifiers.COMPLETE, DirectGroups.COMPLETE).flatMap(List::stream).toList(),
+            DirectNetworks.COMPLETE, DirectClassifiers.COMPLETE, DirectGroups.COMPLETE,
+            DirectSearches.COMPLETE).flatMap(List::stream).toList(),
             "com.merlab.signals.core.SignalGenerator",
             "com.merlab.signals.core.CustomSignalGenerator",
             "com.merlab.signals.core.DistributionGenerator",
@@ -311,6 +312,7 @@ final class DirectAlgorithms {
         DirectNetworks.addTo(CALLS);
         DirectClassifiers.addTo(CALLS);
         DirectGroups.addTo(CALLS);
+        DirectSearches.addTo(CALLS);
     }
 
     private DirectAlgorithms() {

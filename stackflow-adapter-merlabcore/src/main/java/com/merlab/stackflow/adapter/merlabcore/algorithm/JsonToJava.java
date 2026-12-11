@@ -52,6 +52,8 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.DoubleUnaryOperator;
 import java.util.function.Supplier;
+import java.util.function.ToDoubleFunction;
+import java.util.function.UnaryOperator;
 
 /** Turns the values of a request into the arguments that a method of MerLabCore expects (DISENO_ALGORITMOS §4). */
 final class JsonToJava {
@@ -86,14 +88,16 @@ final class JsonToJava {
     private final FileFolder files;
     private final AllowedHosts hosts;
     private final Supplier<AlgorithmDatabase> database;
+    private final RpnFormulas formulas;
 
     JsonToJava(Library library, ParameterNames names, FileFolder files, AllowedHosts hosts,
-            Supplier<AlgorithmDatabase> database) {
+            Supplier<AlgorithmDatabase> database, RpnFormulas formulas) {
         this.library = library;
         this.names = names;
         this.files = files;
         this.hosts = hosts;
         this.database = database;
+        this.formulas = formulas;
     }
 
     /** A constructor or method with its arguments. */
@@ -266,6 +270,14 @@ final class JsonToJava {
         }
         if (raw == DoubleUnaryOperator.class) {
             return function(is(value, String.class, "the name of a function", at), at);
+        }
+        if (raw == ToDoubleFunction.class && argument(type, 0) == double[].class) {
+            Formula formula = new Formula(formulas, is(value, String.class, "a formula in RPN", at), at);
+            return (ToDoubleFunction<double[]>) formula::number;
+        }
+        if (raw == UnaryOperator.class && argument(type, 0) == double[].class) {
+            Formula formula = new Formula(formulas, is(value, String.class, "a formula in RPN", at), at);
+            return (UnaryOperator<double[]>) formula::list;
         }
         if (raw.isEnum()) {
             return constant(Arrays.stream(raw.getEnumConstants()).<Enum<?>>map(one -> (Enum<?>) one).toList(), value, at);

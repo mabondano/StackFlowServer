@@ -114,6 +114,7 @@ Responde `[2.0, 3.0, 4.0]`.
 | otra clase de MerLabCore | un objeto con los valores de su constructor |
 | una clase elegida entre varias | lo mismo, con su nombre: `{"class": "LeakyReLUActivation", …}` |
 | función de un número | su nombre: `"tanh"`, `"sigmoid"`, `"relu"`… |
+| función de una lista (`ToDoubleFunction<double[]>`, `UnaryOperator<double[]>`) | una fórmula en RPN, con `x` (la lista) o `x0`, `x1`… (sus números): `"x0 x0 * x1 +"` (E11.4). En una fórmula, `+ - * /` aceptan también números sueltos |
 | `Random` | su semilla: `42` |
 | `SignalStack` | una lista de señales; la última queda arriba: `[[1, 2], [3, 4]]` |
 | `DatabaseManager` | no se envía: el servidor guarda en su propia base y devuelve `saved: ["signal:12"]` |
@@ -178,6 +179,7 @@ También `SignalGenerator` lee una señal de un archivo.
 
 **Las 7 de fórmula:** `GeneticAlgorithmProcessor`, `SimulatedAnnealingProcessor`, `DeepEquilibriumProcessor`, `PhysicsResidualProcessor`, `PhysicsInformedOperatorProcessor`, `MixtureOfExpertsProcessor` y `MoETransformerProcessor`. En Java reciben una función escrita por ti.
 **Propuesta:** escribir la fórmula en **RPN**, con tu propio motor. Cada una se conecta en el paso de su familia; hasta entonces responde que todavía no está disponible. No se quita ninguna.
+**Conectadas en E11:** `GeneticAlgorithmProcessor` y `SimulatedAnnealingProcessor`. Las operaciones `+ - * /` de MerLabCore solo calculan con listas; en una fórmula, un número suelto entra como una lista que lo repite y sale otra vez como número. El RPN de la pila (E2) no cambia.
 
 ## 8. Qué cambia respecto a lo acordado antes
 

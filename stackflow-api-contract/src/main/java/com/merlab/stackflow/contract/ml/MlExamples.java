@@ -68,7 +68,7 @@ public final class MlExamples {
     /** 409. */
     public static final String ERROR_FORMULA = """
             {"code":"ALGORITHM_NOT_EXECUTABLE","status":409,
-             "message":"GeneticAlgorithmProcessor needs a formula, which is not possible yet",
+             "message":"PhysicsResidualProcessor needs a formula, which is not possible yet",
              "correlationId":"7e41c0b9-28d5-4a17-9f63-c5d8a2e6b104","details":[]}""";
 
     /** 422: MerLabCore cannot calculate with the values. */

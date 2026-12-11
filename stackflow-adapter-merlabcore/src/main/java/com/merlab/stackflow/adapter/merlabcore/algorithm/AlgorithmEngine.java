@@ -56,12 +56,14 @@ public final class AlgorithmEngine {
      * @param algorithms full names of the classes that calculate
      * @param components full names of the classes that help them
      * @param access     what they may reach outside their own numbers
+     * @param formulas   calculates the functions that a request writes in RPN
      */
-    public AlgorithmEngine(Collection<String> algorithms, Collection<String> components, ServerAccess access) {
+    public AlgorithmEngine(Collection<String> algorithms, Collection<String> components, ServerAccess access,
+            RpnFormulas formulas) {
         library = new Library(Stream.concat(algorithms.stream(), components.stream()).toList());
         folder = new FileFolder(access.files());
         values = new JsonToJava(library, names, folder, new AllowedHosts(access.httpHosts()),
-                access.database());
+                access.database(), formulas);
         trainers = new Trainers(algorithms.stream().map(library::algorithm).toList());
         types = new TypeText(library, names);
     }

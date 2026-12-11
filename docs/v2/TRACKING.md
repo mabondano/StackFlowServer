@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E11.1**  |
-| Último terminado     | E10.6      |
+| Siguiente micropaso  | **E11.2**  |
+| Último terminado     | E11.1      |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -60,7 +60,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E8        | Redes neuronales básicas                             | 14/14 | Terminado  |
 | E     | E9        | Clasificación clásica                                | 12/12 | Terminado  |
 | E     | E10       | Agrupar y reducir dimensiones                        | 6/6   | Terminado  |
-| E     | E11       | Asociación, recomendación, optimización y refuerzo   | 0/7   | Pendiente |
+| E     | E11       | Asociación, recomendación, optimización y refuerzo   | 1/7   | En proceso |
 | E     | E12       | Series temporales                                    | 0/4   | Pendiente |
 | E     | E13       | Redes recurrentes                                    | 0/8   | Pendiente |
 | E     | E14       | Modelos de espacio de estados                        | 0/9   | Pendiente |
@@ -592,7 +592,7 @@ Total: 70 milestones, 279 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| E11.1 | Apriori: conjuntos frecuentes y reglas. |  | Pendiente |  |  |  |
+| E11.1 | Apriori: conjuntos frecuentes y reglas. |  | Terminado | 11.12.2026 | [E11.1] | Frequent sets and rules in the state |
 | E11.2 | Eclat. |  | Pendiente |  |  |  |
 | E11.3 | Recomendación por usuarios y por artículos. |  | Pendiente |  |  |  |
 | E11.4 | Algoritmo genético. |  | Pendiente |  |  |  |

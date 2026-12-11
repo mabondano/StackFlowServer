@@ -3589,3 +3589,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas de E10:** 1321 en verde y 39 de integración contra el servidor empaquetado, con todas las demos (258 de 269 funcionan); log limpio. 137 ejemplos en Swagger.
 - **Commit:** `[E10.6] …`, con push de `v2`
 - **Siguiente:** E11.1
+
+### [E11.1] Apriori · 11.12.2026
+- **Agente:** Claude.
+- Conjuntos frecuentes y reglas, en `state`; comparados con Java directo. El ejemplo de Swagger existe desde E4.
+- Los pasos E11.1 a E11.7 se desarrollaron y probaron juntos; el código de las fórmulas (E11.4, E11.5) entra ya en este commit.
+- **Commit:** `[E11.1] …`, con push de `v2`
+- **Siguiente:** E11.2

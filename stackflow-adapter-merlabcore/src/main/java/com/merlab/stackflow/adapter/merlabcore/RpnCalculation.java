@@ -27,9 +27,11 @@ import com.merlab.stackflow.domain.stack.StackElement;
 import com.merlab.stackflow.ports.MerLabCorePort;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Deque;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
 
 /**
@@ -41,6 +43,9 @@ final class RpnCalculation {
 
     private static final String PAD = "pad";
 
+    /** MerLabCore calculates these only with signals. */
+    private static final Set<String> ARITHMETIC = Set.of("+", "-", "*", "/");
+
     private final StackElementCodec codec = new StackElementCodec();
     private final List<StackElement> plots = new ArrayList<>();
     private final List<String> saved = new ArrayList<>();
@@ -51,6 +56,7 @@ final class RpnCalculation {
     private final Deque<Integer> sizes = new ArrayDeque<>();
     private long values;
     private boolean pad;
+    private boolean withNumbers;
     private AlignmentPolicy alignment;
     private RuntimeException notStored;
 
@@ -79,11 +85,7 @@ final class RpnCalculation {
 
     /** @throws Problem if a token is unknown, before anything is calculated, or an operation fails */
     void run(List<String> tokens, Map<String, StackElement> variables) {
-        for (int i = 0; i < tokens.size(); i++) {
-            if (!known(tokens.get(i), variables)) {
-                throw new Problem(place(tokens, i) + " ", "is no operation, variable or number", null);
-            }
-        }
+        check(tokens, variables);
         for (int i = 0; i < tokens.size(); i++) {
             try {
                 step(tokens.get(i), variables);
@@ -92,6 +94,24 @@ final class RpnCalculation {
             } catch (RuntimeException ex) {
                 passOn(ex);
                 throw new Problem(place(tokens, i) + ": ", ex.getMessage(), ex);
+            }
+        }
+    }
+
+    /**
+     * For formulas (DA-012, point 4): {@code + - * /} also take numbers. The engine of MerLabCore still calculates: a
+     * number is a signal that repeats it, as long as the other one.
+     */
+    RpnCalculation withNumbers() {
+        withNumbers = true;
+        return this;
+    }
+
+    /** @throws Problem if a token is unknown */
+    void check(List<String> tokens, Map<String, StackElement> variables) {
+        for (int i = 0; i < tokens.size(); i++) {
+            if (!known(tokens.get(i), variables)) {
+                throw new Problem(place(tokens, i) + " ", "is no operation, variable or number", null);
             }
         }
     }
@@ -121,6 +141,8 @@ final class RpnCalculation {
     private void step(String token, Map<String, StackElement> variables) {
         if (PAD.equals(token)) {
             pad = true;
+        } else if (withNumbers && ARITHMETIC.contains(token) && stack.size() > 1) {
+            arithmetic(token);
         } else if (engine.hasOp(token)) {
             operation(token);
         } else if (variables.containsKey(token)) {
@@ -145,6 +167,23 @@ final class RpnCalculation {
         if (values > MerLabCorePort.MAX_VALUES) {
             throw new IllegalArgumentException("more than " + MerLabCorePort.MAX_VALUES + " values at the same time");
         }
+    }
+
+    private void arithmetic(String token) {
+        Object second = stack.pop();
+        Object first = stack.pop();
+        stack.push(asSignal(first, second));
+        stack.push(asSignal(second, first));
+        operation(token);
+        if (first instanceof Number && second instanceof Number) {
+            stack.push(((Signal) stack.pop()).get(0));
+        }
+    }
+
+    private static Object asSignal(Object value, Object other) {
+        return value instanceof Number number
+                ? new Signal(Collections.nCopies(other instanceof Signal signal ? signal.size() : 1, number.doubleValue()))
+                : value;
     }
 
     private void operation(String token) {

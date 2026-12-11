@@ -89,7 +89,7 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
 
     /** @param access what the algorithms may reach outside their own numbers */
     public MerLabCoreAdapter(ServerAccess access) {
-        algorithms = new AlgorithmEngine(ids(Kind.ALGORITHM), ids(Kind.COMPONENT), access);
+        algorithms = new AlgorithmEngine(ids(Kind.ALGORITHM), ids(Kind.COMPONENT), access, new ServerFormulas());
         ServerOperations.engine((title, signal) -> { }, signal -> { }).listOperations().stream().map(MerLabCoreAdapter::describe)
                 .forEach(operation -> operations.put(operation.token(), operation));
     }

@@ -48,9 +48,9 @@ final class LibraryClasses {
     private static final Set<String> CHOICES = Set.of("ActivationFunctions", "VectorActivationFunctions");
 
     /** They receive a function written in Java; as a formula it comes with the step of their family (DA-012). */
-    private static final Set<String> FORMULA = Set.of("DeepEquilibriumProcessor", "GeneticAlgorithmProcessor",
+    private static final Set<String> FORMULA = Set.of("DeepEquilibriumProcessor",
             "MixtureOfExpertsProcessor", "MoETransformerProcessor", "PhysicsInformedOperatorProcessor",
-            "PhysicsResidualProcessor", "SimulatedAnnealingProcessor");
+            "PhysicsResidualProcessor");
 
     private LibraryClasses() {
     }

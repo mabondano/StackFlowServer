@@ -31,6 +31,8 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.DoubleUnaryOperator;
+import java.util.function.ToDoubleFunction;
+import java.util.function.UnaryOperator;
 import java.util.stream.IntStream;
 
 /** Says how to write a value in JSON, for {@code GET /ml/algorithms/{id}}. */
@@ -67,6 +69,12 @@ final class TypeText {
         }
         if (raw == DoubleUnaryOperator.class) {
             return "one of " + String.join(", ", JsonToJava.functions());
+        }
+        if (raw == ToDoubleFunction.class && JsonToJava.argument(type, 0) == double[].class) {
+            return Formula.NUMBER;
+        }
+        if (raw == UnaryOperator.class && JsonToJava.argument(type, 0) == double[].class) {
+            return Formula.LIST;
         }
         if (raw.isEnum()) {
             return "one of " + String.join(", ",

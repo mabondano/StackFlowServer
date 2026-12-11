@@ -25,6 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.merlab.signals.core.Signal;
 import com.merlab.signals.data.DataSet;
+import com.merlab.signals.ml.AprioriProcessor;
+import com.merlab.signals.ml.EclatProcessor;
 import com.merlab.signals.ml.HierarchicalClusteringProcessor;
 import com.merlab.signals.ml.SOMProcessor2;
 import com.merlab.signals.nn.distance.DistanceMetrics;
@@ -44,8 +46,10 @@ import java.nio.file.Path;
 import java.sql.DriverManager;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
@@ -268,6 +272,50 @@ class AlgorithmDataTest {
                         .get("dendrogram"));
     }
 
+    /** The function of these two is written in RPN (E11.4, E11.5). */
+    @Test
+    void formulas() {
+        String id = "com.merlab.signals.ml.SimulatedAnnealingProcessor";
+        String params = "{'iterations':5,'initialTemperature':1,'minimumTemperature':0.01,'coolingRate':0.9,'seed':1}";
+        // the numbers one after the other, and the list as a signal
+        Map<String, Double> best = Map.of("x0 1 + x1 1 +", 6.0, "x 1 +", 6.0, "1 x +", 6.0, "x x +", 32.0,
+                "x0 1 - 2 * 6 2 / + x1 1 *", 31.0);
+        best.forEach((step, highest) -> assertEquals(highest, ((Map<?, ?>) run(id, null, params, Action.of("optimize",
+                Map.of("initialState", List.of(0, 1), "objective", "x max", "neighborFunction", step))).results().get(0)
+                .value()).get("bestObjective"), step));
+        for (String wrong : List.of("y 1 +", " ", "x save")) {
+            assertEquals("actions[0].data.objective", assertThrows(ValidationFailedException.class, () -> run(id, null, params,
+                    Action.of("optimize", Map.of("initialState", List.of(0, 1), "objective", wrong, "neighborFunction", "x"))))
+                    .details().get(0).field(), wrong);
+        }
+        for (String wrong : List.of("x", "x0 x1", "x7", "x0 +")) {
+            assertTrue(assertThrows(UnprocessableResultException.class, () -> run(id, null, params,
+                    Action.of("optimize", Map.of("initialState", List.of(0, 1), "objective", wrong, "neighborFunction", "x"))))
+                    .getMessage().startsWith("actions[0].data.objective: "), wrong);
+        }
+    }
+
+    /** What these learn is only in the state (E11.1, E11.2). */
+    @Test
+    void whatIsBoughtTogether() {
+        List<Set<String>> baskets = List.of(Set.of("bread", "milk"), Set.of("bread", "butter", "milk"), Set.of("butter"));
+        Map<String, Object> data = new HashMap<>(json("{'inputTransactions':[['bread','milk'],['bread','butter','milk'],"
+                + "['butter']],'minimumSupport':0.5}"));
+        EclatProcessor eclat = new EclatProcessor().fit(baskets, 0.5);
+        Map<String, Object> found = run("com.merlab.signals.ml.EclatProcessor", null, "{}", Action.of("fit", data)).state();
+        assertEquals(eclat.getFrequentItemsets().stream().map(one -> Map.of("items", List.copyOf(one.items()), "support",
+                one.support())).toList(), found.get("frequentItemsets"));
+
+        data.put("minimumConfidence", 0.9);
+        AprioriProcessor apriori = new AprioriProcessor().fit(baskets, 0.5, 0.9);
+        found = run("com.merlab.signals.ml.AprioriProcessor", null, "{}", Action.of("fit", data)).state();
+        assertEquals(apriori.getFrequentItemsets().size(), ((List<?>) found.get("frequentItemsets")).size());
+        assertEquals(apriori.getRules().stream().map(rule -> List.copyOf(rule.antecedent()) + " > " + List.copyOf(
+                        rule.consequent()) + " " + rule.confidence()).toList(),
+                ((List<?>) found.get("rules")).stream().map(Map.class::cast).map(rule -> rule.get("antecedent") + " > "
+                        + rule.get("consequent") + " " + rule.get("confidence")).toList());
+    }
+
     /** The report of a model is the text that MerLabCore prints (E8.12). */
     @Test
     void theReportOfAModel() {
@@ -406,6 +454,6 @@ class AlgorithmDataTest {
                 .map(CatalogEntry::name).toList());
         notExecutable.remove("MoETransformerProcessor"); // takes a MixtureOfExpertsProcessor, which needs one
         assertEquals(notExecutable, formulas);
-        assertEquals(6, formulas.size());
+        assertEquals(4, formulas.size());
     }
 }
