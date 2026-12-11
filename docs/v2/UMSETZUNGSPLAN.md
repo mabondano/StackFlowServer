@@ -3326,3 +3326,13 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `AlgorithmResourceTest` (REST = Java directo contra MariaDB, `theTablesOfTheDatabase`), `AlgorithmDataTest.theDatabaseBelongsToTheServer` y `aDatabaseOnlyForTheAlgorithms`. 1317 pruebas en verde.
 - **Commit:** `[E7.8] …`, con push de `v2`
 - **Siguiente:** E8.1
+
+### [E7] Integración y cierre · 11.12.2026
+- **Agente:** Claude.
+- **Integración:** 39 pruebas contra el servidor empaquetado, con los 67 ejemplos de algoritmos (REST = Java directo) y las 269 demos. Como antes, 259 demos funcionan y 10 no: 9 necesitan la configuración de una base de datos y una, una DLL.
+- El lector de HDF5 escribía un aviso inofensivo en el log; se ha silenciado solo esa librería, y sus errores siguen saliendo.
+- En Swagger, elegir un ejemplo cambia el algoritmo y los datos. «Execute» no se probó en el navegador: pide la contraseña del administrador.
+- Los ejemplos de base de datos crean las tablas `ml_points` y `ml_xor`, y cada ejecución añade filas.
+- **E7 terminado.**
+- **Commit:** `[E7] …`, con push de `v2`
+- **Siguiente:** E8.1
