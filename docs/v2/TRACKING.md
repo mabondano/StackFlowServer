@@ -564,7 +564,7 @@ Total: 70 milestones, 279 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| E9.1 | Vecinos más próximos (KNN). |  | Terminado | 11.12.2026 | [E9.1] | Every distance; inherited trainWithErrors fixed |
+| E9.1 | Vecinos más próximos (KNN). |  | Terminado | 11.12.2026 | [E9.1] | Two distances compared; inherited trainWithErrors fixed |
 | E9.2 | Naive Bayes gaussiano (números). |  | Terminado | 11.12.2026 | [E9.2] | Three kinds of flowers |
 | E9.3 | Naive Bayes multinomial (conteos, textos). |  | Terminado | 11.12.2026 | [E9.3] | Advertising by its words |
 | E9.4 | Árbol de decisión. |  | Terminado | 11.12.2026 | [E9.4] | With its three limits |
