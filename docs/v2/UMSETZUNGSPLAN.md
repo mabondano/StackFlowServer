@@ -3674,3 +3674,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas de E12:** 1324 en verde y 39 de integración contra el servidor empaquetado, con todas las demos; log limpio. 148 ejemplos en Swagger.
 - **Commit:** `[E12.4] …`, con push de `v2`
 - **Siguiente:** E13.1
+
+### [E13.1] RNN de Elman · 11.12.2026
+- **Agente:** Claude.
+- Aprende a repetir el valor anterior de una secuencia, con su curva de error. `predictStateful` y `step` siguen donde se quedó; `resetState` borra la memoria.
+- Los mismos números que Java directo, también todos los pesos que devuelve el entrenador.
+- Las 15 clases de E13 encajan sin cambiar el motor. Los pasos E13.1 a E13.8 se desarrollaron y probaron juntos.
+- **Commit:** `[E13.1] …`, con push de `v2`
+- **Siguiente:** E13.2

@@ -1,0 +1,64 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.contract.ml;
+
+import com.merlab.stackflow.contract.ml.AlgorithmExamples.Example;
+import java.util.List;
+
+/** The requests of {@link AlgorithmExamples} for networks that remember what came before (E13). */
+final class RecurrentExamples {
+
+    private static final String PROCESSOR = "com.merlab.signals.nn.processor.";
+    private static final String TRAINER = "com.merlab.signals.nn.trainer.";
+    private static final String ML = "com.merlab.signals.ml.";
+
+    static final List<Example> ALL = List.of(
+            // E13.1
+            new Example(PROCESSOR + "ElmanRNNProcessor",
+                    "a network with memory learns to repeat the value before; predictStateful goes on where it stopped", """
+                    {"params":{"hiddenSize":2,"seed":42},
+                     "actions":[
+                       {"name":"train","data":{"data":{"inputs":[[1,0,1,1,0],[0,0,1,0,1]],
+                         "targets":[[0,1,0,1,1],[0,0,0,1,0]]},
+                         "epochs":600,"learningRate":0.2},"errorEvery":120},
+                       {"name":"predict","data":{"sequence":[0,1,1,0,0]}},
+                       {"name":"predictStateful","data":{"sequence":[1,0]}},
+                       {"name":"predictStateful","data":{"sequence":[1]}},
+                       {"name":"step","data":{"input":0}},
+                       {"name":"resetState"},
+                       {"name":"step","data":{"input":0}},
+                       {"name":"setOutputBias","data":{"value":0.5}},
+                       {"name":"step","data":{"input":0}},
+                       {"name":"updateParameters","data":{
+                         "inputWeights":[0.5,-0.3],"recurrentWeights":[[0.1,0.2],[-0.2,0.3]],"hiddenBiases":[0,0.1],
+                         "outputWeights":[0.2,0.4],"outputBias":0.5}},
+                       {"name":"predict","data":{"sequence":[1,0,1]}}],
+                     "mode":"sync"}"""),
+            new Example(TRAINER + "ElmanRNNTrainer",
+                    "the trainer itself; the answer is the trained network with all its weights", """
+                    {"actions":[
+                       {"name":"train","data":{"model":{"hiddenSize":2,"seed":42},
+                         "data":{"inputs":[[1,0,1,1,0],[0,0,1,0,1]],
+                         "targets":[[0,1,0,1,1],[0,0,0,1,0]]},"epochs":20,"learningRate":0.2}},
+                       {"name":"trainWithErrors","data":{"model":{"hiddenSize":2,"seed":42},
+                         "data":{"inputs":[[1,0,1,1,0],[0,0,1,0,1]],
+                         "targets":[[0,1,0,1,1],[0,0,0,1,0]]},"epochs":20,"learningRate":0.2}}],
+                     "mode":"sync"}""")
+    );
+
+    private RecurrentExamples() {
+    }
+}

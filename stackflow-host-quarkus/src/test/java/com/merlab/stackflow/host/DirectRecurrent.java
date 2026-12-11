@@ -1,0 +1,120 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.host;
+
+import static com.merlab.stackflow.host.DirectAlgorithms.results;
+import static com.merlab.stackflow.host.DirectAlgorithms.signal;
+
+import com.merlab.signals.data.DataSet;
+import com.merlab.signals.ml.ExtremeLearningMachineProcessor;
+import com.merlab.signals.ml.RBFNetworkProcessor;
+import com.merlab.signals.ml.ReservoirComputingProcessor;
+import com.merlab.signals.nn.processor.BidirectionalLSTMProcessor;
+import com.merlab.signals.nn.processor.BidirectionalRNNProcessor;
+import com.merlab.signals.nn.processor.ClockworkRNNProcessor;
+import com.merlab.signals.nn.processor.ElmanRNNProcessor;
+import com.merlab.signals.nn.processor.GRUProcessor;
+import com.merlab.signals.nn.processor.LSTMProcessor;
+import com.merlab.signals.nn.trainer.BidirectionalLSTMTrainer;
+import com.merlab.signals.nn.trainer.BidirectionalRNNTrainer;
+import com.merlab.signals.nn.trainer.ClockworkRNNTrainer;
+import com.merlab.signals.nn.trainer.ElmanRNNTrainer;
+import com.merlab.signals.nn.trainer.GRUTrainer;
+import com.merlab.signals.nn.trainer.LSTMTrainer;
+import com.merlab.signals.nn.trainer.TrainingResult;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+
+/** The part of {@link DirectAlgorithms} with networks that remember what came before (E13). */
+final class DirectRecurrent {
+
+    /** Classes whose examples use every method. */
+    static final List<String> COMPLETE = List.of(
+            "com.merlab.signals.nn.processor.ElmanRNNProcessor",
+            "com.merlab.signals.nn.trainer.ElmanRNNTrainer");
+
+    private DirectRecurrent() {
+    }
+
+    static void addTo(Map<String, Supplier<List<Object>>> calls) {
+        // E13.1
+        calls.put("com.merlab.signals.nn.processor.ElmanRNNProcessor", () -> {
+            ElmanRNNProcessor model = new ElmanRNNTrainer().train(new ElmanRNNProcessor(2, 42), memory(), 600, 0.2);
+            List<Object> results = new ArrayList<>(results(null, model.predict(signal(0, 1, 1, 0, 0))));
+            results.add(model.predictStateful(signal(1, 0)));
+            results.add(model.predictStateful(signal(1)));
+            results.add(model.step(0));
+            model.resetState();
+            results.add(null);
+            results.add(model.step(0));
+            model.setOutputBias(0.5);
+            results.add(null);
+            results.add(model.step(0));
+            model.updateParameters(new double[] {0.5, -0.3}, new double[][] {{0.1, 0.2}, {-0.2, 0.3}}, new double[] {0, 0.1},
+                    new double[] {0.2, 0.4}, 0.5);
+            results.add(null);
+            results.add(model.predict(signal(1, 0, 1)));
+            return results;
+        });
+        calls.put("com.merlab.signals.nn.trainer.ElmanRNNTrainer", () ->
+                results(state(new ElmanRNNTrainer().train(new ElmanRNNProcessor(2, 42), memory(), 20, 0.2)),
+                trained(new ElmanRNNTrainer().trainWithErrors(new ElmanRNNProcessor(2, 42), memory(), 20, 0.2))));
+    }
+
+    /** The target is the value before. */
+    private static DataSet memory() {
+        return new DataSet(List.of(signal(1, 0, 1, 1, 0), signal(0, 0, 1, 0, 1)),
+                List.of(signal(0, 1, 0, 1, 1), signal(0, 0, 0, 1, 0)));
+    }
+
+    /** The target is the value after. */
+    private static DataSet around() {
+        return new DataSet(List.of(signal(1, 0, 1, 1, 0), signal(0, 0, 1, 0, 1)),
+                List.of(signal(0, 1, 1, 0, 1), signal(0, 1, 0, 1, 0)));
+    }
+
+    private static double[][] xor() {
+        return new double[][] {{0, 0}, {0, 1}, {1, 0}, {1, 1}};
+    }
+
+    private static Object trained(TrainingResult<?> result) {
+        return Map.of("epochErrors", result.epochErrors(), "model", state(result.model()));
+    }
+
+    /** Everything that a network tells about itself. */
+    private static Map<String, Object> state(Object model) {
+        Map<String, Object> state = new HashMap<>();
+        for (Method method : model.getClass().getDeclaredMethods()) {
+            if (Modifier.isPublic(method.getModifiers()) && method.getParameterCount() == 0
+                    && method.getReturnType() != void.class) {
+                String name = method.getName().startsWith("get")
+                        ? method.getName().substring(3, 4).toLowerCase() + method.getName().substring(4) : method.getName();
+                try {
+                    Object value = method.invoke(model);
+                    state.put(name, value.getClass().getName().startsWith("com.merlab.") ? state(value) : value);
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+            }
+        }
+        return state;
+    }
+}
