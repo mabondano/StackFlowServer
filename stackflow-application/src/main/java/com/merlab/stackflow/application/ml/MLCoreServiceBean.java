@@ -88,12 +88,19 @@ public class MLCoreServiceBean implements MLCoreService {
     private AlgorithmRun executable(AlgorithmRun run) {
         CatalogEntry entry = algorithm(run.algorithm());
         if (entry.kind() != Kind.ALGORITHM) {
-            throw new AlgorithmNotExecutableException(entry.name() + " only helps the algorithms; it calculates nothing");
+            throw new AlgorithmNotExecutableException(entry.name() + (draws(entry)
+                    ? " draws in a window; the REST gives the values, and the web page draws them"
+                    : " only helps the algorithms; it calculates nothing"));
         }
         if (!entry.executable()) {
             throw new AlgorithmNotExecutableException(entry.name() + " needs a formula, which is not possible yet");
         }
         return new AlgorithmRun(entry.id(), run.create(), run.params(), run.actions());
+    }
+
+    /** The windows of MerLabCore: XChart and the programs that try Plotly (DA-010). */
+    private static boolean draws(CatalogEntry entry) {
+        return "plot".equals(entry.category()) || entry.name().equals("SignalPlotter");
     }
 
     @Override

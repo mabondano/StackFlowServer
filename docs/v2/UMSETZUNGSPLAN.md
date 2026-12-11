@@ -3249,3 +3249,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **E6 terminado.**
 - **Commit:** `[E6] …`, con push de `v2`
 - **Siguiente:** E7.1
+
+### [E7.1] Clases de gráficos XChart · 11.12.2026
+- **Agente:** Claude.
+- Las dos `SignalPlotter` y los dos `ChartType` cargan en el servidor y no abren ninguna ventana (`ChartClassesTest`).
+- Pedir que se ejecuten da **409** con el motivo: «draws in a window; the REST gives the values, and the web page draws them». Antes decía que «solo ayudan a los algoritmos».
+- Los valores que dibujarían salen en números: `plot` en el RPN (E5.14) y `runPipeline` (E6.7). `MultiStyleChart` sigue siendo del IDE.
+- **Commit:** `[E7.1] …`, con push de `v2`
+- **Siguiente:** E7.2

@@ -73,6 +73,17 @@ class AlgorithmResourceTest {
         get("/examples?limit=500").body("items.key", hasItem("KMeans")).body("items.key", not(hasItem("MLPReg1")));
     }
 
+    /** In the list, but with a reason instead of a window on the server (E7.1). */
+    @Test
+    void whatDrawsIsNotOffered() {
+        withAnalyst(() -> {
+            for (String name : List.of("core.SignalPlotter", "plot.SignalPlotter", "plot.PlotlyTestApp")) {
+                runAlgorithm("com.merlab.signals." + name, "", "{\"actions\":[{\"name\":\"plotSignal\"}]}").statusCode(409)
+                        .body("message", containsString("draws in a window; the REST gives the values"));
+            }
+        });
+    }
+
     @Test
     void theFilters() {
         get("/algorithms?q=kmeans&category=ML&status=IMPLEMENTED").body("items.id", is(List.of(K_MEANS)));
