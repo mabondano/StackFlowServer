@@ -3649,3 +3649,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Las cuatro clases de E12 encajan sin cambiar el motor. Los pasos E12.1 a E12.4 se desarrollaron y probaron juntos.
 - **Commit:** `[E12.1] …`, con push de `v2`
 - **Siguiente:** E12.2
+
+### [E12.2] Predicción al estilo Prophet · 11.12.2026
+- **Agente:** Claude.
+- Tendencia más una temporada que se repite cada 4 valores. Con `fourierOrder` 1 se acerca, no es exacta: 15.67, 19.15, 16.67, 14.16 donde la serie seguiría con 16, 19, 17, 14.
+- MerLabCore exige `2 * fourierOrder < seasonalPeriod`; si no, responde 422.
+- Los mismos números que Java directo.
+- **Commit:** `[E12.2] …`, con push de `v2`
+- **Siguiente:** E12.3

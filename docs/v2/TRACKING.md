@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E12.2**  |
-| Último terminado     | E12.1      |
+| Siguiente micropaso  | **E12.3**  |
+| Último terminado     | E12.2      |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -61,7 +61,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E9        | Clasificación clásica                                | 12/12 | Terminado  |
 | E     | E10       | Agrupar y reducir dimensiones                        | 6/6   | Terminado  |
 | E     | E11       | Asociación, recomendación, optimización y refuerzo   | 7/7   | Terminado  |
-| E     | E12       | Series temporales                                    | 1/4   | En proceso |
+| E     | E12       | Series temporales                                    | 2/4   | En proceso |
 | E     | E13       | Redes recurrentes                                    | 0/8   | Pendiente |
 | E     | E14       | Modelos de espacio de estados                        | 0/9   | Pendiente |
 | E     | E15       | Redes con memoria y redes de energía                 | 0/6   | Pendiente |
@@ -605,7 +605,7 @@ Total: 70 milestones, 279 micropasos.
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | E12.1 | ARIMA(1,1,0). |  | Terminado | 11.12.2026 | [E12.1] | The next prices |
-| E12.2 | Predicción al estilo Prophet. |  | Pendiente |  |  |  |
+| E12.2 | Predicción al estilo Prophet. |  | Terminado | 11.12.2026 | [E12.2] | Trend and season |
 | E12.3 | Red convolucional temporal (TCN). |  | Pendiente |  |  |  |
 | E12.4 | Convolución 1D. |  | Pendiente |  |  |  |
 

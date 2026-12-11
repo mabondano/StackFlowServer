@@ -30,6 +30,14 @@ final class SeriesExamples {
                     {"actions":[
                        {"name":"fit","data":{"series":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
                        {"name":"forecast","data":{"horizon":3}}],
+                     "mode":"sync"}"""),
+            // E12.2
+            new Example(ML + "ProphetStyleProcessor",
+                    "a trend with a season that repeats every 4 values; the next 4", """
+                    {"params":{"seasonalPeriod":4,"fourierOrder":1,"regularization":0.001},
+                     "actions":[
+                       {"name":"fit","data":{"series":[10,13,11,8,12,15,13,10,14,17,15,12]}},
+                       {"name":"forecast","data":{"horizon":4}}],
                      "mode":"sync"}""")
     );
 

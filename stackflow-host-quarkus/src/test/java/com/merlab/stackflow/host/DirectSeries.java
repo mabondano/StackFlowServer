@@ -32,7 +32,8 @@ final class DirectSeries {
 
     /** Classes whose examples use every method. */
     static final List<String> COMPLETE = List.of(
-            "com.merlab.signals.ml.Arima110Processor");
+            "com.merlab.signals.ml.Arima110Processor",
+            "com.merlab.signals.ml.ProphetStyleProcessor");
 
     private DirectSeries() {
     }
@@ -41,6 +42,10 @@ final class DirectSeries {
         // E12.1
         calls.put("com.merlab.signals.ml.Arima110Processor", () ->
                 results(null, new Arima110Processor().fit(prices()).forecast(3)));
+        // E12.2
+        calls.put("com.merlab.signals.ml.ProphetStyleProcessor", () ->
+                results(null, new ProphetStyleProcessor(4, 1, 0.001)
+                .fit(signal(10, 13, 11, 8, 12, 15, 13, 10, 14, 17, 15, 12)).forecast(4)));
     }
 
     private static Signal prices() {
