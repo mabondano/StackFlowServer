@@ -61,6 +61,26 @@ final class ClassifierExamples {
                     {"params":{"data":{"inputs":[[1.4,0.2],[1.3,0.3],[4.7,1.4],[4.5,1.5]],"targets":[[0],[0],[1],[1]]},"k":3,"metric":"MANHATTAN"},
                      "actions":[
                        {"name":"predict","data":{"query":[4.6,1.3]}}],
+                     "mode":"sync"}"""),
+            // E9.2
+            new Example(ML + "GaussianNaiveBayesProcessor", "three kinds of flowers by the size of their petals", """
+                    {"params":{"varianceFloor":0.001},
+                     "actions":[
+                       {"name":"train","data":{"data":{"inputs":[[1.4,0.2],[1.3,0.3],[4.7,1.4],[4.5,1.5],[6,2.5],[5.9,2.1]],
+                           "targets":[[0],[0],[1],[1],[2],[2]]},
+                         "epochs":1,"learningRate":0.1}},
+                       {"name":"predict","data":{"features":[5.8,2.2]}},
+                       {"name":"predict","data":{"features":[1.5,0.2]}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "GaussianNaiveBayesTrainer",
+                    "the trainer itself; the actions after train are for the model", """
+                    {"actions":[
+                       {"name":"train","data":{"model":{"varianceFloor":0.001},
+                         "data":{"inputs":[[1.4,0.2],[1.3,0.3],[4.7,1.4],[4.5,1.5],[6,2.5],[5.9,2.1]],
+                           "targets":[[0],[0],[1],[1],[2],[2]]},
+                         "epochs":1,"learningRate":0.1}},
+                       {"name":"predict","data":{"features":[5.8,2.2]}},
+                       {"name":"predict","data":{"features":[1.5,0.2]}}],
                      "mode":"sync"}""")
     );
 

@@ -3465,3 +3465,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los pasos E9.1 a E9.12 se desarrollaron y probaron juntos; cada uno tiene su commit.
 - **Commit:** `[E9.1] …`, con push de `v2`
 - **Siguiente:** E9.2
+
+### [E9.2] Naive Bayes gaussiano · 11.12.2026
+- **Agente:** Claude.
+- Aprende tres clases de flores por el tamaño de sus pétalos.
+- Los mismos números que Java directo.
+- **Commit:** `[E9.2] …`, con push de `v2`
+- **Siguiente:** E9.3

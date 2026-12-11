@@ -52,7 +52,8 @@ final class DirectClassifiers {
     /** Classes whose examples use every method. */
     static final List<String> COMPLETE = List.of(
             "com.merlab.signals.ml.KNearestProcessor2",
-            "com.merlab.signals.experimental.ml.BasicKNearestProcessorAlternative");
+            "com.merlab.signals.experimental.ml.BasicKNearestProcessorAlternative",
+            "com.merlab.signals.ml.GaussianNaiveBayesProcessor");
 
     private DirectClassifiers() {
     }
@@ -73,6 +74,17 @@ final class DirectClassifiers {
         calls.put("com.merlab.signals.experimental.ml.BasicKNearestProcessorAlternative", () ->
                 results(new BasicKNearestProcessorAlternative(twoKinds(), 3,
                 BasicKNearestProcessorAlternative.Metric.MANHATTAN).predict(signal(4.6, 1.3))));
+        // E9.2
+        calls.put("com.merlab.signals.ml.GaussianNaiveBayesProcessor", () -> {
+            GaussianNaiveBayesProcessor model = new GaussianNaiveBayesTrainer().train(
+                    new GaussianNaiveBayesProcessor(0.001), threeKinds(), 1, 0.1);
+            return results(null, model.predict(signal(5.8, 2.2)), model.predict(signal(1.5, 0.2)));
+        });
+        calls.put("com.merlab.signals.ml.GaussianNaiveBayesTrainer", () -> {
+            GaussianNaiveBayesProcessor model = new GaussianNaiveBayesTrainer().train(
+                    new GaussianNaiveBayesProcessor(0.001), threeKinds(), 1, 0.1);
+            return results(Map.of(), model.predict(signal(5.8, 2.2)), model.predict(signal(1.5, 0.2)));
+        });
     }
 
     /** Length and width of the petals of two kinds of flowers. */
