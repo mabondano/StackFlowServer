@@ -3311,3 +3311,18 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `AlgorithmResourceTest` (REST = Java directo).
 - **Commit:** `[E7.7] …`, con push de `v2`
 - **Siguiente:** E7.8
+
+### [E7.8] Señales y datos desde la base de datos · 11.12.2026
+- **Agente:** Claude.
+- `DatabaseManager`, `DataSetDatabaseLoader`, `SimpleDataSetDatabaseLoader`, `SignalDatabaseLoader`, `SignalPersistenceFacade` y los métodos de base de datos de `DataSetIO`.
+- **La conexión la pone el servidor (DA-013):** la petición no admite direcciones ni contraseñas, y `GET /ml/algorithms/{id}` tampoco las pide.
+- **Tablas:** de fábrica, en la base de StackFlow y solo las que empiezan por `ml_`. Con `stackflow.ml.db.url`, `.user` y `.password` se usa otra base, con cualquier tabla. Los nombres se comprueban antes, porque MerLabCore los junta con el texto SQL.
+- **Señales:** `saveSignal` guarda en StackFlow con su dueño y devuelve `saved`, como en E6.7.
+- **`SignalDatabaseLoader`** lee la tabla `signals` de MerLabCore, que en la base de StackFlow es otra distinta. Responde con un motivo claro hasta que haya una base propia. Las señales guardadas en StackFlow se leen desde F2.
+- `DatabaseConfig` sigue siendo de apoyo: en el servidor hace su papel la configuración.
+- Los errores dicen qué tabla o columna falta, sin el nombre de la base.
+- Ahora hay **325 algoritmos** y 117 clases de apoyo.
+- **Ejemplo con `main()`:** `TablesExample`.
+- **Pruebas:** `AlgorithmResourceTest` (REST = Java directo contra MariaDB, `theTablesOfTheDatabase`), `AlgorithmDataTest.theDatabaseBelongsToTheServer` y `aDatabaseOnlyForTheAlgorithms`. 1317 pruebas en verde.
+- **Commit:** `[E7.8] …`, con push de `v2`
+- **Siguiente:** E8.1
