@@ -55,7 +55,9 @@ final class DirectRecurrent {
             "com.merlab.signals.nn.processor.GRUProcessor",
             "com.merlab.signals.nn.trainer.GRUTrainer",
             "com.merlab.signals.nn.processor.BidirectionalRNNProcessor",
-            "com.merlab.signals.nn.trainer.BidirectionalRNNTrainer");
+            "com.merlab.signals.nn.trainer.BidirectionalRNNTrainer",
+            "com.merlab.signals.nn.processor.BidirectionalLSTMProcessor",
+            "com.merlab.signals.nn.trainer.BidirectionalLSTMTrainer");
 
     private DirectRecurrent() {
     }
@@ -143,6 +145,17 @@ final class DirectRecurrent {
                         new BidirectionalRNNProcessor(2, 1, 2), memory(), 20, 0.2)),
                 trained(new BidirectionalRNNTrainer().trainWithErrors(
                         new BidirectionalRNNProcessor(2, 1, 2), memory(), 20, 0.2))));
+        // E13.5
+        calls.put("com.merlab.signals.nn.processor.BidirectionalLSTMProcessor", () -> {
+            BidirectionalLSTMProcessor model = new BidirectionalLSTMTrainer().train(
+                    new BidirectionalLSTMProcessor(2, 1, 2), around(), 1500, 0.5);
+            return results(null, model.predict(signal(0, 1, 1, 0, 0)), model.predictChannels(signal(0, 1, 1, 0, 0)));
+        });
+        calls.put("com.merlab.signals.nn.trainer.BidirectionalLSTMTrainer", () ->
+                results(state(new BidirectionalLSTMTrainer().train(
+                        new BidirectionalLSTMProcessor(2, 1, 2), memory(), 20, 0.2)),
+                trained(new BidirectionalLSTMTrainer().trainWithErrors(
+                        new BidirectionalLSTMProcessor(2, 1, 2), memory(), 20, 0.2))));
     }
 
     /** The target is the value before. */

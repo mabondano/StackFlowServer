@@ -3703,3 +3703,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo, también todos los pesos que devuelve el entrenador.
 - **Commit:** `[E13.4] …`, con push de `v2`
 - **Siguiente:** E13.5
+
+### [E13.5] LSTM bidireccional · 11.12.2026
+- **Agente:** Claude.
+- Como E13.4, con LSTM.
+- Los mismos números que Java directo, también todos los pesos que devuelve el entrenador.
+- **Commit:** `[E13.5] …`, con push de `v2`
+- **Siguiente:** E13.6
