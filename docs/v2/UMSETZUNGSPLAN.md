@@ -3118,3 +3118,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `OperationParityTest` (REST = Java directo, con todos los decimales; datos mal formados = 400).
 - **Commit:** `[E5.10] …`, con push de `v2`
 - **Siguiente:** E5.11
+
+### [E5.11] Dispersión y forma: var, std, skew, kurt · 11.12.2026
+- **Agente:** Claude.
+- Ejemplos en Swagger para las cuatro.
+- **Pruebas:** `OperationParityTest` (REST = Java directo, con todos los decimales; datos mal formados = 400).
+- **Commit:** `[E5.11] …`, con push de `v2`
+- **Siguiente:** E5.12

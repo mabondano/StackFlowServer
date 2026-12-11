@@ -105,7 +105,12 @@ public final class OperationRequests {
             new Request("median", "Middle price", inputs(PRICES)),
             new Request("min", "Lowest price", inputs(PRICES)),
             new Request("max", "Highest price", inputs(PRICES)),
-            new Request("range", "Highest minus lowest price", inputs(PRICES))
+            new Request("range", "Highest minus lowest price", inputs(PRICES)),
+            // E5.11
+            new Request("var", "Variance of prices", inputs(PRICES)),
+            new Request("std", "Standard deviation of prices", inputs(PRICES)),
+            new Request("skew", "Are there more low or more high prices?", inputs(PRICES)),
+            new Request("kurt", "How strong are the outliers?", inputs(PRICES))
             // next operations
     );
 
