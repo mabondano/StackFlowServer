@@ -1,0 +1,70 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.host;
+
+import static com.merlab.stackflow.host.DirectAlgorithms.results;
+import static com.merlab.stackflow.host.DirectAlgorithms.signal;
+import static com.merlab.stackflow.host.DirectRecurrent.memory;
+import static com.merlab.stackflow.host.DirectRecurrent.state;
+import static com.merlab.stackflow.host.DirectRecurrent.trained;
+
+import com.merlab.signals.core.Signal;
+import com.merlab.signals.ml.BoltzmannMachineProcessor;
+import com.merlab.signals.ml.DeepBeliefNetworkProcessor;
+import com.merlab.signals.ml.DeepBoltzmannMachineProcessor;
+import com.merlab.signals.ml.EndToEndMemoryNetworkProcessor;
+import com.merlab.signals.ml.HopfieldProcessor;
+import com.merlab.signals.ml.MemoryNetworkProcessor;
+import com.merlab.signals.ml.RestrictedBoltzmannMachineProcessor;
+import com.merlab.signals.nn.processor.DifferentiableComputerProcessor;
+import com.merlab.signals.nn.processor.NeuralTuringMachineProcessor;
+import com.merlab.signals.nn.trainer.DifferentiableComputerTrainer;
+import com.merlab.signals.nn.trainer.NeuralTuringMachineTrainer;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+
+/** The part of {@link DirectAlgorithms} with networks with a memory and energy networks (E15). */
+final class DirectMemory {
+
+    /** Classes whose examples use every method. */
+    static final List<String> COMPLETE = List.of(
+            "com.merlab.signals.ml.HopfieldProcessor");
+
+    private DirectMemory() {
+    }
+
+    static void addTo(Map<String, Supplier<List<Object>>> calls) {
+        // E15.1
+        calls.put("com.merlab.signals.ml.HopfieldProcessor", () -> {
+            HopfieldProcessor model = new HopfieldProcessor().fit(List.of(
+                    signal(1, 1, 1, 1, -1, -1, -1, -1), signal(1, -1, 1, -1, 1, -1, 1, -1)));
+            Signal damaged = signal(1, 1, 1, -1, -1, -1, -1, -1);
+            return results(null, model.recall(damaged, 10), model.energy(damaged),
+                    model.energy(signal(1, 1, 1, 1, -1, -1, -1, -1)));
+        });
+    }
+
+    private static int[][] patterns() {
+        return new int[][] {{1, 1, 0, 0}, {0, 0, 1, 1}};
+    }
+
+    private static double[][] keys() {
+        return new double[][] {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}};
+    }
+}

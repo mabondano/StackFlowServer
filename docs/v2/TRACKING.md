@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E15.1**  |
-| Último terminado     | E14.9      |
+| Siguiente micropaso  | **E15.2**  |
+| Último terminado     | E15.1      |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -64,7 +64,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E12       | Series temporales                                    | 4/4   | Terminado  |
 | E     | E13       | Redes recurrentes                                    | 8/8   | Terminado  |
 | E     | E14       | Modelos de espacio de estados                        | 9/9   | Terminado  |
-| E     | E15       | Redes con memoria y redes de energía                 | 0/6   | Pendiente |
+| E     | E15       | Redes con memoria y redes de energía                 | 1/6   | En proceso |
 | E     | E16       | Texto y modelos de lenguaje                          | 0/8   | Pendiente |
 | E     | E17       | Atención y Transformers                              | 0/13  | Pendiente |
 | E     | E18       | Imagen: redes convolucionales                        | 0/12  | Pendiente |
@@ -640,7 +640,7 @@ Total: 70 milestones, 279 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| E15.1 | Hopfield. |  | Pendiente |  |  |  |
+| E15.1 | Hopfield. |  | Terminado | 11.12.2026 | [E15.1] | Repairs a damaged pattern |
 | E15.2 | Máquina de Boltzmann y RBM. |  | Pendiente |  |  |  |
 | E15.3 | Red de creencia profunda y Boltzmann profunda. |  | Pendiente |  |  |  |
 | E15.4 | Red de memoria y red de memoria de extremo a extremo. |  | Pendiente |  |  |  |

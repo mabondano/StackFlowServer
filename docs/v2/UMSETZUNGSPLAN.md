@@ -3803,3 +3803,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas de E14:** 1325 en verde y 39 de integración contra el servidor empaquetado, con todas las demos; log limpio. 176 ejemplos en Swagger.
 - **Commit:** `[E14.9] …`, con push de `v2`
 - **Siguiente:** E15.1
+
+### [E15.1] Hopfield · 11.12.2026
+- **Agente:** Claude.
+- Guarda dos dibujos de 8 puntos y repara una copia con un error; el dibujo conocido tiene menos energía.
+- Su memoria no se puede leer en `state`: MerLabCore no ofrece sus pesos (anotado en ACOMODO_MERLABCORE §7). Los mismos números que Java directo.
+- Las 11 clases de E15 encajan sin cambiar el motor. Los pasos E15.1 a E15.6 se desarrollaron y probaron juntos.
+- **Commit:** `[E15.1] …`, con push de `v2`
+- **Siguiente:** E15.2

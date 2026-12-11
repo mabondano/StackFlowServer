@@ -208,7 +208,7 @@ final class DirectRecurrent {
     }
 
     /** The target is the value before. */
-    private static DataSet memory() {
+    static DataSet memory() {
         return new DataSet(List.of(signal(1, 0, 1, 1, 0), signal(0, 0, 1, 0, 1)),
                 List.of(signal(0, 1, 0, 1, 1), signal(0, 0, 0, 1, 0)));
     }
@@ -223,7 +223,7 @@ final class DirectRecurrent {
         return new double[][] {{0, 0}, {0, 1}, {1, 0}, {1, 1}};
     }
 
-    private static Object trained(TrainingResult<?> result) {
+    static Object trained(TrainingResult<?> result) {
         return Map.of("epochErrors", result.epochErrors(), "model", state(result.model()));
     }
 

@@ -27,12 +27,14 @@ import com.merlab.signals.core.Signal;
 import com.merlab.signals.data.DataSet;
 import com.merlab.signals.ml.AprioriProcessor;
 import com.merlab.signals.ml.Arima110Processor;
+import com.merlab.signals.ml.BoltzmannMachineProcessor;
 import com.merlab.signals.ml.EclatProcessor;
 import com.merlab.signals.ml.HierarchicalClusteringProcessor;
 import com.merlab.signals.ml.ProphetStyleProcessor;
 import com.merlab.signals.ml.SOMProcessor2;
 import com.merlab.signals.nn.distance.DistanceMetrics;
 import com.merlab.signals.nn.processor.ActivationFunctions;
+import com.merlab.signals.nn.processor.DifferentiableComputerProcessor;
 import com.merlab.signals.nn.processor.S4Processor;
 import com.merlab.stackflow.adapter.merlabcore.MerLabCoreAdapter;
 import com.merlab.stackflow.domain.error.UnprocessableResultException;
@@ -362,6 +364,27 @@ class AlgorithmDataTest {
                 "{'stateSize':2,'decayMin':0.5,'decayMax':0.9,'seed':42}", Action.of("step", Map.of("input", 1))).state();
         assertEquals(Arrays.stream(network.stateSnapshot()).boxed().toList(), state.get("stateSnapshot"));
         assertEquals(Arrays.stream(network.getParameters()).boxed().toList(), state.get("parameters"));
+    }
+
+    /** What an energy network learns and what a network writes to its memory are in the state (E15). */
+    @Test
+    void weightsAndWrittenMemory() {
+        BoltzmannMachineProcessor machine = new BoltzmannMachineProcessor(new double[2][2], new double[2], 1, 42)
+                .trainContrastiveDivergence(new int[][] {{1, 1}, {0, 0}}, 50, 0.1, 1, 7);
+        Map<String, Object> state = run("com.merlab.signals.ml.BoltzmannMachineProcessor", null,
+                "{'weights':[[0,0],[0,0]],'biases':[0,0],'temperature':1,'seed':42}",
+                Action.of("trainContrastiveDivergence", Map.of("data", List.of(List.of(1, 1), List.of(0, 0)), "epochs", 50,
+                        "learningRate", 0.1, "gibbsSteps", 1, "trainingSeed", 7))).state();
+        assertEquals(Arrays.stream(machine.weights()).map(row -> Arrays.stream(row).boxed().toList()).toList(),
+                state.get("weights"));
+        assertEquals(Arrays.stream(machine.biases()).boxed().toList(), state.get("biases"));
+
+        DifferentiableComputerProcessor computer = new DifferentiableComputerProcessor(3, 1, 1);
+        computer.write(10, 5, 1);
+        state = run("com.merlab.signals.nn.processor.DifferentiableComputerProcessor", null,
+                "{'memorySize':3,'writeRate':1,'temperature':1}",
+                Action.of("write", Map.of("key", 10, "value", 5, "erase", 1))).state();
+        assertEquals(Arrays.stream(computer.memorySnapshot()).boxed().toList(), state.get("memorySnapshot"));
     }
 
     /** The report of a model is the text that MerLabCore prints (E8.12). */
