@@ -3183,3 +3183,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `AlgorithmResourceTest`, `AlgorithmDataTest`.
 - **Commit:** `[E6.1] …`, con push de `v2`
 - **Siguiente:** E6.2
+
+### [E6.2] Generador a medida y distribuciones · 11.12.2026
+- **Agente:** Claude.
+- `CustomSignalGenerator` (seno, normal y uniforme) y las **14 distribuciones** de `DistributionGenerator`, cada una con su ejemplo en Swagger. El texto del ejemplo dice qué significan `p1` y `p2`.
+- Con `seed`, cada una da siempre los mismos números que en Java. Sin `seed`, `DistributionGenerator` da otros cada vez.
+- La demo `Main` abre una ventana y sigue siendo del IDE (DA-010).
+- **Pruebas:** `AlgorithmResourceTest` (REST = Java directo).
+- **Commit:** `[E6.2] …`, con push de `v2`
+- **Siguiente:** E6.3

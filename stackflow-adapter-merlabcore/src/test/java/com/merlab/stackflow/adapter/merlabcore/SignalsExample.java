@@ -38,6 +38,11 @@ public final class SignalsExample {
         show(CORE + "SignalGenerator", null, Action.of("generateSineWave", json("{'length':8,'amplitude':1,'phase':0}")),
                 Action.of("generateSquare", json("{'size':8,'amplitude':1,'frequency':1}")),
                 Action.of("generateWhiteNoise", json("{'size':4,'amplitude':0.5,'seed':42}")));
+        System.out.println("\nDistributions");
+        for (String type : List.of("NORMAL", "BINOMIAL", "POISSON")) {
+            show(CORE + "DistributionGenerator", "{'type':'" + type + "','size':6,'p1':10,'p2':0.5,'seed':42}",
+                    Action.of("getSignal", null));
+        }
         // next signals
     }
 

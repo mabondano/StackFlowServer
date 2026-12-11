@@ -16,11 +16,14 @@
 package com.merlab.stackflow.host;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.merlab.signals.core.Complex;
+import com.merlab.signals.core.CustomSignalGenerator;
+import com.merlab.signals.core.DistributionGenerator;
 import com.merlab.signals.core.Signal;
 import com.merlab.signals.core.SignalGenerator;
 import com.merlab.signals.core.SignalProcessor;
@@ -41,7 +44,9 @@ final class DirectAlgorithms {
 
     /** Classes whose examples use every method. */
     static final List<String> COMPLETE = List.of(
-            "com.merlab.signals.core.SignalGenerator"
+            "com.merlab.signals.core.SignalGenerator",
+            "com.merlab.signals.core.CustomSignalGenerator",
+            "com.merlab.signals.core.DistributionGenerator"
             // next classes
     );
 
@@ -64,6 +69,40 @@ final class DirectAlgorithms {
                 SignalGenerator.generateTriangle(8, 1, 1), SignalGenerator.generateSawtooth(8, 3.5),
                 SignalGenerator.generateDelta(8, 2), SignalGenerator.generateDC(8, 4.2)));
         CALLS.put(generator + " noise", () -> results(SignalGenerator.generateWhiteNoise(10, 0.5, 42)));
+        CALLS.put("com.merlab.signals.core.CustomSignalGenerator", () -> results(
+                new CustomSignalGenerator(CustomSignalGenerator.DistType.SINE, 8, 2, 1, 0.5, 0, 0, 42L).getSignal()));
+        CALLS.put("com.merlab.signals.core.CustomSignalGenerator normal", () -> results(
+                new CustomSignalGenerator(CustomSignalGenerator.DistType.NORMAL, 8, 1, 1, 0, 100, 5, 42L).getSignal()));
+        CALLS.put("com.merlab.signals.core.CustomSignalGenerator uniform", () -> results(
+                new CustomSignalGenerator(CustomSignalGenerator.DistType.UNIFORM, 8, 1, 1, 0, 10, 20, 42L).getSignal()));
+        CALLS.put("com.merlab.signals.core.DistributionGenerator", () -> results(
+                distribution(DistributionGenerator.DistType.NORMAL, 100, 5)));
+        CALLS.put("com.merlab.signals.core.DistributionGenerator uniform", () -> results(
+                distribution(DistributionGenerator.DistType.UNIFORM, 10, 20)));
+        CALLS.put("com.merlab.signals.core.DistributionGenerator triangular", () -> results(
+                distribution(DistributionGenerator.DistType.TRIANGULAR, 0, 10)));
+        CALLS.put("com.merlab.signals.core.DistributionGenerator binomial", () -> results(
+                distribution(DistributionGenerator.DistType.BINOMIAL, 10, 0.3)));
+        CALLS.put("com.merlab.signals.core.DistributionGenerator poisson", () -> results(
+                distribution(DistributionGenerator.DistType.POISSON, 4, 0)));
+        CALLS.put("com.merlab.signals.core.DistributionGenerator exponential", () -> results(
+                distribution(DistributionGenerator.DistType.EXPONENTIAL, 3, 0)));
+        CALLS.put("com.merlab.signals.core.DistributionGenerator geometric", () -> results(
+                distribution(DistributionGenerator.DistType.GEOMETRIC, 0.25, 0)));
+        CALLS.put("com.merlab.signals.core.DistributionGenerator weibull", () -> results(
+                distribution(DistributionGenerator.DistType.WEIBULL, 1.5, 2)));
+        CALLS.put("com.merlab.signals.core.DistributionGenerator beta", () -> results(
+                distribution(DistributionGenerator.DistType.BETA, 2, 5)));
+        CALLS.put("com.merlab.signals.core.DistributionGenerator lognormal", () -> results(
+                distribution(DistributionGenerator.DistType.LOGNORMAL, 0, 0.5)));
+        CALLS.put("com.merlab.signals.core.DistributionGenerator hypergeometric", () -> results(
+                distribution(DistributionGenerator.DistType.HYPERGEOMETRIC, 50, 20)));
+        CALLS.put("com.merlab.signals.core.DistributionGenerator chi_square", () -> results(
+                distribution(DistributionGenerator.DistType.CHI_SQUARE, 3, 0)));
+        CALLS.put("com.merlab.signals.core.DistributionGenerator student_t", () -> results(
+                distribution(DistributionGenerator.DistType.STUDENT_T, 5, 0)));
+        CALLS.put("com.merlab.signals.core.DistributionGenerator gamma", () -> results(
+                distribution(DistributionGenerator.DistType.GAMMA, 2, 3)));
         // next calls
     }
 
@@ -74,11 +113,23 @@ final class DirectAlgorithms {
         return Arrays.asList(results);
     }
 
+    private static Signal distribution(DistributionGenerator.DistType type, double p1, double p2) {
+        return new DistributionGenerator(type, 8, p1, p2, 42L).getSignal();
+    }
+
+    static List<Double> list(double... values) {
+        return new ArrayList<>(Arrays.stream(values).boxed().toList());
+    }
+
+    static Signal signal(double... values) {
+        return new Signal(list(values));
+    }
+
     /** Only the examples of the families; the first twelve have their own tests. */
     static void compare(AlgorithmExamples.Example example, String answer) {
         Supplier<List<Object>> call = CALLS.get(example.name());
         if (call == null) {
-            assertEquals(false, COMPLETE.contains(example.id()) && example.name().contains(" "), example.name());
+            assertTrue(AlgorithmExamples.ALL.indexOf(example) < 12, example.name() + " is not compared");
             return;
         }
         List<Object> actual = new ArrayList<>();
