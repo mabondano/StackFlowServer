@@ -25,6 +25,7 @@ import com.merlab.stackflow.domain.operation.OperationSource;
 import com.merlab.stackflow.domain.stack.RpnResult;
 import com.merlab.stackflow.domain.stack.StackElement;
 import com.merlab.stackflow.ports.MerLabCorePort;
+import com.merlab.stackflow.ports.SignalStore;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Clock;
@@ -36,6 +37,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /**
@@ -48,18 +51,23 @@ public class RPNStackServiceBean implements RPNStackService {
     /** Words of an expression that are no operations, so no variable can have these names. */
     private static final Set<String> RESERVED = Set.of("pad", "true", "false", "NaN", "Infinity");
 
+    /** The operation that stores a signal. */
+    private static final String SAVE = "save";
+
     private final MerLabCorePort merLabCore;
+    private final SignalStore signals;
     private final StackLimitsBean limits;
     private final Clock clock;
     private final Map<String, Entry> sessions = new ConcurrentHashMap<>();
 
     @Inject
-    public RPNStackServiceBean(MerLabCorePort merLabCore, StackLimitsBean limits) {
-        this(merLabCore, limits, Clock.systemUTC());
+    public RPNStackServiceBean(MerLabCorePort merLabCore, SignalStore signals, StackLimitsBean limits) {
+        this(merLabCore, signals, limits, Clock.systemUTC());
     }
 
-    RPNStackServiceBean(MerLabCorePort merLabCore, StackLimitsBean limits, Clock clock) {
+    RPNStackServiceBean(MerLabCorePort merLabCore, SignalStore signals, StackLimitsBean limits, Clock clock) {
         this.merLabCore = merLabCore;
+        this.signals = signals;
         this.limits = limits;
         this.clock = clock;
     }
@@ -78,7 +86,8 @@ public class RPNStackServiceBean implements RPNStackService {
     }
 
     @Override
-    public RpnResult evaluate(String expression, List<StackElement> inputs, Map<String, StackElement> variables) {
+    public RpnResult evaluate(String username, String expression, List<StackElement> inputs,
+            Map<String, StackElement> variables) {
         refuseReferences(inputs);
         refuseReferences(variables.values());
         Set<String> taken = merLabCore.listRpnOperations().stream().map(OperationDescriptor::token).collect(Collectors.toSet());
@@ -87,17 +96,26 @@ public class RPNStackServiceBean implements RPNStackService {
                 throw invalid("variables", name + " already means something in an expression; choose another name");
             }
         }
-        List<String> tokens;
+        List<String> tokens = tokens(expression);
+        Supplier<RpnResult> calculation = () -> merLabCore.evaluate(tokens, inputs, variables, save(username));
+        return tokens.contains(SAVE) ? signals.together(calculation) : calculation.get();
+    }
+
+    private static List<String> tokens(String expression) {
         try {
-            tokens = RpnExpression.tokens(expression);
+            return RpnExpression.tokens(expression);
         } catch (IllegalArgumentException e) {
             throw invalid("expression", e.getMessage());
         }
-        return merLabCore.evaluate(tokens, inputs, variables);
+    }
+
+    private Function<StackElement, String> save(String username) {
+        return signal -> signals.save(username, signal);
     }
 
     @Override
-    public List<StackElement> execute(OperationDescriptor operation, List<StackElement> inputs, Map<String, Object> options) {
+    public List<StackElement> execute(String username, OperationDescriptor operation, List<StackElement> inputs,
+            Map<String, Object> options) {
         if (operation.source() != OperationSource.MERLABCORE_RPN) {
             throw new CapabilityNotSupportedException(
                     operation.token() + " is an algorithm; run it with POST /ml/algorithms/{id}/runs");
@@ -109,7 +127,7 @@ public class RPNStackServiceBean implements RPNStackService {
                     + inputs.size());
         }
         try {
-            return merLabCore.applyRpn(operation.token(), inputs, options);
+            return merLabCore.applyRpn(operation.token(), inputs, options, save(username));
         } catch (CapabilityNotSupportedException e) {
             throw e;
         } catch (ConflictException e) {
@@ -148,7 +166,8 @@ public class RPNStackServiceBean implements RPNStackService {
 
     @Override
     public StackState apply(String username, String id, String token, Map<String, Object> options) {
-        return use(username, id, stack -> stack.replace(merLabCore.applyRpn(token, stack.snapshot(), options)));
+        return use(username, id,
+                stack -> stack.replace(merLabCore.applyRpn(token, stack.snapshot(), options, save(username))));
     }
 
     @Override

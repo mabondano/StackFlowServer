@@ -30,6 +30,7 @@ import com.merlab.stackflow.domain.stack.StackElement;
 import com.merlab.stackflow.ports.MerLabCorePort;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.Optional;
 import org.eclipse.microprofile.health.HealthCheck;
 import org.eclipse.microprofile.health.HealthCheckResponse;
@@ -84,12 +85,14 @@ class MonitorServiceBeanTest {
             }
 
             @Override
-            public List<StackElement> applyRpn(String token, List<StackElement> stack, Map<String, Object> options) {
+            public List<StackElement> applyRpn(String token, List<StackElement> stack, Map<String, Object> options,
+                    Function<StackElement, String> save) {
                 throw new UnsupportedOperationException();
             }
 
             @Override
-            public RpnResult evaluate(List<String> tokens, List<StackElement> inputs, Map<String, StackElement> variables) {
+            public RpnResult evaluate(List<String> tokens, List<StackElement> inputs, Map<String, StackElement> variables,
+                    Function<StackElement, String> save) {
                 throw new UnsupportedOperationException();
             }
 

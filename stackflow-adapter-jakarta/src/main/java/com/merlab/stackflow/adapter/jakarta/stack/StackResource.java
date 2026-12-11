@@ -96,7 +96,7 @@ public class StackResource {
             + "called by name. Between them: operations of MerLabCore, numbers, true, false, texts in quotes, "
             + "and pad, which "
             + "makes the next + fill up the shorter signal with zeros. plot does not draw: plots gives title and values. "
-            + "save is not possible yet (409).")
+            + "save stores a signal in the database; saved gives its reference. If the expression fails, nothing is stored.")
     @RequestBody(required = true, content = @Content(mediaType = MediaType.APPLICATION_JSON,
             schema = @Schema(implementation = RpnEvaluateDTO.class),
             examples = {
@@ -107,7 +107,9 @@ public class StackResource {
                 @ExampleObject(name = "sine", summary = "Generate a sine wave of 8 values",
                         value = StackExamples.EVALUATE_SINE),
                 @ExampleObject(name = "plot", summary = "The numbers of two charts", value = StackExamples.EVALUATE_PLOT),
-                @ExampleObject(name = "fft", summary = "Spectrum of an impulse", value = StackExamples.EVALUATE_FFT)}))
+                @ExampleObject(name = "fft", summary = "Spectrum of an impulse", value = StackExamples.EVALUATE_FFT),
+                @ExampleObject(name = "save", summary = "Store the smoothed prices in the database",
+                        value = StackExamples.EVALUATE_SAVE)}))
     @APIResponse(responseCode = "200", description = "What lies on the stack at the end, bottom first",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
                     schema = @Schema(implementation = RpnResultDTO.class),
@@ -125,9 +127,9 @@ public class StackResource {
                     schema = @Schema(implementation = ErrorDTO.class),
                     examples = @ExampleObject(name = "reference", summary = "Stored data",
                             value = StackExamples.ERROR_REFERENCE)))
-    public RpnResultDTO evaluate(@Valid @NotNull RpnEvaluateDTO body) {
-        return StackMapper.toDTO(stacks.evaluate(body.expression(), StackMapper.toElements("inputs", body.inputs()),
-                StackMapper.toVariables(body.variables())));
+    public RpnResultDTO evaluate(@Valid @NotNull RpnEvaluateDTO body, @Context SecurityContext security) {
+        return StackMapper.toDTO(stacks.evaluate(name(security), body.expression(),
+                StackMapper.toElements("inputs", body.inputs()), StackMapper.toVariables(body.variables())));
     }
 
     @POST

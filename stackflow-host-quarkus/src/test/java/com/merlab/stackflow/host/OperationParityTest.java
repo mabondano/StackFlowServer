@@ -47,6 +47,11 @@ class OperationParityTest {
     /** Other numbers in each run; MerLabCore has no seed for them. */
     private static final Set<String> RANDOM = Set.of("gnorm", "gnormall");
 
+    /** All but {@code save}, which needs a user of the database: {@code SaveSignalTest}. */
+    static Stream<String> calculations() {
+        return names().filter(name -> !name.equals("save"));
+    }
+
     static Stream<String> names() {
         return OperationRequests.ALL.stream().map(OperationRequests.Request::name);
     }
@@ -60,7 +65,7 @@ class OperationParityTest {
     }
 
     @ParameterizedTest
-    @MethodSource("names")
+    @MethodSource("calculations")
     void sameAsInJava(String name) {
         OperationRequests.Request request = request(name);
         String answer = execute(request.token(), request.body()).statusCode(200).extract().asString();

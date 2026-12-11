@@ -30,6 +30,7 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 /**
  * One calculation on an RPN stack of MerLabCore (E2.3), from the elements of StackFlow to the result. Operations and
@@ -42,13 +43,16 @@ final class RpnCalculation {
 
     private final StackElementCodec codec = new StackElementCodec();
     private final List<StackElement> plots = new ArrayList<>();
-    private final RPNEngine engine = ServerOperations.engine(this::plot);
+    private final List<String> saved = new ArrayList<>();
+    private final Function<StackElement, String> store;
+    private final RPNEngine engine = ServerOperations.engine(this::plot, this::save);
     private final RPNParser parser = new RPNParser(engine);
     private final RPNStack stack = new RPNStack();
     private final Deque<Integer> sizes = new ArrayDeque<>();
     private long values;
     private boolean pad;
     private AlignmentPolicy alignment;
+    private RuntimeException notStored;
 
     /** A token that cannot be done; the message is for the client and names it. */
     static final class Problem extends RuntimeException {
@@ -68,7 +72,8 @@ final class RpnCalculation {
         }
     }
 
-    RpnCalculation(List<StackElement> inputs) {
+    RpnCalculation(List<StackElement> inputs, Function<StackElement, String> store) {
+        this.store = store;
         inputs.forEach(this::push);
     }
 
@@ -85,6 +90,7 @@ final class RpnCalculation {
             } catch (StackflowException ex) {
                 throw ex;
             } catch (RuntimeException ex) {
+                passOn(ex);
                 throw new Problem(place(tokens, i) + ": ", ex.getMessage(), ex);
             }
         }
@@ -105,7 +111,7 @@ final class RpnCalculation {
         while (stack.size() > 0) {
             elements.addFirst(codec.encode(stack.pop()));
         }
-        return new RpnResult(List.copyOf(elements), plots);
+        return new RpnResult(List.copyOf(elements), plots, saved);
     }
 
     private boolean known(String token, Map<String, StackElement> variables) {
@@ -165,6 +171,7 @@ final class RpnCalculation {
         } catch (StackflowException ex) {
             throw ex;
         } catch (RuntimeException ex) {
+            passOn(ex);
             boolean wrongType = ex instanceof ClassCastException || ex.getCause() instanceof ClassCastException;
             if (wrongType || ex.getMessage() == null) {
                 throw new IllegalArgumentException("does not work with " + types, ex);
@@ -186,6 +193,26 @@ final class RpnCalculation {
         codec.remember(signal, shown);
         plots.add(shown);
         values += shown.size(); // it stays until the end
+    }
+
+    private void save(Signal signal) {
+        StackElement element = codec.encode(signal);
+        String reference;
+        try {
+            reference = store.apply(element);
+        } catch (RuntimeException ex) {
+            notStored = ex;
+            throw ex;
+        }
+        saved.add(reference);
+        codec.remember(signal, element.withMeta("ref", reference));
+    }
+
+    /** A problem with the database is not the fault of the expression. */
+    private void passOn(RuntimeException ex) {
+        if (ex == notStored) {
+            throw ex;
+        }
     }
 
     private static int size(Object value) {

@@ -23,11 +23,18 @@ import java.util.List;
  * @param stack the stack at the end, bottom first
  * @param plots the signals that {@code plot} was asked to show, in that order, with {@code title} in their {@code meta};
  *              the server does not draw them (DA-010)
+ * @param saved references to the signals that {@code save} has stored, such as {@code signal:12}, in that order
  */
-public record RpnResult(List<StackElement> stack, List<StackElement> plots) {
+public record RpnResult(List<StackElement> stack, List<StackElement> plots, List<String> saved) {
 
     public RpnResult {
         stack = List.copyOf(stack);
         plots = List.copyOf(plots);
+        saved = List.copyOf(saved);
+    }
+
+    /** Nothing saved. */
+    public RpnResult(List<StackElement> stack, List<StackElement> plots) {
+        this(stack, plots, List.of());
     }
 }

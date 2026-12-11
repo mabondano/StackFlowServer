@@ -36,10 +36,11 @@ public interface RPNStackService {
      *
      * @param inputs    lie on the stack at the beginning, bottom first
      * @param variables values that the expression calls by name
+     * @param username  owner of what {@code save} stores; if the expression fails, nothing of it is stored
      * @throws com.merlab.stackflow.domain.error.ValidationFailedException if the expression or the name of a variable is
      *         wrong, or an operation cannot work with its arguments
      */
-    RpnResult evaluate(String expression, List<StackElement> inputs, Map<String, StackElement> variables);
+    RpnResult evaluate(String username, String expression, List<StackElement> inputs, Map<String, StackElement> variables);
 
     /**
      * Runs one operation on its own (E3.3).
@@ -50,7 +51,8 @@ public interface RPNStackService {
      * @throws com.merlab.stackflow.domain.error.ValidationFailedException if it cannot work with the inputs
      * @throws com.merlab.stackflow.domain.error.CapabilityNotSupportedException if it is no RPN operation
      */
-    List<StackElement> execute(OperationDescriptor operation, List<StackElement> inputs, Map<String, Object> options);
+    List<StackElement> execute(String username, OperationDescriptor operation, List<StackElement> inputs,
+            Map<String, Object> options);
 
     /** @throws com.merlab.stackflow.domain.error.ConflictException if the user has too many sessions */
     StackState createSession(String username);

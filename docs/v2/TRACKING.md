@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E5.15**  |
-| Último terminado     | E5.14      |
+| Siguiente micropaso  | **E6.1**   |
+| Último terminado     | E5.15      |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -54,7 +54,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E2        | Motor RPN y sesiones                     | 5/5   | Terminado  |
 | E     | E3        | Registry de operaciones                  | 4/4   | Terminado  |
 | E     | E4        | Catálogo, demos y forma común de ejecutar algoritmos | 11/11 | Terminado  |
-| E     | E5        | Operaciones RPN, una por una             | 14/15 | En proceso |
+| E     | E5        | Operaciones RPN, una por una             | 15/15 | Terminado  |
 | E     | E6        | Señales: generar, procesar y medir       | 0/7   | Pendiente  |
 | E     | E7        | Gráficos, carga de datos y persistencia  | 0/8   | Pendiente  |
 | E     | E8        | Redes neuronales básicas                 | 0/14  | Pendiente  |
@@ -514,7 +514,7 @@ Total: 70 milestones, 279 micropasos.
 | E5.12 | Cruces por cero y LQR (zcr lqr). |  | Terminado | 11.12.2026 | [E5.12] | zcr lqr: REST = Java directo, ejemplos en Swagger |
 | E5.13 | Generar señales dentro de una expresión (gsin gsinall gnorm gnormall). |  | Terminado | 11.12.2026 | [E5.13] | gsin gsinall gnorm gnormall: ejemplos en Swagger; gsinall acepta true/false |
 | E5.14 | plot por REST: el título y los valores llegan en la respuesta (DA-010) y la señal sigue en el stack, igual que hoy. |  | Terminado | 11.12.2026 | [E5.14] | plot devuelve título y valores; ejemplo en Swagger y prueba |
-| E5.15 | save por REST: guarda la señal en la base de datos y la deja en el stack, igual que hoy. |  | Pendiente |  |  |  |
+| E5.15 | save por REST: guarda la señal en la base de datos y la deja en el stack, igual que hoy. |  | Terminado | 11.12.2026 | [E5.15] | save guarda en signals y signal_data (V012) con todos los decimales; todo o nada; saved da la referencia |
 
 ### E6 · Señales: generar, procesar y medir
 

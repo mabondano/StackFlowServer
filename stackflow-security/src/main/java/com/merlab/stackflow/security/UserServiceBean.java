@@ -22,6 +22,7 @@ import com.merlab.stackflow.domain.history.EntityChangedEvent;
 import com.merlab.stackflow.storage.dao.ApiKeyDao;
 import com.merlab.stackflow.storage.dao.ProjectDao;
 import com.merlab.stackflow.storage.dao.RoleDao;
+import com.merlab.stackflow.storage.dao.SignalDao;
 import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.dao.UserSettingDao;
 import com.merlab.stackflow.storage.entity.Roles;
@@ -53,16 +54,18 @@ public class UserServiceBean implements UserService {
     private final ApiKeyDao apiKeyDao;
     private final UserSettingDao settingDao;
     private final ProjectDao projectDao;
+    private final SignalDao signalDao;
     private final Event<EntityChangedEvent> changes;
 
     @Inject
     public UserServiceBean(UserDao userDao, RoleDao roleDao, ApiKeyDao apiKeyDao,
-            UserSettingDao settingDao, ProjectDao projectDao, Event<EntityChangedEvent> changes) {
+            UserSettingDao settingDao, ProjectDao projectDao, SignalDao signalDao, Event<EntityChangedEvent> changes) {
         this.userDao = userDao;
         this.roleDao = roleDao;
         this.apiKeyDao = apiKeyDao;
         this.settingDao = settingDao;
         this.projectDao = projectDao;
+        this.signalDao = signalDao;
         this.changes = changes;
     }
 
@@ -153,6 +156,7 @@ public class UserServiceBean implements UserService {
             projectDao.removeMember(id);
             apiKeyDao.deleteByUser(id); // C3.5: the keys of the user go with the user
             settingDao.deleteByUser(id); // C4.1: and so do the settings
+            signalDao.keepWithoutOwner(id); // E5.15: stored signals stay, like the jobs
             userDao.delete(existing);
             changed(by, id, EntityChangedEvent.DELETE, "user " + existing.getUsername() + " deleted");
         }

@@ -35,6 +35,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -118,9 +119,37 @@ class RpnCalculationTest {
     }
 
     @Test
-    void saveSaysThatItIsNotPossibleYet() {
+    void saveNeedsADatabase() {
         assertThrows(CapabilityNotSupportedException.class, () -> evaluate("a save"));
         assertThrows(CapabilityNotSupportedException.class, () -> adapter.applyRpn("save", List.of(signal(1))));
+    }
+
+    @Test
+    void saveStoresTheSignalAndLeavesItOnTheStack() {
+        List<StackElement> stored = new ArrayList<>();
+        Function<StackElement, String> save = signal -> {
+            stored.add(signal);
+            return "signal:" + stored.size();
+        };
+        RpnResult result = adapter.evaluate(tokens("'Raw' a plot save 2 * save"), List.of(), VARIABLES, save);
+        assertEquals(List.of("signal:1", "signal:2"), result.saved());
+        assertEquals(List.of(VARIABLES.get("a").withMeta("title", "Raw"), signal(2, 4, 8, 6, 10, 4, 2, 6)), stored);
+        assertEquals(List.of(stored.get(1).withMeta("ref", "signal:2")), result.stack());
+        assertEquals("save: does not work with SCALAR", assertThrows(ConflictException.class,
+                () -> adapter.applyRpn("save", List.of(StackElement.scalar(1)), Map.of(), save)).getMessage());
+    }
+
+    /** MerLabCore would print the error and go on as if the signal were stored (ACOMODO_MERLABCORE P5). */
+    @Test
+    void aProblemOfTheDatabaseIsNotHidden() {
+        IllegalStateException down = new IllegalStateException("no connection");
+        Function<StackElement, String> save = signal -> {
+            throw down;
+        };
+        assertSame(down, assertThrows(IllegalStateException.class,
+                () -> adapter.evaluate(List.of("a", "save"), List.of(), VARIABLES, save)));
+        assertSame(down, assertThrows(IllegalStateException.class,
+                () -> adapter.applyRpn("save", List.of(signal(1)), Map.of(), save)));
     }
 
     /** DA-010: the values and the title, no window. The signal stays on the stack, as in MerLabCore. */

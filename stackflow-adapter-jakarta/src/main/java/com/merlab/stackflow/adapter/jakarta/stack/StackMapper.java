@@ -67,7 +67,8 @@ public final class StackMapper {
     }
 
     public static RpnResultDTO toDTO(RpnResult result) {
-        return new RpnResultDTO(toDTOs(result.stack()), result.plots().isEmpty() ? null : toDTOs(result.plots()));
+        return new RpnResultDTO(toDTOs(result.stack()), result.plots().isEmpty() ? null : toDTOs(result.plots()),
+                result.saved().isEmpty() ? null : result.saved());
     }
 
     public static StackSessionDTO toDTO(StackState state) {

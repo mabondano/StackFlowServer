@@ -24,6 +24,7 @@ import com.merlab.stackflow.domain.error.ConflictException;
 import com.merlab.stackflow.domain.error.ErrorDetail;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.stack.StackElement;
+import com.merlab.stackflow.ports.MerLabCorePort;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -39,7 +40,7 @@ class OperationOptionsTest {
     private final MerLabCoreAdapter adapter = new MerLabCoreAdapter();
 
     private Object calculate(String token, Map<String, Object> options, StackElement second) {
-        return adapter.applyRpn(token, List.of(LONG, second), options).get(0).value();
+        return adapter.applyRpn(token, List.of(LONG, second), options, MerLabCorePort.NOWHERE).get(0).value();
     }
 
     private ErrorDetail problem(String token, Map<String, Object> options) {
@@ -85,7 +86,7 @@ class OperationOptionsTest {
     void saysWhichOptionsThereAre() {
         assertEquals(new ErrorDetail("params", "mean has no options; it takes all its arguments from the stack"),
                 assertThrows(ValidationFailedException.class, () -> adapter.applyRpn("mean", List.of(LONG),
-                        Map.of("window", 3))).details().get(0));
+                        Map.of("window", 3), MerLabCorePort.NOWHERE)).details().get(0));
         assertEquals("/ has no option window, only alignment", problem("/", Map.of("window", 3)).message());
         assertEquals("+ has no option pad, only alignment and variant", problem("+", Map.of("pad", true)).message());
         assertEquals(new ErrorDetail("params.alignment", "must be one of [REQUIRE_EQUAL, PAD_WITH_ZEROS, THROW_ERROR]"),

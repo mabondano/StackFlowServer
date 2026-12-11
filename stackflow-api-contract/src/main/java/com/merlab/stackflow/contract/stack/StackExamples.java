@@ -41,6 +41,11 @@ public final class StackExamples {
             {"expression":"'Prices' prices plot 'Smoothed' prices 3 movavg plot",
              "variables":{"prices":{"type":"SIGNAL","value":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}}}""";
 
+    /** {@code POST /stack/evaluate}: the title becomes the name of the stored signal. */
+    public static final String EVALUATE_SAVE = """
+            {"expression":"'Smoothed prices' prices 3 movavg plot save mean",
+             "variables":{"prices":{"type":"SIGNAL","value":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}}}""";
+
     /** {@code POST /stack/evaluate}: a spectrum, as {@code [re, im]} pairs. */
     public static final String EVALUATE_FFT = """
             {"expression":"fft","inputs":[{"type":"SIGNAL","value":[1,0,0,0]}]}""";

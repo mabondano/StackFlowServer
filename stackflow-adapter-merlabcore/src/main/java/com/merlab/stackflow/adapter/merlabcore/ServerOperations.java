@@ -19,11 +19,11 @@ import com.merlab.signals.core.Signal;
 import com.merlab.signals.rpn.RPNEngine;
 import com.merlab.signals.rpn.RPNOperation;
 import com.merlab.signals.rpn.RPNOperationProfiles;
-import com.merlab.stackflow.domain.error.CapabilityNotSupportedException;
 import com.merlab.stackflow.ports.MerLabCorePort;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.UnaryOperator;
 
@@ -44,8 +44,9 @@ final class ServerOperations {
      * A new engine, for one calculation.
      *
      * @param plots receives title and signal of every {@code plot}, instead of opening a window
+     * @param saves receives the signal of every {@code save}
      */
-    static RPNEngine engine(BiConsumer<String, Signal> plots) {
+    static RPNEngine engine(BiConsumer<String, Signal> plots, Consumer<Signal> saves) {
         RPNEngine engine = new RPNEngine();
         RPNOperationProfiles.registerGeneral(engine);
 
@@ -80,8 +81,11 @@ final class ServerOperations {
             plots.accept((String) args.get(0), signal);
             return signal;
         });
+        // MerLabCore takes its own database from the stack and hides its errors (ACOMODO_MERLABCORE P5)
         replace(engine, "save", 1, "sig1 save", args -> {
-            throw new CapabilityNotSupportedException("This server cannot store signals yet");
+            Signal signal = (Signal) args.get(0);
+            saves.accept(signal);
+            return signal;
         });
         return engine;
     }

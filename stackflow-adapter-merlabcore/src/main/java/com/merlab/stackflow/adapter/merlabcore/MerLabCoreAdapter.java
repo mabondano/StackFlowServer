@@ -47,6 +47,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -82,7 +83,7 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
     /** @param files the only folder that the algorithms may read and write (DA-012); asked each time */
     public MerLabCoreAdapter(Supplier<Path> files) {
         algorithms = new AlgorithmEngine(ids(Kind.ALGORITHM), ids(Kind.COMPONENT), files);
-        ServerOperations.engine((title, signal) -> { }).listOperations().stream().map(MerLabCoreAdapter::describe)
+        ServerOperations.engine((title, signal) -> { }, signal -> { }).listOperations().stream().map(MerLabCoreAdapter::describe)
                 .forEach(operation -> operations.put(operation.token(), operation));
     }
 
@@ -174,7 +175,8 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
     }
 
     @Override
-    public List<StackElement> applyRpn(String token, List<StackElement> stack, Map<String, Object> options) {
+    public List<StackElement> applyRpn(String token, List<StackElement> stack, Map<String, Object> options,
+            Function<StackElement, String> save) {
         OperationDescriptor operation = operations.get(token);
         if (operation == null) {
             throw new ValidationFailedException("Request is invalid",
@@ -184,7 +186,7 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
         try {
             List<StackElement> result = new ArrayList<>(stack.subList(0, rest));
             result.addAll(QuietConsole.quietly(() -> {
-                RpnCalculation calculation = new RpnCalculation(stack.subList(rest, stack.size()));
+                RpnCalculation calculation = new RpnCalculation(stack.subList(rest, stack.size()), save);
                 calculation.run(token, options);
                 return calculation.result();
             }).stack());
@@ -195,10 +197,11 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
     }
 
     @Override
-    public RpnResult evaluate(List<String> tokens, List<StackElement> inputs, Map<String, StackElement> variables) {
+    public RpnResult evaluate(List<String> tokens, List<StackElement> inputs, Map<String, StackElement> variables,
+            Function<StackElement, String> save) {
         try {
             return QuietConsole.quietly(() -> {
-                RpnCalculation calculation = new RpnCalculation(inputs);
+                RpnCalculation calculation = new RpnCalculation(inputs, save);
                 calculation.run(tokens, variables);
                 return calculation.result();
             });

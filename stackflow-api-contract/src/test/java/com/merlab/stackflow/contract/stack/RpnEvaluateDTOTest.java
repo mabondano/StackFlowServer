@@ -99,7 +99,7 @@ class RpnEvaluateDTOTest {
     @Test
     void plotsTravelWithTheirTitle() {
         StackElementDTO plot = new StackElementDTO("SIGNAL", null, List.of(1.0, 2.0), Map.of("title", "Raw"));
-        RpnResultDTO result = new RpnResultDTO(List.of(plot), List.of(plot));
+        RpnResultDTO result = new RpnResultDTO(List.of(plot), List.of(plot), List.of("signal:12"));
         assertEquals(result, roundTrip(result, RpnResultDTO.class));
         assertValid(result);
     }

@@ -28,14 +28,17 @@ import java.util.List;
  * @param stack resulting stack, bottom first; empty if nothing is left
  * @param plots the signals that the operation {@code plot} was asked to show, with {@code title} in their {@code meta};
  *              the client draws them (DA-010). Missing if there is none
+ * @param saved references to the signals that the operation {@code save} has stored, such as {@code signal:12}. Missing if
+ *              there is none
  */
 public record RpnResultDTO(
         @NotNull List<@NotNull @Valid StackElementDTO> stack,
-        List<@NotNull @Valid StackElementDTO> plots) {
+        List<@NotNull @Valid StackElementDTO> plots,
+        List<@NotNull String> saved) {
 
-    /** Without plots. */
+    /** Nothing shown and nothing saved. */
     public RpnResultDTO(List<StackElementDTO> stack) {
-        this(stack, null);
+        this(stack, null, null);
     }
 
     /** The top of the stack, or {@code null} if it is empty. */

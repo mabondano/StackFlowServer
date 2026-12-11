@@ -119,7 +119,6 @@ class OperationResourceTest {
         execute("fft", "{\"inputs\":[null]}").statusCode(400);
         execute("fft", "{\"inputs\":[{\"value\":[1]}]}").statusCode(400).body("details[0].field", equalTo("type"));
         execute("smooth", OperationExamples.EXECUTE_FFT).statusCode(404);
-        execute("save", OperationExamples.EXECUTE_FFT).statusCode(409).body("code", equalTo("CAPABILITY_NOT_SUPPORTED"));
         execute(kMeans, OperationExamples.EXECUTE_FFT).statusCode(409)
                 .body("message", equalTo(JsonPath.from(OperationExamples.ERROR_ALGORITHM).getString("message")));
         TestAuth.givenAs("VIEWER").contentType(ContentType.JSON).body(OperationExamples.EXECUTE_FFT).when()

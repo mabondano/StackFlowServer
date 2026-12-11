@@ -3148,3 +3148,15 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `OperationParityTest`, `RpnCalculationTest`.
 - **Commit:** `[E5.14] …`, con push de `v2`
 - **Siguiente:** E5.15
+
+### [E5.15] `save` por REST · 11.12.2026
+- **Agente:** Claude.
+- `save` guarda la señal en la base de StackFlow (tablas `signals` y `signal_data`, migración V012) y la deja en el stack. Vale en `/operations/save/execute`, en `/stack/evaluate` y en una sesión.
+- **Qué se guarda:** todos los decimales (8 bytes por número, en filas de 65 536 valores), la información de `meta` y el dueño. El nombre sale de `meta.name` o de `meta.title`; con `'Precios' a plot save` la señal se llama «Precios».
+- **Referencia:** la respuesta trae `saved: ["signal:12"]`, y la señal lleva `meta.ref`. Leerla por REST llega con F2.3 y F2.4.
+- **Todo o nada:** si la expresión falla después de `save`, no queda nada guardado. Un fallo de la base da un 500; MerLabCore lo escondía (ACOMODO P5).
+- **Usuario borrado:** sus señales se conservan, sin dueño, igual que sus jobs.
+- `Signals`, `SignalData` y `SignalDao` son la parte de F2.1 que `save` necesita.
+- **Pruebas:** `SaveSignalTest`, `SignalBytesTest`, `RpnCalculationTest`.
+- **Commit:** `[E5.15] …`, con push de `v2`
+- **Siguiente:** E6.1

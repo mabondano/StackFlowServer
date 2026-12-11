@@ -358,7 +358,7 @@ MerLabCore no se modifica, así que el adaptador (`stackflow-adapter-merlabcore`
 | P2 | por resolver al conectar `SignalPipelineFacade`: ejecutar sus etapas una a una, sin `runPipeline()` | grupo E | 3 |
 | P3 | no se ejecuta nada que abra ventanas | E2.3, E4.3 | 1 |
 | P4 | envolturas propias para las 6 operaciones, con el mismo nombre | E2.3 | 2 |
-| P5 | `save` guarda en la base de StackFlow e informa de los errores | E5.15 | 4 |
+| P5 | `save` guarda en la base de StackFlow e informa de los errores | hecho (E5.15) | 4 |
 | P6 | esas 4 demos quedan fuera de la lista | E4.3 | 1 |
 | P7 | el adaptador recoge el texto para que no llegue al log | E2.3 | 1 |
 | P8 | las demos corren de una en una | E4.1 | no hace falta |

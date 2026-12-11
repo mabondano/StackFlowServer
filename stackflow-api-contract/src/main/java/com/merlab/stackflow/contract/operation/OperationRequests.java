@@ -123,8 +123,11 @@ public final class OperationRequests {
             new Request("gnormall", "Random numbers: how many, mean, deviation",
                     inputs(number(10), number(100), number(5))),
             // E5.14
-            new Request("plot", "Title and values for a chart; the client draws it", inputs(text("Prices"), PRICES))
-            // next operations
+            new Request("plot", "Title and values for a chart; the client draws it", inputs(text("Prices"), PRICES)),
+            // E5.15
+            new Request("save", "Store a signal in the database; name and unit are stored with it",
+                    "{\"inputs\":[{\"type\":\"SIGNAL\",\"value\":[21.4,21.9,22.3,22.1],\"meta\":"
+                    + "{\"name\":\"Room temperature\",\"unit\":\"C\"}}]}")
     );
 
     private OperationRequests() {

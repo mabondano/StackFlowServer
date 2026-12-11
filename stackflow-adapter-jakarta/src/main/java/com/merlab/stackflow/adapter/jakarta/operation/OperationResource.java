@@ -46,7 +46,9 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.SecurityContext;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
@@ -171,15 +173,16 @@ public class OperationResource {
                     schema = @Schema(implementation = ErrorDTO.class),
                     examples = @ExampleObject(name = "notFound", summary = "Unknown token",
                             value = OperationExamples.ERROR_NOT_FOUND)))
-    @APIResponse(responseCode = "409", description = "The server cannot do this yet: an algorithm, save, or stored data",
+    @APIResponse(responseCode = "409", description = "The server cannot do this: an algorithm, or stored data",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
                     schema = @Schema(implementation = ErrorDTO.class),
                     examples = @ExampleObject(name = "algorithm", summary = "An algorithm",
                             value = OperationExamples.ERROR_ALGORITHM)))
     public OperationResultDTO execute(@Parameter(description = "Token of an RPN operation, from GET /operations",
-            example = "fft") @PathParam(ApiPaths.Params.TOKEN) String token, @Valid @NotNull OperationExecuteDTO body) {
+            example = "fft") @PathParam(ApiPaths.Params.TOKEN) String token, @Valid @NotNull OperationExecuteDTO body,
+            @Context SecurityContext security) {
         OperationDescriptor operation = registry.get(token);
-        return new OperationResultDTO(StackMapper.toDTOs(stacks.execute(operation,
+        return new OperationResultDTO(StackMapper.toDTOs(stacks.execute(security.getUserPrincipal().getName(), operation,
                 StackMapper.toElements("inputs", body.inputs()), StackMapper.toOptions(body.params()))));
     }
 }

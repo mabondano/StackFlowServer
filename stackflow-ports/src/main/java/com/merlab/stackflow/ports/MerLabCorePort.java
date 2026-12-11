@@ -15,6 +15,7 @@
  */
 package com.merlab.stackflow.ports;
 
+import com.merlab.stackflow.domain.error.CapabilityNotSupportedException;
 import com.merlab.stackflow.domain.health.EngineHealth;
 import com.merlab.stackflow.domain.ml.AlgorithmOutcome;
 import com.merlab.stackflow.domain.ml.AlgorithmRun;
@@ -26,6 +27,7 @@ import com.merlab.stackflow.domain.stack.RpnResult;
 import com.merlab.stackflow.domain.stack.StackElement;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 /**
  * The only door to MerLabCore (DISENO_REVISION_3 §5, step E1.4). The rest of the server knows this interface, never the
@@ -38,6 +40,11 @@ public interface MerLabCorePort {
 
     /** Most values that one operation may create, and that one stack may hold: the memory of the server has an end. */
     int MAX_VALUES = 1_000_000;
+
+    /** For callers without a database, such as the examples. */
+    Function<StackElement, String> NOWHERE = signal -> {
+        throw new CapabilityNotSupportedException("There is no database here to save a signal");
+    };
 
     /** Every operation of the RPN engine, in the order of MerLabCore. */
     List<OperationDescriptor> listRpnOperations();
@@ -53,15 +60,17 @@ public interface MerLabCorePort {
      *
      * @param stack bottom first; not changed
      * @param options what a few operations can do differently (E5.2), such as {@code alignment}; usually empty
+     * @param save    stores the signal of the operation {@code save} and returns its reference, such as {@code signal:12}
      * @return the new stack; what the operation did not touch is the same as before
      * @throws com.merlab.stackflow.domain.error.ValidationFailedException if there is no such operation or option
      * @throws com.merlab.stackflow.domain.error.ConflictException if it cannot work with what lies on the stack
      */
-    List<StackElement> applyRpn(String token, List<StackElement> stack, Map<String, Object> options);
+    List<StackElement> applyRpn(String token, List<StackElement> stack, Map<String, Object> options,
+            Function<StackElement, String> save);
 
-    /** Without options. */
+    /** Without options and without a place for {@code save}. */
     default List<StackElement> applyRpn(String token, List<StackElement> stack) {
-        return applyRpn(token, stack, Map.of());
+        return applyRpn(token, stack, Map.of(), NOWHERE);
     }
 
     /**
@@ -71,10 +80,17 @@ public interface MerLabCorePort {
      * @param tokens    from left to right
      * @param inputs    lie on the stack at the beginning, bottom first
      * @param variables values that the expression calls by name
+     * @param save      as in {@link #applyRpn(String, List, Map, Function)}
      * @throws com.merlab.stackflow.domain.error.ValidationFailedException if a token is unknown or an operation cannot
      *         work with its arguments; the detail names the token
      */
-    RpnResult evaluate(List<String> tokens, List<StackElement> inputs, Map<String, StackElement> variables);
+    RpnResult evaluate(List<String> tokens, List<StackElement> inputs, Map<String, StackElement> variables,
+            Function<StackElement, String> save);
+
+    /** Without a place for {@code save}. */
+    default RpnResult evaluate(List<String> tokens, List<StackElement> inputs, Map<String, StackElement> variables) {
+        return evaluate(tokens, inputs, variables, NOWHERE);
+    }
 
     /** Everything in the catalog of MerLabCore: algorithms, components and demos (E4.1), sorted by id. */
     List<CatalogEntry> catalog();

@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -34,6 +35,7 @@ import com.merlab.stackflow.domain.stack.ElementType;
 import com.merlab.stackflow.domain.stack.RpnResult;
 import com.merlab.stackflow.domain.stack.StackElement;
 import com.merlab.stackflow.ports.MerLabCorePort;
+import com.merlab.stackflow.ports.SignalStore;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -51,9 +53,10 @@ class RPNStackServiceBeanTest {
     private static final StackElement STORED = StackElement.ofRef(ElementType.SIGNAL, "signal:12");
 
     private final MerLabCorePort merLabCore = mock(MerLabCorePort.class);
+    private final SignalStore signals = mock(SignalStore.class);
     private final StackLimitsBean limits = mock(StackLimitsBean.class);
     private final Clock clock = mock(Clock.class);
-    private final RPNStackService service = new RPNStackServiceBean(merLabCore, limits, clock);
+    private final RPNStackService service = new RPNStackServiceBean(merLabCore, signals, limits, clock);
 
     @BeforeEach
     void prepare() {
@@ -78,21 +81,32 @@ class RPNStackServiceBeanTest {
     @Test
     void evaluateSplitsTheExpression() {
         RpnResult result = new RpnResult(List.of(TWO), List.of());
-        when(merLabCore.evaluate(List.of("'My title'", "a", "plot"), List.of(ONE), Map.of("a", TWO))).thenReturn(result);
-        assertSame(result, service.evaluate("'My title' a plot", List.of(ONE), Map.of("a", TWO)));
+        when(merLabCore.evaluate(eq(List.of("'My title'", "a", "plot")), eq(List.of(ONE)), eq(Map.of("a", TWO)), any()))
+                .thenReturn(result);
+        assertSame(result, service.evaluate("ana", "'My title' a plot", List.of(ONE), Map.of("a", TWO)));
+        verify(signals, never()).together(any());
+    }
+
+    /** Only then the calculation needs a transaction. */
+    @Test
+    void saveIsAllOrNothing() {
+        RpnResult result = new RpnResult(List.of(TWO), List.of(), List.of("signal:1"));
+        when(signals.<RpnResult>together(any())).thenReturn(result);
+        assertSame(result, service.evaluate("ana", "a save", List.of(), Map.of("a", TWO)));
+        verify(merLabCore, never()).evaluate(any(), any(), any(), any());
     }
 
     @Test
     void evaluateRefusesWhatCannotWork() {
         assertEquals("expression", assertThrows(ValidationFailedException.class,
-                () -> service.evaluate("'open", List.of(), Map.of())).details().get(0).field());
+                () -> service.evaluate("ana", "'open", List.of(), Map.of())).details().get(0).field());
         for (String name : List.of("mean", "pad", "true", "NaN")) {
             assertEquals("variables", assertThrows(ValidationFailedException.class,
-                    () -> service.evaluate("a", List.of(), Map.of(name, ONE))).details().get(0).field());
+                    () -> service.evaluate("ana", "a", List.of(), Map.of(name, ONE))).details().get(0).field());
         }
-        assertThrows(CapabilityNotSupportedException.class, () -> service.evaluate("mean", List.of(STORED), Map.of()));
-        assertThrows(CapabilityNotSupportedException.class, () -> service.evaluate("a", List.of(), Map.of("a", STORED)));
-        verify(merLabCore, never()).evaluate(any(), any(), any());
+        assertThrows(CapabilityNotSupportedException.class, () -> service.evaluate("ana", "mean", List.of(STORED), Map.of()));
+        assertThrows(CapabilityNotSupportedException.class, () -> service.evaluate("ana", "a", List.of(), Map.of("a", STORED)));
+        verify(merLabCore, never()).evaluate(any(), any(), any(), any());
     }
 
     private static OperationDescriptor operation(String token, OperationSource source) {
@@ -102,20 +116,22 @@ class RPNStackServiceBeanTest {
     @Test
     void executeRunsOneOperation() {
         OperationDescriptor mean = operation("mean", OperationSource.MERLABCORE_RPN);
-        when(merLabCore.applyRpn("mean", List.of(ONE), Map.of())).thenReturn(List.of(TWO));
-        assertEquals(List.of(TWO), service.execute(mean, List.of(ONE), Map.of()));
+        when(merLabCore.applyRpn(eq("mean"), eq(List.of(ONE)), eq(Map.of()), any())).thenReturn(List.of(TWO));
+        assertEquals(List.of(TWO), service.execute("ana", mean, List.of(ONE), Map.of()));
         assertEquals("mean needs 1 input, not 2", assertThrows(ValidationFailedException.class,
-                () -> service.execute(mean, List.of(ONE, TWO), Map.of())).details().get(0).message());
-        assertThrows(CapabilityNotSupportedException.class, () -> service.execute(mean, List.of(STORED), Map.of()));
+                () -> service.execute("ana", mean, List.of(ONE, TWO), Map.of())).details().get(0).message());
+        assertThrows(CapabilityNotSupportedException.class, () -> service.execute("ana", mean, List.of(STORED), Map.of()));
         assertThrows(CapabilityNotSupportedException.class,
-                () -> service.execute(operation("x.KMeans", OperationSource.MERLABCORE_ALGORITHM), List.of(ONE), Map.of()));
+                () -> service.execute("ana", operation("x.KMeans", OperationSource.MERLABCORE_ALGORITHM), List.of(ONE), Map.of()));
 
-        when(merLabCore.applyRpn("mean", List.of(TWO), Map.of())).thenThrow(new ConflictException("mean: no"));
+        when(merLabCore.applyRpn(eq("mean"), eq(List.of(TWO)), eq(Map.of()), any()))
+                .thenThrow(new ConflictException("mean: no"));
         assertEquals("inputs", assertThrows(ValidationFailedException.class,
-                () -> service.execute(mean, List.of(TWO), Map.of())).details().get(0).field());
-        when(merLabCore.applyRpn("save", List.of(TWO), Map.of())).thenThrow(new CapabilityNotSupportedException("not yet"));
+                () -> service.execute("ana", mean, List.of(TWO), Map.of())).details().get(0).field());
+        when(merLabCore.applyRpn(eq("save"), eq(List.of(TWO)), eq(Map.of()), any()))
+                .thenThrow(new CapabilityNotSupportedException("no database"));
         assertThrows(CapabilityNotSupportedException.class,
-                () -> service.execute(operation("save", OperationSource.MERLABCORE_RPN), List.of(TWO), Map.of()));
+                () -> service.execute("ana", operation("save", OperationSource.MERLABCORE_RPN), List.of(TWO), Map.of()));
     }
 
     @Test
@@ -123,7 +139,8 @@ class RPNStackServiceBeanTest {
         StackState empty = service.createSession("ana");
         assertEquals(new StackState(empty.id(), 3, List.of(), time("10:30")), empty);
         assertEquals(List.of(ONE, TWO), service.push("ana", empty.id(), List.of(ONE, TWO)).elements());
-        when(merLabCore.applyRpn("+", List.of(ONE, TWO), Map.of())).thenReturn(List.of(StackElement.scalar(3)));
+        when(merLabCore.applyRpn(eq("+"), eq(List.of(ONE, TWO)), eq(Map.of()), any()))
+                .thenReturn(List.of(StackElement.scalar(3)));
         assertEquals(StackElement.scalar(3), service.apply("ana", empty.id(), "+", Map.of()).top());
         assertEquals(List.of(), service.pop("ana", empty.id()).elements());
         assertThrows(ConflictException.class, () -> service.pop("ana", empty.id()));
@@ -135,7 +152,7 @@ class RPNStackServiceBeanTest {
     void aFailedCallLeavesTheStackAsItWas() {
         String id = service.createSession("ana").id();
         service.push("ana", id, List.of(ONE, TWO));
-        when(merLabCore.applyRpn(any(), any(), any())).thenThrow(new ConflictException("no"));
+        when(merLabCore.applyRpn(any(), any(), any(), any())).thenThrow(new ConflictException("no"));
         assertThrows(ConflictException.class, () -> service.apply("ana", id, "norm", Map.of()));
         assertThrows(ConflictException.class, () -> service.push("ana", id, List.of(ONE, ONE)));
         assertThrows(CapabilityNotSupportedException.class, () -> service.push("ana", id, List.of(STORED)));
