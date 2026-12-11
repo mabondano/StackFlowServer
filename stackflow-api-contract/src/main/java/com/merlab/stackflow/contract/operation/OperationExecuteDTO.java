@@ -28,7 +28,7 @@ import java.util.Map;
  *
  * <p>{@code inputs} are pushed in order (the last one is the top of the stack) and the operation is applied
  * once. The number of inputs must match the operation's {@code arity}; the server checks it and answers 400
- * otherwise. Operations with side effects are not executable this way.</p>
+ * otherwise. Operations with side effects run like the others (DA-008).</p>
  *
  * <p>Example ({@code POST /operations/lp/execute}):
  * {@code {"inputs":[{"type":"SIGNAL","ref":"signal:12"},{"type":"SCALAR","value":8000}],"params":{"order":4}}}</p>

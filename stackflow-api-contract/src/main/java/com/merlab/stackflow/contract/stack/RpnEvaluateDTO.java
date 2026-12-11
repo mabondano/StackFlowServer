@@ -27,8 +27,8 @@ import java.util.List;
  *
  * <p>{@code inputs} are pushed first, bottom first; then the tokens of {@code expression} run from left to
  * right. Data enters through {@code inputs} (inline values or refs such as {@code signal:12}); numbers inside
- * the expression (e.g. {@code 8000}) are literals. A syntax error or an unknown token gives 400; operations
- * with side effects are refused.</p>
+ * the expression (e.g. {@code 8000}) are literals. A syntax error or an unknown token gives 400.
+ * Every operation of MerLabCore is accepted, also {@code plot} and {@code save} (DA-008).</p>
  *
  * <p>Example: {@code {"expression":"norm 8000 lp fft","inputs":[{"type":"SIGNAL","ref":"signal:12"}]}}</p>
  *

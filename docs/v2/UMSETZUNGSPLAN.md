@@ -2748,3 +2748,34 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Error que vio el usuario:** *Run File* de `MerLabCoreExample` fallaba con «StackFlowServer v2 needs Java 21». NetBeans usaba Java 17 porque al módulo nuevo le faltaba `nb-configuration.xml` (`netbeans.hint.jdkPlatform=JDK_21`).
 - **Corregido** en `stackflow-adapter-merlabcore`, y también en `stackflow-jobs` y `stackflow-application`, que tampoco lo tenían. **Cada módulo nuevo debe llevar ese archivo.**
 - **Verificación:** el ejemplo, ejecutado con Maven y Java 21 como lo hace NetBeans: BUILD SUCCESS. En NetBeans lo prueba el usuario.
+
+### [E1.3] Inventario del motor RPN · 11.12.2026
+- **Agente:** Claude. MerLabCore no se ha tocado. Las 41 operaciones se han ejecutado de verdad, con sus tipos y escritas como texto. `MerLabCoreExample` también funciona en el NetBeans del usuario.
+- **Protocolo (pedido por el usuario):** las pruebas manuales las hace el agente; un ROGER cubre el milestone entero, con un commit por paso.
+- **Tipos que admite el stack de MerLabCore:** cualquier objeto. Las operaciones usan `Signal` y `Double`; además `Integer` (`acor`), `Boolean` (`scale`), `double[]` (`wma`), `List<Double>` (`lqr`), `String` (`plot`), `DatabaseManager` (`save`) y `List<Complex>` (resultado de `fft`).
+
+| Grupo | Operaciones | Argumentos | Resultado |
+|---|---|---|---|
+| Aritmética | `+` `+pwz` `-` `*` `/` · `blend` | 2 señales (`*` admite un número) · 2 señales y peso | señal |
+| Transformar | `norm` `deriv` `intg` · `dec` `ip` · `conv` `convR` · `convRS` · `clamp` | señal · y factor · y núcleo · núcleo y paso · mínimo y máximo | señal |
+| Espectro | `fft` | señal de 2, 4, 8, 16… muestras | lista de complejos |
+| Filtros | `lpf` `hpf` · `bpf` · `movavg` · `gsmooth` | señal y alfa (0–1) · 2 alfas · ventana · sigma | señal |
+| Medidas | `mean` `var` `std` `median` `min` `max` `range` `zcr` `skew` `kurt` | señal | número |
+| Generar | `gsin` `gnorm` · `gsinall` · `gnormall` | nada (valores fijos) · 5 números · 3 números | señal |
+
+- **35 funcionan tal cual** desde un texto. **6 necesitan ayuda del adaptador** (E2.3), que registra en el motor del servidor una envoltura con el mismo nombre; la operación de MerLabCore se sigue ejecutando:
+
+| Operación | Qué pasa | Cómo se resuelve |
+|---|---|---|
+| `scale` | pide `true`/`false` y el lector de texto no lo entiende; su ejemplo (`sig1 2.0 scale`) falla | aceptar `true` y `false` en la expresión |
+| `acor` | pide un `Integer` y recibe `Double`; su ejemplo olvida el desfase | convertir el número |
+| `wma` | pide `double[]` | convertir la señal de pesos |
+| `lqr` | declara 1 argumento y lee 2: el motor no puede ejecutarla nunca | envoltura de 2 argumentos que llama a `LQROp` |
+| `plot` | abre una ventana; **al cerrarla, XChart termina el proceso entero** (`EXIT_ON_CLOSE`), o sea, el servidor | el mismo gráfico de XChart, devuelto como imagen; la señal sigue en el stack |
+| `save` | pide un `DatabaseManager`; si la base falla, solo escribe el error en la consola y sigue | el adaptador pone la base de datos; el diseño se cierra en E5.15 |
+
+- **Otros detalles:** `gsmooth` devuelve la señal igual si es más corta que su ventana, y más corta si no; `gsin` dice en su ejemplo que toma 3 números, pero no toma ninguno; `+` y `+pwz` escriben en la consola (`ADD REQUIRE_EQUAL`). Ese texto no debe llegar al log: lo recoge el adaptador en E2.3.
+- **Prueba permanente:** `RpnInventoryTest` (44). Si una MerLabCore nueva cambia algo de esto, avisa.
+- **Contrato:** los comentarios de `RpnEvaluateDTO` y `OperationExecuteDTO` decían que las operaciones con efectos se rechazan; corregido según DA-008.
+- **Commit:** `[E1.3] Inventory of the RPN engine …`, con push de `v2`
+- **Siguiente:** E1.4
