@@ -35,6 +35,31 @@ final class MemoryExamples {
                        {"name":"recall","data":{"input":[1,1,1,-1,-1,-1,-1,-1],"maxIterations":10}},
                        {"name":"energy","data":{"state":[1,1,1,-1,-1,-1,-1,-1]}},
                        {"name":"energy","data":{"state":[1,1,1,1,-1,-1,-1,-1]}}],
+                     "mode":"sync"}"""),
+            // E15.2
+            new Example(ML + "BoltzmannMachineProcessor",
+                    "it learns that the first two go together and the third one alone", """
+                    {"params":{"weights":[[0,0,0],[0,0,0],[0,0,0]],"biases":[0,0,0],"temperature":1,"seed":42},
+                     "actions":[
+                       {"name":"trainContrastiveDivergence","data":{"data":[[1,1,0],[0,0,1]],
+                         "epochs":300,"learningRate":0.1,"gibbsSteps":1,"trainingSeed":7}},
+                       {"name":"probabilityOfOne","data":{"index":1,"state":[1,0,0]}},
+                       {"name":"probabilityOfOne","data":{"index":1,"state":[0,0,1]}},
+                       {"name":"energy","data":{"state":[1,1,0]}},
+                       {"name":"energy","data":{"state":[1,0,1]}},
+                       {"name":"sample","data":{"initialState":[1,0,0],"sweeps":5}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "RestrictedBoltzmannMachineProcessor",
+                    "it learns two patterns and completes a half one", """
+                    {"params":{"weights":[[0.1,0.1,-0.1,-0.1],[-0.1,-0.1,0.1,0.1]],
+                       "visibleBiases":[0,0,0,0],"hiddenBiases":[0,0],"temperature":1,"seed":42},
+                     "actions":[
+                       {"name":"trainContrastiveDivergence","data":{"data":[[1,1,0,0],[0,0,1,1]],
+                         "epochs":300,"learningRate":0.2,"gibbsSteps":1,"trainingSeed":7}},
+                       {"name":"hiddenProbabilities","data":{"visible":[1,1,0,0]}},
+                       {"name":"visibleProbabilities","data":{"hidden":[1,0]}},
+                       {"name":"reconstructionProbabilities","data":{"initialVisible":[1,0,0,0],"sweeps":1}},
+                       {"name":"sampleVisible","data":{"initialVisible":[1,0,0,0],"sweeps":3}}],
                      "mode":"sync"}""")
     );
 

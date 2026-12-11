@@ -44,7 +44,9 @@ final class DirectMemory {
 
     /** Classes whose examples use every method. */
     static final List<String> COMPLETE = List.of(
-            "com.merlab.signals.ml.HopfieldProcessor");
+            "com.merlab.signals.ml.HopfieldProcessor",
+            "com.merlab.signals.ml.BoltzmannMachineProcessor",
+            "com.merlab.signals.ml.RestrictedBoltzmannMachineProcessor");
 
     private DirectMemory() {
     }
@@ -57,6 +59,23 @@ final class DirectMemory {
             Signal damaged = signal(1, 1, 1, -1, -1, -1, -1, -1);
             return results(null, model.recall(damaged, 10), model.energy(damaged),
                     model.energy(signal(1, 1, 1, 1, -1, -1, -1, -1)));
+        });
+        // E15.2
+        calls.put("com.merlab.signals.ml.BoltzmannMachineProcessor", () -> {
+            BoltzmannMachineProcessor model = new BoltzmannMachineProcessor(new double[3][3], new double[3], 1, 42)
+                    .trainContrastiveDivergence(new int[][] {{1, 1, 0}, {0, 0, 1}}, 300, 0.1, 1, 7);
+            return results(null, model.probabilityOfOne(1, new int[] {1, 0, 0}),
+                    model.probabilityOfOne(1, new int[] {0, 0, 1}), model.energy(new int[] {1, 1, 0}),
+                    model.energy(new int[] {1, 0, 1}), model.sample(new int[] {1, 0, 0}, 5));
+        });
+        calls.put("com.merlab.signals.ml.RestrictedBoltzmannMachineProcessor", () -> {
+            RestrictedBoltzmannMachineProcessor model = new RestrictedBoltzmannMachineProcessor(
+                    new double[][] {{0.1, 0.1, -0.1, -0.1}, {-0.1, -0.1, 0.1, 0.1}}, new double[4], new double[2], 1, 42)
+                    .trainContrastiveDivergence(patterns(), 300, 0.2, 1, 7);
+            return results(null, model.hiddenProbabilities(new int[] {1, 1, 0, 0}),
+                    model.visibleProbabilities(new int[] {1, 0}),
+                    model.reconstructionProbabilities(new int[] {1, 0, 0, 0}, 1),
+                    model.sampleVisible(new int[] {1, 0, 0, 0}, 3));
         });
     }
 

@@ -3811,3 +3811,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Las 11 clases de E15 encajan sin cambiar el motor. Los pasos E15.1 a E15.6 se desarrollaron y probaron juntos.
 - **Commit:** `[E15.1] …`, con push de `v2`
 - **Siguiente:** E15.2
+
+### [E15.2] Máquina de Boltzmann y RBM · 11.12.2026
+- **Agente:** Claude.
+- Boltzmann aprende que las dos primeras unidades van juntas. La RBM aprende `1 1 0 0` y `0 0 1 1`, y completa `1 0 0 0`.
+- `trainContrastiveDivergence` no da respuesta: el modelo entrenado ocupa el lugar del anterior y sus pesos están en `state`. Las muestras usan la semilla: siempre salen iguales.
+- Los mismos números que Java directo.
+- **Commit:** `[E15.2] …`, con push de `v2`
+- **Siguiente:** E15.3
