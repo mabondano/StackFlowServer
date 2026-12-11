@@ -3104,3 +3104,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `OperationParityTest` (REST = Java directo, con todos los decimales; datos mal formados = 400).
 - **Commit:** `[E5.8] …`, con push de `v2`
 - **Siguiente:** E5.9
+
+### [E5.9] Suavizado: movavg, wma, gsmooth · 11.12.2026
+- **Agente:** Claude.
+- Ejemplos en Swagger para los tres. Los pesos de `wma` van como `VECTOR`.
+- **Pruebas:** `OperationParityTest` (REST = Java directo, con todos los decimales; datos mal formados = 400).
+- **Commit:** `[E5.9] …`, con push de `v2`
+- **Siguiente:** E5.10

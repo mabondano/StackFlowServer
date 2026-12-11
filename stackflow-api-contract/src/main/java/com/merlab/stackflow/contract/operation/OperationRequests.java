@@ -94,7 +94,12 @@ public final class OperationRequests {
             new Request("fft wave", "Two waves in eight values: the peaks are at 2 and 6",
                     inputs("{\"type\":\"SIGNAL\",\"value\":[0,1,0,-1,0,1,0,-1]}")),
             new Request("acor", "Does the signal repeat after 4 values?",
-                    inputs("{\"type\":\"SIGNAL\",\"value\":[0,1,0,-1,0,1,0,-1]}", number(4)))
+                    inputs("{\"type\":\"SIGNAL\",\"value\":[0,1,0,-1,0,1,0,-1]}", number(4))),
+            // E5.9
+            new Request("movavg", "Moving average of three prices", OperationExamples.EXECUTE_MOVAVG),
+            new Request("wma", "Weighted average: the newest price counts most",
+                    inputs(PRICES, "{\"type\":\"VECTOR\",\"value\":[0.2,0.3,0.5]}")),
+            new Request("gsmooth", "Gaussian smoothing, sigma 1", inputs(PRICES, number(1)))
             // next operations
     );
 
