@@ -2908,3 +2908,13 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `RPNStackServiceBeanTest`, `OperationResourceTest`, `OperationsIT` con `fft`.
 - **Commit:** `[E3.3] …`, con push de `v2`
 - **Siguiente:** E3.4
+
+### [E3.4] Recuentos en `/info` · 11.12.2026
+- **Agente:** Claude.
+- `GET /info` trae `counts`: 41 operaciones RPN y 442 algoritmos, los mismos que lista `GET /operations`.
+- `plot` ya no figura con `sideEffects`: en el servidor no dibuja (DA-010). Solo `save` lo tiene.
+- **Pruebas:** `HealthMapperTest`, `HealthInfoTest`, `OperationsIT`.
+- **Commit:** `[E3.4] …`, con push de `v2`
+- **Siguiente:** E4.1
+
+- **Cierre de E3:** 1122 pruebas y 26 ITs contra el servidor empaquetado, en verde; log sin avisos ni errores; Swagger revisado en el navegador.

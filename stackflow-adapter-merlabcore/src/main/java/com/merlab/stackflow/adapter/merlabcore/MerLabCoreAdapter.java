@@ -45,8 +45,8 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
     /** Categories of the catalog whose classes draw, store or open a port. */
     private static final Set<String> OUTSIDE = Set.of("plot", "persistence", "miniserver");
 
-    /** They also do something outside the stack: draw, store. */
-    private static final Set<String> SIDE_EFFECTS = Set.of("plot", "save");
+    /** They also do something outside the stack: store. On the server, plot does not draw (DA-010). */
+    private static final Set<String> SIDE_EFFECTS = Set.of("save");
 
     private final Map<String, OperationDescriptor> operations = new LinkedHashMap<>();
 

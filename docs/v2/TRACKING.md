@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E3.4**   |
-| Último terminado     | E3.3       |
+| Siguiente micropaso  | **E4.1**   |
+| Último terminado     | E3.4       |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -52,7 +52,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | D     | D6        | Post-proceso y schedules                 | 4/4   | Terminado  |
 | E     | E1        | Integración de MerLabCore                | 7/7   | Terminado  |
 | E     | E2        | Motor RPN y sesiones                     | 5/5   | Terminado  |
-| E     | E3        | Registry de operaciones                  | 3/4   | En proceso |
+| E     | E3        | Registry de operaciones                  | 4/4   | Terminado  |
 | E     | E4        | Catálogo, demos y forma común de ejecutar algoritmos | 0/11  | Pendiente  |
 | E     | E5        | Operaciones RPN, una por una             | 0/15  | Pendiente  |
 | E     | E6        | Señales: generar, procesar y medir       | 0/7   | Pendiente  |
@@ -478,7 +478,7 @@ Total: 70 milestones, 279 micropasos.
 | E3.1 | Crear stackflow-registry; OperationRegistryBean: carga al arrancar las operaciones RPN y los algoritmos; búsqueda por texto, categoría y fuente. |  | Terminado | 11.12.2026 | [E3.1] | stackflow-registry: 41 operaciones RPN y 442 clases del catálogo, con búsqueda |
 | E3.2 | OperationResource: GET /operations, GET /operations/{token}. |  | Terminado | 11.12.2026 | [E3.2] | Búsqueda por texto, categoría y origen; los 483 tokens funcionan en la dirección |
 | E3.3 | POST /operations/{token}/execute (entradas en línea o refs; respuesta con salidas). |  | Terminado | 11.12.2026 | [E3.3] | POST /operations/{token}/execute; 400/404/409 con el motivo |
-| E3.4 | Recuentos en /info (operaciones RPN, algoritmos). |  | Pendiente |  |  |  |
+| E3.4 | Recuentos en /info (operaciones RPN, algoritmos). |  | Terminado | 11.12.2026 | [E3.4] | 41 operaciones RPN y 442 algoritmos en /info; 26/26 ITs |
 
 ### E4 · Catálogo, demos y forma común de ejecutar algoritmos
 

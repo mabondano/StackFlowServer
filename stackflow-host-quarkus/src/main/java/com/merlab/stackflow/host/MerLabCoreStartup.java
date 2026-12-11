@@ -26,7 +26,8 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * At start, checks that MerLabCore works, loads the list of its operations (E3.1) and says so in the log (E1.5). If it does not, the server still starts, so that
+ * At start, checks that MerLabCore works, loads the list of its operations (E3.1) and says so in the
+ * log (E1.5). If it does not, the server still starts, so that
  * {@code /health/ready} can tell what is wrong.
  */
 @ApplicationScoped

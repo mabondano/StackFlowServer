@@ -21,11 +21,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.merlab.stackflow.contract.common.ApiPaths;
+import com.merlab.stackflow.contract.common.InfoDTO;
 import com.merlab.stackflow.contract.common.PageDTO;
 import com.merlab.stackflow.contract.operation.OperationDTO;
 import com.merlab.stackflow.contract.operation.OperationExamples;
 import com.merlab.stackflow.contract.operation.OperationResultDTO;
 import java.net.http.HttpResponse;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /** {@code /operations} (E3) as a black box against the running server (R5). */
@@ -39,6 +41,17 @@ class OperationsIT extends AbstractStackflowIT {
     private static HttpResponse<String> ok(HttpResponse<String> answer) {
         assertEquals(200, answer.statusCode(), answer.body());
         return answer;
+    }
+
+    /** {@code /info} counts what {@code /operations} lists (E3.4). */
+    @Test
+    void infoCountsThem() throws Exception {
+        InfoDTO info = JSON.readValue(ok(get(ApiPaths.API_BASE + ApiPaths.Info.RESOURCE)).body(), InfoDTO.class);
+        assertEquals(Set.of("rpnOperations", "algorithms"), info.counts().keySet());
+        PageDTO<OperationDTO> page = JSON.readValue(ok(get(OPERATIONS + "?limit=1")).body(),
+                new TypeReference<PageDTO<OperationDTO>>() {
+                });
+        assertEquals(page.total(), info.counts().get("rpnOperations") + info.counts().get("algorithms"));
     }
 
     @Test

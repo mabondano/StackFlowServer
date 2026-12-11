@@ -16,13 +16,13 @@
 package com.merlab.stackflow.host;
 
 import static com.merlab.stackflow.host.TestAuth.given;
-import static org.hamcrest.Matchers.anEmptyMap;
 import static org.hamcrest.Matchers.empty;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.notNullValue;
 
 import io.quarkus.test.junit.QuarkusTest;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 /** {@code HealthResource} and {@code InfoResource} (B4.2) in the running application. */
@@ -62,6 +62,6 @@ class HealthInfoTest {
                 .body("version", matchesPattern("[0-9]+[.][0-9]+[.][0-9]+.*"))
                 .body("buildTime", matchesPattern("[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z"))
                 .body("engines.merlabcore", equalTo("UP"))
-                .body("counts", anEmptyMap());
+                .body("counts", equalTo(Map.of("rpnOperations", 41, "algorithms", 442)));
     }
 }

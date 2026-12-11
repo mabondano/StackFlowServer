@@ -22,6 +22,8 @@ import com.merlab.stackflow.contract.common.ApiPaths;
 import com.merlab.stackflow.contract.common.CommonExamples;
 import com.merlab.stackflow.contract.common.ErrorDTO;
 import com.merlab.stackflow.contract.common.InfoDTO;
+import com.merlab.stackflow.domain.operation.OperationSource;
+import com.merlab.stackflow.registry.OperationRegistry;
 import com.merlab.stackflow.runtime.BuildInfo;
 import com.merlab.stackflow.runtime.MonitorService;
 import jakarta.annotation.security.RolesAllowed;
@@ -30,6 +32,8 @@ import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.ExampleObject;
@@ -42,7 +46,7 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
  * {@code GET /info}: version, build time and engines of this installation (DISENO_REST_UNIFICADO §5.1).
  * Clients such as FlowScope hide features whose engine is {@code NOT_INSTALLED}.
  *
- * <p>Needs a login (C3.3); role USER of the design = VIEWER, so every role (C3.4). The counters come in E3.4.</p>
+ * <p>Needs a login (C3.3); role USER of the design = VIEWER, so every role (C3.4).</p>
  */
 @Path(ApiPaths.Info.RESOURCE)
 @Produces(MediaType.APPLICATION_JSON)
@@ -58,16 +62,19 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 public class InfoResource {
 
     private final MonitorService monitor;
+    private final OperationRegistry registry;
 
     @Inject
-    public InfoResource(MonitorService monitor) {
+    public InfoResource(MonitorService monitor, OperationRegistry registry) {
         this.monitor = monitor;
+        this.registry = registry;
     }
 
     @GET
     @Operation(summary = "Version, engines and counters of this installation",
             description = "Engines are UP, DEGRADED, DOWN or NOT_INSTALLED; clients hide what is not installed. "
-                    + "Engines and counters appear as they are added to the server.")
+                    + "Engines and counters appear as they are added to the server. GET /operations lists what is "
+                    + "counted here.")
     @APIResponse(responseCode = "200", description = "Information about this installation",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
                     schema = @Schema(implementation = InfoDTO.class),
@@ -80,6 +87,9 @@ public class InfoResource {
                     examples = @ExampleObject(name = "internalError", summary = "Unexpected error",
                             value = CommonExamples.ERROR_INTERNAL)))
     public InfoDTO info() {
-        return HealthMapper.toInfo(BuildInfo.current(), monitor.health());
+        Map<String, Long> counts = new LinkedHashMap<>();
+        counts.put("rpnOperations", registry.count(OperationSource.MERLABCORE_RPN));
+        counts.put("algorithms", registry.count(OperationSource.MERLABCORE_ALGORITHM));
+        return HealthMapper.toInfo(BuildInfo.current(), monitor.health(), counts);
     }
 }

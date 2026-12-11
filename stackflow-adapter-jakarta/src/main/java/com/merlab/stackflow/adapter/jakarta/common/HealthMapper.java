@@ -52,15 +52,15 @@ public final class HealthMapper {
 
     /**
      * Body of {@code /info}: version, build time and the state of each engine (the components without the
-     * database). The counters come with their engines (E3.4); until then {@code counts} is empty.
+     * database) and the counters (E3.4).
      */
-    public static InfoDTO toInfo(BuildInfo build, EngineHealth server) {
+    public static InfoDTO toInfo(BuildInfo build, EngineHealth server, Map<String, Long> counts) {
         Map<String, String> engines = new LinkedHashMap<>();
         server.components().forEach((name, state) -> {
             if (!HealthAggregator.DATABASE.equals(name)) {
                 engines.put(name, state.name());
             }
         });
-        return new InfoDTO(build.version(), build.buildTime(), engines, Map.of());
+        return new InfoDTO(build.version(), build.buildTime(), engines, counts);
     }
 }

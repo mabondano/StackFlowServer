@@ -59,16 +59,17 @@ class HealthMapperTest {
 
     @Test
     void infoShowsTheEnginesWithoutTheDatabase() {
-        InfoDTO dto = HealthMapper.toInfo(new BuildInfo("2.0.0-SNAPSHOT", "2026-12-08T10:15:00Z"), SERVER);
+        InfoDTO dto = HealthMapper.toInfo(new BuildInfo("2.0.0-SNAPSHOT", "2026-12-08T10:15:00Z"), SERVER,
+                Map.of("algorithms", 442L));
         assertEquals("2.0.0-SNAPSHOT", dto.version());
         assertEquals("2026-12-08T10:15:00Z", dto.buildTime());
         assertEquals(List.of("merlabcore", "pegasus"), List.copyOf(dto.engines().keySet()));
         assertEquals("NOT_INSTALLED", dto.engines().get("pegasus"));
-        assertEquals(Map.of(), dto.counts());
+        assertEquals(Map.of("algorithms", 442L), dto.counts());
     }
 
     @Test
     void infoWithoutBuildTime() {
-        assertNull(HealthMapper.toInfo(new BuildInfo("2.0.0", null), SERVER).buildTime());
+        assertNull(HealthMapper.toInfo(new BuildInfo("2.0.0", null), SERVER, Map.of()).buildTime());
     }
 }

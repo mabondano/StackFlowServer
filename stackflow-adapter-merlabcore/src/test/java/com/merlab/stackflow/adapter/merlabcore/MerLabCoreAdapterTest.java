@@ -45,7 +45,7 @@ class MerLabCoreAdapterTest {
         assertEquals(41, byToken.size());
         assertEquals(new OperationDescriptor("fft", "fft", "Transform", 1, "Computes the FFT of a signal (radix-2).",
                 "sig1 fft", OperationSource.MERLABCORE_RPN, false), byToken.get("fft"));
-        assertEquals(List.of("plot", "save"),
+        assertEquals(List.of("save"),
                 byToken.values().stream().filter(OperationDescriptor::sideEffects).map(OperationDescriptor::token)
                         .sorted().toList());
     }
