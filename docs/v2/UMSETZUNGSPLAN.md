@@ -3665,3 +3665,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E12.3] …`, con push de `v2`
 - **Siguiente:** E12.4
+
+### [E12.4] Convolución 1D · 11.12.2026
+- **Agente:** Claude.
+- Solo las subidas de un precio al siguiente: núcleo `[-1, 1]` con RELU.
+- Los mismos números que Java directo.
+- Ejemplo para el IDE: `SeriesExample` (Run File). Las 4 demos de E12 funcionan.
+- **Pruebas de E12:** 1324 en verde y 39 de integración contra el servidor empaquetado, con todas las demos; log limpio. 148 ejemplos en Swagger.
+- **Commit:** `[E12.4] …`, con push de `v2`
+- **Siguiente:** E13.1

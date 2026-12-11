@@ -46,6 +46,12 @@ final class SeriesExamples {
                      "actions":[
                        {"name":"predict","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
                        {"name":"predictAll","data":{"inputs":[[1,2,3,4],[4,3,2,1]]}}],
+                     "mode":"sync"}"""),
+            // E12.4
+            new Example(ML + "Conv1DProcessor",
+                    "only the rises from one price to the next; RELU turns the falls into 0", """
+                    {"params":{"kernel":[-1,1],"bias":0,"stride":1,"activation":"RELU"},
+                     "actions":[{"name":"apply","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}}],
                      "mode":"sync"}""")
     );
 

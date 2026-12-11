@@ -34,7 +34,8 @@ final class DirectSeries {
     static final List<String> COMPLETE = List.of(
             "com.merlab.signals.ml.Arima110Processor",
             "com.merlab.signals.ml.ProphetStyleProcessor",
-            "com.merlab.signals.ml.TemporalConvolutionalNetworkProcessor");
+            "com.merlab.signals.ml.TemporalConvolutionalNetworkProcessor",
+            "com.merlab.signals.ml.Conv1DProcessor");
 
     private DirectSeries() {
     }
@@ -55,6 +56,10 @@ final class DirectSeries {
             return results(network.predict(prices()),
                     (Object) network.predictAll(new Signal[] {signal(1, 2, 3, 4), signal(4, 3, 2, 1)}));
         });
+        // E12.4
+        calls.put("com.merlab.signals.ml.Conv1DProcessor", () ->
+                results(new Conv1DProcessor(new double[] {-1, 1}, 0, 1, Conv1DProcessor.Activation.RELU)
+                .apply(prices())));
     }
 
     private static Signal prices() {
