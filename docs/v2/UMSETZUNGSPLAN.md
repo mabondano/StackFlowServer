@@ -3787,3 +3787,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - MerLabCore no tiene entrenador para esta red: los pesos se dan con `updateParameters`. Los mismos números que Java directo.
 - **Commit:** `[E14.7] …`, con push de `v2`
 - **Siguiente:** E14.8
+
+### [E14.8] RetNet y RWKV · 11.12.2026
+- **Agente:** Claude.
+- RetNet: cada cabeza olvida a su velocidad. RWKV: una media lenta que deja pasar más cuanto más recuerda.
+- MerLabCore no tiene entrenador para esta red: los pesos se dan con `updateParameters`. Los mismos números que Java directo.
+- **Commit:** `[E14.8] …`, con push de `v2`
+- **Siguiente:** E14.9

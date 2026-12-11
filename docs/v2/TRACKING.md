@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E14.8**  |
-| Último terminado     | E14.7      |
+| Siguiente micropaso  | **E14.9**  |
+| Último terminado     | E14.8      |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -63,7 +63,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E11       | Asociación, recomendación, optimización y refuerzo   | 7/7   | Terminado  |
 | E     | E12       | Series temporales                                    | 4/4   | Terminado  |
 | E     | E13       | Redes recurrentes                                    | 8/8   | Terminado  |
-| E     | E14       | Modelos de espacio de estados                        | 7/9   | En proceso |
+| E     | E14       | Modelos de espacio de estados                        | 8/9   | En proceso |
 | E     | E15       | Redes con memoria y redes de energía                 | 0/6   | Pendiente |
 | E     | E16       | Texto y modelos de lenguaje                          | 0/8   | Pendiente |
 | E     | E17       | Atención y Transformers                              | 0/13  | Pendiente |
@@ -633,7 +633,7 @@ Total: 70 milestones, 279 micropasos.
 | E14.5 | Mamba y Mamba 2. |  | Terminado | 11.12.2026 | [E14.5] | The input decides what stays |
 | E14.6 | Espacio de estados con puertas (GSS). |  | Terminado | 11.12.2026 | [E14.6] | A gate on the memory |
 | E14.7 | Hyena. |  | Terminado | 11.12.2026 | [E14.7] | A filter over the last values |
-| E14.8 | RetNet y RWKV. |  | Pendiente |  |  |  |
+| E14.8 | RetNet y RWKV. |  | Terminado | 11.12.2026 | [E14.8] | Two ways to forget slowly |
 | E14.9 | Híbrido Transformer + SSM. |  | Pendiente |  |  |  |
 
 ### E15 · Redes con memoria y redes de energía

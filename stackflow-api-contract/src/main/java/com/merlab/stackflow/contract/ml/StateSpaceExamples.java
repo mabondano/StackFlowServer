@@ -145,6 +145,29 @@ final class StateSpaceExamples {
                        {"name":"resetState"},
                        {"name":"step","data":{"input":1}},
                        {"name":"step","data":{"input":0}}],
+                     "mode":"sync"}"""),
+            // E14.8
+            new Example(PROCESSOR + "RetNetProcessor",
+                    "each head forgets at its own speed", """
+                    {"params":{"headCount":2,"retentionMin":0.5,"retentionMax":0.9,"seed":42},
+                     "actions":[
+                       {"name":"predict","data":{"sequence":[1,0,0,0]}},
+                       {"name":"updateParameters","data":{"values":[0.5,0.9,1,1,1,1,0]}},
+                       {"name":"predict","data":{"sequence":[1,0,0,0]}},
+                       {"name":"resetState"},
+                       {"name":"step","data":{"input":1}},
+                       {"name":"step","data":{"input":0}}],
+                     "mode":"sync"}"""),
+            new Example(PROCESSOR + "RWKVProcessor",
+                    "a slow average that lets more through the more it remembers", """
+                    {"params":{"stateSize":1,"decayMin":0.5,"decayMax":0.9,"seed":42},
+                     "actions":[
+                       {"name":"predict","data":{"sequence":[1,1,1,0,0]}},
+                       {"name":"updateParameters","data":{"values":[0.8,0,1,0,0,0]}},
+                       {"name":"predict","data":{"sequence":[1,1,1,0,0]}},
+                       {"name":"resetState"},
+                       {"name":"step","data":{"input":1}},
+                       {"name":"step","data":{"input":0}}],
                      "mode":"sync"}""")
     );
 
