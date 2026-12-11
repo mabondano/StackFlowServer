@@ -3362,3 +3362,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - `VectorActivationFunctions` (`SOFTMAX`) y los 14 métodos de `DistanceMetrics`. `Mode` se da por su nombre (`TRAIN`, `INFERENCE`) en las capas.
 - **Commit:** `[E8.2] …`, con push de `v2`
 - **Siguiente:** E8.3
+
+### [E8.3] Capas: densa, BatchNorm y Dropout · 11.12.2026
+- **Agente:** Claude.
+- Hacia delante y hacia atrás, con grupos de filas, y el cambio entre entrenar y usar.
+- Una capa admite como máximo 1000 neuronas con `size`: MerLabCore crea una tabla de size x size.
+- **Commit:** `[E8.3] …`, con push de `v2`
+- **Siguiente:** E8.4

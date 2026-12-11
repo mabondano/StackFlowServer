@@ -55,7 +55,8 @@ final class DirectNetworks {
             "com.merlab.signals.nn.processor.LeakyReLUActivation",
             "com.merlab.signals.nn.processor.PReLUActivation",
             "com.merlab.signals.nn.processor.VectorActivationFunctions",
-            "com.merlab.signals.nn.distance.DistanceMetrics");
+            "com.merlab.signals.nn.distance.DistanceMetrics",
+            "com.merlab.signals.nn.processor.Layer");
 
     private DirectNetworks() {
     }
@@ -87,6 +88,41 @@ final class DirectNetworks {
                 DistanceMetrics.minkowski(a(1, 0, 2), a(0.5, 1, 2), 3),
                 DistanceMetrics.mahalanobis(a(1, 0, 2), a(0.5, 1, 2), new double[][] {{1, 0, 0}, {0, 2, 0}, {0, 0, 0.5}}),
                 DistanceMetrics.minkowski(a(1, 0, 2), a(0.5, 1, 2), 3), DistanceMetrics.euclidean(a(1, 0, 2), a(0.5, 1, 2))));
+        // E8.3
+        calls.put("com.merlab.signals.nn.processor.Layer", () -> {
+            Layer layer = new Layer(new double[][] {{0.5, -0.4}, {0.3, 0.8}, {-0.6, 0.5}}, a(0.1, -0.1, 0.2),
+                    ActivationFunctions.TANH);
+            List<Object> results = new ArrayList<>(results(layer.forward(a(1, 2)), layer.forward2(a(1, 2)),
+                    layer.computeZ(a(1, 2)), layer.applyActivation(a(0.5, -1, 2)), layer.activationDerivative(a(0.5, -1, 2)),
+                    null));
+            layer.updateParameters(new double[][] {{1, 0}, {0, 1}, {1, 1}}, a(0, 0, 0.5));
+            results.add(layer.forward(a(1, 2)));
+            return results;
+        });
+        calls.put("com.merlab.signals.nn.processor.BatchNormLayer", () -> {
+            BatchNormLayer layer = new BatchNormLayer(2);
+            List<Object> results = new ArrayList<>();
+            results.add(layer.forwardBatch(new double[][] {{1, 200}, {2, 300}, {3, 700}}));
+            BatchNormLayer.BackwardResult back = layer.backwardBatch(new double[][] {{0.1, 0.2}, {0.3, -0.1}, {-0.2, 0.4}});
+            results.add(Map.of("inputGradients", back.inputGradients(), "gammaGradients", back.gammaGradients(),
+                    "betaGradients", back.betaGradients()));
+            layer.updateAffineParameters(a(2, 1), a(0, 0.5));
+            layer.setMode(Mode.INFERENCE);
+            results.addAll(results(null, null, layer.forward(a(2, 300)), null));
+            layer.resetRunningStatistics();
+            results.add(layer.forward(a(2, 300)));
+            return results;
+        });
+        calls.put("com.merlab.signals.nn.processor.DropoutLayer", () -> {
+            DropoutLayer layer = new DropoutLayer(0.5, 42, 4);
+            List<Object> results = new ArrayList<>();
+            results.add(layer.forwardBatch(new double[][] {{1, 2, 3, 4}, {5, 6, 7, 8}}));
+            results.add(layer.backwardBatch(new double[][] {{1, 1, 1, 1}, {1, 1, 1, 1}}));
+            results.add(layer.forward(a(1, 2, 3, 4)));
+            layer.setMode(Mode.INFERENCE);
+            results.addAll(results(null, layer.forward(a(1, 2, 3, 4))));
+            return results;
+        });
     }
 
     private static double[] a(double... values) {

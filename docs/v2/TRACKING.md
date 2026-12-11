@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E8.3**   |
-| Último terminado     | E8.2       |
+| Siguiente micropaso  | **E8.4**   |
+| Último terminado     | E8.3       |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -57,7 +57,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E5        | Operaciones RPN, una por una                         | 15/15 | Terminado |
 | E     | E6        | Señales: generar, procesar y medir                   | 7/7   | Terminado |
 | E     | E7        | Gráficos, carga de datos y persistencia              | 8/8   | Terminado |
-| E     | E8        | Redes neuronales básicas                             | 2/14  | En proceso |
+| E     | E8        | Redes neuronales básicas                             | 3/14  | En proceso |
 | E     | E9        | Clasificación clásica                                | 0/12  | Pendiente |
 | E     | E10       | Agrupar y reducir dimensiones                        | 0/6   | Pendiente |
 | E     | E11       | Asociación, recomendación, optimización y refuerzo   | 0/7   | Pendiente |
@@ -547,7 +547,7 @@ Total: 70 milestones, 279 micropasos.
 |---|---|---|---|---|---|---|
 | E8.1 | Funciones de activación por número. |  | Terminado | 11.12.2026 | [E8.1] | Enums created by name; 3 more classes |
 | E8.2 | Funciones de activación por vector, medidas de distancia y modos. |  | Terminado | 11.12.2026 | [E8.2] | SOFTMAX and 14 distances |
-| E8.3 | Capas: densa, BatchNorm y Dropout. |  | Pendiente |  |  |  |
+| E8.3 | Capas: densa, BatchNorm y Dropout. |  | Terminado | 11.12.2026 | [E8.3] | Dense, BatchNorm and Dropout |
 | E8.4 | Interfaces comunes de red y de entrenador; gestor de redes. |  | Pendiente |  |  |  |
 | E8.5 | Perceptrón con entrenamiento. |  | Pendiente |  |  |  |
 | E8.6 | Modelo lineal y regresión lineal con entrenamiento. |  | Pendiente |  |  |  |

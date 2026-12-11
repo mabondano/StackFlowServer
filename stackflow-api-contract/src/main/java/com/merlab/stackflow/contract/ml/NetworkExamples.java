@@ -67,6 +67,38 @@ final class NetworkExamples {
                        {"name":"mahalanobis","data":{"a":[1,0,2],"b":[0.5,1,2],"invCov":[[1,0,0],[0,2,0],[0,0,0.5]]}},
                        {"name":"computeDistance","data":{"metric":"MINKOWSKI","a":[1,0,2],"b":[0.5,1,2],"params":[3]}},
                        {"name":"computeDistance","data":{"metric":"EUCLIDEAN","sa":[1,0,2],"sb":[0.5,1,2],"params":[]}}],
+                     "mode":"sync"}"""),
+            // E8.3
+            new Example(PROCESSOR + "Layer", "one layer: 2 inputs, 3 neurons", """
+                    {"params":{"weights":[[0.5,-0.4],[0.3,0.8],[-0.6,0.5]],"biases":[0.1,-0.1,0.2],"activation":"TANH"},
+                     "actions":[
+                       {"name":"forward","data":{"inputs":[1,2]}},
+                       {"name":"forward2","data":{"inputs":[1,2]}},
+                       {"name":"computeZ","data":{"inputs":[1,2]}},
+                       {"name":"applyActivation","data":{"z":[0.5,-1,2]}},
+                       {"name":"activationDerivative","data":{"z":[0.5,-1,2]}},
+                       {"name":"updateParameters","data":{"weights":[[1,0],[0,1],[1,1]],"biases":[0,0,0.5]}},
+                       {"name":"forward","data":{"inputs":[1,2]}}],
+                     "mode":"sync"}"""),
+            new Example(PROCESSOR + "BatchNormLayer", "a group of rows gets mean 0 and deviation 1; then it works with what it has seen", """
+                    {"params":{"size":2},
+                     "actions":[
+                       {"name":"forwardBatch","data":{"batch":[[1,200],[2,300],[3,700]]}},
+                       {"name":"backwardBatch","data":{"outputGradients":[[0.1,0.2],[0.3,-0.1],[-0.2,0.4]]}},
+                       {"name":"updateAffineParameters","data":{"gamma":[2,1],"beta":[0,0.5]}},
+                       {"name":"setMode","data":{"mode":"INFERENCE"}},
+                       {"name":"forward","data":{"input":[2,300]}},
+                       {"name":"resetRunningStatistics"},
+                       {"name":"forward","data":{"input":[2,300]}}],
+                     "mode":"sync"}"""),
+            new Example(PROCESSOR + "DropoutLayer", "while training it switches neurons off at random; afterwards it changes nothing", """
+                    {"params":{"keepProbability":0.5,"seed":42,"size":4},
+                     "actions":[
+                       {"name":"forwardBatch","data":{"batch":[[1,2,3,4],[5,6,7,8]]}},
+                       {"name":"backwardBatch","data":{"outputGradients":[[1,1,1,1],[1,1,1,1]]}},
+                       {"name":"forward","data":{"x":[1,2,3,4]}},
+                       {"name":"setMode","data":{"m":"INFERENCE"}},
+                       {"name":"forward","data":{"x":[1,2,3,4]}}],
                      "mode":"sync"}""")
     );
 
