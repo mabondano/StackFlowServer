@@ -484,13 +484,13 @@ Total: 70 milestones, 279 micropasos.
 |---|---|---|---|---|---|---|
 | E4.1 | MerLabCoreAdapter.listAlgorithms / runAlgorithm (lectura de AlgorithmCatalog; demos con ExampleRunner en SerialExecutionBean). |  | Pendiente |  |  |  |
 | E4.2 | MLCoreServiceBean + AlgorithmJobHandler y ExampleJobHandler: una demo se ejecuta como job, con su texto de salida guardado. |  | Pendiente |  |  |  |
-| E4.3 | AlgorithmResource (/ml/algorithms…, /ml/examples…, runs 202 o mode=sync). |  | Pendiente |  |  |  |
+| E4.3 | AlgorithmResource (/ml/algorithms…, /ml/examples…, runs 202 o mode=sync). Dos listas separadas: /ml/algorithms tiene solo algoritmos para usar con datos; /ml/examples, solo demos. |  | Pendiente |  |  |  |
 | E4.4 | IT de paridad: todo lo que hace tu miniserver se puede hacer por REST (cada fila MerLabCore de RU §5.6). |  | Pendiente |  |  |  |
 | E4.5 | Gráficos de las demos: lo que abriría una ventana o el navegador llega en la respuesta o como archivo del job. |  | Pendiente |  |  |  |
 | E4.6 | Diseño de la conversión automática (DA-008): el servidor lee de cada clase del catálogo sus parámetros, sus métodos (fit, train, predict, detect…) y sus resultados, y la llama. Se fija el formato de la petición (params, data, acción). Solo lo especial (una clase que recibe otra red o una función) se conecta a mano. 👤 Se acuerda contigo antes de programar. | 👤 | Pendiente |  |  |  |
 | E4.7 | AlgorithmBinding automático a partir de la propia clase (Java puro) y AlgorithmBindingRegistry para los casos especiales; primer algoritmo real: K-Means. Al final, lista de qué clases funcionan solas y cuáles no. |  | Pendiente |  |  |  |
 | E4.8 | Conversión de datos para algoritmos: señales, tablas, matrices, listas de textos, lotes de secuencias. Añadir a AlgorithmRunDTO el campo data (hoy solo tiene params y mode). |  | Pendiente |  |  |  |
-| E4.9 | POST /ml/algorithms/{id}/runs: un solo endpoint para todo el catálogo, con los datos en JSON, directo o como job. Los datos guardados en la base se añaden con el grupo F y el tiempo real con el grupo I, en el mismo endpoint o con la misma pieza. Sin datos, una demo se ejecuta tal cual. |  | Pendiente |  |  |  |
+| E4.9 | POST /ml/algorithms/{id}/runs: un solo endpoint para todo el catálogo, con los datos en JSON, directo o como job. Los datos guardados en la base se añaden con el grupo F y el tiempo real con el grupo I, en el mismo endpoint o con la misma pieza. Las demos no pasan por aquí: tienen su propio endpoint, /ml/examples. |  | Pendiente |  |  |  |
 | E4.10 | Ejemplos de Swagger por algoritmo: al elegir uno, sus datos de ejemplo aparecen listos para *Execute*. |  | Pendiente |  |  |  |
 
 ### E5 · Operaciones RPN, una por una

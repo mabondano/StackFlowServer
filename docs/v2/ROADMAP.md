@@ -561,13 +561,13 @@ Los entrenamientos de estos pasos son los pequeños de MerLabCore (tablas de eje
 |---|---|---|---|
 | E4.1 | `MerLabCoreAdapter.listAlgorithms` / `runAlgorithm` (lectura de `AlgorithmCatalog`; demos con `ExampleRunner` en `SerialExecutionBean`). | `adapter-merlabcore` | unit tests |
 | E4.2 | `MLCoreServiceBean` + `AlgorithmJobHandler` y `ExampleJobHandler`: una demo se ejecuta como job, con su texto de salida guardado. | `application`, `jobs` | JUnit + Mockito |
-| E4.3 | `AlgorithmResource` (`/ml/algorithms…`, `/ml/examples…`, runs 202 o `mode=sync`). | `adapter-jakarta` | IT (p. ej. KMeans) |
+| E4.3 | `AlgorithmResource` (`/ml/algorithms…`, `/ml/examples…`, runs 202 o `mode=sync`). **Dos listas separadas:** `/ml/algorithms` tiene solo algoritmos para usar con datos; `/ml/examples`, solo demos. | `adapter-jakarta` | IT (p. ej. KMeans) |
 | E4.4 | IT de paridad: todo lo que hace tu miniserver se puede hacer por REST (cada fila MerLabCore de RU §5.6). | `MerLabCoreParityIT` | verde |
 | E4.5 | Gráficos de las demos: lo que abriría una ventana o el navegador llega en la respuesta o como archivo del job. | `PlotlyCapture` | IT con una demo con gráfico |
 | E4.6 | **Diseño de la conversión automática** (DA-008): el servidor lee de cada clase del catálogo sus parámetros, sus métodos (`fit`, `train`, `predict`, `detect`…) y sus resultados, y la llama. Se fija el formato de la petición (`params`, `data`, acción). Solo lo especial (una clase que recibe otra red o una función) se conecta a mano. 👤 Se acuerda contigo antes de programar. | — | diseño aprobado |
 | E4.7 | `AlgorithmBinding` **automático** a partir de la propia clase (Java puro) y `AlgorithmBindingRegistry` para los casos especiales; primer algoritmo real: K-Means. Al final, lista de qué clases funcionan solas y cuáles no. | `KMeansProcessor2` | IT de K-Means |
 | E4.8 | Conversión de datos para algoritmos: señales, tablas, matrices, listas de textos, lotes de secuencias. Añadir a `AlgorithmRunDTO` el campo `data` (hoy solo tiene `params` y `mode`). | — | unit tests por tipo |
-| E4.9 | `POST /ml/algorithms/{id}/runs`: **un solo endpoint** para todo el catálogo, con los datos en JSON, directo o como job. Los datos guardados en la base se añaden con el grupo F y el tiempo real con el grupo I, en el mismo endpoint o con la misma pieza. Sin datos, una demo se ejecuta tal cual. | — | IT |
+| E4.9 | `POST /ml/algorithms/{id}/runs`: **un solo endpoint** para todo el catálogo, con los datos en JSON, directo o como job. Los datos guardados en la base se añaden con el grupo F y el tiempo real con el grupo I, en el mismo endpoint o con la misma pieza. Las demos no pasan por aquí: tienen su propio endpoint, `/ml/examples`. | — | IT |
 | E4.10 | Ejemplos de Swagger por algoritmo: al elegir uno, sus datos de ejemplo aparecen listos para *Execute*. | — | Swagger UI |
 
 ### E5 · Operaciones RPN, una por una
