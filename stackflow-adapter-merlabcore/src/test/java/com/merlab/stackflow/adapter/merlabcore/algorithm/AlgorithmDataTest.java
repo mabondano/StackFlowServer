@@ -1,0 +1,190 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.adapter.merlabcore.algorithm;
+
+import static com.merlab.stackflow.adapter.merlabcore.algorithm.AlgorithmEngineTest.action;
+import static com.merlab.stackflow.adapter.merlabcore.algorithm.AlgorithmEngineTest.json;
+import static com.merlab.stackflow.adapter.merlabcore.algorithm.AlgorithmEngineTest.run;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.merlab.stackflow.adapter.merlabcore.MerLabCoreAdapter;
+import com.merlab.stackflow.domain.error.ValidationFailedException;
+import com.merlab.stackflow.domain.ml.AlgorithmOutcome;
+import com.merlab.stackflow.domain.ml.AlgorithmRun;
+import com.merlab.stackflow.domain.ml.AlgorithmRun.Action;
+import com.merlab.stackflow.domain.ml.AlgorithmShape;
+import com.merlab.stackflow.domain.ml.AlgorithmShape.Call;
+import com.merlab.stackflow.domain.ml.CatalogEntry;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeSet;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** Every kind of data that the algorithms of MerLabCore take (E4.8, DISENO_ALGORITMOS §4). */
+class AlgorithmDataTest {
+
+    private static final String ML = "com.merlab.signals.ml.";
+    private static final String PROCESSOR = "com.merlab.signals.nn.processor.";
+
+    private static Object first(AlgorithmOutcome outcome) {
+        return outcome.results().get(0).value();
+    }
+
+    @Test
+    void enumsAndADistance() {
+        String data = "{'ds':{'inputs':[[1,1],[8,8]],'targets':[[0],[1]]},'k':1,'metric':'%s'}";
+        assertEquals(List.of(1.0), first(run(ML + "KNearestProcessor2", null, data.formatted("EUCLIDEAN"),
+                action("predict", "{'query':[7,7]}")))); // metricParams may be missing: it is a Java "..."
+        assertEquals(List.of(1.0), first(run(ML + "KNearestProcessor2", null,
+                data.formatted("minkowski").replaceFirst("}$", ",'metricParams':[3]}"),
+                action("predict", "{'query':[7,7]}"))));
+    }
+
+    @Test
+    void textsAndSets() {
+        AlgorithmOutcome outcome = run(ML + "AprioriProcessor", null, "{}", action("fit", "{'inputTransactions':"
+                + "[['pan','leche'],['pan','cafe'],['pan','leche','cafe']],'minimumSupport':0.5,'minimumConfidence':0.6}"));
+        Map<?, ?> itemset = (Map<?, ?>) ((List<?>) outcome.state().get("frequentItemsets")).get(0);
+        assertTrue(itemset.values().stream().anyMatch(List.class::isInstance), itemset.toString());
+        assertEquals("abbbb", first(run(ML + "MiniGPTProcessor", null,
+                "{'vocabulary':{'tokens':['a','b','c']},'embeddingSize':4,'seed':1}",
+                action("generate", "{'prompt':'ab','maxNewTokens':3}"))));
+    }
+
+    @Test
+    void aMap() {
+        Object recommendations = run(ML + "ItemBasedCollaborativeFilteringProcessor", null, "{}",
+                action("fit", "{'inputRatings':{'ana':{'a':5,'b':4},'eva':{'a':5,'b':4,'c':5},'leo':{'a':4,'c':4}}}"),
+                action("recommend", "{'userId':'ana','similarityNeighborCount':2,'limit':1}")).results().get(1).value();
+        assertTrue(recommendations.toString().contains("c"), recommendations.toString());
+    }
+
+    /** A graph, layers with an enum, and the trainer with its own values. */
+    @Test
+    void aGraph() {
+        Action train = new Action("train", json("{'graph':{'nodeCount':3,'nodeFeatures':[[1,0],[0,1],[1,1]],"
+                + "'edges':[{'source':0,'target':1},{'source':1,'target':2}]},'targets':[[0.2],[0.4],[0.6]]}"), null,
+                json("{'epochs':50,'learningRate':0.05}"), null);
+        AlgorithmOutcome outcome = run(ML + "GraphSAGENetworkProcessor", null,
+                "{'layers':[{'projection':[[0.5,0.1,0.2,0.3]],'bias':[0.0],'activation':'IDENTITY'}]}", train);
+        Map<?, ?> result = (Map<?, ?>) first(outcome);
+        assertEquals(0.002040163072443627, (double) result.get("loss"), 1e-12);
+        assertFalse(result.containsKey("model"), "the trained network is in the state");
+        assertEquals(1, outcome.state().get("depth"));
+        assertTrue(new MerLabCoreAdapter().describeAlgorithm(ML + "GraphSAGENetworkProcessor").actions().stream()
+                .anyMatch(call -> call.name().equals("train") && call.trainerInputs().size() == 2), "epochs, learningRate");
+    }
+
+    /** A function from a static method, and the name of a function. */
+    @Test
+    void functions() {
+        AlgorithmOutcome outcome = run(ML + "NeuralODEProcessor", null, "{'dimension':1,'stepSize':0.1,'steps':5,"
+                + "'dynamics':{'class':'NeuralODEProcessor.neuralDynamics','weights':[[-0.5]],'bias':[0.0],"
+                + "'activation':'tanh'}}", action("integrate", "{'initialState':[1.0]}"));
+        List<?> path = (List<?>) first(outcome);
+        assertEquals(6, path.size());
+        assertEquals(0.953788284273999, (double) ((List<?>) path.get(1)).get(0), 1e-12);
+    }
+
+    @Test
+    void aClassOfAnInterface() {
+        AlgorithmOutcome outcome = run(PROCESSOR + "ConfigPerceptronProcessor", null,
+                "{'weights':[1,1],'bias':0,'activation':{'class':'LeakyReLUActivation','alpha':0.5}}",
+                action("predict", "{'features':[-1,-1]}"));
+        assertEquals(List.of(-1.0), first(outcome));
+        assertEquals("needs \"class\" with one of ", problem(PROCESSOR + "ConfigPerceptronProcessor",
+                "{'weights':[1],'bias':0,'activation':{}}").substring(0, 26));
+        assertEquals("must be one of [SIGMOID, ", problem(PROCESSOR + "ConfigPerceptronProcessor",
+                "{'weights':[1],'bias':0,'activation':'curve'}").substring(0, 25));
+        assertEquals("there is no class Curve in MerLabCore", problem(PROCESSOR + "ConfigPerceptronProcessor",
+                "{'weights':[1],'bias':0,'activation':{'class':'Curve'}}"));
+    }
+
+    private static String problem(String algorithm, String params) {
+        return assertThrows(ValidationFailedException.class, () -> run(algorithm, null, params)).details().get(0)
+                .message();
+    }
+
+    /** Two methods with the same names: the data decides. */
+    @Test
+    void sameNames() {
+        String params = "{'frequencies':[[1.0,0.5]],'amplitudes':[1.0],'phases':[0.0],'outputBias':0.0}";
+        assertTrue(first(run(ML + "NeuralFieldProcessor", null, params,
+                action("evaluate", "{'coordinates':[1,2]}"))) instanceof Double);
+        assertEquals(2, ((List<?>) first(run(ML + "NeuralFieldProcessor", null, params,
+                action("evaluate", "{'coordinates':[[1,2],[3,4]]}")))).size());
+    }
+
+    /** Files only in one folder (DA-012). */
+    @Test
+    void files(@TempDir Path folder) throws Exception {
+        Path inside = Files.createDirectory(folder.resolve("ml"));
+        Files.writeString(folder.resolve("secret.txt"), "1\n");
+        Files.writeString(inside.resolve("signal.txt"), "1\n2\n3\n");
+        MerLabCoreAdapter merLabCore = new MerLabCoreAdapter(() -> inside);
+        AlgorithmRun good = load("signal.txt");
+        merLabCore.checkAlgorithm(good);
+        assertEquals(List.of(1.0, 2.0, 3.0), first(merLabCore.runAlgorithm(good)));
+        for (String outside : List.of("../secret.txt", folder.resolve("secret.txt").toString(), "", ".", "a/../../x")) {
+            AlgorithmRun run = load(outside);
+            assertEquals("must be a file inside the folder of stackflow.ml.filesDir", assertThrows(
+                    ValidationFailedException.class, () -> merLabCore.runAlgorithm(run), outside).details().get(0).message());
+        }
+
+        Map<String, Object> data = json("{'dataSet':{'inputs':[[1],[2],[3]],'targets':[[2],[4],[6]]},"
+                + "'modelOutputPath':'models/line.txt'}");
+        merLabCore.runAlgorithm(new AlgorithmRun("com.merlab.signals.nn.trainer.LinearRegressionTrainer", null, null,
+                List.of(Action.of("train", data))));
+        assertTrue(Files.size(inside.resolve("models/line.txt")) > 0);
+    }
+
+    private static AlgorithmRun load(String file) {
+        return new AlgorithmRun("com.merlab.signals.core.SignalGenerator", null, null,
+                List.of(Action.of("loadSignalFromFile", Map.of("filePath", file))));
+    }
+
+    /** What the server offers fits the classes: every value of 300 algorithms can be written in JSON. */
+    @Test
+    void everyAlgorithmCanBeUsed() {
+        MerLabCoreAdapter merLabCore = new MerLabCoreAdapter();
+        TreeSet<String> formulas = new TreeSet<>();
+        for (CatalogEntry entry : merLabCore.catalog()) {
+            if (entry.kind() != CatalogEntry.Kind.ALGORITHM) {
+                continue;
+            }
+            AlgorithmShape shape = merLabCore.describeAlgorithm(entry.id());
+            boolean needsFormula = Stream.concat(shape.create().stream(), shape.actions().stream())
+                    .flatMap(call -> call.inputs().stream()).anyMatch(input -> input.type().contains("not possible yet"));
+            assertFalse(shape.create().isEmpty() && shape.actions().isEmpty(), entry.id());
+            if (needsFormula) {
+                formulas.add(entry.name());
+            }
+        }
+        TreeSet<String> notExecutable = new TreeSet<>(merLabCore.catalog().stream()
+                .filter(entry -> entry.kind() == CatalogEntry.Kind.ALGORITHM && !entry.executable())
+                .map(CatalogEntry::name).toList());
+        notExecutable.remove("MoETransformerProcessor"); // takes a MixtureOfExpertsProcessor, which needs one
+        assertEquals(notExecutable, formulas);
+        assertEquals(6, formulas.size());
+    }
+}

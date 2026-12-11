@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E4.8**   |
-| Último terminado     | E4.7       |
+| Siguiente micropaso  | **E4.9**   |
+| Último terminado     | E4.8       |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -53,7 +53,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E1        | Integración de MerLabCore                | 7/7   | Terminado  |
 | E     | E2        | Motor RPN y sesiones                     | 5/5   | Terminado  |
 | E     | E3        | Registry de operaciones                  | 4/4   | Terminado  |
-| E     | E4        | Catálogo, demos y forma común de ejecutar algoritmos | 7/11  | En proceso |
+| E     | E4        | Catálogo, demos y forma común de ejecutar algoritmos | 8/11  | En proceso |
 | E     | E5        | Operaciones RPN, una por una             | 0/15  | Pendiente  |
 | E     | E6        | Señales: generar, procesar y medir       | 0/7   | Pendiente  |
 | E     | E7        | Gráficos, carga de datos y persistencia  | 0/8   | Pendiente  |
@@ -491,7 +491,7 @@ Total: 70 milestones, 279 micropasos.
 | E4.5 | Gráficos Plotly de las demos: la página que crea la demo llega en la respuesta. Las demos que abren una ventana o el navegador en el servidor quedan fuera de la lista (DA-010); la lista definitiva sale de ejecutarlas una por una. |  | Terminado | 11.12.2026 | [E4.5] | 264 demos por REST: 249 funcionan (17 con gráfico), 15 no y dicen por qué |
 | E4.6 | Diseño de la conversión automática (DA-008): el servidor lee de cada clase del catálogo sus parámetros, sus métodos (fit, train, predict, detect…) y sus resultados, y la llama. Se fija el formato de la petición (params, data, acción) y el de los números del resultado (DA-010). Solo lo especial (una clase que recibe otra red o una función) se conecta a mano. 👤 Se acuerda contigo antes de programar. | 👤 | Terminado | 11.12.2026 | [E4.6] | Diseño aprobado por el usuario (DA-012) |
 | E4.7 | AlgorithmBinding automático a partir de la propia clase (Java puro) y AlgorithmBindingRegistry para los casos especiales; primer algoritmo real: K-Means. Al final, lista de qué clases funcionan solas y cuáles no. |  | Terminado | 11.12.2026 | [E4.7] | AlgorithmEngine; K-Means igual que en Java; 300 de 307 algoritmos se pueden usar |
-| E4.8 | Conversión de datos para algoritmos: señales, tablas, matrices, listas de textos, lotes de secuencias. Añadir a AlgorithmRunDTO el campo data (hoy solo tiene params y mode). |  | Pendiente |  |  |  |
+| E4.8 | Conversión de datos para algoritmos: señales, tablas, matrices, listas de textos, lotes de secuencias. Añadir a AlgorithmRunDTO el campo data (hoy solo tiene params y mode). |  | Terminado | 11.12.2026 | [E4.8] | Señales, tablas, grafos, textos, mapas, funciones y archivos en una sola carpeta |
 | E4.9 | POST /ml/algorithms/{id}/runs: un solo endpoint para todo el catálogo, con los datos en JSON, directo o como job. Los datos guardados en la base se añaden con el grupo F y el tiempo real con el grupo I, en el mismo endpoint o con la misma pieza. Las demos no pasan por aquí: tienen su propio endpoint, /ml/examples. |  | Pendiente |  |  |  |
 | E4.10 | Ejemplos de Swagger por algoritmo: al elegir uno, sus datos de ejemplo aparecen listos para *Execute*. |  | Pendiente |  |  |  |
 | E4.11 | Números completos para dibujar (DA-010): cada resultado trae todo lo que el frontend necesita para su gráfico (por ejemplo, el error de cada época y no solo el último). |  | Pendiente |  |  |  |

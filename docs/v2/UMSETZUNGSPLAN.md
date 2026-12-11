@@ -2995,3 +2995,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `AlgorithmEngineTest`. Ejemplo para el IDE: `AlgorithmExample`.
 - **Commit:** `[E4.7] …`, con push de `v2`
 - **Siguiente:** E4.8
+
+### [E4.8] Todos los tipos de datos · 11.12.2026
+- **Agente:** Claude.
+- Señales, tablas, grafos, textos, conjuntos, mapas, opciones fijas, funciones por su nombre y clases dentro de otras.
+- **Archivos:** solo dentro de `stackflow.ml.filesDir` (por defecto, `data/ml-files`). Un intento de salir de la carpeta da un error claro.
+- Si dos métodos tienen los mismos nombres, decide el tipo de los datos.
+- **Pruebas:** `AlgorithmDataTest`. También comprueba que los datos de los 300 algoritmos se pueden escribir en JSON.
+- **Commit:** `[E4.8] …`, con push de `v2`
+- **Siguiente:** E4.9
