@@ -20,6 +20,7 @@ import com.merlab.signals.miniserver.AlgorithmDescriptor;
 import com.merlab.signals.miniserver.ExampleRunner;
 import com.merlab.signals.rpn.RPNOperation;
 import com.merlab.stackflow.adapter.merlabcore.algorithm.AlgorithmEngine;
+import com.merlab.stackflow.adapter.merlabcore.algorithm.ServerAccess;
 import com.merlab.stackflow.domain.config.ConfigKeys;
 import com.merlab.stackflow.domain.error.AlgorithmNotExecutableException;
 import com.merlab.stackflow.domain.error.ConflictException;
@@ -48,7 +49,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
-import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.Matcher;
@@ -81,12 +81,13 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
 
     /** For examples and tests; the files of the algorithms are in the usual folder. */
     public MerLabCoreAdapter() {
-        this(() -> Path.of(ConfigKeys.defaultValue(ConfigKeys.ML_FILES_DIR).orElseThrow()));
+        this(new ServerAccess(() -> Path.of(ConfigKeys.defaultValue(ConfigKeys.ML_FILES_DIR).orElseThrow()),
+                () -> ConfigKeys.defaultValue(ConfigKeys.ML_HTTP_HOSTS).orElseThrow()));
     }
 
-    /** @param files the only folder that the algorithms may read and write (DA-012); asked each time */
-    public MerLabCoreAdapter(Supplier<Path> files) {
-        algorithms = new AlgorithmEngine(ids(Kind.ALGORITHM), ids(Kind.COMPONENT), files);
+    /** @param access what the algorithms may reach outside their own numbers */
+    public MerLabCoreAdapter(ServerAccess access) {
+        algorithms = new AlgorithmEngine(ids(Kind.ALGORITHM), ids(Kind.COMPONENT), access);
         ServerOperations.engine((title, signal) -> { }, signal -> { }).listOperations().stream().map(MerLabCoreAdapter::describe)
                 .forEach(operation -> operations.put(operation.token(), operation));
     }

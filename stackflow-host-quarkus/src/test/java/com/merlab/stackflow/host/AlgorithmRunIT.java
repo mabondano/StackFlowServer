@@ -62,7 +62,7 @@ class AlgorithmRunIT extends AbstractStackflowIT {
     @Test
     void everyExample() throws Exception {
         for (AlgorithmExamples.Example example : AlgorithmExamples.ALL) {
-            AlgorithmResultDTO result = run(example.id(), example.body());
+            AlgorithmResultDTO result = run(example.id(), example.body().replace("http://localhost:8090/stackflow", baseUrl));
             assertTrue(result.success(), example.name());
             DirectAlgorithms.compare(example, JSON.writeValueAsString(result));
         }

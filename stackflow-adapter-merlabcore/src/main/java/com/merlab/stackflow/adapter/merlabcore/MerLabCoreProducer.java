@@ -15,6 +15,7 @@
  */
 package com.merlab.stackflow.adapter.merlabcore;
 
+import com.merlab.stackflow.adapter.merlabcore.algorithm.ServerAccess;
 import com.merlab.stackflow.domain.config.ConfigKeys;
 import com.merlab.stackflow.domain.config.ConfigProvider;
 import com.merlab.stackflow.ports.MerLabCorePort;
@@ -30,7 +31,8 @@ public class MerLabCoreProducer {
     @Produces
     @ApplicationScoped
     MerLabCorePort merLabCore(ConfigProvider config) {
-        return new MerLabCoreAdapter(() -> Path.of(config.get(ConfigKeys.ML_FILES_DIR)));
+        return new MerLabCoreAdapter(new ServerAccess(() -> Path.of(config.get(ConfigKeys.ML_FILES_DIR)),
+                () -> config.get(ConfigKeys.ML_HTTP_HOSTS)));
     }
 
     @PreDestroy

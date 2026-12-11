@@ -28,11 +28,15 @@ import com.merlab.signals.core.Signal;
 import com.merlab.signals.core.SignalGenerator;
 import com.merlab.signals.core.SignalProcessor;
 import com.merlab.signals.core.StatisticalProcessor;
+import com.merlab.signals.data.DataLoaderConfig;
+import com.merlab.signals.data.DataLoaderFactory;
 import com.merlab.signals.data.DataSet;
 import com.merlab.signals.data.DataSetBuilder;
 import com.merlab.signals.data.synthetic.SyntheticCirclesDataset;
 import com.merlab.signals.features.FeatureExtractor;
 import com.merlab.signals.math.AlignmentPolicy;
+import com.merlab.signals.ml.KNearestProcessor2;
+import com.merlab.signals.nn.distance.DistanceMetrics;
 import com.merlab.signals.preprocessing.StandardScaler;
 import com.merlab.stackflow.contract.ml.AlgorithmExamples;
 import java.util.ArrayList;
@@ -63,7 +67,13 @@ final class DirectAlgorithms {
             "com.merlab.signals.core.SignalManager",
             "com.merlab.signals.data.DataSetBuilder",
             "com.merlab.signals.data.synthetic.SyntheticCirclesDataset",
-            "com.merlab.signals.data.synthetic.SyntheticCirclesLoader"
+            "com.merlab.signals.data.synthetic.SyntheticCirclesLoader",
+            "com.merlab.signals.data.CSVDataLoader",
+            "com.merlab.signals.data.JSONDataLoader",
+            "com.merlab.signals.experimental.data.SimpleCSVDataLoader",
+            "com.merlab.signals.data.DataLoaderFactory",
+            "com.merlab.signals.data.HTTPCSVDataLoader",
+            "com.merlab.signals.data.HTTPJSONDataLoader"
     );
 
     /** They read a file ({@code AlgorithmDataTest}), give other random numbers each time, or only print text. */
@@ -266,6 +276,16 @@ final class DirectAlgorithms {
                 new double[][] {{0, 0, 0}, {0, 1, 1}}));
         CALLS.put("com.merlab.signals.data.synthetic.SyntheticCirclesDataset", () -> results(
                 (Object) SyntheticCirclesDataset.generate(8, 1, 2.5)));
+        CALLS.put("com.merlab.signals.data.CSVDataLoader", () -> results(houses(DataLoaderFactory.Type.CSV)));
+        CALLS.put("com.merlab.signals.data.JSONDataLoader", () -> results(houses(DataLoaderFactory.Type.JSON)));
+        CALLS.put("com.merlab.signals.experimental.data.SimpleCSVDataLoader", () -> results(
+                houses(DataLoaderFactory.Type.CSV)));
+        CALLS.put("com.merlab.signals.data.DataLoaderFactory", () -> results(Map.of(), houses(DataLoaderFactory.Type.CSV)));
+        CALLS.put("com.merlab.signals.ml.KNearestProcessor2 file", () -> results(
+                new KNearestProcessor2(houses(DataLoaderFactory.Type.CSV), 1, DistanceMetrics.Metric.EUCLIDEAN)
+                        .predict(signal(760, 2, 10))));
+        CALLS.put("com.merlab.signals.data.HTTPCSVDataLoader", () -> results(houses(DataLoaderFactory.Type.CSV)));
+        CALLS.put("com.merlab.signals.data.HTTPJSONDataLoader", () -> results(houses(DataLoaderFactory.Type.JSON)));
         // next data
     }
 
@@ -274,6 +294,22 @@ final class DirectAlgorithms {
 
     private static List<Object> results(Object... results) {
         return Arrays.asList(results);
+    }
+
+    /** The sample tables, from the copy that MerLabCore brings. */
+    private static DataSet houses(DataLoaderFactory.Type type) {
+        DataLoaderConfig config = new DataLoaderConfig();
+        config.setCsvPath("classpath:data/house_prices_csv_Sample.csv");
+        config.setNumInputs(3);
+        config.setNumTargets(1);
+        config.setJsonPath("classpath:data/house_prices.json");
+        config.setInputCols("sqft,bedrooms,age");
+        config.setTargetCols("price");
+        try {
+            return DataLoaderFactory.create(type, config).load();
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private static Signal distribution(DistributionGenerator.DistType type, double p1, double p2) {

@@ -36,6 +36,11 @@ stackflow.jwt.secret=CHANGE_ME
 # below the folder where the server runs.
 #stackflow.ml.filesDir=C:/merLab/data/ml-files
 
+# The only servers from which the algorithms may read a table over HTTP (E7.6), separated by commas: data.example.org for
+# any port, localhost:8090 for one. Default: this server, for the samples in /stackflow/samples. They can also be set
+# while the server runs, with PUT /admin/config.
+#stackflow.ml.httpHosts=localhost:8090,data.example.org
+
 # Account of the black-box tests (C3.3, mvn -Pit verify): a normal user with role ADMIN, created once via
 # POST /users. The ITs log in with it, because every API call except health and login needs a token.
 #stackflow.it.username=it-runner

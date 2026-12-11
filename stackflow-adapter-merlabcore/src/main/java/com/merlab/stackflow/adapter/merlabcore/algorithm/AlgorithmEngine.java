@@ -26,7 +26,6 @@ import com.merlab.stackflow.domain.ml.AlgorithmShape.Input;
 import java.lang.reflect.Executable;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -56,12 +55,12 @@ public final class AlgorithmEngine {
     /**
      * @param algorithms full names of the classes that calculate
      * @param components full names of the classes that help them
-     * @param files      the only folder they may read and write; asked each time
+     * @param access     what they may reach outside their own numbers
      */
-    public AlgorithmEngine(Collection<String> algorithms, Collection<String> components, Supplier<Path> files) {
+    public AlgorithmEngine(Collection<String> algorithms, Collection<String> components, ServerAccess access) {
         library = new Library(Stream.concat(algorithms.stream(), components.stream()).toList());
-        folder = new FileFolder(files);
-        values = new JsonToJava(library, names, folder);
+        folder = new FileFolder(access.files());
+        values = new JsonToJava(library, names, folder, new AllowedHosts(access.httpHosts()));
         trainers = new Trainers(algorithms.stream().map(library::algorithm).toList());
         types = new TypeText(library, names);
     }
@@ -134,9 +133,10 @@ public final class AlgorithmEngine {
      * Checks a run without calculating: the names, the types and the actions.
      *
      * @throws ValidationFailedException if something does not fit; the detail says where and what is expected
+     * @throws UnprocessableResultException if an object of the request cannot be created, for example from a missing file
      */
     public void check(AlgorithmRun run) {
-        guard(() -> new AlgorithmSession(this, run, true).run());
+        calculate(run, true);
     }
 
     /**
@@ -146,8 +146,12 @@ public final class AlgorithmEngine {
      * @throws UnprocessableResultException if MerLabCore cannot calculate with the values
      */
     public AlgorithmOutcome run(AlgorithmRun run) {
+        return calculate(run, false);
+    }
+
+    private AlgorithmOutcome calculate(AlgorithmRun run, boolean rehearsal) {
         try {
-            return guard(() -> new AlgorithmSession(this, run, false).run());
+            return guard(() -> new AlgorithmSession(this, run, rehearsal).run());
         } catch (UnprocessableResultException e) {
             throw new UnprocessableResultException(folder.hide(e.getMessage()), e.getCause());
         }

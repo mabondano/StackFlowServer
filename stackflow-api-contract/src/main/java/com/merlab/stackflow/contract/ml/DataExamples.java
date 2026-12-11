@@ -45,6 +45,41 @@ final class DataExamples {
             new Example(DATA + "synthetic.SyntheticCirclesLoader", "points in two circles, other ones each time", """
                     {"params":{"n":100,"rInt":1,"rExt":2.5},
                      "actions":[{"name":"load"}],
+                     "mode":"sync"}"""),
+            // E7.5
+            new Example(DATA + "CSVDataLoader", "a CSV of the server; samples/house_prices.csv is always there", """
+                    {"params":{"csvPath":"samples/house_prices.csv","nColsInput":3,"nColsTarget":1},
+                     "actions":[{"name":"load"}],
+                     "mode":"sync"}"""),
+            new Example(DATA + "JSONDataLoader", "a JSON of the server, with the names of its fields", """
+                    {"params":{"jsonPath":"samples/house_prices.json","inputCols":["sqft","bedrooms","age"],
+                       "targetCols":["price"]},
+                     "actions":[{"name":"load"}],
+                     "mode":"sync"}"""),
+            new Example("com.merlab.signals.experimental.data.SimpleCSVDataLoader", "a CSV, without creating the loader", """
+                    {"actions":[{"name":"load","data":{"csvPath":"samples/house_prices.csv","nColsInput":3,"nColsTarget":1}}],
+                     "mode":"sync"}"""),
+            new Example(DATA + "DataLoaderFactory", "the kind of loader as a text; cfg has the fields that it needs", """
+                    {"actions":[
+                       {"name":"create","data":{"type":"CSV",
+                         "cfg":{"csvPath":"samples/house_prices.csv","numInputs":3,"numTargets":1}}},
+                       {"name":"load"}],
+                     "mode":"sync"}"""),
+            new Example("com.merlab.signals.ml.KNearestProcessor2 file", "an algorithm takes its table from a file", """
+                    {"params":{"ds":{"class":"CSVDataLoader","csvPath":"samples/house_prices.csv","nColsInput":3,
+                       "nColsTarget":1},"k":1,"metric":"EUCLIDEAN"},
+                     "actions":[{"name":"predict","data":{"query":[760,2,10]}}],
+                     "mode":"sync"}"""),
+            // E7.6
+            new Example(DATA + "HTTPCSVDataLoader", "a CSV of a server in stackflow.ml.httpHosts", """
+                    {"params":{"url":"http://localhost:8090/stackflow/samples/house_prices.csv",
+                       "inputCols":["sqft","bedrooms","age"],"targetCols":["price"]},
+                     "actions":[{"name":"load"}],
+                     "mode":"sync"}"""),
+            new Example(DATA + "HTTPJSONDataLoader", "a JSON of a server in stackflow.ml.httpHosts", """
+                    {"params":{"url":"http://localhost:8090/stackflow/samples/house_prices.json",
+                       "inputCols":["sqft","bedrooms","age"],"targetCols":["price"]},
+                     "actions":[{"name":"load"}],
                      "mode":"sync"}""")
     );
 

@@ -17,6 +17,8 @@ package com.merlab.stackflow.adapter.merlabcore.algorithm;
 
 import com.merlab.signals.core.Signal;
 import com.merlab.signals.core.SignalStack;
+import com.merlab.signals.data.DataLoader;
+import com.merlab.signals.data.DataSet;
 import com.merlab.signals.nn.processor.ActivationFunctions;
 import com.merlab.signals.persistence.DatabaseManager;
 import com.merlab.stackflow.ports.MerLabCorePort;
@@ -40,6 +42,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.DoubleUnaryOperator;
 
@@ -50,19 +53,24 @@ final class JsonToJava {
     static final String CLASS = "class";
 
     /** Texts of MerLabCore that are the name of a file. */
-    private static final Set<String> FILES = Set.of("filePath", "modelSource");
+    private static final Set<String> FILES = Set.of("filePath", "modelSource", "csvPath", "jsonPath", "hdf5Path");
+
+    /** Texts of MerLabCore that are a web address. */
+    private static final Set<String> ADDRESSES = Set.of("url", "httpUrl");
 
     /** How many values a signal gets, or how many points a table. */
-    private static final Set<String> SIZES = Set.of("size", "length", "n");
+    private static final Set<String> SIZES = Set.of("size", "length", "n", "syntheticN");
 
     private final Library library;
     private final ParameterNames names;
     private final FileFolder files;
+    private final AllowedHosts hosts;
 
-    JsonToJava(Library library, ParameterNames names, FileFolder files) {
+    JsonToJava(Library library, ParameterNames names, FileFolder files, AllowedHosts hosts) {
         this.library = library;
         this.names = names;
         this.files = files;
+        this.hosts = hosts;
     }
 
     /** A constructor or method with its arguments. */
@@ -129,21 +137,31 @@ final class JsonToJava {
             if (ownedByServer(type)) {
                 continue; // ServerPipeline
             }
-            if (type == int.class && SIZES.contains(name) && value instanceof Number size
-                    && size.doubleValue() > MerLabCorePort.MAX_VALUES) {
-                throw new InputProblem(at + "." + name, "must be at most " + MerLabCorePort.MAX_VALUES);
-            }
-            boolean file = type == String.class && FILES.contains(name) && value instanceof String text
-                    && !(text.isBlank() && call instanceof Constructor<?>); // SignalGenerator needs one only for FROM_FILE
-            arguments[i] = file
-                    ? files.resolve((String) value, at + "." + name).toString()
-                    : convert(left ? List.of() : value, call.getGenericParameterTypes()[i], at + "." + name);
+            arguments[i] = parameter(name, left ? List.of() : value, call.getGenericParameterTypes()[i],
+                    call instanceof Constructor<?>, at + "." + name); // SignalGenerator needs a file only for FROM_FILE
         }
         if (call.getName().equals("interpolate") && arguments.length == 2 && arguments[0] instanceof List<?> few
                 && arguments[1] instanceof Integer factor && (long) few.size() * factor > MerLabCorePort.MAX_VALUES) {
             throw new InputProblem(at + ".factor", "would give more than " + MerLabCorePort.MAX_VALUES + " values");
         }
         return arguments;
+    }
+
+    /** One value by its name: some of them have a limit. */
+    private Object parameter(String name, Object value, Type type, boolean mayBeEmpty, String at) {
+        if (type == int.class && SIZES.contains(name) && value instanceof Number size
+                && size.doubleValue() > MerLabCorePort.MAX_VALUES) {
+            throw new InputProblem(at, "must be at most " + MerLabCorePort.MAX_VALUES);
+        }
+        if (type == String.class && value instanceof String text) {
+            if (FILES.contains(name) && !(text.isBlank() && mayBeEmpty)) {
+                return files.resolve(text, at).toString();
+            }
+            if (ADDRESSES.contains(name)) {
+                hosts.check(text, at);
+            }
+        }
+        return convert(value, type, at);
     }
 
     Object convert(Object value, Type type, String at) {
@@ -251,7 +269,7 @@ final class JsonToJava {
             if (Modifier.isAbstract(wanted.getModifiers())) {
                 throw new InputProblem(at, options(wanted));
             }
-            return create(choose(Arrays.asList(wanted.getConstructors()), fields, 0, at), at);
+            return make(wanted, fields, at);
         }
         Library.Named named = library.find(is(name, String.class, "the name of a class", at + "." + CLASS), wanted,
                 at + "." + CLASS);
@@ -265,10 +283,47 @@ final class JsonToJava {
             }
             return create(choose(makers, fields, 0, at), at);
         }
+        if (wanted == DataSet.class && DataLoader.class.isAssignableFrom(named.type())) { // a table from a file, for example
+            return Calls.invoke(AlgorithmEngine.methods(named.type(), "load", true).get(0), make(named.type(), fields, at),
+                    new Object[0], at);
+        }
         if (!wanted.isAssignableFrom(named.type()) || Modifier.isAbstract(named.type().getModifiers())) {
             throw new InputProblem(at + "." + CLASS, options(wanted));
         }
-        return create(choose(Arrays.asList(named.type().getConstructors()), fields, 0, at), at);
+        return make(named.type(), fields, at);
+    }
+
+    private Object make(Class<?> type, Map<String, Object> fields, String at) {
+        Map<String, Method> setters = setters(type);
+        Object made = create(choose(Arrays.asList(type.getConstructors()), setters.isEmpty() ? fields : Map.of(), 0, at), at);
+        if (!setters.isEmpty()) {
+            fields.forEach((name, value) -> {
+                Method setter = setters.get(name);
+                if (setter == null) {
+                    throw new InputProblem(at + "." + name, "is not known; possible: " + setters.keySet());
+                }
+                Object given = parameter(name, value, setter.getGenericParameterTypes()[0], true, at + "." + name);
+                Calls.invoke(setter, made, new Object[] {given}, at);
+            });
+        }
+        return made;
+    }
+
+    /** The fields of a class that is created empty and then filled, such as {@code DataLoaderConfig}; none for the others. */
+    static Map<String, Method> setters(Class<?> type) {
+        Map<String, Method> setters = new TreeMap<>();
+        if (type.getConstructors().length == 1 && type.getConstructors()[0].getParameterCount() == 0) {
+            for (Method method : type.getMethods()) {
+                String name = method.getName();
+                if (name.matches("set[A-Z].*") && method.getParameterCount() == 1) {
+                    setters.put(Character.toLowerCase(name.charAt(3)) + name.substring(4), method);
+                }
+            }
+            if (setters.containsKey("password")) { // a connection comes only from the configuration of the server
+                setters.keySet().removeAll(Set.of("jdbcUrl", "user", "password", "table"));
+            }
+        }
+        return setters;
     }
 
     private static Object create(Call<?> call, String at) {

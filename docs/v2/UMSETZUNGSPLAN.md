@@ -3284,3 +3284,13 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `AlgorithmResourceTest.theCircles` comprueba que la etiqueta de cada punto corresponde a su sitio. El código entró en el commit de E7.3.
 - **Commit:** `[E7.4] …`, con push de `v2`
 - **Siguiente:** E7.5
+
+### [E7.5] Cargar CSV y JSON · 11.12.2026
+- **Agente:** Claude.
+- `CSVDataLoader`, `JSONDataLoader`, `SimpleCSVDataLoader` y `DataLoaderFactory` con tus archivos. `DataLoaderConfig` se escribe como un objeto con solo los campos que hacen falta.
+- **Una tabla desde un archivo para cualquier algoritmo:** donde se pide un `DataSet` vale también `{"class":"CSVDataLoader", …}`.
+- **Archivos de muestra:** `samples/house_prices.csv` y `.json` (las tablas de MerLabCore) aparecen solos en la carpeta la primera vez que se piden. Así los ejemplos de Swagger funcionan sin preparar nada.
+- Las rutas de `DataLoaderConfig` tampoco salen de `stackflow.ml.filesDir`, y no acepta la dirección ni la contraseña de una base de datos.
+- **Pruebas:** `AlgorithmResourceTest` (REST = Java directo), `AlgorithmDataTest.aTableFromALoader`.
+- **Commit:** `[E7.5] …`, con push de `v2`
+- **Siguiente:** E7.6

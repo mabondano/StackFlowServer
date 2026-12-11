@@ -39,6 +39,8 @@ final class LibraryClasses {
 
     /** In {@code data}, {@code synthetic} and {@code persistence}: they read, build or store tables of numbers (E7). */
     private static final Set<String> TABLES = Set.of("DataSetBuilder", "DataSetIO",
+            "CSVDataLoader", "JSONDataLoader", "SimpleCSVDataLoader", "DataLoaderFactory", "HTTPCSVDataLoader",
+            "HTTPJSONDataLoader",
             "SyntheticCirclesDataset", "SyntheticCirclesLoader");
 
     /** They receive a function written in Java; as a formula it comes with the step of their family (DA-012). */

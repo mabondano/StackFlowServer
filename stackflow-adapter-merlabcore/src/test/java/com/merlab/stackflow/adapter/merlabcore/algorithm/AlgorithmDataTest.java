@@ -177,7 +177,7 @@ class AlgorithmDataTest {
         Path inside = Files.createDirectory(folder.resolve("ml"));
         Files.writeString(folder.resolve("secret.txt"), "1\n");
         Files.writeString(inside.resolve("signal.txt"), "1\n2\n3\n");
-        MerLabCoreAdapter merLabCore = new MerLabCoreAdapter(() -> inside);
+        MerLabCoreAdapter merLabCore = new MerLabCoreAdapter(new ServerAccess(() -> inside, () -> ""));
         AlgorithmRun good = load("signal.txt");
         merLabCore.checkAlgorithm(good);
         assertEquals(List.of(1.0, 2.0, 3.0), first(merLabCore.runAlgorithm(good)));
@@ -205,6 +205,46 @@ class AlgorithmDataTest {
         merLabCore.runAlgorithm(new AlgorithmRun("com.merlab.signals.nn.trainer.LinearRegressionTrainer", null, null,
                 List.of(Action.of("train", data))));
         assertTrue(Files.size(inside.resolve("models/line.txt")) > 0);
+    }
+
+    /** An algorithm that needs a table can take it from a loader (E7.5); no loader reaches more than the server allows. */
+    @Test
+    void aTableFromALoader(@TempDir Path folder) {
+        MerLabCoreAdapter merLabCore = new MerLabCoreAdapter(new ServerAccess(() -> folder, () -> "data.example.org, localhost:8090"));
+        String nearest = "{'ds':{'class':'CSVDataLoader','csvPath':'%s','nColsInput':3,'nColsTarget':1},'k':1,"
+                + "'metric':'EUCLIDEAN'}";
+        AlgorithmRun good = new AlgorithmRun(ML + "KNearestProcessor2", null, json(nearest.formatted("samples/house_prices.csv")),
+                List.of(action("predict", "{'query':[760,2,10]}")));
+        merLabCore.checkAlgorithm(good);
+        assertEquals(List.of(150000.0), first(merLabCore.runAlgorithm(good)));
+        AlgorithmRun missing = new AlgorithmRun(ML + "KNearestProcessor2", null, json(nearest.formatted("no.csv")), List.of());
+        assertEquals("params.ds: the server does not have the file no.csv", assertThrows(UnprocessableResultException.class,
+                () -> merLabCore.checkAlgorithm(missing)).getMessage());
+
+        String http = "com.merlab.signals.data.HTTPCSVDataLoader";
+        for (String allowed : List.of("https://data.example.org/a.csv", "http://DATA.example.org:81/a", "http://localhost:8090/a")) {
+            merLabCore.checkAlgorithm(new AlgorithmRun(http, null, address(allowed), List.of(Action.of("load", null))));
+        }
+        for (String other : List.of("http://localhost/a", "http://localhost:11434/a", "http://169.254.169.254/a",
+                "https://data.example.org@evil.org/a", "http://evil.org#data.example.org", "file:///C:/a", "a", "", "http://a b")) {
+            AlgorithmRun run = new AlgorithmRun(http, null, address(other), List.of(Action.of("load", null)));
+            assertEquals("params.url", assertThrows(ValidationFailedException.class, () -> merLabCore.checkAlgorithm(run),
+                    other).details().get(0).field());
+        }
+
+        String factory = "com.merlab.signals.data.DataLoaderFactory";
+        for (String field : List.of("'csvPath':'../a.csv'", "'httpUrl':'http://evil.org'", "'syntheticN':2000000000",
+                "'password':'x'", "'jdbcUrl':'jdbc:x'")) {
+            AlgorithmRun run = new AlgorithmRun(factory, null, null,
+                    List.of(action("create", "{'type':'CSV','cfg':{" + field + "}}")));
+            assertThrows(ValidationFailedException.class, () -> merLabCore.checkAlgorithm(run), field);
+        }
+        assertTrue(merLabCore.describeAlgorithm(factory).toString().contains("DataLoaderConfig {csvPath, hdf5DatasetInputs"));
+        assertFalse(merLabCore.describeAlgorithm(factory).toString().contains("password"));
+    }
+
+    private static Map<String, Object> address(String url) {
+        return Map.of("url", url, "inputCols", List.of("a"), "targetCols", List.of("b"));
     }
 
     private static AlgorithmRun load(String file) {

@@ -62,7 +62,7 @@ class OpenApiTest {
                 .body("paths.'/stackflow/api/v1/health/live'.get.responses.'200'" + json + "up.value.status",
                         equalTo("UP"))
                 .body(info + "'200'" + json + "withMerLabCore.value.engines.pegasus", equalTo("NOT_INSTALLED"))
-                .body(info + "'200'" + json + "withMerLabCore.value.counts.algorithms", equalTo(313));
+                .body(info + "'200'" + json + "withMerLabCore.value.counts.algorithms", equalTo(319));
     }
 
     /**

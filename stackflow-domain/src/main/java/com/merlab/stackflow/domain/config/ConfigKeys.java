@@ -50,6 +50,12 @@ public final class ConfigKeys {
      */
     public static final String ML_FILES_DIR = "stackflow.ml.filesDir";
 
+    /**
+     * The only servers from which the algorithms of MerLabCore may read a table over HTTP (E7.6), separated by commas:
+     * {@code data.example.org} for any port, {@code localhost:8090} for one. Default: this server, for its samples.
+     */
+    public static final String ML_HTTP_HOSTS = "stackflow.ml.httpHosts";
+
     private static final String JOB_TIMEOUT = "stackflow.jobs.timeout.";
     private static final String JOB_RETRIES = "stackflow.jobs.retries.";
 
@@ -62,7 +68,8 @@ public final class ConfigKeys {
             STACK_SESSION_TTL, "PT30M",
             STACK_SESSIONS_PER_USER, "10",
             STACK_MAX_DEPTH, "256",
-            ML_FILES_DIR, "data/ml-files");
+            ML_FILES_DIR, "data/ml-files",
+            ML_HTTP_HOSTS, "localhost:8090");
 
     private ConfigKeys() {
     }

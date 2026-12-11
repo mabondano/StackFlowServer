@@ -99,6 +99,10 @@ final class TypeText {
             return options.isEmpty() ? "formula (not possible yet)"
                     : name + " {class, ...} with class one of " + String.join(", ", options);
         }
+        Set<String> fields = JsonToJava.setters(type).keySet();
+        if (!fields.isEmpty()) {
+            return name + " {" + String.join(", ", fields) + "}, only the ones that are needed";
+        }
         return Arrays.stream(type.getConstructors()).max(Comparator.comparingInt(Constructor::getParameterCount))
                 .map(constructor -> name + " {" + String.join(", ", names.of(constructor)) + "}").orElse(name);
     }
