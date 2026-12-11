@@ -42,7 +42,8 @@ final class DirectSearches {
             "com.merlab.signals.ml.UserBasedCollaborativeFilteringProcessor",
             "com.merlab.signals.ml.ItemBasedCollaborativeFilteringProcessor",
             "com.merlab.signals.ml.GeneticAlgorithmProcessor",
-            "com.merlab.signals.ml.SimulatedAnnealingProcessor");
+            "com.merlab.signals.ml.SimulatedAnnealingProcessor",
+            "com.merlab.signals.ml.TabularQLearningProcessor");
 
     private DirectSearches() {
     }
@@ -71,6 +72,17 @@ final class DirectSearches {
                     x -> new double[] {x[0] + 0.1, x[1] + 0.1});
             return results(Map.of("bestState", best.bestState(), "bestObjective", best.bestObjective(),
                     "iterations", best.iterations()));
+        });
+        // E11.6
+        calls.put("com.merlab.signals.ml.TabularQLearningProcessor", () -> {
+            int[][] next = {{0, 1}, {0, 2}, {1, 3}, {3, 3}};
+            double[][] rewards = {{0, 0}, {0, 0}, {0, 1}, {0, 0}};
+            boolean[] end = {false, false, false, true};
+            TabularQLearningProcessor model =
+                    new TabularQLearningProcessor(4, 2, 0.5, 0.9, 0.2, 200, 20, 42).fit(next, rewards, end);
+            List<Object> results = new ArrayList<>(results(null, model.bestAction(0), model.qValue(2, 1), null));
+            results.add(model.fitFrom(0, next, rewards, end).qValue(0, 1));
+            return results;
         });
     }
 

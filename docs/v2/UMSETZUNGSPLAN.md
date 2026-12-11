@@ -3625,3 +3625,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E11.5] …`, con push de `v2`
 - **Siguiente:** E11.6
+
+### [E11.6] Q-Learning con tabla · 11.12.2026
+- **Agente:** Claude.
+- Un pasillo de cuatro sitios con premio al final: aprende a ir a la derecha. `fitFrom` aprende desde un sitio.
+- Los mismos números que Java directo.
+- **Commit:** `[E11.6] …`, con push de `v2`
+- **Siguiente:** E11.7

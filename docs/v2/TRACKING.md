@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E11.6**  |
-| Último terminado     | E11.5      |
+| Siguiente micropaso  | **E11.7**  |
+| Último terminado     | E11.6      |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -60,7 +60,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E8        | Redes neuronales básicas                             | 14/14 | Terminado  |
 | E     | E9        | Clasificación clásica                                | 12/12 | Terminado  |
 | E     | E10       | Agrupar y reducir dimensiones                        | 6/6   | Terminado  |
-| E     | E11       | Asociación, recomendación, optimización y refuerzo   | 5/7   | En proceso |
+| E     | E11       | Asociación, recomendación, optimización y refuerzo   | 6/7   | En proceso |
 | E     | E12       | Series temporales                                    | 0/4   | Pendiente |
 | E     | E13       | Redes recurrentes                                    | 0/8   | Pendiente |
 | E     | E14       | Modelos de espacio de estados                        | 0/9   | Pendiente |
@@ -597,7 +597,7 @@ Total: 70 milestones, 279 micropasos.
 | E11.3 | Recomendación por usuarios y por artículos. |  | Terminado | 11.12.2026 | [E11.3] | Films for Ana |
 | E11.4 | Algoritmo genético. |  | Terminado | 11.12.2026 | [E11.4] | Fitness is an RPN formula |
 | E11.5 | Recocido simulado. |  | Terminado | 11.12.2026 | [E11.5] | Two RPN formulas |
-| E11.6 | Q-Learning con tabla. |  | Pendiente |  |  |  |
+| E11.6 | Q-Learning con tabla. |  | Terminado | 11.12.2026 | [E11.6] | Corridor with reward |
 | E11.7 | Deep Q-Network (DQN). |  | Pendiente |  |  |  |
 
 ### E12 · Series temporales

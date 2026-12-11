@@ -62,6 +62,20 @@ final class SearchExamples {
                        {"name":"optimize","data":{"initialState":[0,0],
                          "objective":"0 x0 1 - x0 1 - * - x1 1 - x1 1 - * -",
                          "neighborFunction":"x 0.1 +"}}],
+                     "mode":"sync"}"""),
+            // E11.6
+            new Example(ML + "TabularQLearningProcessor",
+                    "a corridor of 4 places; 0 is left, 1 is right, the reward is at the end", """
+                    {"params":{"stateCount":4,"actionCount":2,"learningRate":0.5,"discountFactor":0.9,"explorationRate":0.2,
+                       "episodes":200,"maxSteps":20,"seed":42},
+                     "actions":[
+                       {"name":"fit","data":{"nextStates":[[0,1],[0,2],[1,3],[3,3]],"rewards":[[0,0],[0,0],[0,1],[0,0]],
+                         "terminalStates":[false,false,false,true]}},
+                       {"name":"bestAction","data":{"state":0}},
+                       {"name":"qValue","data":{"state":2,"action":1}},
+                       {"name":"fitFrom","data":{"startState":0,"nextStates":[[0,1],[0,2],[1,3],[3,3]],"rewards":[[0,0],[0,0],[0,1],[0,0]],
+                         "terminalStates":[false,false,false,true]}},
+                       {"name":"qValue","data":{"state":0,"action":1}}],
                      "mode":"sync"}""")
     );
 
