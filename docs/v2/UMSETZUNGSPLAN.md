@@ -3426,3 +3426,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Sin código nuevo.
 - **Commit:** `[E8.11] …`, con push de `v2`
 - **Siguiente:** E8.12
+
+### [E8.12] Informe de un modelo · 11.12.2026
+- **Agente:** Claude.
+- `ModelReporter` escribe en la consola; la REST devuelve ese mismo texto como resultado.
+- `ModelInfo` se da como un objeto: `modelName` y, si se quiere, `layers`, `epochs`, `learningRate`, `accuracy`, `mse`, `r2`, `centroids`, `maxIterations`.
+- Una clase más utilizable: **329 algoritmos**, 113 componentes, 370 operaciones.
+- **Commit:** `[E8.12] …`, con push de `v2`
+- **Siguiente:** E8.13

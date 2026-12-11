@@ -231,6 +231,14 @@ final class NetworkExamples {
                           {"weights":[[0.6,-0.7]],"biases":[0.2],"activation":"SIGMOID"}]},
                          "data":{"inputs":[[0,0],[0,1],[1,0],[1,1]],"targets":[[0],[1],[1],[0]]},"epochs":20,"learningRate":0.5}},
                        {"name":"finalError"}],
+                     "mode":"sync"}"""),
+            // E8.12
+            new Example("com.merlab.signals.reporter." + "ModelReporter",
+                    "a report as text: size, parameters and how good it is", """
+                    {"actions":[{"name":"report","data":{"info":{"modelName":"XOR",
+                         "layers":[{"inputs":2,"outputs":2,"activation":"TANH"},{"inputs":2,"outputs":1,"activation":"SIGMOID"}],
+                         "epochs":5000,"learningRate":0.5,"mse":0.0009,"accuracy":1,"r2":0.996,"maxIterations":5000,
+                         "centroids":[[0,1],[1,0]]}}}],
                      "mode":"sync"}""")
     );
 

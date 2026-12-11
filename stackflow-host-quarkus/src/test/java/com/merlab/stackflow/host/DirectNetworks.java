@@ -80,7 +80,8 @@ final class DirectNetworks {
             "com.merlab.signals.nn.trainer.BackpropLogisticTrainer2",
             "com.merlab.signals.nn.trainer.LegacyLogisticTrainerAdapter",
             "com.merlab.signals.nn.processor.LayerLogisticRegressionProcessor",
-            "com.merlab.signals.nn.processor.MultiLayerPerceptronProcessor");
+            "com.merlab.signals.nn.processor.MultiLayerPerceptronProcessor",
+            "com.merlab.signals.reporter.ModelReporter");
 
     private DirectNetworks() {
     }
@@ -209,6 +210,11 @@ final class DirectNetworks {
         });
         calls.put("com.merlab.signals.nn.trainer.BackpropMLPTrainer", () -> multiLayer(new BackpropMLPTrainer()));
         calls.put("com.merlab.signals.nn.trainer.LegacyMLPTrainerAdapter", () -> multiLayer(new LegacyMLPTrainerAdapter()));
+        // E8.12
+        calls.put("com.merlab.signals.reporter.ModelReporter", () ->
+                results(printed(() -> ModelReporter.report(new ModelInfo.Builder("XOR").addLayer(2, 2, "TANH")
+                .addLayer(2, 1, "SIGMOID").epochs(5000).learningRate(0.5).mse(0.0009).accuracy(1).r2(0.996)
+                .maxIterations(5000).addClusterCentroid(a(0, 1)).addClusterCentroid(a(1, 0)).build()))));
     }
 
     private static double[] a(double... values) {
