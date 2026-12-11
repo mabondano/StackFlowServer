@@ -3766,3 +3766,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - La demo `MambaSequenceExample` ya se puede elegir: en la 0.5.0 tiene su propia clave, `MAMBA_SEQUENCE`.
 - **Commit:** `[E14.4] …`, con push de `v2`
 - **Siguiente:** E14.5
+
+### [E14.5] Mamba y Mamba 2 · 11.12.2026
+- **Agente:** Claude.
+- La entrada decide qué se guarda: con los pesos del ejemplo, los valores negativos se ignoran y la memoria se queda. Mamba 2 reparte el trabajo en varias cabezas.
+- MerLabCore no tiene entrenador para esta red: los pesos se dan con `updateParameters`. Los mismos números que Java directo.
+- **Commit:** `[E14.5] …`, con push de `v2`
+- **Siguiente:** E14.6

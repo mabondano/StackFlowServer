@@ -49,7 +49,9 @@ final class DirectStateSpace {
             "com.merlab.signals.nn.processor.S4Processor",
             "com.merlab.signals.nn.processor.S5Processor",
             "com.merlab.signals.ml.MambaSequenceProcessor",
-            "com.merlab.signals.ml.MambaSequenceTrainer");
+            "com.merlab.signals.ml.MambaSequenceTrainer",
+            "com.merlab.signals.nn.processor.MambaProcessor",
+            "com.merlab.signals.nn.processor.Mamba2Processor");
 
     private static final double[][] BITS = {{1, 0, 1, 1, 0}, {0, 0, 1, 0, 1}};
     private static final double[][] BITS_BEFORE = {{0, 1, 0, 1, 1}, {0, 0, 0, 1, 0}};
@@ -113,6 +115,29 @@ final class DirectStateSpace {
                     .train(initial, columns(BITS), columns(BITS_BEFORE));
             return results(Map.of("model", state(learned.model()), "loss", learned.loss(), "epochs", learned.epochs()),
                     MambaSequenceTrainer.meanSquaredError(initial, columns(BITS), columns(BITS_BEFORE)));
+        });
+        // E14.5
+        calls.put("com.merlab.signals.nn.processor.MambaProcessor", () -> {
+            MambaProcessor model = new MambaProcessor(1, 0.5, 0.9, 42);
+            List<Object> results = new ArrayList<>(results(model.predict(signal(1, -1, -1, 2)), null));
+            model.updateParameters(new double[] {0.5, 1, 1, 8, 8, 0});
+            results.add(model.predict(signal(1, -1, -1, 2)));
+            model.resetState();
+            results.add(null);
+            results.add(model.step(1));
+            results.add(model.step(0));
+            return results;
+        });
+        calls.put("com.merlab.signals.nn.processor.Mamba2Processor", () -> {
+            Mamba2Processor model = new Mamba2Processor(2, 1, 0.5, 0.9, 42);
+            List<Object> results = new ArrayList<>(results(model.predict(signal(1, -1, -1, 2)), null));
+            model.updateParameters(new double[] {0.5, 0.5, 1, 1, 1, 1, 0, 8, 0, 8, 0});
+            results.add(model.predict(signal(1, -1, -1, 2)));
+            model.resetState();
+            results.add(null);
+            results.add(model.step(1));
+            results.add(model.step(0));
+            return results;
         });
     }
 

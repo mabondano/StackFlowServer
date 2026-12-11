@@ -98,6 +98,29 @@ final class StateSpaceExamples {
                          "parameters":[0.3,0.1,-0.2,0.1,0.2,0.4,0.1,0.3,0.2,0.5,0.1,-0.1,0.2,0.6,0.0]},
                          "sequences":[[[1],[0],[1],[1],[0]],[[0],[0],[1],[0],[1]]],
                          "targets":[[[0],[1],[0],[1],[1]],[[0],[0],[0],[1],[0]]]}}],
+                     "mode":"sync"}"""),
+            // E14.5
+            new Example(PROCESSOR + "MambaProcessor",
+                    "the input decides: negative values are ignored and the memory stays", """
+                    {"params":{"stateSize":1,"decayMin":0.5,"decayMax":0.9,"seed":42},
+                     "actions":[
+                       {"name":"predict","data":{"sequence":[1,-1,-1,2]}},
+                       {"name":"updateParameters","data":{"values":[0.5,1,1,8,8,0]}},
+                       {"name":"predict","data":{"sequence":[1,-1,-1,2]}},
+                       {"name":"resetState"},
+                       {"name":"step","data":{"input":1}},
+                       {"name":"step","data":{"input":0}}],
+                     "mode":"sync"}"""),
+            new Example(PROCESSOR + "Mamba2Processor",
+                    "two heads: one adds everything, the other ignores negative values", """
+                    {"params":{"headCount":2,"headSize":1,"decayMin":0.5,"decayMax":0.9,"seed":42},
+                     "actions":[
+                       {"name":"predict","data":{"sequence":[1,-1,-1,2]}},
+                       {"name":"updateParameters","data":{"values":[0.5,0.5,1,1,1,1,0,8,0,8,0]}},
+                       {"name":"predict","data":{"sequence":[1,-1,-1,2]}},
+                       {"name":"resetState"},
+                       {"name":"step","data":{"input":1}},
+                       {"name":"step","data":{"input":0}}],
                      "mode":"sync"}""")
     );
 
