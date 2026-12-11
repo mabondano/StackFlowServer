@@ -61,6 +61,12 @@
             <artifactId>stackflow-rpn</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- The list of everything the server can do (step E3.1) -->
+        <dependency>
+            <groupId>com.merlab</groupId>
+            <artifactId>stackflow-registry</artifactId>
+            <version>${project.version}</version>
+        </dependency>
 
         <!-- Jakarta REST (Quarkus REST): the API under /stackflow/api/v1 (StackflowApplication, step B1.1) -->
         <dependency>

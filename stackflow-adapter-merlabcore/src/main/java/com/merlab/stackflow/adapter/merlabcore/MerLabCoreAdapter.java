@@ -15,6 +15,7 @@
  */
 package com.merlab.stackflow.adapter.merlabcore;
 
+import com.merlab.signals.miniserver.AlgorithmCatalog;
 import com.merlab.signals.rpn.RPNOperation;
 import com.merlab.stackflow.domain.error.ConflictException;
 import com.merlab.stackflow.domain.error.ErrorDetail;
@@ -41,6 +42,9 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
 
     private static final Logger LOG = Logger.getLogger(MerLabCoreAdapter.class.getName());
 
+    /** Categories of the catalog whose classes draw, store or open a port. */
+    private static final Set<String> OUTSIDE = Set.of("plot", "persistence", "miniserver");
+
     /** They also do something outside the stack: draw, store. */
     private static final Set<String> SIDE_EFFECTS = Set.of("plot", "save");
 
@@ -54,6 +58,15 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
     @Override
     public List<OperationDescriptor> listRpnOperations() {
         return List.copyOf(operations.values());
+    }
+
+    /** A demo of the catalog has an example class; everything else is a class of the library. */
+    @Override
+    public List<OperationDescriptor> listAlgorithms() {
+        return AlgorithmCatalog.defaultCatalog().list().stream().filter(entry -> entry.exampleClass().isBlank())
+                .map(entry -> new OperationDescriptor(entry.id(), entry.displayName(), entry.category(), 0,
+                        entry.description(), null, OperationSource.MERLABCORE_ALGORITHM, OUTSIDE.contains(entry.category())))
+                .toList();
     }
 
     @Override

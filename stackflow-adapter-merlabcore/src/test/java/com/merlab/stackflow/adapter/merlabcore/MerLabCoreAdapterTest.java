@@ -50,6 +50,18 @@ class MerLabCoreAdapterTest {
                         .sorted().toList());
     }
 
+    /** The catalog has 737 entries: these 442 classes and 295 demos, which come in E4. */
+    @Test
+    void offersEveryAlgorithmWithoutTheDemos() {
+        Map<String, OperationDescriptor> byToken = adapter.listAlgorithms().stream()
+                .collect(Collectors.toMap(OperationDescriptor::token, Function.identity()));
+        assertEquals(442, byToken.size());
+        OperationDescriptor kMeans = byToken.get("com.merlab.signals.ml.KMeansProcessor2");
+        assertEquals("KMeansProcessor2", kMeans.name());
+        assertEquals(OperationSource.MERLABCORE_ALGORITHM, kMeans.source());
+        assertTrue(byToken.keySet().stream().allMatch(token -> token.length() <= 100), "the limit of OperationDTO");
+    }
+
     /** The example of an operation shows as many arguments as it takes. */
     @Test
     void theExamplesAreComplete() {

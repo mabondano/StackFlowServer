@@ -24,7 +24,7 @@ import java.util.Map;
 
 /**
  * The only door to MerLabCore (DISENO_REVISION_3 §5, step E1.4). The rest of the server knows this interface, never the
- * classes of the library. It grows with group E: the algorithm catalog comes in E4.1.
+ * classes of the library. It grows with group E: running algorithms and demos comes in E4.
  */
 public interface MerLabCorePort {
 
@@ -36,6 +36,12 @@ public interface MerLabCorePort {
 
     /** Every operation of the RPN engine, in the order of MerLabCore. */
     List<OperationDescriptor> listRpnOperations();
+
+    /**
+     * The classes of the algorithm catalog of MerLabCore, without its demos: the full class name is the token, and the
+     * arity is 0, because they do not work on a stack.
+     */
+    List<OperationDescriptor> listAlgorithms();
 
     /**
      * Runs one operation on a stack: it takes its arguments from the top and puts its result there.

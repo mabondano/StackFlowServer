@@ -2882,3 +2882,13 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Siguiente:** E3.1
 
 - **Cierre de E2:** 1096 pruebas y 24 ITs contra el servidor empaquetado, en verde; log sin avisos ni errores; Swagger revisado en el navegador. Dos detalles nuevos de MerLabCore, anotados en `ACOMODO_MERLABCORE.md`.
+
+### [E3.1] Lista de operaciones · 11.12.2026
+- **Agente:** Claude.
+- **Módulo nuevo** `stackflow-registry`: `OperationRegistryBean` carga al arrancar las 41 operaciones RPN y las 442 clases del catálogo de algoritmos de MerLabCore. Busca por texto (todas las palabras), categoría y origen.
+- **Las 737 entradas del catálogo** son esas 442 clases más 295 demos. Las demos no son operaciones: tienen su propia lista en E4.3.
+- Las 442 son todas las clases del catálogo, sin quitar ninguna; también hay piezas de apoyo (categorías `core`, `data`, `miniserver`…). La separación fina se hace en E4.3.
+- **Adelantado de E4.1:** `MerLabCorePort.listAlgorithms`, porque la lista lo necesita. Ejecutarlos sigue en E4.
+- **Pruebas:** `OperationRegistryBeanTest`, `MerLabCoreAdapterTest`.
+- **Commit:** `[E3.1] …`, con push de `v2`
+- **Siguiente:** E3.2

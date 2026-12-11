@@ -20,7 +20,7 @@
   stackflow-jobs                  D3.1   (done)     CDI (Orchestrator, Worker)
   stackflow-adapter-merlabcore    E1.2   (done)     pure Java + CDI producer
   stackflow-rpn                   E2.1   (done)     pure Java + RPNStackServiceBean
-  stackflow-registry              E3.1              CDI (OperationRegistryBean)
+  stackflow-registry              E3.1   (done)     CDI (OperationRegistryBean)
   stackflow-pipeline              G1.1              CDI + pure Java engine
   stackflow-adapter-modelforge    H3.3              profile modelforge
   stackflow-adapter-pegasus       J2.2              profile pegasus
@@ -50,6 +50,7 @@
         <module>stackflow-jobs</module>
         <module>stackflow-adapter-merlabcore</module>
         <module>stackflow-rpn</module>
+        <module>stackflow-registry</module>
         <module>stackflow-api-contract</module>
         <module>stackflow-adapter-jakarta</module>
         <module>stackflow-host-quarkus</module>

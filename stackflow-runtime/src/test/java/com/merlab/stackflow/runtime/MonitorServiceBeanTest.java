@@ -49,6 +49,11 @@ class MonitorServiceBeanTest {
             }
 
             @Override
+            public List<OperationDescriptor> listAlgorithms() {
+                return List.of();
+            }
+
+            @Override
             public List<StackElement> applyRpn(String token, List<StackElement> stack) {
                 throw new UnsupportedOperationException();
             }

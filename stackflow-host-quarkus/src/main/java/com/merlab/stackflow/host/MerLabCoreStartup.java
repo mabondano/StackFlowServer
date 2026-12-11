@@ -16,7 +16,9 @@
 package com.merlab.stackflow.host;
 
 import com.merlab.stackflow.domain.health.HealthState;
+import com.merlab.stackflow.domain.operation.OperationSource;
 import com.merlab.stackflow.ports.MerLabCorePort;
+import com.merlab.stackflow.registry.OperationRegistry;
 import io.quarkus.runtime.StartupEvent;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
@@ -24,7 +26,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * At start, checks that MerLabCore works and says so in the log (E1.5). If it does not, the server still starts, so that
+ * At start, checks that MerLabCore works, loads the list of its operations (E3.1) and says so in the log (E1.5). If it does not, the server still starts, so that
  * {@code /health/ready} can tell what is wrong.
  */
 @ApplicationScoped
@@ -32,9 +34,10 @@ public class MerLabCoreStartup {
 
     private static final Logger LOG = Logger.getLogger(MerLabCoreStartup.class.getName());
 
-    void onStart(@Observes StartupEvent event, MerLabCorePort merLabCore) {
+    void onStart(@Observes StartupEvent event, MerLabCorePort merLabCore, OperationRegistry registry) {
         if (merLabCore.health().state() == HealthState.UP) {
-            LOG.log(Level.INFO, "MerLabCore works: {0} RPN operations", merLabCore.listRpnOperations().size());
+            LOG.log(Level.INFO, "MerLabCore works: {0} RPN operations, {1} algorithms", new Object[] {
+                registry.count(OperationSource.MERLABCORE_RPN), registry.count(OperationSource.MERLABCORE_ALGORITHM)});
         } else {
             LOG.severe("MerLabCore does not work; see the warning above");
         }
