@@ -174,6 +174,20 @@ class RpnCalculationTest {
         assertEquals("Token 3, +: does not work with SCALAR, SCALAR", problem("two two +"));
     }
 
+    /** MerLabCore alone would say "Illegal Capacity: -1" or "Index -1 out of bounds for length 0". */
+    @Test
+    void anEmptySignalGivesAClearMessage() {
+        String reason = "a signal is empty or a number is too small or too large";
+        StackElement empty = signal();
+        StackElement two = VARIABLES.get("two");
+        for (Map.Entry<String, List<StackElement>> call : Map.of("ip", List.of(empty, two), "conv", List.of(empty, empty),
+                "convR", List.of(empty, empty), "gsmooth", List.of(empty, StackElement.scalar(1e9))).entrySet()) {
+            assertEquals(call.getKey() + ": " + reason, assertThrows(ConflictException.class,
+                    () -> adapter.applyRpn(call.getKey(), call.getValue())).getMessage());
+        }
+        assertEquals("Token 6, gsinall: " + reason, problem("-1 1 1 0 0 gsinall"));
+    }
+
     @Test
     void aNumberCannotFillTheMemory() {
         assertTrue(problem("2000000000 1 1 0 0 gsinall").contains("more than 1000000 values"));

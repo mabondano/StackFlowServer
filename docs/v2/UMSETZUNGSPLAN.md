@@ -3068,3 +3068,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `OperationParityTest` (REST = Java directo, con todos los decimales; datos mal formados = 400).
 - **Commit:** `[E5.3] …`, con push de `v2`
 - **Siguiente:** E5.4
+
+### [E5.4] Cambiar la resolución: dec, ip · 11.12.2026
+- **Agente:** Claude.
+- Ejemplos en Swagger para las dos.
+- Con una señal vacía o un tamaño negativo, `ip`, `conv`, `convR`, `convRS`, `gsmooth` y `gsinall` respondían con un texto interno de Java (`Illegal Capacity: -1`). Ahora el mensaje dice qué pasa.
+- **Pruebas:** `OperationParityTest` (REST = Java directo, con todos los decimales; datos mal formados = 400). `RpnCalculationTest` comprueba los mensajes.
+- **Commit:** `[E5.4] …`, con push de `v2`
+- **Siguiente:** E5.5

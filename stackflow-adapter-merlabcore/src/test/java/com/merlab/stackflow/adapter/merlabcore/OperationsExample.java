@@ -57,6 +57,7 @@ public final class OperationsExample {
         EXPRESSIONS.put("Signals of different length", List.of("prices three +pwz", "pad prices three +"));
         EXPRESSIONS.put("Adjust values",
                 List.of("prices norm", "prices 2 false scale", "prices 102 105 clamp", "prices other 0.25 blend"));
+        EXPRESSIONS.put("Change the resolution", List.of("prices 2 dec", "three 4 ip"));
         // next operations
     }
 }

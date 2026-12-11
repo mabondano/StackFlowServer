@@ -166,8 +166,14 @@ final class RpnCalculation {
             throw ex;
         } catch (RuntimeException ex) {
             boolean wrongType = ex instanceof ClassCastException || ex.getCause() instanceof ClassCastException;
+            if (wrongType || ex.getMessage() == null) {
+                throw new IllegalArgumentException("does not work with " + types, ex);
+            }
+            // without a check of its own, MerLabCore only fails when it reads or creates a list
+            boolean emptyOrNegative = ex instanceof IndexOutOfBoundsException || ex instanceof NegativeArraySizeException
+                    || ex.getMessage().startsWith("Illegal Capacity");
             throw new IllegalArgumentException(
-                    wrongType || ex.getMessage() == null ? "does not work with " + types : ex.getMessage(), ex);
+                    emptyOrNegative ? "a signal is empty or a number is too small or too large" : ex.getMessage(), ex);
         }
     }
 

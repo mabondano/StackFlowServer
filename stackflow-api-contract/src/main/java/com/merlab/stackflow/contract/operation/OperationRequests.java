@@ -70,7 +70,11 @@ public final class OperationRequests {
             new Request("clamp", "Cut off everything below 0 and above 1",
                     inputs("{\"type\":\"SIGNAL\",\"value\":[-0.4,0.2,1.7,0.9]}", number(0), number(1))),
             new Request("blend", "Mix two signals, weight 0.25",
-                    inputs("{\"type\":\"SIGNAL\",\"value\":[1,1,1,1]}", "{\"type\":\"SIGNAL\",\"value\":[5,6,7,8]}", number(0.25)))
+                    inputs("{\"type\":\"SIGNAL\",\"value\":[1,1,1,1]}", "{\"type\":\"SIGNAL\",\"value\":[5,6,7,8]}", number(0.25))),
+            // E5.4
+            new Request("dec", "Keep every second value", inputs(PRICES, number(2))),
+            new Request("ip", "Four times as many values, in between",
+                    inputs("{\"type\":\"SIGNAL\",\"value\":[0,10,20]}", number(4)))
             // next operations
     );
 
