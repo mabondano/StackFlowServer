@@ -3553,3 +3553,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los pasos E10.1 a E10.6 se desarrollaron y probaron juntos; cada uno tiene su commit.
 - **Commit:** `[E10.1] …`, con push de `v2`
 - **Siguiente:** E10.2
+
+### [E10.2] Agrupamiento jerárquico · 11.12.2026
+- **Agente:** Claude.
+- `fit` da los puntos de cada grupo; `state.dendrogram` cuenta en qué orden se unieron y a qué distancia. Probado con `EUCLIDEAN` y `MINKOWSKI`.
+- Mejora común: la REST enseña también los campos públicos de las clases sin getters (`Cluster`, `Fusion`); antes salían vacías.
+- **Commit:** `[E10.2] …`, con push de `v2`
+- **Siguiente:** E10.3

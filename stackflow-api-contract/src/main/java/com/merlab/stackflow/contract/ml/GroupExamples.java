@@ -32,6 +32,23 @@ final class GroupExamples {
                          "targets":[[0],[0],[0],[0],[0],[0]]}},
                      "actions":[
                        {"name":"fit"}],
+                     "mode":"sync"}"""),
+            // E10.2
+            new Example(ML + "HierarchicalClusteringProcessor",
+                    "joins the nearest points until two groups are left; the state tells in which order", """
+                    {"params":{"metric":"EUCLIDEAN",
+                       "ds":{"inputs":[[1,2],[1.2,1.9],[8,9],[8.2,9.1],[1.1,2.2],[7.9,8.8]],
+                         "targets":[[0],[0],[0],[0],[0],[0]]}},
+                     "actions":[
+                       {"name":"fit","data":{"targetClusters":2}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "HierarchicalClusteringProcessor distance",
+                    "the same with another distance (MINKOWSKI with p = 3), three groups", """
+                    {"params":{"metric":"MINKOWSKI","metricParams":[3],
+                       "ds":{"inputs":[[1,2],[1.2,1.9],[8,9],[8.2,9.1],[1.1,2.2],[7.9,8.8]],
+                         "targets":[[0],[0],[0],[0],[0],[0]]}},
+                     "actions":[
+                       {"name":"fit","data":{"targetClusters":3}}],
                      "mode":"sync"}""")
     );
 

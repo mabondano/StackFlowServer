@@ -39,7 +39,8 @@ final class DirectGroups {
 
     /** Classes whose examples use every method. */
     static final List<String> COMPLETE = List.of(
-            "com.merlab.signals.ml.KMediansProcessor2");
+            "com.merlab.signals.ml.KMediansProcessor2",
+            "com.merlab.signals.ml.HierarchicalClusteringProcessor");
 
     private DirectGroups() {
     }
@@ -48,6 +49,11 @@ final class DirectGroups {
         // E10.1
         calls.put("com.merlab.signals.ml.KMediansProcessor2", () ->
                 results((Object) new KMediansProcessor2(points(), 2, 50, new Random(42)).fit()));
+        // E10.2
+        calls.put("com.merlab.signals.ml.HierarchicalClusteringProcessor", () ->
+                groups(new HierarchicalClusteringProcessor(points(), Metric.EUCLIDEAN), 2));
+        calls.put("com.merlab.signals.ml.HierarchicalClusteringProcessor distance", () ->
+                groups(new HierarchicalClusteringProcessor(points(), Metric.MINKOWSKI, 3.0), 3));
     }
 
     /** Two groups of three points. */
