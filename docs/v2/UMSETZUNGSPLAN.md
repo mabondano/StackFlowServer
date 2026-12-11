@@ -3689,3 +3689,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo, también todos los pesos que devuelve el entrenador.
 - **Commit:** `[E13.2] …`, con push de `v2`
 - **Siguiente:** E13.3
+
+### [E13.3] GRU · 11.12.2026
+- **Agente:** Claude.
+- La misma tarea, con menos puertas que la LSTM.
+- Los mismos números que Java directo, también todos los pesos que devuelve el entrenador.
+- **Commit:** `[E13.3] …`, con push de `v2`
+- **Siguiente:** E13.4

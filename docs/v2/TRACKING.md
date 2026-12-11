@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E13.3**  |
-| Último terminado     | E13.2      |
+| Siguiente micropaso  | **E13.4**  |
+| Último terminado     | E13.3      |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -62,7 +62,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E10       | Agrupar y reducir dimensiones                        | 6/6   | Terminado  |
 | E     | E11       | Asociación, recomendación, optimización y refuerzo   | 7/7   | Terminado  |
 | E     | E12       | Series temporales                                    | 4/4   | Terminado  |
-| E     | E13       | Redes recurrentes                                    | 2/8   | En proceso |
+| E     | E13       | Redes recurrentes                                    | 3/8   | En proceso |
 | E     | E14       | Modelos de espacio de estados                        | 0/9   | Pendiente |
 | E     | E15       | Redes con memoria y redes de energía                 | 0/6   | Pendiente |
 | E     | E16       | Texto y modelos de lenguaje                          | 0/8   | Pendiente |
@@ -615,7 +615,7 @@ Total: 70 milestones, 279 micropasos.
 |---|---|---|---|---|---|---|
 | E13.1 | RNN de Elman. |  | Terminado | 11.12.2026 | [E13.1] | Repeats the value before |
 | E13.2 | LSTM. |  | Terminado | 11.12.2026 | [E13.2] | Same task |
-| E13.3 | GRU. |  | Pendiente |  |  |  |
+| E13.3 | GRU. |  | Terminado | 11.12.2026 | [E13.3] | Same task |
 | E13.4 | RNN bidireccional. |  | Pendiente |  |  |  |
 | E13.5 | LSTM bidireccional. |  | Pendiente |  |  |  |
 | E13.6 | Clockwork RNN. |  | Pendiente |  |  |  |

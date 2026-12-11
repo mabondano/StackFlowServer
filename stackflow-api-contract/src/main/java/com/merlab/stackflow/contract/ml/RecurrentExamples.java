@@ -91,6 +91,39 @@ final class RecurrentExamples {
                        {"name":"trainWithErrors","data":{"model":{"hiddenSize":2,"seed":42},
                          "data":{"inputs":[[1,0,1,1,0],[0,0,1,0,1]],
                          "targets":[[0,1,0,1,1],[0,0,0,1,0]]},"epochs":20,"learningRate":0.2}}],
+                     "mode":"sync"}"""),
+            // E13.3
+            new Example(PROCESSOR + "GRUProcessor",
+                    "the same task with fewer gates than an LSTM", """
+                    {"params":{"hiddenSize":2,"seed":42},
+                     "actions":[
+                       {"name":"train","data":{"data":{"inputs":[[1,0,1,1,0],[0,0,1,0,1]],
+                         "targets":[[0,1,0,1,1],[0,0,0,1,0]]},
+                         "epochs":1500,"learningRate":0.5},"errorEvery":300},
+                       {"name":"predict","data":{"sequence":[0,1,1,0,0]}},
+                       {"name":"predictStateful","data":{"sequence":[1,0]}},
+                       {"name":"predictStateful","data":{"sequence":[1]}},
+                       {"name":"step","data":{"input":0}},
+                       {"name":"resetState"},
+                       {"name":"step","data":{"input":0}},
+                       {"name":"setOutputBias","data":{"value":0.5}},
+                       {"name":"step","data":{"input":0}},
+                       {"name":"updateParameters","data":{
+                         "updateGateWeights":[0.5,-0.3],"resetGateWeights":[0.2,0.4],"candidateWeights":[1,-1],
+                         "updateRecurrent":[[0.1,0.2],[-0.2,0.3]],"resetRecurrent":[[0.3,0],[0,0.3]],
+                         "candidateRecurrent":[[0.5,0],[0,-0.5]],"updateBiases":[0,0],"resetBiases":[1,1],
+                         "candidateBiases":[0,0.2],"outputWeights":[1,0.5],"outputBias":0.1}},
+                       {"name":"predict","data":{"sequence":[1,0,1]}}],
+                     "mode":"sync"}"""),
+            new Example(TRAINER + "GRUTrainer",
+                    "the trainer itself; the answer is the trained network with all its weights", """
+                    {"actions":[
+                       {"name":"train","data":{"model":{"hiddenSize":2,"seed":42},
+                         "data":{"inputs":[[1,0,1,1,0],[0,0,1,0,1]],
+                         "targets":[[0,1,0,1,1],[0,0,0,1,0]]},"epochs":20,"learningRate":0.2}},
+                       {"name":"trainWithErrors","data":{"model":{"hiddenSize":2,"seed":42},
+                         "data":{"inputs":[[1,0,1,1,0],[0,0,1,0,1]],
+                         "targets":[[0,1,0,1,1],[0,0,0,1,0]]},"epochs":20,"learningRate":0.2}}],
                      "mode":"sync"}""")
     );
 
