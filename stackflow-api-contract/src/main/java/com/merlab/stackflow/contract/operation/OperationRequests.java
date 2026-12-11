@@ -84,7 +84,12 @@ public final class OperationRequests {
             new Request("convR", "The same with the kernel turned around",
                     inputs("{\"type\":\"SIGNAL\",\"value\":[0,0,5,5,5,0,0]}", "{\"type\":\"SIGNAL\",\"value\":[1,0,-1]}")),
             new Request("convRS", "Kernel turned around, in steps of 2",
-                    inputs("{\"type\":\"SIGNAL\",\"value\":[0,0,5,5,5,0,0]}", "{\"type\":\"SIGNAL\",\"value\":[1,0,-1]}", number(2)))
+                    inputs("{\"type\":\"SIGNAL\",\"value\":[0,0,5,5,5,0,0]}", "{\"type\":\"SIGNAL\",\"value\":[1,0,-1]}", number(2))),
+            // E5.7
+            new Request("lpf", "Low-pass filter; the factor is between 0 and 1", inputs(PRICES, number(0.3))),
+            new Request("hpf", "High-pass filter; the factor is between 0 and 1", inputs(PRICES, number(0.9))),
+            new Request("bpf", "Band-pass filter: low-pass and high-pass factor",
+                    inputs(PRICES, number(0.3), number(0.9)))
             // next operations
     );
 

@@ -3090,3 +3090,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `OperationParityTest` (REST = Java directo, con todos los decimales; datos mal formados = 400).
 - **Commit:** `[E5.6] …`, con push de `v2`
 - **Siguiente:** E5.7
+
+### [E5.7] Filtros: lpf, hpf, bpf · 11.12.2026
+- **Agente:** Claude.
+- Ejemplos en Swagger para los tres. El número **no es una frecuencia**: es un factor entre 0 y 1. Fuera de ese rango, MerLabCore lo dice y el REST responde 400.
+- **Pruebas:** `OperationParityTest` (REST = Java directo, con todos los decimales; datos mal formados = 400).
+- **Commit:** `[E5.7] …`, con push de `v2`
+- **Siguiente:** E5.8

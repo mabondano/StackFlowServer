@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E5.7**   |
-| Último terminado     | E5.6       |
+| Siguiente micropaso  | **E5.8**   |
+| Último terminado     | E5.7       |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -54,7 +54,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E2        | Motor RPN y sesiones                     | 5/5   | Terminado  |
 | E     | E3        | Registry de operaciones                  | 4/4   | Terminado  |
 | E     | E4        | Catálogo, demos y forma común de ejecutar algoritmos | 11/11 | Terminado  |
-| E     | E5        | Operaciones RPN, una por una             | 6/15  | En proceso |
+| E     | E5        | Operaciones RPN, una por una             | 7/15  | En proceso |
 | E     | E6        | Señales: generar, procesar y medir       | 0/7   | Pendiente  |
 | E     | E7        | Gráficos, carga de datos y persistencia  | 0/8   | Pendiente  |
 | E     | E8        | Redes neuronales básicas                 | 0/14  | Pendiente  |
@@ -506,7 +506,7 @@ Total: 70 milestones, 279 micropasos.
 | E5.4 | Cambiar la resolución: reducir e interpolar muestras (dec ip). |  | Terminado | 11.12.2026 | [E5.4] | dec ip: REST = Java directo; mensajes claros con señales vacías |
 | E5.5 | Derivada e integral (deriv intg). |  | Terminado | 11.12.2026 | [E5.5] | deriv intg: REST = Java directo, ejemplos en Swagger |
 | E5.6 | Convoluciones: normal, invertida y con paso (conv convR convRS). |  | Terminado | 11.12.2026 | [E5.6] | conv convR convRS: REST = Java directo, ejemplos en Swagger |
-| E5.7 | Filtros paso bajo, paso alto y paso banda (lpf hpf bpf). |  | Pendiente |  |  |  |
+| E5.7 | Filtros paso bajo, paso alto y paso banda (lpf hpf bpf). |  | Terminado | 11.12.2026 | [E5.7] | lpf hpf bpf: REST = Java directo, ejemplos en Swagger |
 | E5.8 | Espectro y autocorrelación (fft acor). |  | Pendiente |  |  |  |
 | E5.9 | Suavizado: media móvil, media ponderada y gaussiano (movavg wma gsmooth). |  | Pendiente |  |  |  |
 | E5.10 | Medidas básicas: media, mediana, mínimo, máximo y rango (mean median min max range). |  | Pendiente |  |  |  |
