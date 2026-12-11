@@ -59,6 +59,7 @@ public final class OperationsExample {
                 List.of("prices norm", "prices 2 false scale", "prices 102 105 clamp", "prices other 0.25 blend"));
         EXPRESSIONS.put("Change the resolution", List.of("prices 2 dec", "three 4 ip"));
         EXPRESSIONS.put("Derivative and integral", List.of("prices deriv", "three intg"));
+        EXPRESSIONS.put("Convolutions", List.of("prices three conv", "prices three convR", "prices three 2 convRS"));
         // next operations
     }
 }

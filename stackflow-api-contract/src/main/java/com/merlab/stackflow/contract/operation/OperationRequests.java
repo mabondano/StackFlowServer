@@ -77,7 +77,14 @@ public final class OperationRequests {
                     inputs("{\"type\":\"SIGNAL\",\"value\":[0,10,20]}", number(4))),
             // E5.5
             new Request("deriv", "From positions to steps", inputs("{\"type\":\"SIGNAL\",\"value\":[0,1,3,6,10]}")),
-            new Request("intg", "Running total of daily sales", inputs("{\"type\":\"SIGNAL\",\"value\":[12,8,15,5]}"))
+            new Request("intg", "Running total of daily sales", inputs("{\"type\":\"SIGNAL\",\"value\":[12,8,15,5]}")),
+            // E5.6
+            new Request("conv", "Find edges with the kernel 1, 0, -1",
+                    inputs("{\"type\":\"SIGNAL\",\"value\":[0,0,5,5,5,0,0]}", "{\"type\":\"SIGNAL\",\"value\":[1,0,-1]}")),
+            new Request("convR", "The same with the kernel turned around",
+                    inputs("{\"type\":\"SIGNAL\",\"value\":[0,0,5,5,5,0,0]}", "{\"type\":\"SIGNAL\",\"value\":[1,0,-1]}")),
+            new Request("convRS", "Kernel turned around, in steps of 2",
+                    inputs("{\"type\":\"SIGNAL\",\"value\":[0,0,5,5,5,0,0]}", "{\"type\":\"SIGNAL\",\"value\":[1,0,-1]}", number(2)))
             // next operations
     );
 

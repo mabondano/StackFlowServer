@@ -3083,3 +3083,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `OperationParityTest` (REST = Java directo, con todos los decimales; datos mal formados = 400).
 - **Commit:** `[E5.5] …`, con push de `v2`
 - **Siguiente:** E5.6
+
+### [E5.6] Convoluciones: conv, convR, convRS · 11.12.2026
+- **Agente:** Claude.
+- Ejemplos en Swagger para las tres.
+- **Pruebas:** `OperationParityTest` (REST = Java directo, con todos los decimales; datos mal formados = 400).
+- **Commit:** `[E5.6] …`, con push de `v2`
+- **Siguiente:** E5.7
