@@ -46,7 +46,9 @@ final class DirectMemory {
     static final List<String> COMPLETE = List.of(
             "com.merlab.signals.ml.HopfieldProcessor",
             "com.merlab.signals.ml.BoltzmannMachineProcessor",
-            "com.merlab.signals.ml.RestrictedBoltzmannMachineProcessor");
+            "com.merlab.signals.ml.RestrictedBoltzmannMachineProcessor",
+            "com.merlab.signals.ml.DeepBeliefNetworkProcessor",
+            "com.merlab.signals.ml.DeepBoltzmannMachineProcessor");
 
     private DirectMemory() {
     }
@@ -76,6 +78,24 @@ final class DirectMemory {
                     model.visibleProbabilities(new int[] {1, 0}),
                     model.reconstructionProbabilities(new int[] {1, 0, 0, 0}, 1),
                     model.sampleVisible(new int[] {1, 0, 0, 0}, 3));
+        });
+        // E15.3
+        calls.put("com.merlab.signals.ml.DeepBeliefNetworkProcessor", () -> {
+            DeepBeliefNetworkProcessor model = DeepBeliefNetworkProcessor.trainGreedy(
+                    patterns(), new int[] {3, 2}, 300, 0.2, 1, 1, 42);
+            return results(model.infer(new double[] {1, 1, 0, 0}), model.infer(new double[] {0, 0, 1, 1}),
+                    model.infer(new double[] {1, 0, 0, 0}));
+        });
+        calls.put("com.merlab.signals.ml.DeepBoltzmannMachineProcessor", () -> {
+            DeepBoltzmannMachineProcessor model = new DeepBoltzmannMachineProcessor(
+                    new double[][][] {{{0.1, 0.1, -0.1, -0.1}, {-0.1, -0.1, 0.1, 0.1}}, {{0.1, -0.1}}},
+                    new double[][] {new double[4], new double[2], new double[1]}, 1, 42)
+                    .trainContrastiveDivergence(patterns(), 300, 0.2, 1, 7);
+            return results(null, model.reconstructionProbabilities(new int[] {1, 0, 0, 0}, 3),
+                    model.energy(new int[][] {{1, 1, 0, 0}, {0, 1}, {0}}),
+                    model.energy(new int[][] {{1, 0, 1, 0}, {0, 1}, {0}}),
+                    model.probabilityOfOne(0, 1, new int[][] {{1, 0, 0, 0}, {0, 1}, {0}}),
+                    model.sample(new int[][] {{1, 1, 0, 0}, {0, 0}, {0}}, 3), model.layerSize(1));
         });
     }
 

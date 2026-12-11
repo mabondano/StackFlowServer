@@ -60,6 +60,31 @@ final class MemoryExamples {
                        {"name":"visibleProbabilities","data":{"hidden":[1,0]}},
                        {"name":"reconstructionProbabilities","data":{"initialVisible":[1,0,0,0],"sweeps":1}},
                        {"name":"sampleVisible","data":{"initialVisible":[1,0,0,0],"sweeps":3}}],
+                     "mode":"sync"}"""),
+            // E15.3
+            new Example(ML + "DeepBeliefNetworkProcessor",
+                    "two layers learn one after the other; each pattern gets its own code", """
+                    {"create":"trainGreedy",
+                     "params":{"data":[[1,1,0,0],[0,0,1,1]],"hiddenWidths":[3,2],"epochs":300,
+                       "learningRate":0.2,"gibbsSteps":1,"temperature":1,"seed":42},
+                     "actions":[
+                       {"name":"infer","data":{"input":[1,1,0,0]}},
+                       {"name":"infer","data":{"input":[0,0,1,1]}},
+                       {"name":"infer","data":{"input":[1,0,0,0]}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "DeepBoltzmannMachineProcessor",
+                    "the same patterns with three layers that influence each other", """
+                    {"params":{"weights":[[[0.1,0.1,-0.1,-0.1],[-0.1,-0.1,0.1,0.1]],[[0.1,-0.1]]],
+                       "biases":[[0,0,0,0],[0,0],[0]],"temperature":1,"seed":42},
+                     "actions":[
+                       {"name":"trainContrastiveDivergence","data":{"data":[[1,1,0,0],[0,0,1,1]],
+                         "epochs":300,"learningRate":0.2,"gibbsSteps":1,"trainingSeed":7}},
+                       {"name":"reconstructionProbabilities","data":{"visible":[1,0,0,0],"sweeps":3}},
+                       {"name":"energy","data":{"state":[[1,1,0,0],[0,1],[0]]}},
+                       {"name":"energy","data":{"state":[[1,0,1,0],[0,1],[0]]}},
+                       {"name":"probabilityOfOne","data":{"layer":0,"unit":1,"state":[[1,0,0,0],[0,1],[0]]}},
+                       {"name":"sample","data":{"initialState":[[1,1,0,0],[0,0],[0]],"sweeps":3}},
+                       {"name":"layerSize","data":{"layer":1}}],
                      "mode":"sync"}""")
     );
 

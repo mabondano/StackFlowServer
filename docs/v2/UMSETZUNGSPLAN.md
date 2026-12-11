@@ -3819,3 +3819,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E15.2] …`, con push de `v2`
 - **Siguiente:** E15.3
+
+### [E15.3] Red de creencia profunda y Boltzmann profunda · 11.12.2026
+- **Agente:** Claude.
+- La red de creencia se entrena capa a capa con `"create":"trainGreedy"`; cada patrón recibe su código. La Boltzmann profunda aprende los mismos patrones con tres capas.
+- Los mismos números que Java directo.
+- **Commit:** `[E15.3] …`, con push de `v2`
+- **Siguiente:** E15.4
