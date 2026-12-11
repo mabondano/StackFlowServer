@@ -44,7 +44,9 @@ final class DirectGroups {
             "com.merlab.signals.ml.SOMProcessor2",
             "com.merlab.signals.ml.AdaptiveResonanceTheoryProcessor",
             "com.merlab.signals.ml.PcaTransformer",
-            "com.merlab.signals.ml.Pca2DTransformer");
+            "com.merlab.signals.ml.Pca2DTransformer",
+            "com.merlab.signals.ml.TsneTransformer",
+            "com.merlab.signals.experimental.ml.Fixed2DTsneAlternative");
 
     private DirectGroups() {
     }
@@ -75,6 +77,11 @@ final class DirectGroups {
             Pca2DTransformer model = new Pca2DTransformer().fit(points().getInputs());
             return results(null, model.transform(signal(5, 5)), new Pca2DTransformer().fitTransform(points().getInputs()));
         });
+        // E10.6
+        calls.put("com.merlab.signals.ml.TsneTransformer", () ->
+                results(new TsneTransformer(2, 2, 300, 10, 42).fitTransform(people())));
+        calls.put("com.merlab.signals.experimental.ml.Fixed2DTsneAlternative", () ->
+                results(new TsneTransformer(2, 2, 300, 10, 42).fitTransform(people())));
     }
 
     /** Two groups of three points. */

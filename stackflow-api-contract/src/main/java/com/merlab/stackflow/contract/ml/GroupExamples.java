@@ -80,6 +80,18 @@ final class GroupExamples {
                        {"name":"fit","data":{"samples":[[1,2],[1.2,1.9],[8,9],[8.2,9.1],[1.1,2.2],[7.9,8.8]]}},
                        {"name":"transform","data":{"sample":[5,5]}},
                        {"name":"fitTransform","data":{"samples":[[1,2],[1.2,1.9],[8,9],[8.2,9.1],[1.1,2.2],[7.9,8.8]]}}],
+                     "mode":"sync"}"""),
+            // E10.6
+            new Example(ML + "TsneTransformer", "five people as points of a drawing; the ones that are alike stay near", """
+                    {"params":{"outputDimensions":2,"perplexity":2,"iterations":300,"learningRate":10,"seed":42},
+                     "actions":[
+                       {"name":"fitTransform","data":{"samples":[[170,70,42],[160,55,38],[180,85,44],[155,50,37],[175,78,43]]}}],
+                     "mode":"sync"}"""),
+            new Example("com.merlab.signals.experimental.ml.Fixed2DTsneAlternative",
+                    "an older way to write it, always with two numbers", """
+                    {"params":{"perplexity":2,"iterations":300,"learningRate":10,"seed":42},
+                     "actions":[
+                       {"name":"fitTransform","data":{"samples":[[170,70,42],[160,55,38],[180,85,44],[155,50,37],[175,78,43]]}}],
                      "mode":"sync"}""")
     );
 

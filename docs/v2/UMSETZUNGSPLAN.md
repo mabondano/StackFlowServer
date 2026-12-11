@@ -3580,3 +3580,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E10.5] …`, con push de `v2`
 - **Siguiente:** E10.6
+
+### [E10.6] t-SNE · 11.12.2026
+- **Agente:** Claude.
+- Cinco personas como puntos de un dibujo en 2D. La REST da las coordenadas; dibujarlas es de la página web.
+- Los mismos números que Java directo.
+- Las 7 demos de E10 funcionan por REST; `KMedians`, `Hierarchical2` y `SOM` con gráfico.
+- **Pruebas de E10:** 1321 en verde y 39 de integración contra el servidor empaquetado, con todas las demos (258 de 269 funcionan); log limpio. 137 ejemplos en Swagger.
+- **Commit:** `[E10.6] …`, con push de `v2`
+- **Siguiente:** E11.1
