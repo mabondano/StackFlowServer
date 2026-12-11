@@ -49,6 +49,9 @@ final class DirectOperation {
         if (params.has("variant")) {
             engine.register(request.token(), variant(params.get("variant").asText()));
         }
+        if (request.token().equals("plot")) { // PlotOp would open a window; what it returns is its signal
+            return ((Signal) stack.peek()).getValues();
+        }
         Object result = engine.execute(request.token(), stack,
                 AlignmentPolicy.valueOf(params.path("alignment").asText("REQUIRE_EQUAL")));
         if (result instanceof Signal signal) {

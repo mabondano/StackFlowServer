@@ -68,6 +68,6 @@ public final class OperationsExample {
         EXPRESSIONS.put("Spread and shape", List.of("prices var", "prices std", "prices skew", "prices kurt"));
         EXPRESSIONS.put("Zero crossings and long tail", List.of("wave zcr", "prices 104 lqr"));
         EXPRESSIONS.put("Generate", List.of("gsin", "8 1 1 0 false gsinall", "gnorm", "5 100 5 gnormall"));
-        // next operations
+        EXPRESSIONS.put("Show", List.of("'Prices' prices plot"));
     }
 }

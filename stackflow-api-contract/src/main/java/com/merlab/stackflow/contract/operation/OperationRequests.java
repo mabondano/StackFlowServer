@@ -121,7 +121,9 @@ public final class OperationRequests {
                     inputs(number(8), number(1), number(1), number(0), text("false"))),
             new Request("gnorm", "Random numbers around 0", inputs()),
             new Request("gnormall", "Random numbers: how many, mean, deviation",
-                    inputs(number(10), number(100), number(5)))
+                    inputs(number(10), number(100), number(5))),
+            // E5.14
+            new Request("plot", "Title and values for a chart; the client draws it", inputs(text("Prices"), PRICES))
             // next operations
     );
 

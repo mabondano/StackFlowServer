@@ -3141,3 +3141,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `OperationParityTest`, `RpnCalculationTest`.
 - **Commit:** `[E5.13] …`, con push de `v2`
 - **Siguiente:** E5.14
+
+### [E5.14] `plot` por REST · 11.12.2026
+- **Agente:** Claude.
+- `plot` devuelve la señal con su título en `meta.title`, sin abrir ninguna ventana (DA-010). En `/stack/evaluate`, `plots` trae todas las señales que se pidió dibujar, aunque el cálculo siga. El motor ya lo hacía desde E2.3; aquí se añaden el ejemplo en Swagger y su prueba.
+- **Pruebas:** `OperationParityTest`, `RpnCalculationTest`.
+- **Commit:** `[E5.14] …`, con push de `v2`
+- **Siguiente:** E5.15

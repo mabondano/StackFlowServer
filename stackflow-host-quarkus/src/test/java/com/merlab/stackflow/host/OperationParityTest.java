@@ -91,6 +91,13 @@ class OperationParityTest {
         }
     }
 
+    /** DA-010: the client gets all it needs to draw. */
+    @Test
+    void plotGivesTheTitle() {
+        execute("plot", request("plot").body()).statusCode(200).body("outputs[0].meta.title", equalTo("Prices"))
+                .body("outputs[0].value.size()", equalTo(8));
+    }
+
     @Test
     void swaggerShowsThemAll() {
         String examples = "paths.'/stackflow/api/v1/operations/{token}/execute'.post.requestBody.content.'application/json'"
