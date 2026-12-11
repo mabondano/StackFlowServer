@@ -38,7 +38,9 @@ final class DirectSearches {
     /** Classes whose examples use every method. */
     static final List<String> COMPLETE = List.of(
             "com.merlab.signals.ml.AprioriProcessor",
-            "com.merlab.signals.ml.EclatProcessor");
+            "com.merlab.signals.ml.EclatProcessor",
+            "com.merlab.signals.ml.UserBasedCollaborativeFilteringProcessor",
+            "com.merlab.signals.ml.ItemBasedCollaborativeFilteringProcessor");
 
     private DirectSearches() {
     }
@@ -46,6 +48,13 @@ final class DirectSearches {
     static void addTo(Map<String, Supplier<List<Object>>> calls) {
         // E11.2
         calls.put("com.merlab.signals.ml.EclatProcessor", () -> results((Object) null));
+        // E11.3
+        calls.put("com.merlab.signals.ml.UserBasedCollaborativeFilteringProcessor", () ->
+                results(null, new UserBasedCollaborativeFilteringProcessor().fit(ratings()).recommend("Ana", 2, 2).stream()
+                .map(one -> Map.of("item", one.item(), "score", one.score())).toList()));
+        calls.put("com.merlab.signals.ml.ItemBasedCollaborativeFilteringProcessor", () ->
+                results(null, new ItemBasedCollaborativeFilteringProcessor().fit(ratings()).recommend("Ana", 2, 2).stream()
+                .map(one -> Map.of("item", one.item(), "score", one.score())).toList()));
     }
 
     /** How much three people like some films, from 1 to 5. */

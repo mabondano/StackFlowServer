@@ -3602,3 +3602,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos conjuntos frecuentes, sin reglas; en `state`, comparados con Java directo.
 - **Commit:** `[E11.2] …`, con push de `v2`
 - **Siguiente:** E11.3
+
+### [E11.3] Recomendación por usuarios y por artículos · 11.12.2026
+- **Agente:** Claude.
+- Recomienda películas a Ana por gustos parecidos y por películas parecidas.
+- Los mismos números que Java directo.
+- **Commit:** `[E11.3] …`, con push de `v2`
+- **Siguiente:** E11.4

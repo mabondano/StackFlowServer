@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E11.3**  |
-| Último terminado     | E11.2      |
+| Siguiente micropaso  | **E11.4**  |
+| Último terminado     | E11.3      |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -60,7 +60,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E8        | Redes neuronales básicas                             | 14/14 | Terminado  |
 | E     | E9        | Clasificación clásica                                | 12/12 | Terminado  |
 | E     | E10       | Agrupar y reducir dimensiones                        | 6/6   | Terminado  |
-| E     | E11       | Asociación, recomendación, optimización y refuerzo   | 2/7   | En proceso |
+| E     | E11       | Asociación, recomendación, optimización y refuerzo   | 3/7   | En proceso |
 | E     | E12       | Series temporales                                    | 0/4   | Pendiente |
 | E     | E13       | Redes recurrentes                                    | 0/8   | Pendiente |
 | E     | E14       | Modelos de espacio de estados                        | 0/9   | Pendiente |
@@ -594,7 +594,7 @@ Total: 70 milestones, 279 micropasos.
 |---|---|---|---|---|---|---|
 | E11.1 | Apriori: conjuntos frecuentes y reglas. |  | Terminado | 11.12.2026 | [E11.1] | Frequent sets and rules in the state |
 | E11.2 | Eclat. |  | Terminado | 11.12.2026 | [E11.2] | Frequent sets in the state |
-| E11.3 | Recomendación por usuarios y por artículos. |  | Pendiente |  |  |  |
+| E11.3 | Recomendación por usuarios y por artículos. |  | Terminado | 11.12.2026 | [E11.3] | Films for Ana |
 | E11.4 | Algoritmo genético. |  | Pendiente |  |  |  |
 | E11.5 | Recocido simulado. |  | Pendiente |  |  |  |
 | E11.6 | Q-Learning con tabla. |  | Pendiente |  |  |  |

@@ -30,6 +30,21 @@ final class SearchExamples {
                      "actions":[
                        {"name":"fit","data":{"minimumSupport":0.5,
                          "inputTransactions":[["bread","milk"],["bread","butter","milk"],["butter"]]}}],
+                     "mode":"sync"}"""),
+            // E11.3
+            new Example(ML + "UserBasedCollaborativeFilteringProcessor", "what people with the same taste as Ana like", """
+                    {"actions":[
+                       {"name":"fit","data":{"inputRatings":
+                          {"Ana":{"Matrix":5,"Alien":4,"Titanic":1},"Luis":{"Matrix":5,"Alien":5,"Dune":4},
+                           "Eva":{"Titanic":5,"Notting Hill":4,"Alien":1}}}},
+                       {"name":"recommend","data":{"userId":"Ana","neighborCount":2,"limit":2}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "ItemBasedCollaborativeFilteringProcessor", "what is similar to the things that Ana likes", """
+                    {"actions":[
+                       {"name":"fit","data":{"inputRatings":
+                          {"Ana":{"Matrix":5,"Alien":4,"Titanic":1},"Luis":{"Matrix":5,"Alien":5,"Dune":4},
+                           "Eva":{"Titanic":5,"Notting Hill":4,"Alien":1}}}},
+                       {"name":"recommend","data":{"userId":"Ana","similarityNeighborCount":2,"limit":2}}],
                      "mode":"sync"}""")
     );
 
