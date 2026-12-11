@@ -201,6 +201,36 @@ final class NetworkExamples {
                        {"name":"trainWithErrors","data":{"initial":{"layer":{"weights":[[0,0]],"biases":[0],"activation":"SIGMOID"}},
                          "data":{"inputs":[[0,0],[0,1],[1,0],[1,1]],"targets":[[0],[0],[0],[1]]},"epochs":20,"learningRate":0.5}},
                        {"name":"finalError"}],
+                     "mode":"sync"}"""),
+            // E8.9
+            new Example(PROCESSOR + "MultiLayerPerceptronProcessor modes",
+                    "a smaller network learns XOR; TRAIN and INFERENCE matter for Dropout and BatchNorm", """
+                    {"params":{"layers":
+                         [{"weights":[[0.5,-0.4],[0.3,0.8]],"biases":[0.1,-0.1],"activation":"TANH"},
+                          {"weights":[[0.6,-0.7]],"biases":[0.2],"activation":"SIGMOID"}]},
+                     "actions":[
+                       {"name":"train","data":{"data":{"inputs":[[0,0],[0,1],[1,0],[1,1]],"targets":[[0],[1],[1],[0]]},"epochs":5000,"learningRate":0.5},
+                         "errorEvery":500},
+                       {"name":"setMode","data":{"m":"INFERENCE"}},
+                       {"name":"predict","data":{"features":[0,1]}},
+                       {"name":"predict","data":{"features":[1,1]}},
+                       {"name":"setMode2","data":{"m":"TRAIN"}}],
+                     "mode":"sync"}"""),
+            new Example(TRAINER + "BackpropMLPTrainer", "the trainer itself; epochErrors is the error after each epoch", """
+                    {"actions":[
+                       {"name":"trainWithErrors","data":{"initialProcessor":{"layers":
+                         [{"weights":[[0.5,-0.4],[0.3,0.8]],"biases":[0.1,-0.1],"activation":"TANH"},
+                          {"weights":[[0.6,-0.7]],"biases":[0.2],"activation":"SIGMOID"}]},
+                         "data":{"inputs":[[0,0],[0,1],[1,0],[1,1]],"targets":[[0],[1],[1],[0]]},"epochs":20,"learningRate":0.5}},
+                       {"name":"finalError"}],
+                     "mode":"sync"}"""),
+            new Example(TRAINER + "LegacyMLPTrainerAdapter", "the same numbers, for the older interfaces", """
+                    {"actions":[
+                       {"name":"trainWithErrors","data":{"initialProcessor":{"layers":
+                         [{"weights":[[0.5,-0.4],[0.3,0.8]],"biases":[0.1,-0.1],"activation":"TANH"},
+                          {"weights":[[0.6,-0.7]],"biases":[0.2],"activation":"SIGMOID"}]},
+                         "data":{"inputs":[[0,0],[0,1],[1,0],[1,1]],"targets":[[0],[1],[1],[0]]},"epochs":20,"learningRate":0.5}},
+                       {"name":"finalError"}],
                      "mode":"sync"}""")
     );
 

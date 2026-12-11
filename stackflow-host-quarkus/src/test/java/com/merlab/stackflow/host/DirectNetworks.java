@@ -79,7 +79,8 @@ final class DirectNetworks {
             "com.merlab.signals.nn.trainer.BackpropLogisticTrainer",
             "com.merlab.signals.nn.trainer.BackpropLogisticTrainer2",
             "com.merlab.signals.nn.trainer.LegacyLogisticTrainerAdapter",
-            "com.merlab.signals.nn.processor.LayerLogisticRegressionProcessor");
+            "com.merlab.signals.nn.processor.LayerLogisticRegressionProcessor",
+            "com.merlab.signals.nn.processor.MultiLayerPerceptronProcessor");
 
     private DirectNetworks() {
     }
@@ -201,6 +202,13 @@ final class DirectNetworks {
             return results(Map.of("epochErrors", trained.epochErrors(), "model",
                     Map.of("layer", layer(trained.model().getLayer()))), trained.finalError());
         });
+        // E8.9
+        calls.put("com.merlab.signals.nn.processor.MultiLayerPerceptronProcessor modes", () -> {
+            MultiLayerPerceptronProcessor network = new BackpropMLPTrainer().train(twoLayers(), xor(), 5000, 0.5);
+            return results(null, null, network.predict(signal(0, 1)), network.predict(signal(1, 1)), null);
+        });
+        calls.put("com.merlab.signals.nn.trainer.BackpropMLPTrainer", () -> multiLayer(new BackpropMLPTrainer()));
+        calls.put("com.merlab.signals.nn.trainer.LegacyMLPTrainerAdapter", () -> multiLayer(new LegacyMLPTrainerAdapter()));
     }
 
     private static double[] a(double... values) {

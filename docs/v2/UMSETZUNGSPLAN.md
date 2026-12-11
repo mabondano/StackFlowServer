@@ -3404,3 +3404,9 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los pasos E8.8 a E8.14 se desarrollaron y probaron juntos; cada uno tiene su commit.
 - **Commit:** `[E8.8] …`, con push de `v2`
 - **Siguiente:** E8.9
+
+### [E8.9] Red multicapa (MLP) y retropropagación · 11.12.2026
+- **Agente:** Claude.
+- Una red de dos capas aprende XOR, con su curva de error. `BackpropMLPTrainer`, `LegacyMLPTrainerAdapter` y `TrainingResult` comparados con Java directo.
+- **Commit:** `[E8.9] …`, con push de `v2`
+- **Siguiente:** E8.10
