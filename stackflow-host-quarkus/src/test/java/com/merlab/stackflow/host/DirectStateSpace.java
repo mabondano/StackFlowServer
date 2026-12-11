@@ -52,7 +52,8 @@ final class DirectStateSpace {
             "com.merlab.signals.ml.MambaSequenceTrainer",
             "com.merlab.signals.nn.processor.MambaProcessor",
             "com.merlab.signals.nn.processor.Mamba2Processor",
-            "com.merlab.signals.nn.processor.GatedStateSpaceProcessor");
+            "com.merlab.signals.nn.processor.GatedStateSpaceProcessor",
+            "com.merlab.signals.nn.processor.HyenaProcessor");
 
     private static final double[][] BITS = {{1, 0, 1, 1, 0}, {0, 0, 1, 0, 1}};
     private static final double[][] BITS_BEFORE = {{0, 1, 0, 1, 1}, {0, 0, 0, 1, 0}};
@@ -146,6 +147,18 @@ final class DirectStateSpace {
             List<Object> results = new ArrayList<>(results(model.predict(signal(-1, 1, -1, -1)), null));
             model.updateParameters(new double[] {2, 8, 1, 0});
             results.add(model.predict(signal(-1, 1, -1, -1)));
+            model.resetState();
+            results.add(null);
+            results.add(model.step(1));
+            results.add(model.step(0));
+            return results;
+        });
+        // E14.7
+        calls.put("com.merlab.signals.nn.processor.HyenaProcessor", () -> {
+            HyenaProcessor model = new HyenaProcessor(3, 42);
+            List<Object> results = new ArrayList<>(results(model.predict(signal(0, 1, 1, 0, 0)), null));
+            model.updateParameters(new double[] {0, 2, 0, 0, 0});
+            results.add(model.predict(signal(0, 1, 1, 0, 0)));
             model.resetState();
             results.add(null);
             results.add(model.step(1));

@@ -133,6 +133,18 @@ final class StateSpaceExamples {
                        {"name":"resetState"},
                        {"name":"step","data":{"input":1}},
                        {"name":"step","data":{"input":0}}],
+                     "mode":"sync"}"""),
+            // E14.7
+            new Example(PROCESSOR + "HyenaProcessor",
+                    "a filter over the last values; this one repeats the value before", """
+                    {"params":{"filterLength":3,"seed":42},
+                     "actions":[
+                       {"name":"predict","data":{"sequence":[0,1,1,0,0]}},
+                       {"name":"updateParameters","data":{"values":[0,2,0,0,0]}},
+                       {"name":"predict","data":{"sequence":[0,1,1,0,0]}},
+                       {"name":"resetState"},
+                       {"name":"step","data":{"input":1}},
+                       {"name":"step","data":{"input":0}}],
                      "mode":"sync"}""")
     );
 

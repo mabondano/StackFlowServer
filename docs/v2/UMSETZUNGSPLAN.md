@@ -3780,3 +3780,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - MerLabCore no tiene entrenador para esta red: los pesos se dan con `updateParameters`. Los mismos números que Java directo.
 - **Commit:** `[E14.6] …`, con push de `v2`
 - **Siguiente:** E14.7
+
+### [E14.7] Hyena · 11.12.2026
+- **Agente:** Claude.
+- Un filtro sobre los últimos valores, que se leen en `state.historySnapshot`. El del ejemplo repite el valor anterior.
+- MerLabCore no tiene entrenador para esta red: los pesos se dan con `updateParameters`. Los mismos números que Java directo.
+- **Commit:** `[E14.7] …`, con push de `v2`
+- **Siguiente:** E14.8
