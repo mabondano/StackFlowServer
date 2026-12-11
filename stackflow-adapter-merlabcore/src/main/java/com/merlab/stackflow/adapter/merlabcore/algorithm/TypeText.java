@@ -30,6 +30,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.DoubleUnaryOperator;
+import java.util.stream.IntStream;
 
 /** Says how to write a value in JSON, for {@code GET /ml/algorithms/{id}}. */
 final class TypeText {
@@ -73,6 +74,12 @@ final class TypeText {
         return object(raw);
     }
 
+    private List<String> given(Constructor<?> constructor) {
+        List<String> all = names.of(constructor);
+        return IntStream.range(0, all.size()).filter(i -> !JsonToJava.ownedByServer(constructor, all, i)).mapToObj(all::get)
+                .toList();
+    }
+
     private String listOf(Type item) {
         return "list of " + plural(of(item));
     }
@@ -104,6 +111,6 @@ final class TypeText {
             return name + " {" + String.join(", ", fields) + "}, only the ones that are needed";
         }
         return Arrays.stream(type.getConstructors()).max(Comparator.comparingInt(Constructor::getParameterCount))
-                .map(constructor -> name + " {" + String.join(", ", names.of(constructor)) + "}").orElse(name);
+                .map(constructor -> name + " {" + String.join(", ", given(constructor)) + "}").orElse(name);
     }
 }

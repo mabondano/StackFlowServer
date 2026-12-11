@@ -34,7 +34,8 @@ final class FileFolder {
     /** Tables that the server puts into the folder when they are asked for (E7.5) → their place in the libraries. */
     private static final Map<String, String> SAMPLES = Map.of(
             "samples/house_prices.csv", "data/house_prices_csv_Sample.csv",
-            "samples/house_prices.json", "data/house_prices.json");
+            "samples/house_prices.json", "data/house_prices.json",
+            "samples/house_prices.h5", "samples/house_prices.h5");
 
     private final Supplier<Path> folder;
 

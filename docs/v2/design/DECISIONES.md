@@ -15,6 +15,8 @@ Cada decisión se registra solo cuando el usuario la confirma con **ROGER**. Las
 | DA-009 | 11.12.2026 | **Números siempre, gráfico si se pide:** el servidor describe el gráfico Plotly y el navegador lo dibuja | **Sustituida** por DA-010 |
 | DA-010 | 11.12.2026 | **El REST da números; el frontend dibuja.** Las demos que abren ventana quedan fuera de la lista del REST | Indicada por el usuario |
 | DA-011 | 11.12.2026 | **Cómo se acomoda MerLabCore:** sin romper su API pública, con un registro nuevo solo de cálculo, y Maven después de E4 | Aprobada por el usuario |
+| DA-012 | 11.12.2026 | **Cómo se usa un algoritmo por REST:** `params`, `actions`, curva de error, archivos en una carpeta y fórmulas en RPN | Aprobada por el usuario |
+| DA-013 | 11.12.2026 | **Qué puede alcanzar un algoritmo:** una carpeta, una lista de servidores HTTP y tablas `ml_…` | Aplicada en E7 |
 
 ---
 

@@ -24,6 +24,8 @@ import java.util.function.Supplier;
  *
  * @param files     the only folder that they may read and write
  * @param httpHosts the only servers that they may read from, separated by commas
+ * @param database  where they find and store their tables
  */
-public record ServerAccess(Supplier<Path> files, Supplier<String> httpHosts) {
+public record ServerAccess(Supplier<Path> files, Supplier<String> httpHosts,
+        Supplier<AlgorithmDatabase> database) {
 }

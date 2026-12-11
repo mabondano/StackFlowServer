@@ -60,7 +60,8 @@ public final class AlgorithmEngine {
     public AlgorithmEngine(Collection<String> algorithms, Collection<String> components, ServerAccess access) {
         library = new Library(Stream.concat(algorithms.stream(), components.stream()).toList());
         folder = new FileFolder(access.files());
-        values = new JsonToJava(library, names, folder, new AllowedHosts(access.httpHosts()));
+        values = new JsonToJava(library, names, folder, new AllowedHosts(access.httpHosts()),
+                access.database());
         trainers = new Trainers(algorithms.stream().map(library::algorithm).toList());
         types = new TypeText(library, names);
     }
@@ -96,7 +97,7 @@ public final class AlgorithmEngine {
         List<String> all = names.of(call);
         List<Input> inputs = new ArrayList<>();
         for (int i = fixed; i < all.size(); i++) {
-            if (!JsonToJava.ownedByServer(call.getParameterTypes()[i])) {
+            if (!JsonToJava.ownedByServer(call, all, i)) {
                 inputs.add(new Input(all.get(i), types.of(call.getGenericParameterTypes()[i])));
             }
         }

@@ -15,7 +15,6 @@
  */
 package com.merlab.stackflow.adapter.merlabcore.algorithm;
 
-import com.merlab.signals.persistence.DatabaseManager;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
@@ -93,18 +92,13 @@ final class Library {
                 .filter(inner -> inner.getSimpleName().equals(name.substring(dot + 1))).findFirst().orElse(null);
     }
 
-    /** The user must not make the server connect to any address. */
-    static boolean opensDatabase(Class<?> type) {
-        return type.getPackageName().equals(DatabaseManager.class.getPackageName());
-    }
-
     /** What can be given for an interface: constants of an enum, or names for the field {@code class}. */
     List<String> options(Class<?> wanted) {
         List<String> options = new ArrayList<>();
         for (Class<?> type : sorted()) {
             for (Class<?> one : Stream.concat(Stream.of(type), Arrays.stream(type.getClasses())).distinct().toList()) {
                 if (one != wanted && wanted.isAssignableFrom(one) && !Modifier.isAbstract(one.getModifiers())
-                        && one.getConstructors().length > 0 && !opensDatabase(one)) {
+                        && one.getConstructors().length > 0) {
                     options.add(shortName(one));
                 }
             }

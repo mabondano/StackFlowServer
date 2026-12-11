@@ -45,3 +45,9 @@ stackflow.jwt.secret=CHANGE_ME
 # POST /users. The ITs log in with it, because every API call except health and login needs a token.
 #stackflow.it.username=it-runner
 #stackflow.it.password=CHANGE_ME
+
+# Another database for the tables of the algorithms (E7.8). Without these lines they use the database of the server, but
+# only its tables that begin with ml_.
+#stackflow.ml.db.url=jdbc:mariadb://localhost:3307/ml
+#stackflow.ml.db.user=ml
+#stackflow.ml.db.password=CHANGE_ME

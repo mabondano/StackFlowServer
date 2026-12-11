@@ -56,6 +56,19 @@ public final class ConfigKeys {
      */
     public static final String ML_HTTP_HOSTS = "stackflow.ml.httpHosts";
 
+    /**
+     * Another database for the tables of the algorithms (E7.8, DA-013), such as {@code jdbc:mariadb://localhost:3307/ml}.
+     * Without it they use the one of the server, but only its tables {@code ml_…}. The password belongs to
+     * {@link #ML_DB_PASSWORD}, only in {@code config/stackflow.local.properties} or the environment.
+     */
+    public static final String ML_DB_URL = "stackflow.ml.db.url";
+
+    /** User of {@link #ML_DB_URL}. */
+    public static final String ML_DB_USER = "stackflow.ml.db.user";
+
+    /** Password of {@link #ML_DB_URL}. */
+    public static final String ML_DB_PASSWORD = "stackflow.ml.db.password";
+
     private static final String JOB_TIMEOUT = "stackflow.jobs.timeout.";
     private static final String JOB_RETRIES = "stackflow.jobs.retries.";
 

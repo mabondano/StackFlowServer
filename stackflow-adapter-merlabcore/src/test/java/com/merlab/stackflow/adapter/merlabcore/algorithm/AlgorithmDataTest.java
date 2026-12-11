@@ -35,9 +35,11 @@ import com.merlab.stackflow.domain.ml.CatalogEntry;
 import com.merlab.stackflow.domain.stack.StackElement;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.DriverManager;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -46,6 +48,7 @@ import org.junit.jupiter.api.io.TempDir;
 class AlgorithmDataTest {
 
     private static final String ML = "com.merlab.signals.ml.";
+    private static final Supplier<AlgorithmDatabase> NO_DATABASE = () -> new AlgorithmDatabase("", "", "", false);
     private static final String GENERATOR = "com.merlab.signals.core.SignalGenerator";
     private static final String PROCESSOR = "com.merlab.signals.nn.processor.";
 
@@ -146,9 +149,61 @@ class AlgorithmDataTest {
                         .replace(",[1,1,1]", ""), action("sumLastTwoSignals", null))).getMessage());
 
         assertFalse(new MerLabCoreAdapter().describeAlgorithm(manager).create().toString().contains("database"));
-        assertEquals("SignalDatabaseLoader opens a database by its address; send the values instead", assertThrows(
+        assertEquals("needs [], got [url, user, password]", assertThrows(
                 ValidationFailedException.class, () -> run(manager, null, params.formatted(
                         "SignalDatabaseLoader','url':'jdbc:x','user':'x','password':'x"))).details().get(0).message());
+    }
+
+    /** No request says which database, and no name of a table or a column can carry SQL (E7.8). */
+    @Test
+    void theDatabaseBelongsToTheServer(@TempDir Path folder) {
+        String tables = "com.merlab.signals.persistence.DatabaseManager";
+        String loader = "com.merlab.signals.data.DataSetDatabaseLoader";
+        String simple = "com.merlab.signals.experimental.data.SimpleDataSetDatabaseLoader";
+        for (String id : List.of(tables, loader, simple, "com.merlab.signals.persistence.SignalDatabaseLoader",
+                "com.merlab.signals.persistence.SignalPersistenceFacade", "com.merlab.signals.data.DataSetIO")) {
+            String shape = new MerLabCoreAdapter().describeAlgorithm(id).toString();
+            assertFalse(shape.matches("(?i).*(password|url|databaseManager).*"), shape);
+        }
+        for (String wrong : List.of("users", "ml_x; DROP TABLE users", "ml_x, users", "stackflowdb.users", "ml_`", "")) {
+            assertThrows(ValidationFailedException.class,
+                    () -> run(tables, null, null, Action.of("loadDataSet", Map.of("tableName", wrong))), wrong);
+            assertThrows(ValidationFailedException.class, () -> run(loader, null,
+                    "{'table':'" + wrong + "','inputCols':['x'],'targetCols':['y']}"), wrong);
+        }
+        for (String wrong : List.of("x FROM users -- ", "(SELECT 1)", "a b", "")) {
+            assertThrows(ValidationFailedException.class, () -> run(loader, null,
+                    "{'table':'ml_x','inputCols':['x'],'targetCols':['" + wrong + "']}"), wrong);
+            assertThrows(ValidationFailedException.class, () -> run(simple, null, null, action("loadFromDatabase",
+                    "{'table':'ml_x','inputColumns':['" + wrong + "'],'targetColumns':['y']}")), wrong);
+            assertThrows(ValidationFailedException.class, () -> run("com.merlab.signals.data.DataLoaderFactory", null, null,
+                    action("create", "{'type':'DATABASE','cfg':{'table':'ml_x','inputCols':'x','targetCols':'" + wrong + "'}}")),
+                    wrong);
+        }
+        assertEquals("actions[0]: the database cannot be reached", assertThrows(UnprocessableResultException.class,
+                () -> run(tables, null, null, action("loadDataSet", "{'tableName':'ml_x'}"))).getMessage());
+        assertTrue(assertThrows(ValidationFailedException.class, () -> run(
+                "com.merlab.signals.persistence.SignalDatabaseLoader", null, null, action("getSignal", null))).details().get(0)
+                .message().contains("stackflow.ml.db.url"));
+        assertFalse(new AlgorithmDatabase("jdbc:x", "anna", "secret-1", true).toString().contains("secret-1"));
+    }
+
+    /** With a database of its own, MerLabCore reads its table {@code signals}, and any other one. */
+    @Test
+    void aDatabaseOnlyForTheAlgorithms(@TempDir Path folder) throws Exception {
+        FakeDriver driver = new FakeDriver(List.of(1.5, 2.5));
+        DriverManager.registerDriver(driver);
+        try {
+            MerLabCoreAdapter merLabCore = new MerLabCoreAdapter(new ServerAccess(() -> folder, () -> "",
+                    () -> new AlgorithmDatabase(FakeDriver.URL, "anna", "secret-1", true)));
+            assertEquals(List.of(1.5, 2.5), first(merLabCore.runAlgorithm(new AlgorithmRun(
+                    "com.merlab.signals.persistence.SignalDatabaseLoader", null, null, List.of(action("getSignal", null))))));
+            assertEquals("SELECT y FROM signals ORDER BY x", driver.lastSql());
+            merLabCore.checkAlgorithm(new AlgorithmRun("com.merlab.signals.persistence.DatabaseManager", null, null,
+                    List.of(action("loadDataSet", "{'tableName':'points'}"))));
+        } finally {
+            DriverManager.deregisterDriver(driver);
+        }
     }
 
     /** A signal of two billion values would take all the memory. */
@@ -177,7 +232,7 @@ class AlgorithmDataTest {
         Path inside = Files.createDirectory(folder.resolve("ml"));
         Files.writeString(folder.resolve("secret.txt"), "1\n");
         Files.writeString(inside.resolve("signal.txt"), "1\n2\n3\n");
-        MerLabCoreAdapter merLabCore = new MerLabCoreAdapter(new ServerAccess(() -> inside, () -> ""));
+        MerLabCoreAdapter merLabCore = new MerLabCoreAdapter(new ServerAccess(() -> inside, () -> "", NO_DATABASE));
         AlgorithmRun good = load("signal.txt");
         merLabCore.checkAlgorithm(good);
         assertEquals(List.of(1.0, 2.0, 3.0), first(merLabCore.runAlgorithm(good)));
@@ -210,7 +265,8 @@ class AlgorithmDataTest {
     /** An algorithm that needs a table can take it from a loader (E7.5); no loader reaches more than the server allows. */
     @Test
     void aTableFromALoader(@TempDir Path folder) {
-        MerLabCoreAdapter merLabCore = new MerLabCoreAdapter(new ServerAccess(() -> folder, () -> "data.example.org, localhost:8090"));
+        MerLabCoreAdapter merLabCore = new MerLabCoreAdapter(new ServerAccess(() -> folder,
+                () -> "data.example.org, localhost:8090", NO_DATABASE));
         String nearest = "{'ds':{'class':'CSVDataLoader','csvPath':'%s','nColsInput':3,'nColsTarget':1},'k':1,"
                 + "'metric':'EUCLIDEAN'}";
         AlgorithmRun good = new AlgorithmRun(ML + "KNearestProcessor2", null, json(nearest.formatted("samples/house_prices.csv")),

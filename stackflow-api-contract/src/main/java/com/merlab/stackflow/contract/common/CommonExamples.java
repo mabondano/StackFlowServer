@@ -53,7 +53,7 @@ public final class CommonExamples {
     public static final String INFO = """
             {"version":"2.0.0","buildTime":"2026-12-08T11:41:40Z",
              "engines":{"merlabcore":"UP","pegasus":"NOT_INSTALLED","modelforge":"NOT_INSTALLED"},
-             "counts":{"rpnOperations":41,"algorithms":319,"examples":269}}""";
+             "counts":{"rpnOperations":41,"algorithms":325,"examples":269}}""";
 
     /** Any endpoint: unexpected error, as the production server sends it (no internals, only the correlation id). */
     public static final String ERROR_INTERNAL = """

@@ -16,6 +16,7 @@
 package com.merlab.stackflow.adapter.merlabcore.algorithm;
 
 import com.merlab.signals.data.DataSet;
+import com.merlab.signals.persistence.DatabaseManager;
 import com.merlab.stackflow.domain.ml.AlgorithmOutcome;
 import com.merlab.stackflow.domain.ml.AlgorithmOutcome.ActionResult;
 import com.merlab.stackflow.domain.ml.AlgorithmRun;
@@ -46,6 +47,9 @@ final class AlgorithmSession {
     private Class<?> type;
     private boolean created;
 
+    /** The ones that this run got; StackFlow stores their signals. */
+    private final List<ServerDatabase> databases = new ArrayList<>();
+
     /** Only for the classes that chain steps. */
     private ServerPipeline pipeline;
 
@@ -70,12 +74,11 @@ final class AlgorithmSession {
         for (Action action : run.actions()) {
             results.add(perform(action, "actions[" + results.size() + "]"));
         }
-        if (pipeline == null) {
-            return new AlgorithmOutcome(results, self == null ? Map.of() : JavaToJson.state(self));
+        Map<String, Object> state = new LinkedHashMap<>(self == null ? Map.of() : JavaToJson.state(self));
+        if (pipeline != null) {
+            state.put("signalStack", pipeline.stack());
         }
-        Map<String, Object> state = new LinkedHashMap<>(JavaToJson.state(self));
-        state.put("signalStack", pipeline.stack());
-        return new AlgorithmOutcome(results, state, pipeline.saved());
+        return new AlgorithmOutcome(results, state, databases.stream().flatMap(one -> one.signals().stream()).toList());
     }
 
     private void create() {
@@ -89,7 +92,7 @@ final class AlgorithmSession {
             }
         } else {
             for (Constructor<?> constructor : type.getConstructors()) {
-                if (run.params() != null || run.create() != null || constructor.getParameterCount() == 0) {
+                if (run.params() != null || run.create() != null || engine.values.given(constructor, 0).isEmpty()) {
                     ways.add(constructor);
                 }
             }
@@ -103,8 +106,21 @@ final class AlgorithmSession {
         JsonToJava.Call<Executable> call = engine.values.choose(ways, params, 0, "params");
         created = true;
         if (!rehearsal) {
-            pipeline = ServerPipeline.of(type, engine.names.of(call.target()), call.arguments());
-            self = Calls.invoke(call.target(), null, call.arguments(), "params");
+            Object[] arguments = call.arguments();
+            pipeline = ServerPipeline.of(type, engine.names.of(call.target()), arguments);
+            self = type == DatabaseManager.class
+                    ? new ServerDatabase((String) arguments[0], (String) arguments[1], (String) arguments[2])
+                    : Calls.invoke(call.target(), null, arguments, "params");
+            remember(self);
+            remember(arguments);
+        }
+    }
+
+    private void remember(Object... values) {
+        for (Object value : values) {
+            if (value instanceof ServerDatabase database) {
+                databases.add(database);
+            }
         }
     }
 
@@ -138,6 +154,7 @@ final class AlgorithmSession {
         Object result = null;
         if (!rehearsal) {
             Object target = Modifier.isStatic(call.target().getModifiers()) ? null : self;
+            remember(call.arguments());
             result = Calls.invoke(call.target(), target, call.arguments(), at);
         }
         return new ActionResult(name, take(result, call.target()), null);

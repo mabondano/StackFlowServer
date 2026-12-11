@@ -36,6 +36,10 @@ import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.path.json.JsonPath;
 import io.restassured.response.ValidatableResponse;
+import jakarta.inject.Inject;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -43,12 +47,17 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
+import javax.sql.DataSource;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 
 /** {@code /ml} (E4.3) with the real MerLabCore. */
 @QuarkusTest
 class AlgorithmResourceTest {
+
+    @Inject
+    DataSource database;
 
     private static final String PATH = "/api/v1/ml";
     private static final String K_MEANS = "com.merlab.signals.ml.KMeansProcessor2";
@@ -66,8 +75,8 @@ class AlgorithmResourceTest {
 
     @Test
     void theListsAreSeparateAndComplete() {
-        get("/algorithms").statusCode(200).body("total", equalTo(319));
-        get("/components").body("total", equalTo(123));
+        get("/algorithms").statusCode(200).body("total", equalTo(325));
+        get("/components").body("total", equalTo(117));
         get("/examples").body("total", equalTo(269));
         get("/catalog").body("total", equalTo(738));
         get("/algorithms?limit=500").body("items.id", hasItem(K_MEANS)).body("items.id", not(hasItem("KMeans")));
@@ -143,6 +152,14 @@ class AlgorithmResourceTest {
         return runAlgorithm(found.id(), "", found.body().replace("localhost:8090", "localhost:" + RestAssured.port)).statusCode(200).body("success", equalTo(true));
     }
 
+    /** The examples of E7.8 store tables. */
+    @AfterEach
+    void noTablesStay() throws SQLException {
+        try (Connection connection = database.getConnection(); Statement statement = connection.createStatement()) {
+            statement.execute("DROP TABLE IF EXISTS ml_points, ml_xor");
+        }
+    }
+
     /** Each example of Swagger UI works as it is, with the right numbers. */
     @Test
     void theExamplesOfSwaggerWork() {
@@ -178,6 +195,20 @@ class AlgorithmResourceTest {
             runAlgorithm("com.merlab.signals.data.synthetic.SyntheticCirclesDataset", "", "{\"actions\":[{\"name\":"
                     + "\"generate\",\"data\":{\"n\":2000000000,\"rInt\":1,\"rExt\":2}}]}").statusCode(400)
                     .body("details[0].message", equalTo("must be at most 1000000"));
+        });
+    }
+
+    /** The tables of StackFlow are out of reach, and a missing one has a clear reason, without the name of the database. */
+    @Test
+    void theTablesOfTheDatabase() {
+        withAnalyst(() -> {
+            String load = "{\"actions\":[{\"name\":\"loadDataSet\",\"data\":{\"tableName\":\"%s\"}}]}";
+            String tables = "com.merlab.signals.persistence.DatabaseManager";
+            runAlgorithm(tables, "?mode=sync", load.formatted("users")).statusCode(400)
+                    .body("details[0].message", equalTo("must be a name of letters, digits and _ that begins with ml_"));
+            runAlgorithm(tables, "?mode=sync", load.formatted("ml_nothing")).statusCode(422)
+                    .body("message", equalTo("actions[0]: Table 'ml_nothing' doesn't exist"));
+            runExample("com.merlab.signals.persistence.SignalPersistenceFacade").body("saved.size()", equalTo(1));
         });
     }
 

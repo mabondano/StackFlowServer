@@ -120,6 +120,20 @@ Responde `[2.0, 3.0, 4.0]`.
 
 `NaN` e infinito van como texto, igual que ya hace el RPN.
 
+**Una tabla desde fuera (E7).** Donde se pide un `DataSet` vale también un cargador de MerLabCore:
+
+```json
+{ "params": { "ds": { "class": "CSVDataLoader", "csvPath": "samples/house_prices.csv", "nColsInput": 3, "nColsTarget": 1 },
+              "k": 1, "metric": "EUCLIDEAN" },
+  "actions": [ { "name": "predict", "data": { "query": [760, 2, 10] } } ] }
+```
+
+| De dónde | Clases | Límite (DA-013) |
+|---|---|---|
+| un archivo | `CSVDataLoader`, `JSONDataLoader`, `HDF5DataLoader` | la carpeta `stackflow.ml.filesDir`; en `samples/` siempre hay tres tablas de muestra |
+| otra dirección | `HTTPCSVDataLoader`, `HTTPJSONDataLoader` | los servidores de `stackflow.ml.httpHosts` |
+| la base de datos | `DataSetDatabaseLoader` | tablas que empiezan por `ml_`; la dirección y la contraseña las pone el servidor |
+
 ## 5. Cómo se sabe qué pide cada algoritmo
 
 `GET /ml/algorithms/{id}` lo dirá:

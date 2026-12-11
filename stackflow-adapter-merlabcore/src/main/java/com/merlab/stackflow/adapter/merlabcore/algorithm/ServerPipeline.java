@@ -15,13 +15,10 @@
  */
 package com.merlab.stackflow.adapter.merlabcore.algorithm;
 
-import com.merlab.signals.core.Signal;
 import com.merlab.signals.core.SignalManager;
 import com.merlab.signals.core.SignalPipelineFacade;
 import com.merlab.signals.core.SignalProvider;
 import com.merlab.signals.core.SignalStack;
-import com.merlab.signals.persistence.DatabaseManager;
-import com.merlab.stackflow.domain.stack.StackElement;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -29,30 +26,14 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * What a {@link SignalManager} or a {@link SignalPipelineFacade} needs on a server (E6.7): the place to save is StackFlow,
- * and {@code runPipeline} gives its charts as numbers (DA-010). Its original opens a window for each chart, so here the
+ * What a {@link SignalManager} or a {@link SignalPipelineFacade} needs on a server (E6.7):
+ * {@code runPipeline} gives its charts as numbers (DA-010). Its original opens a window for each chart, so here the
  * steps of MerLabCore run one after the other (ACOMODO_MERLABCORE, P2).
  */
 final class ServerPipeline {
 
     static final String RUN = "runPipeline";
 
-    /** Collects what is saved instead of opening a database. */
-    private static final class Collector extends DatabaseManager {
-
-        private final List<StackElement> saved = new ArrayList<>();
-
-        private Collector() {
-            super("", "", "");
-        }
-
-        @Override
-        public void saveSignal(Signal signal) {
-            saved.add(StackElement.signal(List.copyOf(signal.getValues())));
-        }
-    }
-
-    private final Collector database = new Collector();
     private final SignalProvider provider;
     private final SignalStack stack;
     private final Map<String, Boolean> wanted;
@@ -64,7 +45,7 @@ final class ServerPipeline {
     }
 
     /**
-     * Prepares the arguments of the constructor.
+     * Reads the arguments of the constructor.
      *
      * @return {@code null} for any other class
      */
@@ -84,12 +65,7 @@ final class ServerPipeline {
                 stack = given;
             }
         }
-        ServerPipeline pipeline = new ServerPipeline(provider, stack, wanted);
-        int place = names.indexOf("databaseManager");
-        if (place >= 0) {
-            arguments[place] = pipeline.database;
-        }
-        return pipeline;
+        return new ServerPipeline(provider, stack, wanted);
     }
 
     /** The same steps and charts as the original. */
@@ -121,10 +97,6 @@ final class ServerPipeline {
 
     private Map<String, Object> chart(String title) {
         return Map.of("title", title, "values", List.copyOf(stack.peek().getValues()));
-    }
-
-    List<StackElement> saved() {
-        return database.saved;
     }
 
     /** Bottom first, as on every stack of StackFlow. */

@@ -42,6 +42,7 @@ import com.merlab.stackflow.contract.ml.AlgorithmExamples;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -73,8 +74,19 @@ final class DirectAlgorithms {
             "com.merlab.signals.experimental.data.SimpleCSVDataLoader",
             "com.merlab.signals.data.DataLoaderFactory",
             "com.merlab.signals.data.HTTPCSVDataLoader",
-            "com.merlab.signals.data.HTTPJSONDataLoader"
+            "com.merlab.signals.data.HTTPJSONDataLoader",
+            "com.merlab.signals.data.HDF5DataLoader",
+            "com.merlab.signals.data.DataSetIO",
+            "com.merlab.signals.persistence.DatabaseManager",
+            "com.merlab.signals.persistence.SignalPersistenceFacade",
+            "com.merlab.signals.data.DataSetDatabaseLoader",
+            "com.merlab.signals.experimental.data.SimpleDataSetDatabaseLoader"
     );
+
+    /** The table in the database grows each time, so here every row counts once. */
+    private static final Set<String> STORED = Set.of("com.merlab.signals.persistence.DatabaseManager",
+            "com.merlab.signals.data.DataSetIO database", "com.merlab.signals.data.DataSetDatabaseLoader",
+            "com.merlab.signals.experimental.data.SimpleDataSetDatabaseLoader");
 
     /** They read a file ({@code AlgorithmDataTest}), give other random numbers each time, or only print text. */
     static final Set<String> WITHOUT_EXAMPLE = Set.of("loadSignalFromFile [filePath]", "loadSignalFromFile2 [filePath]",
@@ -286,7 +298,14 @@ final class DirectAlgorithms {
                         .predict(signal(760, 2, 10))));
         CALLS.put("com.merlab.signals.data.HTTPCSVDataLoader", () -> results(houses(DataLoaderFactory.Type.CSV)));
         CALLS.put("com.merlab.signals.data.HTTPJSONDataLoader", () -> results(houses(DataLoaderFactory.Type.JSON)));
-        // next data
+        CALLS.put("com.merlab.signals.data.HDF5DataLoader", () -> results(houses(DataLoaderFactory.Type.CSV)));
+        DataSet points = DataSetBuilder.fromArray(new double[][] {{0.5, 0.2, 0}, {2.1, -0.3, 1}, {0.1, 0.4, 0}, {-1.8, 1.2, 1}});
+        CALLS.put("com.merlab.signals.persistence.DatabaseManager", () -> results(null, null, points, null));
+        CALLS.put("com.merlab.signals.data.DataSetIO database", () -> results(null,
+                DataSetBuilder.fromArray(new double[][] {{0, 0, 0}, {0, 1, 1}, {1, 0, 1}, {1, 1, 0}})));
+        CALLS.put("com.merlab.signals.data.DataSetDatabaseLoader", () -> results(points));
+        CALLS.put("com.merlab.signals.experimental.data.SimpleDataSetDatabaseLoader", () -> results(points));
+        CALLS.put("com.merlab.signals.persistence.SignalPersistenceFacade", () -> results((Object) null));
     }
 
     private DirectAlgorithms() {
@@ -359,7 +378,26 @@ final class DirectAlgorithms {
         } catch (JsonProcessingException e) {
             throw new IllegalArgumentException(answer, e);
         }
-        assertEquals(call.get().stream().map(DirectAlgorithms::plain).toList(), actual, example.name());
+        List<Object> expected = call.get().stream().map(DirectAlgorithms::plain).toList();
+        if (STORED.contains(example.name())) {
+            assertEquals(expected.stream().map(DirectAlgorithms::rows).toList(),
+                    actual.stream().map(DirectAlgorithms::rows).toList(), example.name());
+        } else {
+            assertEquals(expected, actual, example.name());
+        }
+    }
+
+    /** The different rows of a table. */
+    private static Object rows(Object value) {
+        if (!(value instanceof Map<?, ?> table)) {
+            return String.valueOf(value);
+        }
+        Set<Object> rows = new HashSet<>();
+        List<?> inputs = (List<?>) table.get("inputs");
+        for (int i = 0; i < inputs.size(); i++) {
+            rows.add(List.of(inputs.get(i), ((List<?>) table.get("targets")).get(i)));
+        }
+        return rows;
     }
 
     /** Numbers as double, and lists of them. */

@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E7.7**   |
-| Último terminado     | E7.6       |
+| Siguiente micropaso  | **E7.8**   |
+| Último terminado     | E7.7       |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -56,7 +56,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E4        | Catálogo, demos y forma común de ejecutar algoritmos | 11/11 | Terminado  |
 | E     | E5        | Operaciones RPN, una por una             | 15/15 | Terminado  |
 | E     | E6        | Señales: generar, procesar y medir       | 7/7   | Terminado  |
-| E     | E7        | Gráficos, carga de datos y persistencia  | 6/8   | En proceso |
+| E     | E7        | Gráficos, carga de datos y persistencia  | 7/8   | En proceso |
 | E     | E8        | Redes neuronales básicas                 | 0/14  | Pendiente  |
 | E     | E9        | Clasificación clásica                    | 0/12  | Pendiente  |
 | E     | E10       | Agrupar y reducir dimensiones            | 0/6   | Pendiente  |
@@ -538,7 +538,7 @@ Total: 70 milestones, 279 micropasos.
 | E7.4 | Datos sintéticos de círculos. |  | Terminado | 11.12.2026 | [E7.4] | Círculos sintéticos: con los mismos puntos o con otros cada vez |
 | E7.5 | Cargar CSV y JSON. |  | Terminado | 11.12.2026 | [E7.5] | Cargar CSV y JSON; un algoritmo puede tomar su tabla de un archivo; muestras siempre disponibles |
 | E7.6 | Cargar por HTTP: CSV y JSON. |  | Terminado | 11.12.2026 | [E7.6] | Cargar por HTTP solo de los servidores permitidos (stackflow.ml.httpHosts) |
-| E7.7 | Cargar HDF5. |  | Pendiente |  |  |  |
+| E7.7 | Cargar HDF5. |  | Terminado | 11.12.2026 | [E7.7] | HDF5DataLoader, con una tabla de muestra |
 | E7.8 | Señales y datos desde la base de datos. |  | Pendiente |  |  |  |
 
 ### E8 · Redes neuronales básicas

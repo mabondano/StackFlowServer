@@ -18,9 +18,11 @@ package com.merlab.stackflow.adapter.merlabcore.algorithm;
 import com.merlab.signals.core.Signal;
 import com.merlab.signals.core.SignalStack;
 import com.merlab.signals.data.DataLoader;
+import com.merlab.signals.data.DataLoaderConfig;
 import com.merlab.signals.data.DataSet;
 import com.merlab.signals.nn.processor.ActivationFunctions;
 import com.merlab.signals.persistence.DatabaseManager;
+import com.merlab.signals.persistence.SignalDatabaseLoader;
 import com.merlab.stackflow.ports.MerLabCorePort;
 import java.lang.reflect.Array;
 import java.lang.reflect.Constructor;
@@ -45,6 +47,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.DoubleUnaryOperator;
+import java.util.function.Supplier;
 
 /** Turns the values of a request into the arguments that a method of MerLabCore expects (DISENO_ALGORITMOS §4). */
 final class JsonToJava {
@@ -58,6 +61,13 @@ final class JsonToJava {
     /** Texts of MerLabCore that are a web address. */
     private static final Set<String> ADDRESSES = Set.of("url", "httpUrl");
 
+    /** Texts of MerLabCore that are the name of a table in the database. */
+    private static final Set<String> TABLES = Set.of("table", "tableName");
+
+    /** A class that asks for a password gets the whole connection from the server. */
+    private static final String PASSWORD = "password";
+    private static final Set<String> CONNECTION = Set.of("url", "jdbcUrl", "user", PASSWORD);
+
     /** How many values a signal gets, or how many points a table. */
     private static final Set<String> SIZES = Set.of("size", "length", "n", "syntheticN");
 
@@ -65,12 +75,15 @@ final class JsonToJava {
     private final ParameterNames names;
     private final FileFolder files;
     private final AllowedHosts hosts;
+    private final Supplier<AlgorithmDatabase> database;
 
-    JsonToJava(Library library, ParameterNames names, FileFolder files, AllowedHosts hosts) {
+    JsonToJava(Library library, ParameterNames names, FileFolder files, AllowedHosts hosts,
+            Supplier<AlgorithmDatabase> database) {
         this.library = library;
         this.names = names;
         this.files = files;
         this.hosts = hosts;
+        this.database = database;
     }
 
     /** A constructor or method with its arguments. */
@@ -100,20 +113,32 @@ final class JsonToJava {
                 .map(candidate -> given(candidate, fixed).toString()).toList())) + ", got " + values.keySet());
     }
 
-    private List<String> given(Executable call, int fixed) {
+    /** The names that the user must give. */
+    List<String> given(Executable call, int fixed) {
         List<String> all = names.of(call);
         List<String> given = new ArrayList<>();
         for (int i = fixed; i < all.size(); i++) {
-            if (!ownedByServer(call.getParameterTypes()[i])) {
+            if (!ownedByServer(call, all, i)) {
                 given.add(all.get(i));
             }
         }
         return given;
     }
 
-    /** The place to save is StackFlow itself; no request gives the address of a database. */
-    static boolean ownedByServer(Class<?> type) {
-        return type == DatabaseManager.class;
+    /** The database; no request gives its address (DA-013). */
+    static boolean ownedByServer(Executable call, List<String> names, int i) {
+        return call.getParameterTypes()[i] == DatabaseManager.class
+                || names.contains(PASSWORD) && CONNECTION.contains(names.get(i));
+    }
+
+    private Object owned(String name, Class<?> type) {
+        AlgorithmDatabase place = database.get();
+        return type == DatabaseManager.class ? new ServerDatabase(place.url(), place.user(), place.password())
+                : switch (name) {
+                    case "user" -> place.user();
+                    case PASSWORD -> place.password();
+                    default -> place.url();
+                };
     }
 
     /** The names are the same; the last one may be missing if it is a Java {@code ...}. */
@@ -134,11 +159,23 @@ final class JsonToJava {
             Object value = values.get(name);
             boolean left = call.isVarArgs() && i == arguments.length - 1 && value == null;
             Class<?> type = call.getParameterTypes()[i];
-            if (ownedByServer(type)) {
-                continue; // ServerPipeline
+            if (ownedByServer(call, all, i)) {
+                arguments[i] = owned(name, type);
+                continue;
             }
             arguments[i] = parameter(name, left ? List.of() : value, call.getGenericParameterTypes()[i],
                     call instanceof Constructor<?>, at + "." + name); // SignalGenerator needs a file only for FROM_FILE
+        }
+        if (call.getDeclaringClass() == SignalDatabaseLoader.class && !database.get().own()) {
+            throw new InputProblem(at, "are not possible: SignalDatabaseLoader reads the table signals of MerLabCore, and "
+                    + "this server has no database with it (stackflow.ml.db.url)");
+        }
+        if (values.containsKey("table")) {
+            for (Object columns : arguments) {
+                if (columns instanceof List<?> list) {
+                    list.forEach(column -> AlgorithmDatabase.checkColumn(column.toString(), at));
+                }
+            }
         }
         if (call.getName().equals("interpolate") && arguments.length == 2 && arguments[0] instanceof List<?> few
                 && arguments[1] instanceof Integer factor && (long) few.size() * factor > MerLabCorePort.MAX_VALUES) {
@@ -159,6 +196,9 @@ final class JsonToJava {
             }
             if (ADDRESSES.contains(name)) {
                 hosts.check(text, at);
+            }
+            if (TABLES.contains(name)) {
+                database.get().checkTable(text, at);
             }
         }
         return convert(value, type, at);
@@ -273,9 +313,6 @@ final class JsonToJava {
         }
         Library.Named named = library.find(is(name, String.class, "the name of a class", at + "." + CLASS), wanted,
                 at + "." + CLASS);
-        if (Library.opensDatabase(named.type())) {
-            throw new InputProblem(at + "." + CLASS, name + " opens a database by its address; send the values instead");
-        }
         if (named.method() != null) {
             List<Method> makers = makers(named.type(), named.method(), wanted);
             if (makers.isEmpty()) {
@@ -305,8 +342,27 @@ final class JsonToJava {
                 Object given = parameter(name, value, setter.getGenericParameterTypes()[0], true, at + "." + name);
                 Calls.invoke(setter, made, new Object[] {given}, at);
             });
+            if (made instanceof DataLoaderConfig config && fields.containsKey("table")) {
+                connect(config, at);
+            }
         }
         return made;
+    }
+
+    /** The columns are one text here, separated by commas. */
+    private void connect(DataLoaderConfig config, String at) {
+        for (String columns : Arrays.asList(config.getInputCols(), config.getTargetCols())) {
+            if (columns == null) {
+                throw new InputProblem(at, "needs inputCols and targetCols");
+            }
+            for (String column : columns.split(",", -1)) {
+                AlgorithmDatabase.checkColumn(column, at);
+            }
+        }
+        AlgorithmDatabase place = database.get();
+        config.setJdbcUrl(place.url());
+        config.setUser(place.user());
+        config.setPassword(place.password());
     }
 
     /** The fields of a class that is created empty and then filled, such as {@code DataLoaderConfig}; none for the others. */
@@ -319,8 +375,8 @@ final class JsonToJava {
                     setters.put(Character.toLowerCase(name.charAt(3)) + name.substring(4), method);
                 }
             }
-            if (setters.containsKey("password")) { // a connection comes only from the configuration of the server
-                setters.keySet().removeAll(Set.of("jdbcUrl", "user", "password", "table"));
+            if (setters.containsKey(PASSWORD)) {
+                setters.keySet().removeAll(CONNECTION);
             }
         }
         return setters;

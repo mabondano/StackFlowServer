@@ -292,6 +292,14 @@ Es ordenar, no arreglar: se puede hacer el último, o no hacerlo.
 - **`RPNSignalPlotSave`:** está en el catálogo, pero el `pom.xml` deja su clase fuera del jar.
 - **JavaFX:** lo usa una sola clase, `PlotlyTestApp`, que es una prueba. Con los gráficos en su módulo, la librería de cálculo ya no lo necesitaría.
 - **`module-info.java`:** exige XChart, JavaFX, el miniserver y JUnit para todo. Se simplifica solo al separar los módulos.
+- **Cargadores de datos (vistos en E7):**
+  - `HTTPCSVDataLoader` y `HTTPJSONDataLoader` no miran el código de la respuesta: un 404 acaba en un error de número mal escrito. Tampoco tienen límite de tiempo ni de tamaño.
+  - `HTTPCSVDataLoader` recibe nombres de columnas, pero lee por posición. Si el orden del CSV es otro, mezcla los datos **sin avisar**.
+  - `SimpleCSVDataLoader` no comprueba el número de columnas; `CSVDataLoader` sí.
+  - `SyntheticCirclesLoader` usa `com.merlab.nn.examples.SyntheticCirclesDataset`, sin semilla, y no la clase de su paquete, que sí da siempre lo mismo.
+  - `HDF5DataLoader` solo acepta tablas de `double` de dos dimensiones; con `float` o enteros falla al convertir.
+  - `DatabaseManager.saveDataSet` solo guarda 2 entradas y 1 objetivo entero, añade filas a las que ya hay y no usa una transacción.
+  - Los tres lectores de base de datos juntan los nombres de tabla y columnas en el texto SQL; `DataSetDatabaseLoader` y `SimpleDataSetDatabaseLoader` no los comprueban. En StackFlow los comprueba el adaptador.
 - **JUnit en el `pom.xml`:** está sin `<scope>test</scope>`, así que viaja con la librería y hoy acaba dentro del servidor. No molesta, pero sobra. `module-info.java` también lo exige: hay que quitarlo de los dos sitios a la vez.
 
 ---

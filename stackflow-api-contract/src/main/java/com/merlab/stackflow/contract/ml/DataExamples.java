@@ -23,6 +23,8 @@ final class DataExamples {
 
     private static final String DATA = "com.merlab.signals.data.";
 
+    private static final String PERSISTENCE = "com.merlab.signals.persistence.";
+
     static final List<Example> ALL = List.of(
             // E7.3
             new Example(DATA + "DataSetBuilder", "a table becomes inputs and targets", """
@@ -80,6 +82,39 @@ final class DataExamples {
                     {"params":{"url":"http://localhost:8090/stackflow/samples/house_prices.json",
                        "inputCols":["sqft","bedrooms","age"],"targetCols":["price"]},
                      "actions":[{"name":"load"}],
+                     "mode":"sync"}"""),
+            // E7.7
+            new Example(DATA + "HDF5DataLoader", "an HDF5 file of the server, with the places of its two tables", """
+                    {"params":{"filePath":"samples/house_prices.h5","inputsDataset":"/inputs","targetsDataset":"/targets"},
+                     "actions":[{"name":"load"}],
+                     "mode":"sync"}"""),
+            // E7.8
+            new Example(PERSISTENCE + "DatabaseManager", "store points in the table ml_points and read them all; and a signal",
+                    """
+                    {"actions":[
+                       {"name":"saveRawArray","data":{"raw":[[0.5,0.2,0],[2.1,-0.3,1]],"tableName":"ml_points"}},
+                       {"name":"saveDataSet","data":{"ds":{"inputs":[[0.1,0.4],[-1.8,1.2]],"targets":[[0],[1]]},
+                         "tableName":"ml_points"}},
+                       {"name":"loadDataSet","data":{"tableName":"ml_points"}},
+                       {"name":"saveSignal","data":{"signal":[1,2,3]}}],
+                     "mode":"sync"}"""),
+            new Example(DATA + "DataSetIO database", "store a table in the database and read it", """
+                    {"actions":[
+                       {"name":"saveToDatabase","data":{"ds":{"inputs":[[0,0],[0,1],[1,0],[1,1]],
+                         "targets":[[0],[1],[1],[0]]},"tableName":"ml_xor"}},
+                       {"name":"loadFromDatabase","data":{"tableName":"ml_xor"}}],
+                     "mode":"sync"}"""),
+            new Example(DATA + "DataSetDatabaseLoader", "any columns of a table; the example of DatabaseManager creates it", """
+                    {"params":{"table":"ml_points","inputCols":["x","y"],"targetCols":["label"]},
+                     "actions":[{"name":"load"}],
+                     "mode":"sync"}"""),
+            new Example("com.merlab.signals.experimental.data.SimpleDataSetDatabaseLoader",
+                    "the same table, without creating the loader", """
+                    {"actions":[{"name":"loadFromDatabase","data":{"table":"ml_points","inputColumns":["x","y"],
+                       "targetColumns":["label"]}}],
+                     "mode":"sync"}"""),
+            new Example(PERSISTENCE + "SignalPersistenceFacade", "store a signal; the answer says which one it is", """
+                    {"actions":[{"name":"saveSignal","data":{"signal":[10,20,30]}}],
                      "mode":"sync"}""")
     );
 

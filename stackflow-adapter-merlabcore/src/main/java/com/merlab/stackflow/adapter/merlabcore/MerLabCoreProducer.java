@@ -15,6 +15,7 @@
  */
 package com.merlab.stackflow.adapter.merlabcore;
 
+import com.merlab.stackflow.adapter.merlabcore.algorithm.AlgorithmDatabase;
 import com.merlab.stackflow.adapter.merlabcore.algorithm.ServerAccess;
 import com.merlab.stackflow.domain.config.ConfigKeys;
 import com.merlab.stackflow.domain.config.ConfigProvider;
@@ -32,7 +33,15 @@ public class MerLabCoreProducer {
     @ApplicationScoped
     MerLabCorePort merLabCore(ConfigProvider config) {
         return new MerLabCoreAdapter(new ServerAccess(() -> Path.of(config.get(ConfigKeys.ML_FILES_DIR)),
-                () -> config.get(ConfigKeys.ML_HTTP_HOSTS)));
+                () -> config.get(ConfigKeys.ML_HTTP_HOSTS), () -> database(config)));
+    }
+
+    private static AlgorithmDatabase database(ConfigProvider config) {
+        return config.find(ConfigKeys.ML_DB_URL)
+                .map(url -> new AlgorithmDatabase(url, config.find(ConfigKeys.ML_DB_USER).orElse(""),
+                        config.find(ConfigKeys.ML_DB_PASSWORD).orElse(""), true))
+                .orElseGet(() -> new AlgorithmDatabase(config.get("quarkus.datasource.jdbc.url"),
+                        config.get("stackflow.db.user"), config.get("stackflow.db.password"), false));
     }
 
     @PreDestroy

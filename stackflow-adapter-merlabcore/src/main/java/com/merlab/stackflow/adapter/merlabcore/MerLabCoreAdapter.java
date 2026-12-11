@@ -19,6 +19,7 @@ import com.merlab.signals.miniserver.AlgorithmCatalog;
 import com.merlab.signals.miniserver.AlgorithmDescriptor;
 import com.merlab.signals.miniserver.ExampleRunner;
 import com.merlab.signals.rpn.RPNOperation;
+import com.merlab.stackflow.adapter.merlabcore.algorithm.AlgorithmDatabase;
 import com.merlab.stackflow.adapter.merlabcore.algorithm.AlgorithmEngine;
 import com.merlab.stackflow.adapter.merlabcore.algorithm.ServerAccess;
 import com.merlab.stackflow.domain.config.ConfigKeys;
@@ -79,10 +80,11 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
 
     private final AlgorithmEngine algorithms;
 
-    /** For examples and tests; the files of the algorithms are in the usual folder. */
+    /** For examples and tests: the files of the algorithms are in the usual folder, and there is no database. */
     public MerLabCoreAdapter() {
         this(new ServerAccess(() -> Path.of(ConfigKeys.defaultValue(ConfigKeys.ML_FILES_DIR).orElseThrow()),
-                () -> ConfigKeys.defaultValue(ConfigKeys.ML_HTTP_HOSTS).orElseThrow()));
+                () -> ConfigKeys.defaultValue(ConfigKeys.ML_HTTP_HOSTS).orElseThrow(),
+                () -> new AlgorithmDatabase("", "", "", false)));
     }
 
     /** @param access what the algorithms may reach outside their own numbers */

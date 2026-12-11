@@ -21,6 +21,7 @@ import java.lang.reflect.Executable;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.nio.file.NoSuchFileException;
+import java.sql.SQLException;
 import java.util.function.Supplier;
 
 /** Calls MerLabCore. Whatever goes wrong inside becomes a readable error. */
@@ -63,7 +64,22 @@ final class Calls {
         if (cause instanceof NoSuchFileException file) {
             return new UnprocessableResultException(at + ": the server does not have the file " + file.getFile(), null);
         }
+        if (cause instanceof SQLException || cause.getCause() instanceof SQLException) {
+            return new UnprocessableResultException(at + ": "
+                    + reason((SQLException) (cause instanceof SQLException ? cause : cause.getCause())), null);
+        }
         String reason = cause.getMessage() == null ? cause.getClass().getSimpleName() : cause.getMessage();
         return new UnprocessableResultException(at + ": " + reason, null);
+    }
+
+    /** What a wrong table or column is called; nothing else about the database of the server. */
+    private static String reason(SQLException problem) {
+        String state = String.valueOf(problem.getSQLState());
+        return switch (state) {
+            case "42S02", "42S22" -> problem.getMessage().replaceFirst("^\\(conn=\\d+\\) ", "")
+                    .replaceAll("'[^'.]+\\.([^'.]+)'", "'$1'");
+            default -> state.startsWith("08") ? "the database cannot be reached"
+                    : "the database refused it (SQLState " + state + ")";
+        };
     }
 }

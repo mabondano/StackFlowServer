@@ -3303,3 +3303,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `AlgorithmResourceTest` (REST = Java directo, por HTTP de verdad), `AlgorithmDataTest.aTableFromALoader` (9 direcciones rechazadas). El código entró en el commit de E7.5.
 - **Commit:** `[E7.6] …`, con push de `v2`
 - **Siguiente:** E7.7
+
+### [E7.7] Cargar HDF5 · 11.12.2026
+- **Agente:** Claude.
+- `HDF5DataLoader` lee dos tablas de un archivo HDF5: entradas y objetivos. Tercera muestra: `samples/house_prices.h5`, con las mismas casas que el CSV.
+- En MerLabCore solo acepta tablas de `double` de dos dimensiones (anotado en ACOMODO_MERLABCORE).
+- **Pruebas:** `AlgorithmResourceTest` (REST = Java directo).
+- **Commit:** `[E7.7] …`, con push de `v2`
+- **Siguiente:** E7.8
