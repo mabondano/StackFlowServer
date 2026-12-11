@@ -68,6 +68,7 @@ class HealthIT extends AbstractStackflowIT {
         for (ComponentHealthDTO component : health.components()) {
             assertTrue(COMPONENT.contains(component.status()), "component " + component);
         }
+        assertTrue(health.components().contains(new ComponentHealthDTO("merlabcore", "UP", null)), "MerLabCore works (E1.5)");
         boolean databaseDown = health.components().stream()
                 .anyMatch(c -> c.name().equals("database") && c.status().equals("DOWN"));
         assertEquals(databaseDown, health.status().equals("DOWN"), "DOWN exactly when the database is DOWN");

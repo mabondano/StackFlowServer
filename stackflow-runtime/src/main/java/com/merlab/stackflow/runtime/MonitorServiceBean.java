@@ -16,6 +16,7 @@
 package com.merlab.stackflow.runtime;
 
 import com.merlab.stackflow.domain.health.EngineHealth;
+import com.merlab.stackflow.ports.MerLabCorePort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
@@ -28,22 +29,25 @@ import org.eclipse.microprofile.health.Readiness;
  * CDI bean of {@link MonitorService} (DA-006). Thin (R2): it only collects the health of each
  * component and lets {@link HealthAggregator} decide.
  *
- * <p>Components: the database (C1.6), from the DataSource health check of Quarkus ({@link DatabaseHealth}).
- * MerLabCore comes in E1.5, the optional engines with their adapters.</p>
+ * <p>Components: the database (C1.6), from the DataSource health check of Quarkus ({@link DatabaseHealth}),
+ * and MerLabCore (E1.5). The optional engines come with their adapters.</p>
  */
 @ApplicationScoped
 public class MonitorServiceBean implements MonitorService {
 
     private final Iterable<HealthCheck> readinessChecks;
+    private final MerLabCorePort merLabCore;
 
     @Inject
-    public MonitorServiceBean(@Readiness Instance<HealthCheck> readinessChecks) {
+    public MonitorServiceBean(@Readiness Instance<HealthCheck> readinessChecks, MerLabCorePort merLabCore) {
         this.readinessChecks = readinessChecks;
+        this.merLabCore = merLabCore;
     }
 
     /** For unit tests: the readiness checks as a plain list. */
-    MonitorServiceBean(List<HealthCheck> readinessChecks) {
+    MonitorServiceBean(List<HealthCheck> readinessChecks, MerLabCorePort merLabCore) {
         this.readinessChecks = readinessChecks;
+        this.merLabCore = merLabCore;
     }
 
     @Override
@@ -55,6 +59,7 @@ public class MonitorServiceBean implements MonitorService {
     List<EngineHealth> componentHealth() {
         List<EngineHealth> parts = new ArrayList<>();
         DatabaseHealth.from(readinessChecks).ifPresent(parts::add);
+        parts.add(merLabCore.health());
         return parts;
     }
 }

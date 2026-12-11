@@ -2787,3 +2787,13 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `StackElementTest`, `OperationDescriptorTest`.
 - **Commit:** `[E1.4] …`, con push de `v2`
 - **Siguiente:** E1.5
+
+### [E1.5] Adaptador de MerLabCore · 11.12.2026
+- **Agente:** Claude.
+- `MerLabCoreAdapter` (Java puro) implementa `MerLabCorePort`: las 41 operaciones con su descripción, y `health()`, que hace un cálculo real (la media de 1, 2, 3). `MerLabCoreProducer` lo ofrece como bean CDI, uno para todo el servidor.
+- **Corrige solo la descripción** de 4 operaciones cuyo ejemplo está incompleto en MerLabCore (`scale`, `acor`, `lqr`, `gsin`) y la aridad de `lqr` (2). Ejecutarlas llega en E2.3.
+- **`/health/ready` e `/info`** muestran `merlabcore`. Si MerLabCore fallara, el servidor queda `DEGRADED`, no `DOWN`.
+- **Al arrancar**, `MerLabCoreStartup` lo comprueba y escribe una línea: «MerLabCore works: 41 RPN operations».
+- **Pruebas:** `MerLabCoreAdapterTest`, `MonitorServiceBeanTest`, `HealthInfoTest`, `HealthIT`.
+- **Commit:** `[E1.5] …`, con push de `v2`
+- **Siguiente:** E1.6

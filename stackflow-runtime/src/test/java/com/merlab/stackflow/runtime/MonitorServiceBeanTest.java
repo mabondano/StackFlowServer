@@ -16,10 +16,11 @@
 package com.merlab.stackflow.runtime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.merlab.stackflow.domain.health.EngineHealth;
 import com.merlab.stackflow.domain.health.HealthState;
+import com.merlab.stackflow.domain.operation.OperationDescriptor;
+import com.merlab.stackflow.ports.MerLabCorePort;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -34,30 +35,49 @@ class MonitorServiceBeanTest {
         return () -> new HealthCheckResponse(name, status, Optional.of(Map.of("<default>", status.name())));
     }
 
+    private static final HealthCheck DATABASE_UP =
+            check(DatabaseHealth.DATASOURCE_CHECK, HealthCheckResponse.Status.UP);
     private static final HealthCheck OTHER_UP = check("Some other check", HealthCheckResponse.Status.UP);
 
+    private static MerLabCorePort merLabCore(HealthState state) {
+        return new MerLabCorePort() {
+            @Override
+            public List<OperationDescriptor> listRpnOperations() {
+                return List.of();
+            }
+
+            @Override
+            public EngineHealth health() {
+                return EngineHealth.of(ENGINE, state);
+            }
+        };
+    }
+
+    private static EngineHealth health(HealthState merLabCore, HealthCheck... checks) {
+        return new MonitorServiceBean(List.of(checks), merLabCore(merLabCore)).health();
+    }
+
     @Test
-    void withoutTheDataSourceCheckTheServerIsUpWithoutComponents() {
-        EngineHealth health = new MonitorServiceBean(List.of(OTHER_UP)).health();
+    void withoutTheDataSourceCheckOnlyMerLabCoreIsAComponent() {
+        EngineHealth health = health(HealthState.UP, OTHER_UP);
         assertEquals("stackflow", health.engine());
         assertEquals(HealthState.UP, health.state());
-        assertTrue(health.components().isEmpty());
+        assertEquals(Map.of("merlabcore", HealthState.UP), health.components());
     }
 
     @Test
     void databaseUpIsAComponent() {
-        EngineHealth health = new MonitorServiceBean(List.of(OTHER_UP,
-                check(DatabaseHealth.DATASOURCE_CHECK, HealthCheckResponse.Status.UP))).health();
+        EngineHealth health = health(HealthState.UP, OTHER_UP, DATABASE_UP);
         assertEquals(HealthState.UP, health.state());
-        assertEquals(Map.of("database", HealthState.UP), health.components());
+        assertEquals(Map.of("database", HealthState.UP, "merlabcore", HealthState.UP), health.components());
     }
 
     @Test
     void databaseDownBringsTheServerDown() {
-        EngineHealth health = new MonitorServiceBean(List.of(
-                check(DatabaseHealth.DATASOURCE_CHECK, HealthCheckResponse.Status.DOWN))).health();
+        EngineHealth health = health(HealthState.UP,
+                check(DatabaseHealth.DATASOURCE_CHECK, HealthCheckResponse.Status.DOWN));
         assertEquals(HealthState.DOWN, health.state());
-        assertEquals(Map.of("database", HealthState.DOWN), health.components());
+        assertEquals(Map.of("database", HealthState.DOWN, "merlabcore", HealthState.UP), health.components());
     }
 
     @Test
@@ -65,8 +85,15 @@ class MonitorServiceBeanTest {
         HealthCheck broken = () -> {
             throw new IllegalStateException("broken check");
         };
-        EngineHealth health = new MonitorServiceBean(List.of(broken,
-                check(DatabaseHealth.DATASOURCE_CHECK, HealthCheckResponse.Status.UP))).health();
-        assertEquals(Map.of("database", HealthState.UP), health.components());
+        EngineHealth health = health(HealthState.UP, broken, DATABASE_UP);
+        assertEquals(Map.of("database", HealthState.UP, "merlabcore", HealthState.UP), health.components());
+    }
+
+    /** The database still works, so the server is not down: users, projects and jobs can be read. */
+    @Test
+    void merLabCoreDownDegradesTheServer() {
+        EngineHealth health = health(HealthState.DOWN, DATABASE_UP);
+        assertEquals(HealthState.DEGRADED, health.state());
+        assertEquals(Map.of("database", HealthState.UP, "merlabcore", HealthState.DOWN), health.components());
     }
 }
