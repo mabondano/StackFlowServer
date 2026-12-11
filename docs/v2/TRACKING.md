@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E9.4**   |
-| Último terminado     | E9.3       |
+| Siguiente micropaso  | **E9.5**   |
+| Último terminado     | E9.4       |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -58,7 +58,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E6        | Señales: generar, procesar y medir                   | 7/7   | Terminado |
 | E     | E7        | Gráficos, carga de datos y persistencia              | 8/8   | Terminado |
 | E     | E8        | Redes neuronales básicas                             | 14/14 | Terminado  |
-| E     | E9        | Clasificación clásica                                | 3/12  | En proceso |
+| E     | E9        | Clasificación clásica                                | 4/12  | En proceso |
 | E     | E10       | Agrupar y reducir dimensiones                        | 0/6   | Pendiente |
 | E     | E11       | Asociación, recomendación, optimización y refuerzo   | 0/7   | Pendiente |
 | E     | E12       | Series temporales                                    | 0/4   | Pendiente |
@@ -567,7 +567,7 @@ Total: 70 milestones, 279 micropasos.
 | E9.1 | Vecinos más próximos (KNN). |  | Terminado | 11.12.2026 | [E9.1] | Every distance; inherited trainWithErrors fixed |
 | E9.2 | Naive Bayes gaussiano (números). |  | Terminado | 11.12.2026 | [E9.2] | Three kinds of flowers |
 | E9.3 | Naive Bayes multinomial (conteos, textos). |  | Terminado | 11.12.2026 | [E9.3] | Advertising by its words |
-| E9.4 | Árbol de decisión. |  | Pendiente |  |  |  |
+| E9.4 | Árbol de decisión. |  | Terminado | 11.12.2026 | [E9.4] | With its three limits |
 | E9.5 | Árbol condicional. |  | Pendiente |  |  |  |
 | E9.6 | Random Forest. |  | Pendiente |  |  |  |
 | E9.7 | AdaBoost. |  | Pendiente |  |  |  |

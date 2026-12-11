@@ -3479,3 +3479,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E9.3] …`, con push de `v2`
 - **Siguiente:** E9.4
+
+### [E9.4] Árbol de decisión · 11.12.2026
+- **Agente:** Claude.
+- Las mismas tres clases de flores, con sus límites (`maxDepth`, `minSamplesSplit`, `minImpurityDecrease`).
+- Los mismos números que Java directo.
+- **Commit:** `[E9.4] …`, con push de `v2`
+- **Siguiente:** E9.5

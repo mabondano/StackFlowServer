@@ -100,6 +100,25 @@ final class ClassifierExamples {
                          "epochs":1,"learningRate":0.1}},
                        {"name":"predict","data":{"features":[2,0,1]}},
                        {"name":"predict","data":{"features":[0,4,0]}}],
+                     "mode":"sync"}"""),
+            // E9.4
+            new Example(ML + "DecisionTreeProcessor", "questions one after another", """
+                    {"params":{"maxDepth":3,"minSamplesSplit":2,"minImpurityDecrease":0.01},
+                     "actions":[
+                       {"name":"train","data":{"data":{"inputs":[[1.4,0.2],[1.3,0.3],[4.7,1.4],[4.5,1.5],[6,2.5],[5.9,2.1]],
+                           "targets":[[0],[0],[1],[1],[2],[2]]},
+                         "epochs":1,"learningRate":0.1}},
+                       {"name":"predict","data":{"features":[5.8,2.2]}},
+                       {"name":"predict","data":{"features":[1.5,0.2]}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "DecisionTreeTrainer", "the trainer itself; the actions after train are for the model", """
+                    {"actions":[
+                       {"name":"train","data":{"model":{"maxDepth":3,"minSamplesSplit":2,"minImpurityDecrease":0.01},
+                         "data":{"inputs":[[1.4,0.2],[1.3,0.3],[4.7,1.4],[4.5,1.5],[6,2.5],[5.9,2.1]],
+                           "targets":[[0],[0],[1],[1],[2],[2]]},
+                         "epochs":1,"learningRate":0.1}},
+                       {"name":"predict","data":{"features":[5.8,2.2]}},
+                       {"name":"predict","data":{"features":[1.5,0.2]}}],
                      "mode":"sync"}""")
     );
 
