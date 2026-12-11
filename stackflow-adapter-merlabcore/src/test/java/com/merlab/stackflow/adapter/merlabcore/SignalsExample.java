@@ -53,6 +53,11 @@ public final class SignalsExample {
                 Action.of("fft", json("{'signal':[0,1,0,-1]}")),
                 Action.of("interpolate", json("{'inputSignal':[0,10,20],'factor':4}")),
                 Action.of("derivative", json("{'signal':[0,1,3,6,10]}")));
+        System.out.println("\nMeasures");
+        show(CORE + "StatisticalProcessor", null,
+                Action.of("rms", json("{'input':[0.5,-1.2,2.1,-0.4]}")),
+                Action.of("crestFactor", json("{'input':[0.5,-1.2,2.1,-0.4]}")),
+                Action.of("movingMedian", json("{'input':[1,9,2,3,8,4],'window':3}")));
         // next signals
     }
 

@@ -202,6 +202,65 @@ final class SignalExamples {
                        {"name":"percentile","data":{"x":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"p":90}},
                        {"name":"zeroCrossingRate","data":{"x":[1,-2,3,1,-1,2]}},
                        {"name":"lqr","data":{"x":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"threshold":104}}],
+                     "mode":"sync"}"""),
+            // E6.5
+            new Example(CORE + "StatisticalProcessor measures", "mean, spread, quartiles, entropy and more", """
+                    {"actions":[
+                       {"name":"count","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"sum","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"mean","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"variance","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"stdDev","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"min","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"max","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"range","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"median","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"mode","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"iqr","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"coefficientOfVariation","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"standardError","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"meanAbsoluteDeviation","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"medianAbsoluteDeviation","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"entropy","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"skewness","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"kurtosis","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"thirdCentralMoment","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"fourthCentralMoment","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"extractStats","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"percentile","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"p":90}},
+                       {"name":"getOperationDescriptions"}],
+                     "mode":"sync"}"""),
+            new Example(CORE + "StatisticalProcessor vibration", "energy, peaks and factors, as for a machine that vibrates", """
+                    {"actions":[
+                       {"name":"energy","data":{"input":[0.5,-1.2,2.1,-0.4,1.7,-2.3,0.9,1.1]}},
+                       {"name":"sumOfSquares","data":{"input":[0.5,-1.2,2.1,-0.4,1.7,-2.3,0.9,1.1]}},
+                       {"name":"rms","data":{"input":[0.5,-1.2,2.1,-0.4,1.7,-2.3,0.9,1.1]}},
+                       {"name":"peakToPeak","data":{"input":[0.5,-1.2,2.1,-0.4,1.7,-2.3,0.9,1.1]}},
+                       {"name":"crestFactor","data":{"input":[0.5,-1.2,2.1,-0.4,1.7,-2.3,0.9,1.1]}},
+                       {"name":"impulseFactor","data":{"input":[0.5,-1.2,2.1,-0.4,1.7,-2.3,0.9,1.1]}},
+                       {"name":"shapeFactor","data":{"input":[0.5,-1.2,2.1,-0.4,1.7,-2.3,0.9,1.1]}},
+                       {"name":"clearanceFactor","data":{"input":[0.5,-1.2,2.1,-0.4,1.7,-2.3,0.9,1.1]}},
+                       {"name":"marginFactor","data":{"input":[0.5,-1.2,2.1,-0.4,1.7,-2.3,0.9,1.1]}},
+                       {"name":"zeroCrossingRate","data":{"input":[0.5,-1.2,2.1,-0.4,1.7,-2.3,0.9,1.1]}}],
+                     "mode":"sync"}"""),
+            new Example(CORE + "StatisticalProcessor relations", "a signal with itself and with another one", """
+                    {"actions":[
+                       {"name":"autocorrelation","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"lag":1}},
+                       {"name":"autocorrelations","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"maxLag":3}},
+                       {"name":"partialAutocorrelation","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"p":2}},
+                       {"name":"crossCorrelation","data":{"x":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"y":[0.5,-1.2,2.1,-0.4,1.7,-2.3,0.9,1.1],"lag":1}}],
+                     "mode":"sync"}"""),
+            new Example(CORE + "StatisticalProcessor smoothing", "every moving average, and other ways to smooth", """
+                    {"actions":[
+                       {"name":"movingAverage","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"window":3}},
+                       {"name":"exponentialMovingAverage","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"alpha":0.5}},
+                       {"name":"movingStdDev","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"window":3}},
+                       {"name":"movingMedian","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"window":3}},
+                       {"name":"weightedMovingAverage","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"weights":[0.2,0.3,0.5]}},
+                       {"name":"triangularMovingAverage","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"window":3}},
+                       {"name":"gaussianSmoothing","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"sigma":1}},
+                       {"name":"gaussianSmoothing2","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"sigma":1}},
+                       {"name":"savitzkyGolay5","data":{"input":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}}],
                      "mode":"sync"}""")
             // next signals
     );

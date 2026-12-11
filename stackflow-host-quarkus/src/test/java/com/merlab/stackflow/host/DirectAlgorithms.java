@@ -27,6 +27,7 @@ import com.merlab.signals.core.DistributionGenerator;
 import com.merlab.signals.core.Signal;
 import com.merlab.signals.core.SignalGenerator;
 import com.merlab.signals.core.SignalProcessor;
+import com.merlab.signals.core.StatisticalProcessor;
 import com.merlab.signals.math.AlignmentPolicy;
 import com.merlab.stackflow.contract.ml.AlgorithmExamples;
 import java.util.ArrayList;
@@ -48,13 +49,14 @@ final class DirectAlgorithms {
             "com.merlab.signals.core.SignalGenerator",
             "com.merlab.signals.core.CustomSignalGenerator",
             "com.merlab.signals.core.DistributionGenerator",
-            "com.merlab.signals.core.SignalProcessor"
+            "com.merlab.signals.core.SignalProcessor",
+            "com.merlab.signals.core.StatisticalProcessor"
             // next classes
     );
 
-    /** They read a file ({@code AlgorithmDataTest}), or give other random numbers each time. */
+    /** They read a file ({@code AlgorithmDataTest}), give other random numbers each time, or only print text. */
     static final Set<String> WITHOUT_EXAMPLE = Set.of("loadSignalFromFile [filePath]", "loadSignalFromFile2 [filePath]",
-            "generateWhiteNoise [amplitude, size]");
+            "generateWhiteNoise [amplitude, size]", "printOperations []");
 
     private static final ObjectMapper JSON = new ObjectMapper();
 
@@ -172,6 +174,56 @@ final class DirectAlgorithms {
                 SignalProcessor.percentile(list(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 90),
                 SignalProcessor.zeroCrossingRate(list(1, -2, 3, 1, -1, 2)),
                 SignalProcessor.lqr(list(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 104)));
+        CALLS.put("com.merlab.signals.core.StatisticalProcessor measures", () -> results(
+                StatisticalProcessor.count(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                StatisticalProcessor.sum(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                StatisticalProcessor.mean(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                StatisticalProcessor.variance(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                StatisticalProcessor.stdDev(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                StatisticalProcessor.min(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                StatisticalProcessor.max(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                StatisticalProcessor.range(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                StatisticalProcessor.median(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                StatisticalProcessor.mode(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                StatisticalProcessor.iqr(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                StatisticalProcessor.coefficientOfVariation(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                StatisticalProcessor.standardError(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                StatisticalProcessor.meanAbsoluteDeviation(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                StatisticalProcessor.medianAbsoluteDeviation(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                StatisticalProcessor.entropy(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                StatisticalProcessor.skewness(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                StatisticalProcessor.kurtosis(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                StatisticalProcessor.thirdCentralMoment(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                StatisticalProcessor.fourthCentralMoment(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                StatisticalProcessor.extractStats(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3)),
+                StatisticalProcessor.percentile(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 90),
+                StatisticalProcessor.getOperationDescriptions()));
+        CALLS.put("com.merlab.signals.core.StatisticalProcessor vibration", () -> results(
+                StatisticalProcessor.energy(signal(0.5, -1.2, 2.1, -0.4, 1.7, -2.3, 0.9, 1.1)),
+                StatisticalProcessor.sumOfSquares(signal(0.5, -1.2, 2.1, -0.4, 1.7, -2.3, 0.9, 1.1)),
+                StatisticalProcessor.rms(signal(0.5, -1.2, 2.1, -0.4, 1.7, -2.3, 0.9, 1.1)),
+                StatisticalProcessor.peakToPeak(signal(0.5, -1.2, 2.1, -0.4, 1.7, -2.3, 0.9, 1.1)),
+                StatisticalProcessor.crestFactor(signal(0.5, -1.2, 2.1, -0.4, 1.7, -2.3, 0.9, 1.1)),
+                StatisticalProcessor.impulseFactor(signal(0.5, -1.2, 2.1, -0.4, 1.7, -2.3, 0.9, 1.1)),
+                StatisticalProcessor.shapeFactor(signal(0.5, -1.2, 2.1, -0.4, 1.7, -2.3, 0.9, 1.1)),
+                StatisticalProcessor.clearanceFactor(signal(0.5, -1.2, 2.1, -0.4, 1.7, -2.3, 0.9, 1.1)),
+                StatisticalProcessor.marginFactor(signal(0.5, -1.2, 2.1, -0.4, 1.7, -2.3, 0.9, 1.1)),
+                StatisticalProcessor.zeroCrossingRate(signal(0.5, -1.2, 2.1, -0.4, 1.7, -2.3, 0.9, 1.1))));
+        CALLS.put("com.merlab.signals.core.StatisticalProcessor relations", () -> results(
+                StatisticalProcessor.autocorrelation(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 1),
+                StatisticalProcessor.autocorrelations(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 3),
+                StatisticalProcessor.partialAutocorrelation(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 2),
+                StatisticalProcessor.crossCorrelation(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), signal(0.5, -1.2, 2.1, -0.4, 1.7, -2.3, 0.9, 1.1), 1)));
+        CALLS.put("com.merlab.signals.core.StatisticalProcessor smoothing", () -> results(
+                StatisticalProcessor.movingAverage(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 3),
+                StatisticalProcessor.exponentialMovingAverage(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 0.5),
+                StatisticalProcessor.movingStdDev(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 3),
+                StatisticalProcessor.movingMedian(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 3),
+                StatisticalProcessor.weightedMovingAverage(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), new double[] {0.2, 0.3, 0.5}),
+                StatisticalProcessor.triangularMovingAverage(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 3),
+                StatisticalProcessor.gaussianSmoothing(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 1),
+                StatisticalProcessor.gaussianSmoothing2(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3), 1),
+                StatisticalProcessor.savitzkyGolay5(signal(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3))));
         // next calls
     }
 

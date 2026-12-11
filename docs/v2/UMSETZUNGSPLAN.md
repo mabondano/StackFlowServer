@@ -3210,3 +3210,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `AlgorithmResourceTest` (REST = Java directo).
 - **Commit:** `[E6.4] …`, con push de `v2`
 - **Siguiente:** E6.5
+
+### [E6.5] StatisticalProcessor: todas sus medidas · 11.12.2026
+- **Agente:** Claude.
+- Las medidas, correlaciones y medias móviles de `StatisticalProcessor`, en cuatro ejemplos de Swagger. Todos sus métodos tienen prueba.
+- `printOperations` solo escribe texto en una consola; el mismo texto llega como datos con `getOperationDescriptions`.
+- **Pruebas:** `AlgorithmResourceTest` (REST = Java directo).
+- **Commit:** `[E6.5] …`, con push de `v2`
+- **Siguiente:** E6.6
