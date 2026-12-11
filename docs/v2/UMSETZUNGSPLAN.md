@@ -3535,3 +3535,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E9.11] …`, con push de `v2`
 - **Siguiente:** E9.12
+
+### [E9.12] Red bayesiana · 11.12.2026
+- **Agente:** Claude.
+- Lluvia, riego y hierba mojada: si la hierba está mojada, llovió con un 36 %.
+- Ejemplo para el IDE: `ClassifiersExample` (Run File).
+- Las 14 demos de E9 funcionan por REST; `KNN` y `KNN2` con gráfico.
+- **Pruebas de E9:** 1320 en verde y 39 de integración contra el servidor empaquetado, con todas las demos (258 de 269 funcionan); log limpio. 128 ejemplos en Swagger, comparados con Java directo.
+- **Commit:** `[E9.12] …`, con push de `v2`
+- **Siguiente:** E10.1

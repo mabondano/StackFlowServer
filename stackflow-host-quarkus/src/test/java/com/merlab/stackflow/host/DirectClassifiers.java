@@ -63,7 +63,8 @@ final class DirectClassifiers {
             "com.merlab.signals.ml.LinearSVMProcessor",
             "com.merlab.signals.ml.PolynomialSVMProcessor",
             "com.merlab.signals.ml.RBFSVMProcessor",
-            "com.merlab.signals.ml.LearningVectorQuantizationProcessor");
+            "com.merlab.signals.ml.LearningVectorQuantizationProcessor",
+            "com.merlab.signals.ml.BayesianNetworkProcessor");
 
     private DirectClassifiers() {
     }
@@ -176,6 +177,15 @@ final class DirectClassifiers {
                     new double[][] {{2, 1}, {4, 1}}, new int[] {0, 1}, 0.1);
             model.train(new double[][] {{1.4, 0.2}, {1.3, 0.3}, {4.7, 1.4}, {4.5, 1.5}}, new int[] {0, 0, 1, 1}, 20);
             return results(null, model.predict(new double[] {4.6, 1.3}), model.predict(new double[] {1.5, 0.2}));
+        });
+        // E9.12
+        calls.put("com.merlab.signals.ml.BayesianNetworkProcessor", () -> {
+            BayesianNetworkProcessor network = new BayesianNetworkProcessor(List.of(
+                    new BayesianNetworkProcessor.Node(0, new int[0], new double[] {0.2}),
+                    new BayesianNetworkProcessor.Node(1, new int[] {0}, new double[] {0.4, 0.01}),
+                    new BayesianNetworkProcessor.Node(2, new int[] {0, 1}, new double[] {0, 0.9, 0.8, 0.99})));
+            return results(network.jointProbability(new boolean[] {true, false, true}),
+                    network.posteriorProbability(0, true, Map.of(2, true)));
         });
     }
 

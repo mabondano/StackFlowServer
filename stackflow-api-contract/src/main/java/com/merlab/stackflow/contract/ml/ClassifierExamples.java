@@ -221,6 +221,17 @@ final class ClassifierExamples {
                        {"name":"train","data":{"inputs":[[1.4,0.2],[1.3,0.3],[4.7,1.4],[4.5,1.5]],"targets":[0,0,1,1],"epochs":20}},
                        {"name":"predict","data":{"input":[4.6,1.3]}},
                        {"name":"predict","data":{"input":[1.5,0.2]}}],
+                     "mode":"sync"}"""),
+            // E9.12
+            new Example(ML + "BayesianNetworkProcessor",
+                    "0 rain, 1 sprinkler, 2 wet grass: how likely was rain if the grass is wet", """
+                    {"params":{"nodes":[
+                         {"id":0,"parents":[],"trueProbabilities":[0.2]},
+                         {"id":1,"parents":[0],"trueProbabilities":[0.4,0.01]},
+                         {"id":2,"parents":[0,1],"trueProbabilities":[0,0.9,0.8,0.99]}]},
+                     "actions":[
+                       {"name":"jointProbability","data":{"assignment":[true,false,true]}},
+                       {"name":"posteriorProbability","data":{"queryNode":0,"queryValue":true,"evidence":{"2":true}}}],
                      "mode":"sync"}""")
     );
 

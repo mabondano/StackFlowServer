@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E9.12**  |
-| Último terminado     | E9.11      |
+| Siguiente micropaso  | **E10.1**  |
+| Último terminado     | E9.12      |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -58,7 +58,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E6        | Señales: generar, procesar y medir                   | 7/7   | Terminado |
 | E     | E7        | Gráficos, carga de datos y persistencia              | 8/8   | Terminado |
 | E     | E8        | Redes neuronales básicas                             | 14/14 | Terminado  |
-| E     | E9        | Clasificación clásica                                | 11/12 | En proceso |
+| E     | E9        | Clasificación clásica                                | 12/12 | Terminado  |
 | E     | E10       | Agrupar y reducir dimensiones                        | 0/6   | Pendiente |
 | E     | E11       | Asociación, recomendación, optimización y refuerzo   | 0/7   | Pendiente |
 | E     | E12       | Series temporales                                    | 0/4   | Pendiente |
@@ -575,7 +575,7 @@ Total: 70 milestones, 279 micropasos.
 | E9.9 | SVM lineal. |  | Terminado | 11.12.2026 | [E9.9] | Class and distance |
 | E9.10 | SVM polinómica y SVM RBF. |  | Terminado | 11.12.2026 | [E9.10] | XOR and flowers |
 | E9.11 | Learning Vector Quantization (LVQ). |  | Terminado | 11.12.2026 | [E9.11] | Two prototypes |
-| E9.12 | Red bayesiana. |  | Pendiente |  |  |  |
+| E9.12 | Red bayesiana. |  | Terminado | 11.12.2026 | [E9.12] | Rain, sprinkler, wet grass; E9 tested |
 
 ### E10 · Agrupar y reducir dimensiones
 
