@@ -166,6 +166,39 @@ final class RecurrentExamples {
                        {"name":"trainWithErrors","data":{"model":{"hiddenSize":2,"forwardSeed":1,"backwardSeed":2},
                          "data":{"inputs":[[1,0,1,1,0],[0,0,1,0,1]],
                          "targets":[[0,1,0,1,1],[0,0,0,1,0]]},"epochs":20,"learningRate":0.2}}],
+                     "mode":"sync"}"""),
+            // E13.6
+            new Example(PROCESSOR + "ClockworkRNNProcessor",
+                    "a fast part works at every step, a slow one only at every second step", """
+                    {"params":{"periods":[1,2],"moduleWidths":[2,1],"seed":42},
+                     "actions":[
+                       {"name":"train","data":{"data":{"inputs":[[1,0,1,1,0],[0,0,1,0,1]],
+                         "targets":[[0,1,0,1,1],[0,0,0,1,0]]},
+                         "epochs":600,"learningRate":0.2},"errorEvery":120},
+                       {"name":"predict","data":{"sequence":[0,1,1,0,0]}},
+                       {"name":"moduleWidth","data":{"module":0}},
+                       {"name":"moduleOffset","data":{"module":1}},
+                       {"name":"moduleOfUnit","data":{"unit":2}},
+                       {"name":"isConnectionAllowed","data":{"targetUnit":2,"sourceUnit":0}},
+                       {"name":"predictStateful","data":{"sequence":[1,0]}},
+                       {"name":"predictStateful","data":{"sequence":[1]}},
+                       {"name":"step","data":{"input":0}},
+                       {"name":"resetState"},
+                       {"name":"step","data":{"input":0}},
+                       {"name":"updateParameters","data":{
+                         "inputWeights":[0.5,-0.3,0.2],"recurrentWeights":[[0.1,0.2,0.3],[-0.2,0.3,0.1],[0,0,0.4]],
+                         "hiddenBiases":[0,0.1,0],"outputWeights":[0.2,0.4,1],"outputBias":0.5}},
+                       {"name":"predict","data":{"sequence":[1,0,1]}}],
+                     "mode":"sync"}"""),
+            new Example(TRAINER + "ClockworkRNNTrainer",
+                    "the trainer itself; the answer is the trained network with all its weights", """
+                    {"actions":[
+                       {"name":"train","data":{"model":{"periods":[1,2],"moduleWidths":[2,1],"seed":42},
+                         "data":{"inputs":[[1,0,1,1,0],[0,0,1,0,1]],
+                         "targets":[[0,1,0,1,1],[0,0,0,1,0]]},"epochs":20,"learningRate":0.2}},
+                       {"name":"trainWithErrors","data":{"model":{"periods":[1,2],"moduleWidths":[2,1],"seed":42},
+                         "data":{"inputs":[[1,0,1,1,0],[0,0,1,0,1]],
+                         "targets":[[0,1,0,1,1],[0,0,0,1,0]]},"epochs":20,"learningRate":0.2}}],
                      "mode":"sync"}""")
     );
 

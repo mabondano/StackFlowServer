@@ -3710,3 +3710,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo, también todos los pesos que devuelve el entrenador.
 - **Commit:** `[E13.5] …`, con push de `v2`
 - **Siguiente:** E13.6
+
+### [E13.6] Clockwork RNN · 11.12.2026
+- **Agente:** Claude.
+- Una parte trabaja en cada paso y otra cada dos. `moduleWidth`, `moduleOffset`, `moduleOfUnit` e `isConnectionAllowed` describen su forma.
+- Los mismos números que Java directo, también todos los pesos que devuelve el entrenador.
+- **Commit:** `[E13.6] …`, con push de `v2`
+- **Siguiente:** E13.7

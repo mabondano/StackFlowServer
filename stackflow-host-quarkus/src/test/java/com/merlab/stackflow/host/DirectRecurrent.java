@@ -57,7 +57,9 @@ final class DirectRecurrent {
             "com.merlab.signals.nn.processor.BidirectionalRNNProcessor",
             "com.merlab.signals.nn.trainer.BidirectionalRNNTrainer",
             "com.merlab.signals.nn.processor.BidirectionalLSTMProcessor",
-            "com.merlab.signals.nn.trainer.BidirectionalLSTMTrainer");
+            "com.merlab.signals.nn.trainer.BidirectionalLSTMTrainer",
+            "com.merlab.signals.nn.processor.ClockworkRNNProcessor",
+            "com.merlab.signals.nn.trainer.ClockworkRNNTrainer");
 
     private DirectRecurrent() {
     }
@@ -156,6 +158,30 @@ final class DirectRecurrent {
                         new BidirectionalLSTMProcessor(2, 1, 2), memory(), 20, 0.2)),
                 trained(new BidirectionalLSTMTrainer().trainWithErrors(
                         new BidirectionalLSTMProcessor(2, 1, 2), memory(), 20, 0.2))));
+        // E13.6
+        calls.put("com.merlab.signals.nn.processor.ClockworkRNNProcessor", () -> {
+            ClockworkRNNProcessor model = new ClockworkRNNTrainer().train(
+                    new ClockworkRNNProcessor(new int[] {1, 2}, new int[] {2, 1}, 42), memory(), 600, 0.2);
+            List<Object> results = new ArrayList<>(results(null, model.predict(signal(0, 1, 1, 0, 0)),
+                    model.moduleWidth(0), model.moduleOffset(1), model.moduleOfUnit(2), model.isConnectionAllowed(2, 0)));
+            results.add(model.predictStateful(signal(1, 0)));
+            results.add(model.predictStateful(signal(1)));
+            results.add(model.step(0));
+            model.resetState();
+            results.add(null);
+            results.add(model.step(0));
+            model.updateParameters(new double[] {0.5, -0.3, 0.2},
+                    new double[][] {{0.1, 0.2, 0.3}, {-0.2, 0.3, 0.1}, {0, 0, 0.4}},
+                    new double[] {0, 0.1, 0}, new double[] {0.2, 0.4, 1}, 0.5);
+            results.add(null);
+            results.add(model.predict(signal(1, 0, 1)));
+            return results;
+        });
+        calls.put("com.merlab.signals.nn.trainer.ClockworkRNNTrainer", () ->
+                results(state(new ClockworkRNNTrainer().train(
+                        new ClockworkRNNProcessor(new int[] {1, 2}, new int[] {2, 1}, 42), memory(), 20, 0.2)),
+                trained(new ClockworkRNNTrainer().trainWithErrors(
+                        new ClockworkRNNProcessor(new int[] {1, 2}, new int[] {2, 1}, 42), memory(), 20, 0.2))));
     }
 
     /** The target is the value before. */
