@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E1.7**   |
-| Último terminado     | E1.6       |
+| Siguiente micropaso  | **E2.1**   |
+| Último terminado     | E1.7       |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -50,7 +50,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | D     | D4        | REST de jobs                             | 2/2   | Terminado  |
 | D     | D5        | Eventos en tiempo real                   | 1/1   | Terminado  |
 | D     | D6        | Post-proceso y schedules                 | 4/4   | Terminado  |
-| E     | E1        | Integración de MerLabCore                | 6/7   | En proceso |
+| E     | E1        | Integración de MerLabCore                | 7/7   | Terminado  |
 | E     | E2        | Motor RPN y sesiones                     | 0/5   | Pendiente  |
 | E     | E3        | Registry de operaciones                  | 0/4   | Pendiente  |
 | E     | E4        | Catálogo, demos y forma común de ejecutar algoritmos | 0/10  | Pendiente  |
@@ -457,7 +457,7 @@ Total: 70 milestones, 279 micropasos.
 | E1.4 | StackElement, ElementType, OperationDescriptor, OperationSource (domain) y MerLabCorePort (ports). |  | Terminado | 11.12.2026 | [E1.4] | StackElement, OperationDescriptor (domain); MerLabCorePort (ports) |
 | E1.5 | MerLabCoreAdapter (Java puro) + producer CDI + health(); integrar en MonitorServiceBean. |  | Terminado | 11.12.2026 | [E1.5] | MerLabCoreAdapter + producer; merlabcore en /health/ready e /info; comprobación al arrancar |
 | E1.6 | Prueba de carga: las 955 clases del jar cargan dentro del servidor, una por una, con sus librerías. Si falla una sola, el build falla. |  | Terminado | 11.12.2026 | [E1.6] | 955 de 955 clases cargan en el servidor; TestDLL espera su DLL (E16.8) |
-| E1.7 | Prueba de cobertura: lee MERLABCORE_COBERTURA.md y falla si MerLabCore tiene una clase pública o una demo que no está en la lista (también las que añadas tú más adelante). |  | Pendiente |  |  |  |
+| E1.7 | Prueba de cobertura: lee MERLABCORE_COBERTURA.md y falla si MerLabCore tiene una clase pública o una demo que no está en la lista (también las que añadas tú más adelante). |  | Terminado | 11.12.2026 | [E1.7] | MERLABCORE_COBERTURA.md se compara con la librería en cada build |
 
 ### E2 · Motor RPN y sesiones
 

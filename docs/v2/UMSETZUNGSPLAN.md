@@ -2805,3 +2805,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Límite:** que una clase cargue no prueba que calcule bien; eso se comprueba en E5–E31.
 - **Commit:** `[E1.6] …`, con push de `v2`
 - **Siguiente:** E1.7
+
+### [E1.7] Nada de MerLabCore se olvida · 11.12.2026 · cierra el milestone E1
+- **Agente:** Claude.
+- `MerLabCoreCoverageTest` compara `MERLABCORE_COBERTURA.md` con la librería: cada clase pública (sin ejemplos ni internas) tiene un paso, y solo uno; cada demo ejecutable del catálogo tiene el suyo. Si una MerLabCore nueva trae una clase o una demo, el build falla hasta que esté en el plan.
+- **Comprobado que avisa:** al quitar una fila del documento, la prueba falla; después se restauró.
+- **Cierre de E1:** build completo en verde (1013 pruebas); servidor empaquetado con `/health/ready` = `database` y `merlabcore` en `UP`; pruebas de integración 22/22; log sin avisos ni errores.
+- **Commit:** `[E1.7] …`, con push de `v2`
+- **Siguiente:** E2.1
