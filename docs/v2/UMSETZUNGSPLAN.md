@@ -3757,3 +3757,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - MerLabCore no tiene entrenador para esta red: los pesos se dan con `updateParameters`. Los mismos números que Java directo.
 - **Commit:** `[E14.3] …`, con push de `v2`
 - **Siguiente:** E14.4
+
+### [E14.4] Mamba para secuencias · 11.12.2026
+- **Agente:** Claude.
+- Aprende a repetir el valor anterior, la tarea de E13, con 31 números y 300 épocas. Se crea al azar con `"create":"random"`.
+- `withParameters` no da respuesta: el modelo nuevo ocupa el lugar del anterior y se ve en `state`.
+- El entrenador prueba cada número por separado, así que tarda más cuanto más grande es el modelo. Los mismos números que Java directo.
+- La demo `MambaSequenceExample` ya se puede elegir: en la 0.5.0 tiene su propia clave, `MAMBA_SEQUENCE`.
+- **Commit:** `[E14.4] …`, con push de `v2`
+- **Siguiente:** E14.5

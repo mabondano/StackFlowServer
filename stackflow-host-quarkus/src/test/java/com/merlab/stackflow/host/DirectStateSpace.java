@@ -47,7 +47,9 @@ final class DirectStateSpace {
             "com.merlab.signals.ml.StateSpaceSequenceProcessor",
             "com.merlab.signals.ml.StateSpaceSequenceTrainer",
             "com.merlab.signals.nn.processor.S4Processor",
-            "com.merlab.signals.nn.processor.S5Processor");
+            "com.merlab.signals.nn.processor.S5Processor",
+            "com.merlab.signals.ml.MambaSequenceProcessor",
+            "com.merlab.signals.ml.MambaSequenceTrainer");
 
     private static final double[][] BITS = {{1, 0, 1, 1, 0}, {0, 0, 1, 0, 1}};
     private static final double[][] BITS_BEFORE = {{0, 1, 0, 1, 1}, {0, 0, 0, 1, 0}};
@@ -94,6 +96,23 @@ final class DirectStateSpace {
             results.add(model.step(new double[] {1}));
             results.add(model.step(new double[] {0}));
             return results;
+        });
+        // E14.4
+        calls.put("com.merlab.signals.ml.MambaSequenceProcessor", () -> {
+            MambaSequenceTrainer.TrainingResult learned = new MambaSequenceTrainer(300, 0.05, 0.00001).train(
+                    MambaSequenceProcessor.random(1, 2, 1, 2, 42), columns(BITS), columns(BITS_BEFORE));
+            return results(Map.of("loss", learned.loss(), "epochs", learned.epochs()),
+                    learned.model().forward(column(0, 1, 1, 0, 0)), MambaSequenceProcessor.parameterCount(1, 1, 1, 1),
+                    null);
+        });
+        calls.put("com.merlab.signals.ml.MambaSequenceTrainer", () -> {
+            MambaSequenceProcessor initial = new MambaSequenceProcessor(1, 1, 1, 1, new double[] {0.3, 0.1, -0.2,
+                    0.1, 0.2, 0.4, 0.1, 0.3,
+                    0.2, 0.5, 0.1, -0.1, 0.2, 0.6, 0.0});
+            MambaSequenceTrainer.TrainingResult learned = new MambaSequenceTrainer(20, 0.05, 0.00001)
+                    .train(initial, columns(BITS), columns(BITS_BEFORE));
+            return results(Map.of("model", state(learned.model()), "loss", learned.loss(), "epochs", learned.epochs()),
+                    MambaSequenceTrainer.meanSquaredError(initial, columns(BITS), columns(BITS_BEFORE)));
         });
     }
 

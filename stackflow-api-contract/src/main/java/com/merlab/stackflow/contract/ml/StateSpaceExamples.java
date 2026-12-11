@@ -70,6 +70,34 @@ final class StateSpaceExamples {
                        {"name":"resetState"},
                        {"name":"step","data":{"input":[1]}},
                        {"name":"step","data":{"input":[0]}}],
+                     "mode":"sync"}"""),
+            // E14.4
+            new Example(ML + "MambaSequenceProcessor",
+                    "it learns to repeat the value before", """
+                    {"create":"random",
+                     "params":{"inputWidth":1,"stateWidth":2,"outputWidth":1,"convolutionWidth":2,"seed":42},
+                     "actions":[
+                       {"name":"train","trainerParams":{"epochs":300,"learningRate":0.05,"gradientStep":0.00001},
+                         "data":{"sequences":[[[1],[0],[1],[1],[0]],[[0],[0],[1],[0],[1]]],
+                         "targets":[[[0],[1],[0],[1],[1]],[[0],[0],[0],[1],[0]]]}},
+                       {"name":"forward","data":{"sequence":[[0],[1],[1],[0],[0]]}},
+                       {"name":"parameterCount","data":{"inputWidth":1,"stateWidth":1,"outputWidth":1,"convolutionWidth":1}},
+                       {"name":"withParameters","data":{"newParameters":[0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,
+                         0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1]}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "MambaSequenceTrainer",
+                    "the trainer itself, for a model with the 15 numbers that you give", """
+                    {"params":{"epochs":20,"learningRate":0.05,"gradientStep":0.00001},
+                     "actions":[
+                       {"name":"train","data":{"initial":{"inputWidth":1,"stateWidth":1,"outputWidth":1,"convolutionWidth":1,
+                         "parameters":[0.3,0.1,-0.2,0.1,0.2,0.4,0.1,0.3,0.2,0.5,0.1,-0.1,0.2,0.6,0.0]},
+                         "sequences":[[[1],[0],[1],[1],[0]],[[0],[0],[1],[0],[1]]],
+                         "targets":[[[0],[1],[0],[1],[1]],[[0],[0],[0],[1],[0]]]}},
+                       {"name":"meanSquaredError","data":{"model":{"inputWidth":1,"stateWidth":1,"outputWidth":1,
+                         "convolutionWidth":1,
+                         "parameters":[0.3,0.1,-0.2,0.1,0.2,0.4,0.1,0.3,0.2,0.5,0.1,-0.1,0.2,0.6,0.0]},
+                         "sequences":[[[1],[0],[1],[1],[0]],[[0],[0],[1],[0],[1]]],
+                         "targets":[[[0],[1],[0],[1],[1]],[[0],[0],[0],[1],[0]]]}}],
                      "mode":"sync"}""")
     );
 
