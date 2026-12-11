@@ -28,8 +28,9 @@ import java.util.Objects;
  * @param type  kind of the element
  * @param ref   reference to stored data, such as {@code signal:12}; {@code null} if {@code value} is set
  * @param value the data: a {@link Double} ({@code SCALAR}), a {@code List<Double>} ({@code VECTOR}, {@code SIGNAL}),
- *              a list of {@code [re, im]} pairs ({@code COMPLEX_VECTOR}) or a {@link String} ({@code TEXT});
- *              {@code null} if {@code ref} is set
+ *              a list of {@code [re, im]} pairs ({@code COMPLEX_VECTOR}), a {@link String} ({@code TEXT}, {@code IMAGE})
+ *              or a map with the rows {@code inputs} and {@code targets} ({@code DATASET}); {@code null} if
+ *              {@code ref} is set. Other numbers, such as the integers of JSON, become {@link Double}.
  * @param meta  extra information, such as {@code unit} or {@code sampleRate}; never {@code null}
  */
 public record StackElement(ElementType type, String ref, Object value, Map<String, Object> meta) {
@@ -39,8 +40,8 @@ public record StackElement(ElementType type, String ref, Object value, Map<Strin
         if ((ref == null) == (value == null)) {
             throw new IllegalArgumentException("exactly one of ref and value must be set");
         }
-        if (type == ElementType.MODEL_REF && ref == null) {
-            throw new IllegalArgumentException("a model is always given by reference");
+        if (value != null) {
+            value = StackValues.normalize(type, value);
         }
         meta = meta == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(meta));
     }
@@ -52,17 +53,36 @@ public record StackElement(ElementType type, String ref, Object value, Map<Strin
 
     /** A list of numbers, such as weights. */
     public static StackElement vector(List<Double> values) {
-        return new StackElement(ElementType.VECTOR, null, List.copyOf(values), null);
+        return new StackElement(ElementType.VECTOR, null, values, null);
     }
 
     /** The samples of a signal. */
     public static StackElement signal(List<Double> samples) {
-        return new StackElement(ElementType.SIGNAL, null, List.copyOf(samples), null);
+        return new StackElement(ElementType.SIGNAL, null, samples, null);
     }
 
     /** A text. */
     public static StackElement text(String text) {
         return new StackElement(ElementType.TEXT, null, text, null);
+    }
+
+    /** The same element with one more piece of information. */
+    public StackElement withMeta(String key, Object information) {
+        Map<String, Object> more = new LinkedHashMap<>(meta);
+        more.put(key, information);
+        return new StackElement(type, ref, value, more);
+    }
+
+    /** How many numbers it holds; 1 for everything that is no list. Measures the memory a stack needs. */
+    public int size() {
+        if (value instanceof List<?> list) {
+            return type == ElementType.COMPLEX_VECTOR ? 2 * list.size() : list.size();
+        }
+        if (value instanceof Map<?, ?> dataset) {
+            return dataset.values().stream().mapToInt(rows -> ((List<?>) rows).stream()
+                    .mapToInt(row -> ((List<?>) row).size()).sum()).sum();
+        }
+        return 1;
     }
 
     /** Stored data, such as {@code signal:12}. */

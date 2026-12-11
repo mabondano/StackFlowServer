@@ -55,6 +55,12 @@
             <artifactId>stackflow-adapter-merlabcore</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- The RPN stack: expressions and sessions (step E2.1) -->
+        <dependency>
+            <groupId>com.merlab</groupId>
+            <artifactId>stackflow-rpn</artifactId>
+            <version>${project.version}</version>
+        </dependency>
 
         <!-- Jakarta REST (Quarkus REST): the API under /stackflow/api/v1 (StackflowApplication, step B1.1) -->
         <dependency>

@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -52,5 +53,40 @@ class StackElementTest {
         assertEquals(List.of(1.0, 2.0), signal.value());
         assertEquals(Map.of("unit", "V"), withMeta.meta());
         assertEquals(Map.of(), signal.meta());
+    }
+
+    /** JSON brings integers and lists that can change: there is one form for all. */
+    @Test
+    void everyNumberBecomesADouble() {
+        assertEquals(StackElement.scalar(8000), new StackElement(ElementType.SCALAR, null, 8000, null));
+        assertEquals(List.of(1.0, 2.5), new StackElement(ElementType.SIGNAL, null, List.of(1, 2.5), null).value());
+        assertEquals(Double.NaN, new StackElement(ElementType.SCALAR, null, "NaN", null).value());
+        StackElement dataset = new StackElement(ElementType.DATASET, null,
+                Map.of("inputs", List.of(List.of(0, 1), List.of(1, 1)), "targets", List.of(List.of(1), List.of(0))), null);
+        assertEquals(Map.of("inputs", List.of(List.of(0.0, 1.0), List.of(1.0, 1.0)),
+                "targets", List.of(List.of(1.0), List.of(0.0))), dataset.value());
+        assertEquals(6, dataset.size());
+    }
+
+    @Test
+    void refusesAValueThatDoesNotFitTheType() {
+        Map<ElementType, Object> wrong = Map.of(
+                ElementType.SCALAR, "8000",
+                ElementType.SIGNAL, 5,
+                ElementType.VECTOR, Arrays.asList(1.0, null),
+                ElementType.COMPLEX_VECTOR, List.of(List.of(1.0)),
+                ElementType.TEXT, 1,
+                ElementType.DATASET, Map.of("inputs", List.of(List.of(1)), "targets", List.of()));
+        wrong.forEach((type, value) ->
+                assertThrows(IllegalArgumentException.class, () -> new StackElement(type, null, value, null), type.name()));
+    }
+
+    @Test
+    void addsInformationToACopy() {
+        StackElement signal = StackElement.signal(List.of(1.0, 2.0));
+        assertEquals(Map.of("title", "Raw"), signal.withMeta("title", "Raw").meta());
+        assertEquals(Map.of(), signal.meta());
+        assertEquals(2, signal.size());
+        assertEquals(1, StackElement.text("hello").size());
     }
 }

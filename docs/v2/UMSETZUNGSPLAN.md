@@ -2829,3 +2829,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Demos fuera de la lista:** 23 abren una ventana y 4 abren el navegador sin poder capturarlo. Sale de leer el código; se confirma ejecutándolas en E4.
 - **Plan:** E4.11 cambia de contenido y E4.12–E4.14 desaparecen. Grupo E: 284 pasos; total: 545.
 - **Siguiente:** E2.1
+
+### [E2.1] Traductor entre JSON y MerLabCore · 11.12.2026
+- **Agente:** Claude.
+- **Módulo nuevo** `stackflow-rpn` con `RpnExpression`: separa una expresión en tokens y admite textos entre comillas, también simples (`'Mi título' a plot`), que en JSON son más cómodas.
+- `StackElement` deja cada valor en una sola forma (todo número es `Double`) y rechaza lo que no encaja con el tipo, con un mensaje claro.
+- `StackElementCodec` (en el adaptador, porque usa clases de MerLabCore): convierte los elementos en `Signal`, `Double`, `List<Complex>`, `DataSet` o texto, y al revés. Lo que una operación no toca vuelve idéntico, también con su `meta`.
+- **Pruebas:** ida y vuelta por tipo (`StackElementCodecTest`), `StackElementTest`, `RpnExpressionTest`.
+- **Commit:** `[E2.1] …`, con push de `v2`
+- **Siguiente:** E2.2

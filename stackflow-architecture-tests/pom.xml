@@ -83,6 +83,12 @@
         </dependency>
         <dependency>
             <groupId>com.merlab</groupId>
+            <artifactId>stackflow-rpn</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.merlab</groupId>
             <artifactId>stackflow-host-quarkus</artifactId>
             <version>${project.version}</version>
             <scope>test</scope>
