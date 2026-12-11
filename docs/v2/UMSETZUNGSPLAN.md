@@ -3132,3 +3132,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `OperationParityTest` (REST = Java directo, con todos los decimales; datos mal formados = 400).
 - **Commit:** `[E5.12] …`, con push de `v2`
 - **Siguiente:** E5.13
+
+### [E5.13] Generar señales: gsin, gsinall, gnorm, gnormall · 11.12.2026
+- **Agente:** Claude.
+- Ejemplos en Swagger para las cuatro.
+- `gsinall` acepta `true` o `false` como último valor, igual que MerLabCore 0.2.0; `0` y `1` siguen valiendo.
+- `gnorm` y `gnormall` son aleatorias y MerLabCore no les da semilla: de ellas se comprueba el tamaño. Los números con semilla llegan con `SignalGenerator` en E6.1.
+- **Pruebas:** `OperationParityTest`, `RpnCalculationTest`.
+- **Commit:** `[E5.13] …`, con push de `v2`
+- **Siguiente:** E5.14

@@ -114,7 +114,14 @@ public final class OperationRequests {
             // E5.12
             new Request("zcr", "How often does the signal change its sign?",
                     inputs("{\"type\":\"SIGNAL\",\"value\":[1,-2,3,1,-1,2]}")),
-            new Request("lqr", "Share of prices above 104", inputs(PRICES, number(104)))
+            new Request("lqr", "Share of prices above 104", inputs(PRICES, number(104))),
+            // E5.13
+            new Request("gsin", "A ready-made sine wave", inputs()),
+            new Request("gsinall", "Sine wave: size, amplitude, waves, phase, percent or not",
+                    inputs(number(8), number(1), number(1), number(0), text("false"))),
+            new Request("gnorm", "Random numbers around 0", inputs()),
+            new Request("gnormall", "Random numbers: how many, mean, deviation",
+                    inputs(number(10), number(100), number(5)))
             // next operations
     );
 

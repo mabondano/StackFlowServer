@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E5.13**  |
-| Último terminado     | E5.12      |
+| Siguiente micropaso  | **E5.14**  |
+| Último terminado     | E5.13      |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -54,7 +54,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E2        | Motor RPN y sesiones                     | 5/5   | Terminado  |
 | E     | E3        | Registry de operaciones                  | 4/4   | Terminado  |
 | E     | E4        | Catálogo, demos y forma común de ejecutar algoritmos | 11/11 | Terminado  |
-| E     | E5        | Operaciones RPN, una por una             | 12/15 | En proceso |
+| E     | E5        | Operaciones RPN, una por una             | 13/15 | En proceso |
 | E     | E6        | Señales: generar, procesar y medir       | 0/7   | Pendiente  |
 | E     | E7        | Gráficos, carga de datos y persistencia  | 0/8   | Pendiente  |
 | E     | E8        | Redes neuronales básicas                 | 0/14  | Pendiente  |
@@ -512,7 +512,7 @@ Total: 70 milestones, 279 micropasos.
 | E5.10 | Medidas básicas: media, mediana, mínimo, máximo y rango (mean median min max range). |  | Terminado | 11.12.2026 | [E5.10] | mean median min max range: REST = Java directo, ejemplos en Swagger |
 | E5.11 | Dispersión y forma: varianza, desviación, asimetría y curtosis (var std skew kurt). |  | Terminado | 11.12.2026 | [E5.11] | var std skew kurt: REST = Java directo, ejemplos en Swagger |
 | E5.12 | Cruces por cero y LQR (zcr lqr). |  | Terminado | 11.12.2026 | [E5.12] | zcr lqr: REST = Java directo, ejemplos en Swagger |
-| E5.13 | Generar señales dentro de una expresión (gsin gsinall gnorm gnormall). |  | Pendiente |  |  |  |
+| E5.13 | Generar señales dentro de una expresión (gsin gsinall gnorm gnormall). |  | Terminado | 11.12.2026 | [E5.13] | gsin gsinall gnorm gnormall: ejemplos en Swagger; gsinall acepta true/false |
 | E5.14 | plot por REST: el título y los valores llegan en la respuesta (DA-010) y la señal sigue en el stack, igual que hoy. |  | Pendiente |  |  |  |
 | E5.15 | save por REST: guarda la señal en la base de datos y la deja en el stack, igual que hoy. |  | Pendiente |  |  |  |
 

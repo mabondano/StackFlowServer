@@ -58,7 +58,9 @@ final class ServerOperations {
         help(engine, "lqr", 2, "sig1 0.5 lqr", args -> args);
         help(engine, "clamp", 3, "sig1 0 1 clamp", args -> args);
 
-        help(engine, "gsinall", 5, null, args -> limited(args, ((Number) args.get(0)).doubleValue()));
+        help(engine, "gsinall", 5, null, args -> limited(
+                args.get(4) instanceof String ? with(args, 4, truth(args.get(4))) : args,
+                ((Number) args.get(0)).doubleValue()));
         help(engine, "gnormall", 3, "8 0 1 gnormall", args -> limited(args, ((Number) args.get(0)).doubleValue()));
         help(engine, "ip", 2, null,
                 args -> limited(args, ((Signal) args.get(0)).size() * ((Number) args.get(1)).doubleValue()));
@@ -136,7 +138,7 @@ final class ServerOperations {
         if ("true".equals(value) || "false".equals(value)) {
             return Boolean.valueOf((String) value);
         }
-        throw new IllegalArgumentException("the last argument is true (divide) or false (multiply)");
+        throw new IllegalArgumentException("the last argument is true or false");
     }
 
     private static Integer whole(Object value) {

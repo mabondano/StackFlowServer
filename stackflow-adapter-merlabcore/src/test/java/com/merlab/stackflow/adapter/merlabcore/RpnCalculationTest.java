@@ -103,6 +103,8 @@ class RpnCalculationTest {
             a 2 true scale     | 0.5
             a w wma            | 1.75
             'Raw' a plot       | 1.0
+            8 1 1 0 false gsinall | 0.0
+            8 1 1 0 true gsinall  | 50.0
             """)
     void helpedOperationsThatGiveASignal(String expression, double first) {
         assertEquals(first, ((List<?>) top(expression).value()).get(0), expression);

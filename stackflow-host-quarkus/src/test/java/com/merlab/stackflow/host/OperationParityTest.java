@@ -29,6 +29,7 @@ import io.restassured.http.ContentType;
 import io.restassured.response.ValidatableResponse;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -42,6 +43,9 @@ import org.junit.jupiter.params.provider.MethodSource;
 class OperationParityTest {
 
     private static final String PATH = "/api/v1/operations/{token}/execute";
+
+    /** Other numbers in each run; MerLabCore has no seed for them. */
+    private static final Set<String> RANDOM = Set.of("gnorm", "gnormall");
 
     static Stream<String> names() {
         return OperationRequests.ALL.stream().map(OperationRequests.Request::name);
@@ -60,7 +64,12 @@ class OperationParityTest {
     void sameAsInJava(String name) {
         OperationRequests.Request request = request(name);
         String answer = execute(request.token(), request.body()).statusCode(200).extract().asString();
-        assertEquals(DirectOperation.run(request), DirectOperation.answer(answer));
+        Object expected = DirectOperation.run(request);
+        if (RANDOM.contains(request.token())) {
+            assertEquals(((List<?>) expected).size(), ((List<?>) DirectOperation.answer(answer)).size());
+        } else {
+            assertEquals(expected, DirectOperation.answer(answer));
+        }
     }
 
     /** Each input once with a kind that no operation takes, and once left out. */
