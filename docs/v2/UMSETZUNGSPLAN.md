@@ -3641,3 +3641,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas de E11:** 1323 en verde y 39 de integración contra el servidor empaquetado, con todas las demos (258 de 269 funcionan); log limpio. 144 ejemplos en Swagger.
 - **Commit:** `[E11.7] …`, con push de `v2`
 - **Siguiente:** E12.1
+
+### [E12.1] ARIMA(1,1,0) · 11.12.2026
+- **Agente:** Claude.
+- Predice los 3 precios siguientes de una serie de 8; `intercept` y `autoregressiveCoefficient` salen en `state`.
+- Los mismos números que Java directo.
+- Las cuatro clases de E12 encajan sin cambiar el motor. Los pasos E12.1 a E12.4 se desarrollaron y probaron juntos.
+- **Commit:** `[E12.1] …`, con push de `v2`
+- **Siguiente:** E12.2

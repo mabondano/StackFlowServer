@@ -26,8 +26,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.merlab.signals.core.Signal;
 import com.merlab.signals.data.DataSet;
 import com.merlab.signals.ml.AprioriProcessor;
+import com.merlab.signals.ml.Arima110Processor;
 import com.merlab.signals.ml.EclatProcessor;
 import com.merlab.signals.ml.HierarchicalClusteringProcessor;
+import com.merlab.signals.ml.ProphetStyleProcessor;
 import com.merlab.signals.ml.SOMProcessor2;
 import com.merlab.signals.nn.distance.DistanceMetrics;
 import com.merlab.signals.nn.processor.ActivationFunctions;
@@ -314,6 +316,28 @@ class AlgorithmDataTest {
                         rule.consequent()) + " " + rule.confidence()).toList(),
                 ((List<?>) found.get("rules")).stream().map(Map.class::cast).map(rule -> rule.get("antecedent") + " > "
                         + rule.get("consequent") + " " + rule.get("confidence")).toList());
+    }
+
+    /** What these learn or know is in the state (E12). */
+    @Test
+    void valuesInTime() {
+        List<Double> prices = List.of(101.2, 101.9, 103.4, 102.8, 104.1, 105.0, 104.2, 106.3);
+        Arima110Processor arima = new Arima110Processor().fit(new Signal(prices));
+        Map<String, Object> state = run("com.merlab.signals.ml.Arima110Processor", null, "{}",
+                Action.of("fit", Map.of("series", prices))).state();
+        assertEquals(arima.getIntercept(), state.get("intercept"));
+        assertEquals(arima.getAutoregressiveCoefficient(), state.get("autoregressiveCoefficient"));
+
+        ProphetStyleProcessor prophet = new ProphetStyleProcessor(4, 1, 0.001).fit(new Signal(prices));
+        state = run("com.merlab.signals.ml.ProphetStyleProcessor", null,
+                "{'seasonalPeriod':4,'fourierOrder':1,'regularization':0.001}",
+                Action.of("fit", Map.of("series", prices))).state();
+        assertEquals(Arrays.stream(prophet.getCoefficients()).boxed().toList(), state.get("coefficients"));
+
+        state = run("com.merlab.signals.ml.TemporalConvolutionalNetworkProcessor", null, "{'kernels':[[[0.5,0.5]],[[-1,1]]],"
+                + "'biases':[[0],[0]],'dilations':[1,2],'activation':'RELU'}").state();
+        assertEquals(4, state.get("receptiveField"));
+        assertEquals("RELU", state.get("activation"));
     }
 
     /** The report of a model is the text that MerLabCore prints (E8.12). */

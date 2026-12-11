@@ -146,7 +146,8 @@ public final class AlgorithmExamples {
 
     /** All of them, in the order of Swagger UI; each family has its own class. */
     public static final List<Example> ALL = Stream.of(WAYS, SignalExamples.ALL, DataExamples.ALL, NetworkExamples.ALL,
-            ClassifierExamples.ALL, GroupExamples.ALL, SearchExamples.ALL).flatMap(List::stream).toList();
+            ClassifierExamples.ALL, GroupExamples.ALL, SearchExamples.ALL,
+            SeriesExamples.ALL).flatMap(List::stream).toList();
 
     private AlgorithmExamples() {
     }
