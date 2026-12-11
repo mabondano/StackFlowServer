@@ -59,7 +59,8 @@ final class DirectRecurrent {
             "com.merlab.signals.nn.processor.BidirectionalLSTMProcessor",
             "com.merlab.signals.nn.trainer.BidirectionalLSTMTrainer",
             "com.merlab.signals.nn.processor.ClockworkRNNProcessor",
-            "com.merlab.signals.nn.trainer.ClockworkRNNTrainer");
+            "com.merlab.signals.nn.trainer.ClockworkRNNTrainer",
+            "com.merlab.signals.ml.ReservoirComputingProcessor");
 
     private DirectRecurrent() {
     }
@@ -182,6 +183,16 @@ final class DirectRecurrent {
                         new ClockworkRNNProcessor(new int[] {1, 2}, new int[] {2, 1}, 42), memory(), 20, 0.2)),
                 trained(new ClockworkRNNTrainer().trainWithErrors(
                         new ClockworkRNNProcessor(new int[] {1, 2}, new int[] {2, 1}, 42), memory(), 20, 0.2))));
+        // E13.7
+        calls.put("com.merlab.signals.ml.ReservoirComputingProcessor", () -> {
+            ReservoirComputingProcessor memory = new ReservoirComputingProcessor(3, 42);
+            ReservoirComputingProcessor.ReadoutModel learned = memory.fitReadout(List.of(new double[] {-1, -0.5},
+                    new double[] {0, 0}, new double[] {1, 0.5}), new double[] {-1, 0, 1}, 0.000001);
+            return results(Map.of("weights", learned.weights(), "bias", learned.bias()),
+                    memory.predict(new double[] {0.8, 0.4}, learned), memory.finalState(new double[] {0, 0.5, 1}),
+                    memory.stateTrajectory(new double[] {0, 0.5, 1}),
+                    memory.stateTrajectory(new double[] {0, 0.5}, new double[] {0.1, 0.2, 0.3}));
+        });
     }
 
     /** The target is the value before. */

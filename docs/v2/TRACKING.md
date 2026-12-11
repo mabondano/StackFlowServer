@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E13.7**  |
-| Último terminado     | E13.6      |
+| Siguiente micropaso  | **E13.8**  |
+| Último terminado     | E13.7      |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -62,7 +62,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E10       | Agrupar y reducir dimensiones                        | 6/6   | Terminado  |
 | E     | E11       | Asociación, recomendación, optimización y refuerzo   | 7/7   | Terminado  |
 | E     | E12       | Series temporales                                    | 4/4   | Terminado  |
-| E     | E13       | Redes recurrentes                                    | 6/8   | En proceso |
+| E     | E13       | Redes recurrentes                                    | 7/8   | En proceso |
 | E     | E14       | Modelos de espacio de estados                        | 0/9   | Pendiente |
 | E     | E15       | Redes con memoria y redes de energía                 | 0/6   | Pendiente |
 | E     | E16       | Texto y modelos de lenguaje                          | 0/8   | Pendiente |
@@ -619,7 +619,7 @@ Total: 70 milestones, 279 micropasos.
 | E13.4 | RNN bidireccional. |  | Terminado | 11.12.2026 | [E13.4] | The value after |
 | E13.5 | LSTM bidireccional. |  | Terminado | 11.12.2026 | [E13.5] | The value after |
 | E13.6 | Clockwork RNN. |  | Terminado | 11.12.2026 | [E13.6] | Fast and slow part |
-| E13.7 | Computación de reservorio (ESN). |  | Pendiente |  |  |  |
+| E13.7 | Computación de reservorio (ESN). |  | Terminado | 11.12.2026 | [E13.7] | Learned readout |
 | E13.8 | Extreme Learning Machine y red RBF. |  | Pendiente |  |  |  |
 
 ### E14 · Modelos de espacio de estados

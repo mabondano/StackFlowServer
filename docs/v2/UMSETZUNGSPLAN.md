@@ -3717,3 +3717,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo, también todos los pesos que devuelve el entrenador.
 - **Commit:** `[E13.6] …`, con push de `v2`
 - **Siguiente:** E13.7
+
+### [E13.7] Computación de reservorio (ESN) · 11.12.2026
+- **Agente:** Claude.
+- Memoria fija al azar; solo se aprende la última parte con `fitReadout`. Su respuesta se pasa como `model` a `predict`: una acción no puede usar todavía el resultado de otra de la misma petición.
+- Los mismos números que Java directo.
+- **Commit:** `[E13.7] …`, con push de `v2`
+- **Siguiente:** E13.8

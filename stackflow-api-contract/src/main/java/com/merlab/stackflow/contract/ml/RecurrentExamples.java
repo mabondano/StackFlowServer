@@ -199,6 +199,19 @@ final class RecurrentExamples {
                        {"name":"trainWithErrors","data":{"model":{"periods":[1,2],"moduleWidths":[2,1],"seed":42},
                          "data":{"inputs":[[1,0,1,1,0],[0,0,1,0,1]],
                          "targets":[[0,1,0,1,1],[0,0,0,1,0]]},"epochs":20,"learningRate":0.2}}],
+                     "mode":"sync"}"""),
+            // E13.7
+            new Example(ML + "ReservoirComputingProcessor",
+                    "a fixed random memory; only the last step is learned, and predict takes the answer of fitReadout", """
+                    {"params":{"reservoirSize":3,"seed":42},
+                     "actions":[
+                       {"name":"fitReadout","data":{"sequences":[[-1,-0.5],[0,0],[1,0.5]],
+                         "targets":[-1,0,1],"ridge":0.000001}},
+                       {"name":"predict","data":{"sequence":[0.8,0.4],
+                         "model":{"weights":[0.8731718934303171,0.49451339954287027,0.7619876247787697],"bias":0}}},
+                       {"name":"finalState","data":{"sequence":[0,0.5,1]}},
+                       {"name":"stateTrajectory","data":{"sequence":[0,0.5,1]}},
+                       {"name":"stateTrajectory","data":{"sequence":[0,0.5],"initialState":[0.1,0.2,0.3]}}],
                      "mode":"sync"}""")
     );
 
