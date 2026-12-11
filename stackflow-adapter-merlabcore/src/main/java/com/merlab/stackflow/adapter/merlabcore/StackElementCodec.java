@@ -37,13 +37,14 @@ import java.util.Map;
  * <tr><td>{@code COMPLEX_VECTOR}</td><td>{@code List<Complex>}, the result of {@code fft}</td></tr>
  * <tr><td>{@code DATASET}</td><td>{@link DataSet}</td></tr>
  * <tr><td>{@code TEXT}</td><td>{@link String}</td></tr>
+ * <tr><td>{@code IMAGE}</td><td>itself; no operation takes one</td></tr>
  * </table>
  */
 final class StackElementCodec {
 
     private final Map<Object, StackElement> origins = new IdentityHashMap<>();
 
-    /** @throws IllegalArgumentException if the element is a reference or an image: neither has an object in MerLabCore */
+    /** @throws IllegalArgumentException if the element is a reference: its data has not been loaded */
     Object decode(StackElement element) {
         if (element.isReference()) {
             throw new IllegalArgumentException(element.ref() + " has not been loaded");
@@ -56,7 +57,7 @@ final class StackElementCodec {
                 Map<?, ?> rows = (Map<?, ?>) element.value();
                 yield new DataSet(signals(rows.get("inputs")), signals(rows.get("targets")));
             }
-            case IMAGE, MODEL_REF -> throw new IllegalArgumentException(element.type() + " is no value of MerLabCore");
+            case IMAGE, MODEL_REF -> element;
         };
         origins.put(object, element);
         return object;

@@ -16,6 +16,7 @@
 package com.merlab.stackflow.adapter.merlabcore;
 
 import com.merlab.stackflow.ports.MerLabCorePort;
+import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Produces;
 
@@ -27,5 +28,10 @@ public class MerLabCoreProducer {
     @ApplicationScoped
     MerLabCorePort merLabCore() {
         return new MerLabCoreAdapter();
+    }
+
+    @PreDestroy
+    void stop() {
+        QuietConsole.uninstall();
     }
 }

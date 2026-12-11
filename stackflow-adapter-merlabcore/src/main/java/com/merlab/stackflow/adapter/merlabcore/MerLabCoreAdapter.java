@@ -15,16 +15,19 @@
  */
 package com.merlab.stackflow.adapter.merlabcore;
 
-import com.merlab.signals.core.Signal;
-import com.merlab.signals.rpn.RPNEngine;
 import com.merlab.signals.rpn.RPNOperation;
-import com.merlab.signals.rpn.RPNOperationProfiles;
-import com.merlab.signals.rpn.RPNStack;
+import com.merlab.stackflow.domain.error.ConflictException;
+import com.merlab.stackflow.domain.error.ErrorDetail;
+import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.health.EngineHealth;
 import com.merlab.stackflow.domain.health.HealthState;
 import com.merlab.stackflow.domain.operation.OperationDescriptor;
 import com.merlab.stackflow.domain.operation.OperationSource;
+import com.merlab.stackflow.domain.stack.RpnResult;
+import com.merlab.stackflow.domain.stack.StackElement;
 import com.merlab.stackflow.ports.MerLabCorePort;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -41,27 +44,51 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
     /** They also do something outside the stack: draw, store. */
     private static final Set<String> SIDE_EFFECTS = Set.of("plot", "save");
 
-    /** Operations whose own example is incomplete (E1.3): how to write them here. */
-    private static final Map<String, String> EXAMPLES = Map.of(
-            "scale", "sig1 2.0 false scale",
-            "acor", "sig1 1 acor",
-            "lqr", "sig1 0.5 lqr",
-            "gsin", "gsin");
-
-    /** {@code lqr} says it takes one argument, but reads two: signal and threshold (E1.3). */
-    private static final Map<String, Integer> ARITIES = Map.of("lqr", 2);
-
-    private final RPNEngine engine = new RPNEngine();
-    private final List<OperationDescriptor> operations;
+    private final Map<String, OperationDescriptor> operations = new LinkedHashMap<>();
 
     public MerLabCoreAdapter() {
-        RPNOperationProfiles.registerGeneral(engine);
-        operations = engine.listOperations().stream().map(MerLabCoreAdapter::describe).toList();
+        ServerOperations.engine((title, signal) -> { }).listOperations().stream().map(MerLabCoreAdapter::describe)
+                .forEach(operation -> operations.put(operation.token(), operation));
     }
 
     @Override
     public List<OperationDescriptor> listRpnOperations() {
-        return operations;
+        return List.copyOf(operations.values());
+    }
+
+    @Override
+    public List<StackElement> applyRpn(String token, List<StackElement> stack) {
+        OperationDescriptor operation = operations.get(token);
+        if (operation == null) {
+            throw new ValidationFailedException("Request is invalid",
+                    List.of(new ErrorDetail("token", "there is no operation " + token)));
+        }
+        int rest = Math.max(0, stack.size() - operation.arity());
+        try {
+            List<StackElement> result = new ArrayList<>(stack.subList(0, rest));
+            result.addAll(calculate(List.of(token), stack.subList(rest, stack.size()), Map.of()).stack());
+            return result;
+        } catch (RpnCalculation.Problem ex) {
+            throw new ConflictException(token + ": " + ex.reason());
+        }
+    }
+
+    @Override
+    public RpnResult evaluate(List<String> tokens, List<StackElement> inputs, Map<String, StackElement> variables) {
+        try {
+            return calculate(tokens, inputs, variables);
+        } catch (RpnCalculation.Problem ex) {
+            throw new ValidationFailedException("Request is invalid",
+                    List.of(new ErrorDetail("expression", ex.getMessage())));
+        }
+    }
+
+    private static RpnResult calculate(List<String> tokens, List<StackElement> inputs, Map<String, StackElement> variables) {
+        return QuietConsole.quietly(() -> {
+            RpnCalculation calculation = new RpnCalculation(inputs);
+            calculation.run(tokens, variables);
+            return calculation.result();
+        });
     }
 
     @Override
@@ -72,9 +99,8 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
     /** The mean of 1, 2 and 3, calculated by MerLabCore, is 2. */
     private boolean works() {
         try {
-            RPNStack stack = new RPNStack();
-            stack.push(new Signal(List.of(1.0, 2.0, 3.0)));
-            return Double.valueOf(2.0).equals(engine.execute("mean", stack));
+            return List.of(StackElement.scalar(2))
+                    .equals(applyRpn("mean", List.of(StackElement.signal(List.of(1.0, 2.0, 3.0)))));
         } catch (RuntimeException | LinkageError ex) {
             LOG.log(Level.WARNING, "MerLabCore does not work", ex);
             return false;
@@ -84,8 +110,7 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
     private static OperationDescriptor describe(RPNOperation operation) {
         String token = operation.getName();
         return new OperationDescriptor(token, token, operation.getCategory(),
-                ARITIES.getOrDefault(token, operation.arity()), operation.getDescription(),
-                EXAMPLES.getOrDefault(token, operation.getExample()), OperationSource.MERLABCORE_RPN,
+                operation.arity(), operation.getDescription(), operation.getExample(), OperationSource.MERLABCORE_RPN,
                 SIDE_EFFECTS.contains(token));
     }
 }

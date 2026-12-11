@@ -20,6 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.merlab.stackflow.domain.health.EngineHealth;
 import com.merlab.stackflow.domain.health.HealthState;
 import com.merlab.stackflow.domain.operation.OperationDescriptor;
+import com.merlab.stackflow.domain.stack.RpnResult;
+import com.merlab.stackflow.domain.stack.StackElement;
 import com.merlab.stackflow.ports.MerLabCorePort;
 import java.util.List;
 import java.util.Map;
@@ -44,6 +46,16 @@ class MonitorServiceBeanTest {
             @Override
             public List<OperationDescriptor> listRpnOperations() {
                 return List.of();
+            }
+
+            @Override
+            public List<StackElement> applyRpn(String token, List<StackElement> stack) {
+                throw new UnsupportedOperationException();
+            }
+
+            @Override
+            public RpnResult evaluate(List<String> tokens, List<StackElement> inputs, Map<String, StackElement> variables) {
+                throw new UnsupportedOperationException();
             }
 
             @Override

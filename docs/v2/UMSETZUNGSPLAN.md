@@ -2846,3 +2846,15 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `StackSessionTest`.
 - **Commit:** `[E2.2] …`, con push de `v2`
 - **Siguiente:** E2.3
+
+### [E2.3] Ejecutar las 41 operaciones · 11.12.2026
+- **Agente:** Claude.
+- `MerLabCorePort` tiene dos métodos nuevos: `applyRpn(token, stack)` para una operación y `evaluate(tokens, inputs, variables)` para una expresión entera. El cálculo lo hace siempre `RPNParser`/`RPNEngine` de MerLabCore.
+- **`ServerOperations`**: las operaciones que no se podían usar desde un texto reciben sus argumentos preparados (`scale`, `acor`, `wma`, `lqr`). `plot` devuelve título y valores, sin ventana (DA-010).
+- **`save` todavía no guarda:** responde 409 `CAPABILITY_NOT_SUPPORTED`. Guardar señales necesita las tablas del grupo F y es el paso E5.15. 40 de las 41 operaciones calculan.
+- **Ejemplos corregidos también** en `clamp` y `gnormall`: `min`, `max` y `mean` son a la vez operaciones, así que el ejemplo de MerLabCore no se puede escribir tal cual.
+- **Memoria:** `gsinall`, `gnormall` e `ip` no crean más de 1 000 000 de valores.
+- **Log limpio:** `QuietConsole` calla lo que MerLabCore imprime (`ADD …`) solo en el hilo que calcula.
+- **Pruebas:** `RpnCalculationTest`; el ejemplo de cada operación se ejecuta de verdad.
+- **Commit:** `[E2.3] …`, con push de `v2`
+- **Siguiente:** E2.4

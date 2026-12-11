@@ -17,19 +17,47 @@ package com.merlab.stackflow.ports;
 
 import com.merlab.stackflow.domain.health.EngineHealth;
 import com.merlab.stackflow.domain.operation.OperationDescriptor;
+import com.merlab.stackflow.domain.stack.RpnResult;
+import com.merlab.stackflow.domain.stack.StackElement;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The only door to MerLabCore (DISENO_REVISION_3 §5, step E1.4). The rest of the server knows this interface, never the
- * classes of the library. It grows with group E: running RPN operations (E2.3), the algorithm catalog (E4.1).
+ * classes of the library. It grows with group E: the algorithm catalog comes in E4.1.
  */
 public interface MerLabCorePort {
 
     /** Name of this engine in {@code /health/ready} and {@code /info}. */
     String ENGINE = "merlabcore";
 
+    /** Most values that one operation may create, and that one stack may hold: the memory of the server has an end. */
+    int MAX_VALUES = 1_000_000;
+
     /** Every operation of the RPN engine, in the order of MerLabCore. */
     List<OperationDescriptor> listRpnOperations();
+
+    /**
+     * Runs one operation on a stack: it takes its arguments from the top and puts its result there.
+     *
+     * @param stack bottom first; not changed
+     * @return the new stack; what the operation did not touch is the same as before
+     * @throws com.merlab.stackflow.domain.error.ValidationFailedException if there is no such operation
+     * @throws com.merlab.stackflow.domain.error.ConflictException if it cannot work with what lies on the stack
+     */
+    List<StackElement> applyRpn(String token, List<StackElement> stack);
+
+    /**
+     * Runs a whole expression with the parser of MerLabCore. A token is an operation, {@code pad} (the next {@code +}
+     * fills up the shorter signal with zeros), a variable, a number, {@code true}, {@code false} or a text in quotes.
+     *
+     * @param tokens    from left to right
+     * @param inputs    lie on the stack at the beginning, bottom first
+     * @param variables values that the expression calls by name
+     * @throws com.merlab.stackflow.domain.error.ValidationFailedException if a token is unknown or an operation cannot
+     *         work with its arguments; the detail names the token
+     */
+    RpnResult evaluate(List<String> tokens, List<StackElement> inputs, Map<String, StackElement> variables);
 
     /** Whether MerLabCore works: it calculates something small and checks the result. */
     EngineHealth health();
