@@ -3566,3 +3566,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Lo aprendido son los pesos, que salen en `state.weights`; comparados con Java directo.
 - **Commit:** `[E10.3] …`, con push de `v2`
 - **Siguiente:** E10.4
+
+### [E10.4] Teoría de resonancia adaptativa (ART) · 11.12.2026
+- **Agente:** Claude.
+- Abre un grupo nuevo cuando nada conocido se parece bastante (`vigilance`).
+- Los mismos números que Java directo.
+- **Commit:** `[E10.4] …`, con push de `v2`
+- **Siguiente:** E10.5

@@ -57,6 +57,15 @@ final class GroupExamples {
                      "actions":[
                        {"name":"train","data":{"ds":{"inputs":[[1,2],[1.2,1.9],[8,9],[8.2,9.1],[1.1,2.2],[7.9,8.8]],
                          "targets":[[0],[0],[0],[0],[0],[0]]}}}],
+                     "mode":"sync"}"""),
+            // E10.4
+            new Example(ML + "AdaptiveResonanceTheoryProcessor",
+                    "it opens a new group when nothing known is similar enough: vigilance", """
+                    {"params":{"inputWidth":4,"vigilance":0.6,"learningRate":1},
+                     "actions":[
+                       {"name":"learnAll","data":{"inputs":[[1,1,0,0],[1,1,0,0],[0,0,1,1]]}},
+                       {"name":"learn","data":{"input":[0,1,1,1]}},
+                       {"name":"predict","data":{"input":[1,0,0,0]}}],
                      "mode":"sync"}""")
     );
 

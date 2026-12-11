@@ -41,7 +41,8 @@ final class DirectGroups {
     static final List<String> COMPLETE = List.of(
             "com.merlab.signals.ml.KMediansProcessor2",
             "com.merlab.signals.ml.HierarchicalClusteringProcessor",
-            "com.merlab.signals.ml.SOMProcessor2");
+            "com.merlab.signals.ml.SOMProcessor2",
+            "com.merlab.signals.ml.AdaptiveResonanceTheoryProcessor");
 
     private DirectGroups() {
     }
@@ -57,6 +58,12 @@ final class DirectGroups {
                 groups(new HierarchicalClusteringProcessor(points(), Metric.MINKOWSKI, 3.0), 3));
         // E10.3
         calls.put("com.merlab.signals.ml.SOMProcessor2", () -> results((Object) null));
+        // E10.4
+        calls.put("com.merlab.signals.ml.AdaptiveResonanceTheoryProcessor", () -> {
+            AdaptiveResonanceTheoryProcessor model = new AdaptiveResonanceTheoryProcessor(4, 0.6, 1);
+            return results(model.learnAll(new double[][] {{1, 1, 0, 0}, {1, 1, 0, 0}, {0, 0, 1, 1}}),
+                    model.learn(new double[] {0, 1, 1, 1}), model.predict(new double[] {1, 0, 0, 0}));
+        });
     }
 
     /** Two groups of three points. */
