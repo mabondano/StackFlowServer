@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E4.10**  |
-| Último terminado     | E4.9       |
+| Siguiente micropaso  | **E4.11**  |
+| Último terminado     | E4.10      |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -53,7 +53,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E1        | Integración de MerLabCore                | 7/7   | Terminado  |
 | E     | E2        | Motor RPN y sesiones                     | 5/5   | Terminado  |
 | E     | E3        | Registry de operaciones                  | 4/4   | Terminado  |
-| E     | E4        | Catálogo, demos y forma común de ejecutar algoritmos | 9/11  | En proceso |
+| E     | E4        | Catálogo, demos y forma común de ejecutar algoritmos | 10/11 | En proceso |
 | E     | E5        | Operaciones RPN, una por una             | 0/15  | Pendiente  |
 | E     | E6        | Señales: generar, procesar y medir       | 0/7   | Pendiente  |
 | E     | E7        | Gráficos, carga de datos y persistencia  | 0/8   | Pendiente  |
@@ -493,7 +493,7 @@ Total: 70 milestones, 279 micropasos.
 | E4.7 | AlgorithmBinding automático a partir de la propia clase (Java puro) y AlgorithmBindingRegistry para los casos especiales; primer algoritmo real: K-Means. Al final, lista de qué clases funcionan solas y cuáles no. |  | Terminado | 11.12.2026 | [E4.7] | AlgorithmEngine; K-Means igual que en Java; 300 de 307 algoritmos se pueden usar |
 | E4.8 | Conversión de datos para algoritmos: señales, tablas, matrices, listas de textos, lotes de secuencias. Añadir a AlgorithmRunDTO el campo data (hoy solo tiene params y mode). |  | Terminado | 11.12.2026 | [E4.8] | Señales, tablas, grafos, textos, mapas, funciones y archivos en una sola carpeta |
 | E4.9 | POST /ml/algorithms/{id}/runs: un solo endpoint para todo el catálogo, con los datos en JSON, directo o como job. Los datos guardados en la base se añaden con el grupo F y el tiempo real con el grupo I, en el mismo endpoint o con la misma pieza. Las demos no pasan por aquí: tienen su propio endpoint, /ml/examples. |  | Terminado | 11.12.2026 | [E4.9] | POST /ml/algorithms/{id}/runs directo o como job; GET por id dice qué pide |
-| E4.10 | Ejemplos de Swagger por algoritmo: al elegir uno, sus datos de ejemplo aparecen listos para *Execute*. |  | Pendiente |  |  |  |
+| E4.10 | Ejemplos de Swagger por algoritmo: al elegir uno, sus datos de ejemplo aparecen listos para *Execute*. |  | Terminado | 11.12.2026 | [E4.10] | 12 ejemplos listos; al elegir uno cambia también el id |
 | E4.11 | Números completos para dibujar (DA-010): cada resultado trae todo lo que el frontend necesita para su gráfico (por ejemplo, el error de cada época y no solo el último). |  | Pendiente |  |  |  |
 
 ### E5 · Operaciones RPN, una por una

@@ -32,7 +32,7 @@ class MlExamplesTest {
     void answers() {
         assertValid(fromJson(MlExamples.K_MEANS, AlgorithmDTO.class));
         assertValid(fromJson(MlExamples.RUN, AlgorithmResultDTO.class));
-        assertValid(fromJson(MlExamples.RUN_K_MEANS, AlgorithmRunDTO.class));
+        AlgorithmExamples.ALL.forEach(example -> assertValid(fromJson(example.body(), AlgorithmRunDTO.class)));
         assertValid(fromJson(MlExamples.RESULT_K_MEANS, AlgorithmResultDTO.class));
         assertEquals("ML_ALGORITHM", assertJob(fromJson(MlExamples.ALGORITHM_JOB, JobDTO.class)).type());
         assertEquals("ML_EXAMPLE", assertJob(fromJson(MlExamples.RUN_JOB, JobDTO.class)).type());

@@ -19,19 +19,24 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.greaterThan;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.is;
+import static org.hamcrest.Matchers.lessThan;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.merlab.stackflow.contract.ml.AlgorithmExamples;
 import com.merlab.stackflow.contract.ml.MlExamples;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.path.json.JsonPath;
 import io.restassured.response.ValidatableResponse;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
 /** {@code /ml} (E4.3) with the real MerLabCore. */
@@ -94,7 +99,8 @@ class AlgorithmResourceTest {
     }
 
     private static ValidatableResponse run(String key, String mode) {
-        return RestAssured.given().header("Authorization", "Bearer " + token).when().post(PATH + "/examples/" + key + "/runs" + mode).then();
+        return RestAssured.given().header("Authorization", "Bearer " + token)
+                .when().post(PATH + "/examples/" + key + "/runs" + mode).then();
     }
 
     @Test
@@ -113,12 +119,33 @@ class AlgorithmResourceTest {
                 .when().post(PATH + "/algorithms/" + id + "/runs" + mode).then();
     }
 
+    private static ValidatableResponse runExample(String id) {
+        String body = AlgorithmExamples.ALL.stream().filter(example -> example.id().equals(id)).findFirst().orElseThrow()
+                .body();
+        return runAlgorithm(id, "", body).statusCode(200).body("success", equalTo(true));
+    }
+
+    /** Each example of Swagger UI works as it is, with the right numbers. */
+    @Test
+    void theExamplesOfSwaggerWork() {
+        withAnalyst(() -> {
+            AlgorithmExamples.ALL.forEach(example -> runExample(example.id()));
+            runExample(AlgorithmExamples.RANDOM_FOREST_ID).body("results[1].value", equalTo(List.of(1.0f)));
+            runExample(AlgorithmExamples.K_NEAREST_ID).body("results[0].value", equalTo(List.of(1.0f)));
+            runExample(AlgorithmExamples.RBF_SVM_ID).body("results[1].value", equalTo(List.of(1.0f)));
+            runExample(AlgorithmExamples.MLP_ID).body("results[0].errors.size()", equalTo(10))
+                    .body("results[1].value[0]", greaterThan(0.9f)).body("results[2].value[0]", lessThan(0.1f));
+            runExample(AlgorithmExamples.MOVING_AVERAGE_ID).body("results[0].value", equalTo(List.of(2.0f, 3.0f, 4.0f)));
+            runExample(AlgorithmExamples.BIG_GAN_ID).body("results[0].value.size()", equalTo(3));
+        });
+    }
+
     @Test
     void runsAnAlgorithm() {
         withAnalyst(() -> {
-            sameJson(MlExamples.RESULT_K_MEANS, runAlgorithm(K_MEANS, "", MlExamples.RUN_K_MEANS));
-            sameJson(MlExamples.RESULT_K_MEANS, runAlgorithm(K_MEANS, "?mode=", MlExamples.RUN_K_MEANS));
-            String job = runAlgorithm(K_MEANS.toUpperCase(), "?mode=async", MlExamples.RUN_K_MEANS).statusCode(202)
+            sameJson(MlExamples.RESULT_K_MEANS, runAlgorithm(K_MEANS, "", AlgorithmExamples.K_MEANS));
+            sameJson(MlExamples.RESULT_K_MEANS, runAlgorithm(K_MEANS, "?mode=", AlgorithmExamples.K_MEANS));
+            String job = runAlgorithm(K_MEANS.toUpperCase(), "?mode=async", AlgorithmExamples.K_MEANS).statusCode(202)
                     .body("type", equalTo("ML_ALGORITHM")).header("Location", containsString("/stackflow/api/v1/jobs/"))
                     .extract().path("jobId");
             jobResult(job).body("result.state.labels", equalTo(List.of(1, 1, 0, 0)))
@@ -148,7 +175,7 @@ class AlgorithmResourceTest {
             runAlgorithm(K_MEANS, "", "{\"params\":{\"k\":2,\"seed\":42}}").statusCode(400)
                     .body("details[0].field", equalTo("params"))
                     .body("details[0].message", equalTo("needs [k, maxIters, seed], got [k, seed]"));
-            runAlgorithm(K_MEANS, "", MlExamples.RUN_K_MEANS.replace("\"k\":2", "\"k\":9")).statusCode(422)
+            runAlgorithm(K_MEANS, "", AlgorithmExamples.K_MEANS.replace("\"k\":2", "\"k\":9")).statusCode(422)
                     .body("message", equalTo(JsonPath.from(MlExamples.ERROR_VALUES).getString("message")));
             runAlgorithm("com.merlab.signals.ml.GeneticAlgorithmProcessor", "", "{}").statusCode(409)
                     .body("message", equalTo(JsonPath.from(MlExamples.ERROR_FORMULA).getString("message")));
@@ -184,6 +211,9 @@ class AlgorithmResourceTest {
         RestAssured.given().queryParam("format", "json").when().get("/q/openapi").then().statusCode(200)
                 .body(path + "examples/{key}/runs'.post.parameters.find { it.name == 'key' }.example", equalTo("KMeans"))
                 .body(path + "examples/{key}/runs'.post.parameters.find { it.name == 'mode' }.example", equalTo("sync"))
+                .body(path + "algorithms/{id}/runs'.post.requestBody.content.'application/json'.examples.keySet()",
+                        equalTo(AlgorithmExamples.ALL.stream().map(AlgorithmExamples.Example::id)
+                                .collect(Collectors.toCollection(LinkedHashSet::new))))
                 .body(path + "algorithms'.get.responses.'200'.content.'application/json'.examples.kmeans.value",
                         hasKey("items"));
     }

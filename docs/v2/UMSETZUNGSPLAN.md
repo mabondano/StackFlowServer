@@ -3014,3 +3014,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** 1174 en verde.
 - **Commit:** `[E4.9] …`, con push de `v2`
 - **Siguiente:** E4.10
+
+### [E4.10] Ejemplos listos en Swagger · 11.12.2026
+- **Agente:** Claude.
+- 12 ejemplos en `POST /ml/algorithms/{id}/runs` (`AlgorithmExamples`), uno por cada forma de usar un algoritmo. Cada familia añadirá los suyos en E5–E31.
+- Al elegir un ejemplo, `swagger-algorithms.js` pone también su `id`. Así *Execute* funciona sin copiar nada.
+- **Pruebas:** `AlgorithmResourceTest` ejecuta los 12. El cambio de `id` se comprobó en un Swagger real.
+- **Commit:** `[E4.10] …`, con push de `v2`
+- **Siguiente:** E4.11
