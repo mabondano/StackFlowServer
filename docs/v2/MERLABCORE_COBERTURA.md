@@ -1,8 +1,8 @@
 # Cobertura de MerLabCore
 
-En qué paso del [grupo E](ROADMAP.md) entra cada clase pública y cada demo de MerLabCore (`com.merlab:merlab-core:0.3.0-SNAPSHOT`, commit `8ce33f3`). No falta ninguna: 436 clases públicas, 296 demos del catálogo y 11 demos que el catálogo no lista (marcadas con `*`).
+En qué paso del [grupo E](ROADMAP.md) entra cada clase pública y cada demo de MerLabCore (`com.merlab:merlab-core:0.4.0-SNAPSHOT`, commit `a759000`). No falta ninguna: 437 clases públicas, 296 demos del catálogo y 11 demos que el catálogo no lista (marcadas con `*`).
 
-Las clases internas y las no públicas van con la clase que las usa. Todas, 955, se cargan en la prueba E1.6. La prueba E1.7 compara esta lista con el jar.
+Las clases internas y las no públicas van con la clase que las usa. Todas, 956, se cargan en la prueba E1.6. La prueba E1.7 compara esta lista con el jar.
 
 ## E2 · Motor RPN y sesiones
 
@@ -77,7 +77,7 @@ Las clases internas y las no públicas van con la clase que las usa. Todas, 955,
 | E8.6 | `com.merlab.signals.nn.processor.LinearProcessor`<br>`com.merlab.signals.nn.model.RegressionModel`<br>`com.merlab.signals.nn.trainer.RegressionTrainer`<br>`com.merlab.signals.nn.trainer.LinearRegressionTrainer` | `BasicNN4` |
 | E8.7 | `com.merlab.signals.nn.processor.LogisticRegressionProcessor`<br>`com.merlab.signals.nn.trainer.LogisticTrainer`<br>`com.merlab.signals.nn.trainer.BackpropLogisticTrainer`<br>`com.merlab.signals.nn.trainer.BackpropLogisticTrainer2`<br>`com.merlab.signals.nn.trainer.LegacyLogisticTrainerAdapter` | `LogReg2`, `LogRegEnh`, `LogRegLinear`, `LogRegRadial`, `LogRegSimple`, `LogRegSimple2`, `MedLogReg`, `MedLogReg2` |
 | E8.8 | `com.merlab.signals.nn.processor.LayerLogisticRegressionProcessor`<br>`com.merlab.signals.nn.trainer.LayerLogisticTrainer`<br>`com.merlab.signals.nn.trainer.LayerBackpropLogisticTrainer` | `LogReg`, `LogRegEnh2` |
-| E8.9 | `com.merlab.signals.nn.processor.MultiLayerPerceptronProcessor`<br>`com.merlab.signals.nn.trainer.MLPTrainer`<br>`com.merlab.signals.nn.trainer.BackpropMLPTrainer`<br>`com.merlab.signals.nn.trainer.LegacyMLPTrainerAdapter` | `Autoencoder2D`, `XORMLP`, `XORMLPPlot` |
+| E8.9 | `com.merlab.signals.nn.processor.MultiLayerPerceptronProcessor`<br>`com.merlab.signals.nn.trainer.MLPTrainer`<br>`com.merlab.signals.nn.trainer.BackpropMLPTrainer`<br>`com.merlab.signals.nn.trainer.TrainingResult`<br>`com.merlab.signals.nn.trainer.LegacyMLPTrainerAdapter` | `Autoencoder2D`, `XORMLP`, `XORMLPPlot` |
 | E8.10 | — | `HousePriceReg`, `HousePriceReg12`, `HousePriceReg12b`, `HousePriceReg13`, `MLPReg1`, `MLPReg2`, `MLPReg3`, `MLPReg4`, `MLPReg5`, `MLPReg5b`, `MLPReg6`, `MLPReg7`, `MLPReg8`, `MLPReg9`, `MLPReg9CDN`, `MLPReg9CDN2`, `MLPReg9Inline`, `MLPReg12` |
 | E8.11 | — | `MLPClass1`, `MLPClass10`, `MLPClass10b`, `MLPClass11`, `MLPClass11Log`, `MLPClass11Log2`, `MLPClass11Log3` |
 | E8.12 | `com.merlab.signals.reporter.ModelInfo`<br>`com.merlab.signals.reporter.ModelReporter` | — |

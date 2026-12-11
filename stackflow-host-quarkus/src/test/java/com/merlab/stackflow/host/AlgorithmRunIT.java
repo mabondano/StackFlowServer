@@ -58,6 +58,16 @@ class AlgorithmRunIT extends AbstractStackflowIT {
         return Arrays.stream(values).boxed().toList();
     }
 
+    /** All of Swagger; from E6 on, each one is also compared with the direct call in Java. */
+    @Test
+    void everyExample() throws Exception {
+        for (AlgorithmExamples.Example example : AlgorithmExamples.ALL) {
+            AlgorithmResultDTO result = run(example.id(), example.body());
+            assertTrue(result.success(), example.name());
+            DirectAlgorithms.compare(example, JSON.writeValueAsString(result));
+        }
+    }
+
     /** To draw the points by group: the group of each one, and the centers. */
     @Test
     void kMeans() throws Exception {

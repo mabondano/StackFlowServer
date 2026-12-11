@@ -1,6 +1,6 @@
 # Acomodar MerLabCore para el servidor
 
-**Fecha:** 11.12.2026 · **Estado:** fases 1 y 2 hechas en parte por Codex (MerLabCore `0.3.0-SNAPSHOT`, commit `8ce33f3`); el estado está en la [lista de control](#10-lista-de-control).
+**Fecha:** 11.12.2026 · **Estado:** fases 1 y 2 hechas en parte por Codex (MerLabCore `0.4.0-SNAPSHOT`, commit `a759000`); el estado está en la [lista de control](#10-lista-de-control).
 **Versión revisada:** `com.merlab:merlab-core:0.1.0-SNAPSHOT`, commit `01bc0fa`.
 **Decisión relacionada:** [DA-010](DECISIONES.md) (el REST da números; el frontend dibuja) y [DA-011](DECISIONES.md) (cómo se acomoda). **Donde este documento diga otra cosa, vale DA-011.**
 
@@ -402,7 +402,7 @@ Nada se recorta ni se redondea. Cada familia (E5–E31) comprueba que su clase d
 
 ### Lo que conviene cambiar en MerLabCore
 
-- **Ningún entrenador devuelve el error de cada época.** El servidor lo mide entrenando por tramos, pero solo en 14 entrenadores el resultado queda igual. Lo mejor es que `train` pueda devolver esa lista.
+- **Casi ningún entrenador devuelve el error de cada época.** Desde la 0.4.0 lo hacen `BackpropMLPTrainer` y `BackpropLogisticTrainer`, con `trainWithErrors`. En los demás, el servidor lo mide entrenando por tramos, pero solo en 14 entrenadores el resultado queda igual.
 - **`StandardScaler` no tiene `getMeans` ni `getStds`** (visto en E6.6): el cliente no puede ver ni guardar lo que ha aprendido.
 - **Algunos entrenadores de redes recurrentes modifican el modelo que reciben**, y otros devuelven uno nuevo. Debería ser siempre igual.
 
@@ -418,22 +418,22 @@ Nada se recorta ni se redondea. Cada familia (E5–E31) comprueba que su clase d
 **Volvieron a la lista con la 0.2.0 (4):**
 `HousePriceReg`, `HousePriceReg12`, `HousePriceReg13`, `MLPClass11Log3`. Antes abrían el navegador sin poder capturarlo (P6).
 
-**En la lista: 269** (el catálogo tiene 296 demos, cada una con su clave). Se ejecutaron todas por REST con la 0.3.0:
+**En la lista: 269** (el catálogo tiene 296 demos, cada una con su clave). Se ejecutaron todas por REST con la 0.4.0:
 
 | Resultado | Cuántas |
 |---|---|
-| Funcionan | 257; 24 de ellas traen su gráfico Plotly, que llega en la respuesta como página HTML |
-| No funcionan, y la respuesta dice por qué | 12 (con la 0.2.0 eran 18) |
+| Funcionan | 259; 24 de ellas traen su gráfico Plotly, que llega en la respuesta como página HTML |
+| No funcionan, y la respuesta dice por qué | 10 (con la 0.3.0 eran 12) |
 
-Las 12 que no funcionan:
+Las 10 que no funcionan:
 
 | Demo | Motivo |
 |---|---|
 | `BasicNN`, `BasicNN2`, `BasicNN3`, `BasicNN4`, `RealDataDBFactory`, `RealDataFromDB` | necesitan `config/local-db.properties` con una base de datos |
 | `RealData`, `RealDataFactory`, `RealDataJSON` | ya leen su archivo del JAR, pero después necesitan también esa base de datos |
-| `RealDataHTTP` | necesita un servidor HTTP; el error llega sin texto |
-| `RPNParser` (la demo) | falla por su cuenta: suma señales de longitudes distintas |
 | `TestDLL` | necesita la DLL `LlamaCppLoader` |
+
+Con la 0.4.0 funciona `RPNParser`. `RealDataHTTP` necesita un servidor HTTP: sin él termina como **correcta**, y solo el texto de la consola dice que falló y por qué.
 
 Con la 0.3.0 funcionan `HousePriceReg`, `HousePriceReg12`, `HousePriceReg12b`, `HousePriceReg13`, `MedLogReg` y `MedLogReg2`. Para ello, `HousePriceReg` y `HousePriceReg12b` ya no llevan las capas BatchNorm y Dropout; las clases siguen en MerLabCore y las usan `HousePriceReg13` y `MLPRegressionExample12`.
 
@@ -457,7 +457,7 @@ Con la 0.3.0 funcionan `HousePriceReg`, `HousePriceReg12`, `HousePriceReg12b`, `
 
 ## 10. Lista de control
 
-Marcado lo que trae la `0.3.0-SNAPSHOT` (`8ce33f3`), comprobado desde StackFlow o en el código.
+Marcado lo que trae la `0.4.0-SNAPSHOT` (`a759000`), comprobado desde StackFlow o en el código.
 
 **Fase 1 · Arreglos seguros**
 - [x] `showInBrowser2` respeta `PlotlyCapture` (P6)
@@ -473,10 +473,12 @@ Marcado lo que trae la `0.3.0-SNAPSHOT` (`8ce33f3`), comprobado desde StackFlow 
 - [ ] Prueba: ninguna clave de demo se repite
 - [x] Las 9 demos que leen `src/main/resources/data/...` usan el classpath (P12, visto en E4.5)
 - [x] Las demos `HousePriceReg` y `HousePriceReg12b` terminan sin error (P12)
-- [ ] La demo `RPNParser` termina sin error: suma señales de longitudes distintas (P12, visto en E4.5 y con la 0.3.0)
-- [ ] `ExampleRunner` captura también `Error` (P12, visto en E4.5)
+- [x] La demo `RPNParser` termina sin error: suma señales de longitudes distintas (P12, visto en E4.5 y con la 0.3.0)
+- [x] `ExampleRunner` captura también `Error` (P12, visto en E4.5)
+- [ ] Una demo que falla se marca como fallida: `RealDataHTTP` devuelve `success = true` (visto con la 0.4.0)
+- [ ] `StandardScaler` deja leer la media y la desviación que ha calculado (§7, visto en E6.6)
 
-- [ ] Los entrenadores pueden devolver el error de cada época (§7, visto en E4.6)
+- [ ] Los entrenadores pueden devolver el error de cada época (§7, visto en E4.6). Hechos 2, `BackpropMLPTrainer` y `BackpropLogisticTrainer`, con `trainWithErrors`; en los demás la lista llega vacía
 - [ ] Los entrenadores no modifican el modelo que reciben (§7, visto en E4.6)
 
 **Fase 2 · RPN completo desde texto**

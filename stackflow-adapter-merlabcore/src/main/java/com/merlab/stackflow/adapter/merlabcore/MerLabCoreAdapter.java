@@ -51,6 +51,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -65,6 +66,9 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
 
     /** {@code ExampleRunner} replaces the console of the whole program, so two demos must not run at once. */
     private static final Object ONE_DEMO = new Object();
+
+    /** A missing library, for example; after the next colon comes the long path of the server. */
+    private static final Pattern JAVA_ERROR = Pattern.compile("ERROR running \\S+ \\(\\w+\\): ([^:]*)");
 
     /** The message of a demo that does not find its data is only the path. */
     private static final Pattern FILE = Pattern.compile("\\S+\\.(csv|json|txt)");
@@ -117,15 +121,13 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
         }
         ExampleRunner.RunResult result;
         synchronized (ONE_DEMO) {
-            try {
-                result = QuietConsole.restoring(() -> library.run(demo.id()));
-            } catch (LinkageError ex) { // ExampleRunner only expects exceptions; without the long path of the server
-                throw failed(demo.id(), String.valueOf(ex.getMessage()).split(":")[0]);
-            }
+            result = QuietConsole.restoring(() -> library.run(demo.id()));
         }
         if (!result.success()) {
-            throw failed(demo.id(), result.consoleOutput().replace("ERROR running " + demo.id() + ": ", "")
-                    .replace("ERROR: ", ""));
+            String output = result.consoleOutput();
+            Matcher error = JAVA_ERROR.matcher(output);
+            throw failed(demo.id(), error.lookingAt() ? error.group(1)
+                    : output.replace("ERROR running " + demo.id() + ": ", "").replace("ERROR: ", ""));
         }
         return new ExampleRun(result.consoleOutput(), result.chartHtml());
     }

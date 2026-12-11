@@ -27,6 +27,7 @@ import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.ml.AlgorithmOutcome;
 import com.merlab.stackflow.domain.ml.AlgorithmRun.Action;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
@@ -103,6 +104,17 @@ class ErrorCurveTest {
             sum += Math.pow(predicted - (i == 1 ? 1 : 0), 2);
         }
         assertEquals(sum / 3, outcome.results().get(0).errors().get(0), 1e-15);
+    }
+
+    /** Since 0.4.0 two trainers of MerLabCore tell the error of every epoch themselves: the same numbers. */
+    @Test
+    void theSameAsMerLabCore() {
+        String network = "{'layers':[" + LAYER + "]}";
+        Map<?, ?> result = (Map<?, ?>) run("com.merlab.signals.nn.trainer.BackpropMLPTrainer", null, null,
+                action("trainWithErrors", "{'initialProcessor':" + network + ",'data':" + CLASSES
+                        + ",'epochs':60,'learningRate':0.05}")).results().get(0).value();
+        assertEquals(run(PACKAGE + "MultiLayerPerceptronProcessor", null, network, train(null, CLASSES, "data", 1))
+                .results().get(0).errors(), result.get("epochErrors"));
     }
 
     private static String problem(String algorithm, String params, Action action) {

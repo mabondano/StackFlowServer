@@ -100,7 +100,7 @@ public final class MlExamples {
     /** 422: the demo itself fails. */
     public static final String ERROR_FAILED = """
             {"code":"UNPROCESSABLE_RESULT","status":422,
-             "message":"The demo RealDataHTTP failed: it gives no reason",
+             "message":"The demo TestDLL failed: no LlamaCppLoader in java.library.path",
              "correlationId":"7e41c0b9-28d5-4a17-9f63-c5d8a2e6b104","details":[]}""";
 
     private MlExamples() {

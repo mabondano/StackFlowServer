@@ -3238,3 +3238,14 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `AlgorithmResourceTest`, `AlgorithmDataTest.aStackOfSignals`, `SaveSignalTest.withAnAlgorithm`, `MLCoreServiceBeanTest`.
 - **Commit:** `[E6.7] …`, con push de `v2`
 - **Siguiente:** E7.1
+
+### [E6] MerLabCore 0.4.0-SNAPSHOT e integración completa · 11.12.2026
+- **Agente:** Claude.
+- StackFlow usa ahora `merlab-core` **0.4.0-SNAPSHOT**: commit `a759000`, sha256 `470ead59…`. Los jars anteriores siguen en `~/.m2`.
+- **Demos:** 259 de 269 funcionan (antes 257). Las otras 10 necesitan una base de datos o una DLL.
+- El error de `TestDLL` traía la lista de carpetas del servidor; el adaptador la quita.
+- `trainWithErrors` de MerLabCore da la misma curva de error que `errorEvery` de StackFlow (`ErrorCurveTest.theSameAsMerLabCore`).
+- **Integración:** 39 pruebas contra el servidor empaquetado, con los 50 ejemplos de algoritmos y las 269 demos; log limpio. En Swagger, elegir un ejemplo cambia el algoritmo y los datos.
+- **E6 terminado.**
+- **Commit:** `[E6] …`, con push de `v2`
+- **Siguiente:** E7.1
