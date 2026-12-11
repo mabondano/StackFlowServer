@@ -60,6 +60,12 @@
             <artifactId>stackflow-rpn</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- OperationRegistry for /operations (step E3.2) -->
+        <dependency>
+            <groupId>com.merlab</groupId>
+            <artifactId>stackflow-registry</artifactId>
+            <version>${project.version}</version>
+        </dependency>
         <dependency>
             <groupId>jakarta.platform</groupId>
             <artifactId>jakarta.jakartaee-api</artifactId>

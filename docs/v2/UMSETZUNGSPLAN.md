@@ -2892,3 +2892,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `OperationRegistryBeanTest`, `MerLabCoreAdapterTest`.
 - **Commit:** `[E3.1] …`, con push de `v2`
 - **Siguiente:** E3.2
+
+### [E3.2] `GET /operations` · 11.12.2026
+- **Agente:** Claude.
+- `OperationResource` (rol VIEWER): `GET /operations` busca por texto (`q`), categoría y origen, por páginas; `GET /operations/{token}` da una.
+- Todos los tokens funcionan en la dirección, también los signos (`/` se escribe `%2F`; Swagger lo hace solo). La prueba pide los 483 uno por uno.
+- **Pruebas:** `OperationMapperTest`, `OperationExamplesTest`, `OperationResourceTest`. Los ejemplos de Swagger se comparan con la respuesta real.
+- **Commit:** `[E3.2] …`, con push de `v2`
+- **Siguiente:** E3.3

@@ -27,13 +27,15 @@ import jakarta.validation.constraints.Size;
  * <p>The registry joins the MerLabCore RPN operations and the ML algorithms of its catalog (and, later,
  * plugins and Merlynix). Tokens such as {@code +} or {@code /} must be URL-encoded when used in the path.</p>
  *
- * <p>Example: {@code {"token":"fft","name":"Fast Fourier transform","category":"spectral","arity":1,
- * "description":"Spectrum of a signal","example":"signal:12 fft","source":"MERLABCORE_RPN","sideEffects":false}}</p>
+ * <p>Example: {@code {"token":"fft","name":"fft","category":"Transform","arity":1,
+ * "description":"Computes the FFT of a signal (radix-2).","example":"sig1 fft","source":"MERLABCORE_RPN",
+ * "sideEffects":false}}</p>
  *
- * @param token       what is written in an RPN expression or used to execute it; no spaces, at most 100 characters
+ * @param token       what is written in an RPN expression or used to execute it; no spaces, at most 100 characters.
+ *                    For an algorithm, the full name of its class
  * @param name        readable name
- * @param category    group used for filtering, e.g. {@code arithmetic}, {@code spectral}, {@code clustering}
- * @param arity       number of stack elements it takes as input
+ * @param category    group used for filtering, e.g. {@code Transform}, {@code Statistics}, {@code ml}
+ * @param arity       number of stack elements it takes as input; 0 for algorithms, which do not work on a stack
  * @param description what it does; optional
  * @param example     sample RPN expression using it; optional
  * @param source      where it comes from: {@code MERLABCORE_RPN}, {@code MERLABCORE_ALGORITHM}, {@code PLUGIN}
