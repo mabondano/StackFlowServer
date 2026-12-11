@@ -19,6 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.merlab.stackflow.domain.health.EngineHealth;
 import com.merlab.stackflow.domain.health.HealthState;
+import com.merlab.stackflow.domain.ml.CatalogEntry;
+import com.merlab.stackflow.domain.ml.ExampleRun;
 import com.merlab.stackflow.domain.operation.OperationDescriptor;
 import com.merlab.stackflow.domain.stack.RpnResult;
 import com.merlab.stackflow.domain.stack.StackElement;
@@ -46,6 +48,16 @@ class MonitorServiceBeanTest {
             @Override
             public List<OperationDescriptor> listRpnOperations() {
                 return List.of();
+            }
+
+            @Override
+            public List<CatalogEntry> catalog() {
+                throw new UnsupportedOperationException();
+            }
+
+            @Override
+            public ExampleRun runExample(String key) {
+                throw new UnsupportedOperationException();
             }
 
             @Override

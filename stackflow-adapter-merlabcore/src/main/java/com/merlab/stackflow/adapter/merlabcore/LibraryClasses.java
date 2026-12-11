@@ -1,0 +1,58 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.adapter.merlabcore;
+
+import com.merlab.stackflow.domain.ml.CatalogEntry.Kind;
+import java.lang.reflect.Modifier;
+import java.util.Set;
+
+/**
+ * Tells the algorithms of MerLabCore from the classes that help them (E4.1, DA-008 point 4): its catalog marks both the
+ * same way. An algorithm is a class one can create or call, in a category that calculates.
+ */
+final class LibraryClasses {
+
+    private static final Set<String> CALCULATE =
+            Set.of("ml", "processor", "trainer", "simple", "model", "distance", "features", "preprocessing");
+
+    /** In a category that calculates, but they only hold data or create others. */
+    private static final Set<String> HELPERS = Set.of("DecisionTreeNode", "GraphDataSet", "MeshDataSet", "TokenVocabulary",
+            "LLMRequest", "LLMRequestSimple", "LLMResponse", "TrainerFactory", "TrainerFactory2");
+
+    /** The category {@code core} has both. */
+    private static final Set<String> CORE = Set.of("SignalProcessor", "StatisticalProcessor", "SignalGenerator",
+            "CustomSignalGenerator", "DistributionGenerator");
+
+    private LibraryClasses() {
+    }
+
+    static Kind kind(String className, String category) {
+        String name = className.substring(className.lastIndexOf('.') + 1);
+        boolean calculates = "core".equals(category) ? CORE.contains(name)
+                : CALCULATE.contains(category) && !HELPERS.contains(name);
+        return calculates && concrete(className) ? Kind.ALGORITHM : Kind.COMPONENT;
+    }
+
+    /** No interface, enum or abstract class. The class is not initialized. */
+    private static boolean concrete(String className) {
+        try {
+            Class<?> type = Class.forName(className, false, LibraryClasses.class.getClassLoader());
+            return !type.isEnum() && !Modifier.isAbstract(type.getModifiers());
+        } catch (ClassNotFoundException | LinkageError e) {
+            return false;
+        }
+    }
+}

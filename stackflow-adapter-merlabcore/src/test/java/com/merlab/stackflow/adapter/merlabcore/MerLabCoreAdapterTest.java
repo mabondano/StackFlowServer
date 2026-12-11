@@ -16,12 +16,23 @@
 package com.merlab.stackflow.adapter.merlabcore;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.merlab.stackflow.domain.error.AlgorithmNotExecutableException;
+import com.merlab.stackflow.domain.error.NotFoundException;
+import com.merlab.stackflow.domain.error.UnprocessableResultException;
 import com.merlab.stackflow.domain.health.EngineHealth;
 import com.merlab.stackflow.domain.health.HealthState;
+import com.merlab.stackflow.domain.ml.CatalogEntry;
+import com.merlab.stackflow.domain.ml.ExampleRun;
 import com.merlab.stackflow.domain.operation.OperationDescriptor;
 import com.merlab.stackflow.domain.operation.OperationSource;
+import java.io.PrintStream;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -50,12 +61,61 @@ class MerLabCoreAdapterTest {
                         .sorted().toList());
     }
 
-    /** The catalog has 737 entries: these 442 classes and 295 demos, which come in E4. */
+    /** Every entry of the catalog is in exactly one list, so nothing gets lost (DA-008). */
     @Test
-    void offersEveryAlgorithmWithoutTheDemos() {
+    void theCatalogIsComplete() {
+        Map<CatalogEntry.Kind, Long> count = adapter.catalog().stream()
+                .collect(Collectors.groupingBy(CatalogEntry::kind, Collectors.counting()));
+        assertEquals(Map.of(CatalogEntry.Kind.ALGORITHM, 307L, CatalogEntry.Kind.COMPONENT, 135L,
+                CatalogEntry.Kind.EXAMPLE, 295L), count);
+        Map<String, CatalogEntry> byId = adapter.catalog().stream()
+                .collect(Collectors.toMap(CatalogEntry::id, Function.identity()));
+        for (String helper : List.of("com.merlab.signals.core.Signal", "com.merlab.signals.ml.GraphDataSet",
+                "com.merlab.signals.nn.trainer.ModelTrainer", "com.merlab.signals.plot.SignalPlotter")) {
+            assertEquals(CatalogEntry.Kind.COMPONENT, byId.get(helper).kind(), helper);
+        }
+        assertEquals(CatalogEntry.Kind.ALGORITHM, byId.get("com.merlab.signals.core.StatisticalProcessor").kind());
+    }
+
+    @Test
+    void theDemosThatOpenAWindowStayInTheIde() {
+        List<String> demos = adapter.catalog().stream().filter(entry -> entry.kind() == CatalogEntry.Kind.EXAMPLE)
+                .map(CatalogEntry::id).toList();
+        assertTrue(demos.containsAll(DesktopDemos.keys()), "a key that MerLabCore no longer has");
+        assertEquals(264, adapter.catalog().stream().filter(CatalogEntry::executable).count());
+        assertThrows(AlgorithmNotExecutableException.class, () -> adapter.runExample("MLPReg1"));
+        assertThrows(NotFoundException.class, () -> adapter.runExample("KMeans3"));
+        assertThrows(NotFoundException.class, () -> adapter.runExample("com.merlab.signals.ml.KMeansProcessor2"));
+    }
+
+    @Test
+    void runsADemo() {
+        adapter.health(); // installs the quiet console
+        PrintStream console = System.out;
+        ExampleRun run = adapter.runExample("kmeans");
+        assertTrue(run.chartHtml().contains("https://cdn.plot.ly/plotly"), "the page finds the Plotly library");
+        assertFalse(run.console().isBlank());
+        assertNull(adapter.runExample("GGNN").chartHtml());
+        assertSame(console, System.out, "the console is back");
+    }
+
+    /** The reason is clear and does not show where the server keeps its files. */
+    @Test
+    void aFailedDemoSaysWhy() {
+        assertEquals("The demo MedLogReg failed: the server does not have the file "
+                + Path.of("src", "main", "resources", "data", "medical_data.csv"), reason("MedLogReg"));
+        assertEquals("The demo TestDLL failed: no LlamaCppLoader in java.library.path", reason("TestDLL"));
+    }
+
+    private String reason(String key) {
+        return assertThrows(UnprocessableResultException.class, () -> adapter.runExample(key)).getMessage();
+    }
+
+    @Test
+    void offersTheAlgorithmsAsOperations() {
         Map<String, OperationDescriptor> byToken = adapter.listAlgorithms().stream()
                 .collect(Collectors.toMap(OperationDescriptor::token, Function.identity()));
-        assertEquals(442, byToken.size());
+        assertEquals(307, byToken.size());
         OperationDescriptor kMeans = byToken.get("com.merlab.signals.ml.KMeansProcessor2");
         assertEquals("KMeansProcessor2", kMeans.name());
         assertEquals(OperationSource.MERLABCORE_ALGORITHM, kMeans.source());

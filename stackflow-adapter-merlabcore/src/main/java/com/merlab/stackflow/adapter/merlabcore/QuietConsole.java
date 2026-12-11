@@ -50,6 +50,25 @@ final class QuietConsole extends PrintStream {
         }
     }
 
+    /**
+     * Runs a demo. {@code ExampleRunner} replaces the console of the whole program meanwhile; afterwards it is this one
+     * again, whatever another thread has done in between.
+     */
+    static <T> T restoring(Supplier<T> demo) {
+        PrintStream before;
+        synchronized (QuietConsole.class) {
+            install();
+            before = System.out;
+        }
+        try {
+            return demo.get();
+        } finally {
+            synchronized (QuietConsole.class) {
+                System.setOut(before);
+            }
+        }
+    }
+
     private static synchronized void install() {
         if (!(System.out instanceof QuietConsole)) {
             System.setOut(new QuietConsole(System.out));

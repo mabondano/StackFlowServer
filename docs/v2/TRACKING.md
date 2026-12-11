@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E4.1**   |
-| Último terminado     | E3.4       |
+| Siguiente micropaso  | **E4.2**   |
+| Último terminado     | E4.1       |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -53,7 +53,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E1        | Integración de MerLabCore                | 7/7   | Terminado  |
 | E     | E2        | Motor RPN y sesiones                     | 5/5   | Terminado  |
 | E     | E3        | Registry de operaciones                  | 4/4   | Terminado  |
-| E     | E4        | Catálogo, demos y forma común de ejecutar algoritmos | 0/11  | Pendiente  |
+| E     | E4        | Catálogo, demos y forma común de ejecutar algoritmos | 1/11  | En proceso |
 | E     | E5        | Operaciones RPN, una por una             | 0/15  | Pendiente  |
 | E     | E6        | Señales: generar, procesar y medir       | 0/7   | Pendiente  |
 | E     | E7        | Gráficos, carga de datos y persistencia  | 0/8   | Pendiente  |
@@ -484,7 +484,7 @@ Total: 70 milestones, 279 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| E4.1 | MerLabCoreAdapter.listAlgorithms / runAlgorithm (lectura de AlgorithmCatalog; demos con ExampleRunner en SerialExecutionBean). |  | Pendiente |  |  |  |
+| E4.1 | MerLabCoreAdapter.listAlgorithms / runAlgorithm (lectura de AlgorithmCatalog; demos con ExampleRunner en SerialExecutionBean). |  | Terminado | 11.12.2026 | [E4.1] | Catálogo en 3 listas (307 algoritmos, 135 clases de apoyo, 295 demos); 264 demos para el REST |
 | E4.2 | MLCoreServiceBean + AlgorithmJobHandler y ExampleJobHandler: una demo se ejecuta como job, con su texto de salida guardado. |  | Pendiente |  |  |  |
 | E4.3 | AlgorithmResource (/ml/algorithms…, /ml/examples…, runs 202 o mode=sync). Dos listas separadas: /ml/algorithms tiene solo algoritmos para usar con datos; /ml/examples, solo demos. |  | Pendiente |  |  |  |
 | E4.4 | IT de paridad: todo lo que hace tu miniserver se puede hacer por REST (cada fila MerLabCore de RU §5.6). |  | Pendiente |  |  |  |

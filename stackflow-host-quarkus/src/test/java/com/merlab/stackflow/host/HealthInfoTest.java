@@ -62,6 +62,6 @@ class HealthInfoTest {
                 .body("version", matchesPattern("[0-9]+[.][0-9]+[.][0-9]+.*"))
                 .body("buildTime", matchesPattern("[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z"))
                 .body("engines.merlabcore", equalTo("UP"))
-                .body("counts", equalTo(Map.of("rpnOperations", 41, "algorithms", 442)));
+                .body("counts", equalTo(Map.of("rpnOperations", 41, "algorithms", 307)));
     }
 }

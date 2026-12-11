@@ -16,17 +16,27 @@
 package com.merlab.stackflow.adapter.merlabcore;
 
 import com.merlab.signals.miniserver.AlgorithmCatalog;
+import com.merlab.signals.miniserver.AlgorithmDescriptor;
+import com.merlab.signals.miniserver.ExampleRunner;
 import com.merlab.signals.rpn.RPNOperation;
+import com.merlab.stackflow.domain.error.AlgorithmNotExecutableException;
 import com.merlab.stackflow.domain.error.ConflictException;
 import com.merlab.stackflow.domain.error.ErrorDetail;
+import com.merlab.stackflow.domain.error.NotFoundException;
+import com.merlab.stackflow.domain.error.UnprocessableResultException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.health.EngineHealth;
 import com.merlab.stackflow.domain.health.HealthState;
+import com.merlab.stackflow.domain.ml.CatalogEntry;
+import com.merlab.stackflow.domain.ml.CatalogEntry.Kind;
+import com.merlab.stackflow.domain.ml.ExampleRun;
 import com.merlab.stackflow.domain.operation.OperationDescriptor;
 import com.merlab.stackflow.domain.operation.OperationSource;
 import com.merlab.stackflow.domain.stack.RpnResult;
 import com.merlab.stackflow.domain.stack.StackElement;
 import com.merlab.stackflow.ports.MerLabCorePort;
+import java.io.File;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -34,6 +44,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.regex.Pattern;
 
 /**
  * {@link MerLabCorePort} with the real MerLabCore (E1.5). Plain Java (R3); {@link MerLabCoreProducer} makes it a bean.
@@ -42,13 +53,18 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
 
     private static final Logger LOG = Logger.getLogger(MerLabCoreAdapter.class.getName());
 
-    /** Categories of the catalog whose classes draw, store or open a port. */
-    private static final Set<String> OUTSIDE = Set.of("plot", "persistence", "miniserver");
-
     /** They also do something outside the stack: store. On the server, plot does not draw (DA-010). */
     private static final Set<String> SIDE_EFFECTS = Set.of("save");
 
+    /** {@code ExampleRunner} replaces the console of the whole program, so two demos must not run at once. */
+    private static final Object ONE_DEMO = new Object();
+
+    /** The message of a demo that does not find its data is only the path. */
+    private static final Pattern FILE = Pattern.compile("\\S+\\.(csv|json|txt)");
+
     private final Map<String, OperationDescriptor> operations = new LinkedHashMap<>();
+    private final AlgorithmCatalog library = AlgorithmCatalog.defaultCatalog();
+    private final List<CatalogEntry> catalog = library.list().stream().map(MerLabCoreAdapter::describe).toList();
 
     public MerLabCoreAdapter() {
         ServerOperations.engine((title, signal) -> { }).listOperations().stream().map(MerLabCoreAdapter::describe)
@@ -60,13 +76,61 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
         return List.copyOf(operations.values());
     }
 
-    /** A demo of the catalog has an example class; everything else is a class of the library. */
     @Override
     public List<OperationDescriptor> listAlgorithms() {
-        return AlgorithmCatalog.defaultCatalog().list().stream().filter(entry -> entry.exampleClass().isBlank())
-                .map(entry -> new OperationDescriptor(entry.id(), entry.displayName(), entry.category(), 0,
-                        entry.description(), null, OperationSource.MERLABCORE_ALGORITHM, OUTSIDE.contains(entry.category())))
+        return catalog.stream().filter(entry -> entry.kind() == Kind.ALGORITHM)
+                .map(entry -> new OperationDescriptor(entry.id(), entry.name(), entry.category(), 0,
+                        entry.description(), null, OperationSource.MERLABCORE_ALGORITHM, false))
                 .toList();
+    }
+
+    @Override
+    public List<CatalogEntry> catalog() {
+        return catalog;
+    }
+
+    @Override
+    public ExampleRun runExample(String key) {
+        AlgorithmDescriptor demo = library.find(key);
+        if (demo == null || demo.exampleClass().isBlank()) {
+            throw new NotFoundException("Example not found: " + key);
+        }
+        if (DesktopDemos.contains(demo.id())) {
+            throw new AlgorithmNotExecutableException(demo.id()
+                    + " opens a window, which nobody would see on a server; run it in the IDE");
+        }
+        ExampleRunner.RunResult result;
+        synchronized (ONE_DEMO) {
+            try {
+                result = QuietConsole.restoring(() -> library.run(demo.id()));
+            } catch (LinkageError ex) { // ExampleRunner only expects exceptions; without the long path of the server
+                throw failed(demo.id(), String.valueOf(ex.getMessage()).split(":")[0]);
+            }
+        }
+        if (!result.success()) {
+            throw failed(demo.id(), result.consoleOutput().replace("ERROR running " + demo.id() + ": ", "")
+                    .replace("ERROR: ", ""));
+        }
+        return new ExampleRun(result.consoleOutput(), result.chartHtml());
+    }
+
+    private static UnprocessableResultException failed(String key, String message) {
+        String here = Path.of("").toAbsolutePath() + File.separator;
+        String reason = message.replace(here, "").strip();
+        if (reason.equals("null")) {
+            reason = "it gives no reason";
+        } else if (FILE.matcher(reason).matches()) {
+            reason = "the server does not have the file " + reason;
+        }
+        return new UnprocessableResultException("The demo " + key + " failed: " + reason, null);
+    }
+
+    /** A demo of the catalog has an example class; everything else is a class of the library. */
+    private static CatalogEntry describe(AlgorithmDescriptor entry) {
+        boolean demo = !entry.exampleClass().isBlank();
+        return new CatalogEntry(entry.id(), demo ? Kind.EXAMPLE : LibraryClasses.kind(entry.id(), entry.category()),
+                entry.aliases(), entry.displayName(), entry.category(), entry.description(), entry.status().name(),
+                entry.configurableParameters(), demo && !DesktopDemos.contains(entry.id()));
     }
 
     @Override

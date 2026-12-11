@@ -16,6 +16,8 @@
 package com.merlab.stackflow.ports;
 
 import com.merlab.stackflow.domain.health.EngineHealth;
+import com.merlab.stackflow.domain.ml.CatalogEntry;
+import com.merlab.stackflow.domain.ml.ExampleRun;
 import com.merlab.stackflow.domain.operation.OperationDescriptor;
 import com.merlab.stackflow.domain.stack.RpnResult;
 import com.merlab.stackflow.domain.stack.StackElement;
@@ -24,7 +26,7 @@ import java.util.Map;
 
 /**
  * The only door to MerLabCore (DISENO_REVISION_3 §5, step E1.4). The rest of the server knows this interface, never the
- * classes of the library. It grows with group E: running algorithms and demos comes in E4.
+ * classes of the library. It grows with group E: running algorithms comes in E4.7.
  */
 public interface MerLabCorePort {
 
@@ -38,8 +40,8 @@ public interface MerLabCorePort {
     List<OperationDescriptor> listRpnOperations();
 
     /**
-     * The classes of the algorithm catalog of MerLabCore, without its demos: the full class name is the token, and the
-     * arity is 0, because they do not work on a stack.
+     * The algorithms of {@link #catalog} as operations: the full class name is the token, and the arity is 0, because they
+     * do not work on a stack.
      */
     List<OperationDescriptor> listAlgorithms();
 
@@ -64,6 +66,19 @@ public interface MerLabCorePort {
      *         work with its arguments; the detail names the token
      */
     RpnResult evaluate(List<String> tokens, List<StackElement> inputs, Map<String, StackElement> variables);
+
+    /** Everything in the catalog of MerLabCore: algorithms, components and demos (E4.1), sorted by id. */
+    List<CatalogEntry> catalog();
+
+    /**
+     * Runs a demo of the catalog (E4.1), always with its own data. Only one runs at a time; a second caller waits.
+     *
+     * @param key its id, in any case
+     * @throws com.merlab.stackflow.domain.error.NotFoundException if there is no such demo
+     * @throws com.merlab.stackflow.domain.error.AlgorithmNotExecutableException if it would open a window on the server
+     * @throws com.merlab.stackflow.domain.error.UnprocessableResultException if it fails; the message says why
+     */
+    ExampleRun runExample(String key);
 
     /** Whether MerLabCore works: it calculates something small and checks the result. */
     EngineHealth health();

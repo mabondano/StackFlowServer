@@ -2918,3 +2918,16 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Siguiente:** E4.1
 
 - **Cierre de E3:** 1122 pruebas y 26 ITs contra el servidor empaquetado, en verde; log sin avisos ni errores; Swagger revisado en el navegador.
+
+### [E4.1] El catálogo completo y las demos en el adaptador · 11.12.2026
+- **Agente:** Claude.
+- `MerLabCorePort.catalog()`: las 737 entradas en tres listas, cada una en una sola: **307 algoritmos**, **135 clases de apoyo** (datos, interfaces, dibujo, guardado) y **295 demos**.
+- **Regla de separación** (`LibraryClasses`): algoritmo es una clase concreta de una categoría que calcula. La lista definitiva de los que funcionan con datos sale de E4.7.
+- `/operations` y `/info` cuentan desde ahora los 307 algoritmos; antes contaban las 442 clases. Las otras 135 se verán en `/ml/components`.
+- `MerLabCorePort.runExample(key)` ejecuta una demo con `ExampleRunner`, de una en una, y devuelve su texto y su gráfico. Si falla, dice por qué sin enseñar rutas del servidor.
+- **Demos de escritorio:** ejecutadas las 295 una por una y sin pantalla, 27 abren una ventana y 4 el navegador. Son 4 más que leyendo el código: `MLPClass10`, `MLPClass10b`, `MLPClass11` y `MLPClass11Log`. Quedan **264** para el REST (DA-010).
+- **Cambio de sitio:** `runAlgorithm` y `AlgorithmJobHandler` se hacen en E4.7 y E4.9, cuando esté acordado el formato de los datos (E4.6). Hoy no habría nada que ejecutar.
+- **Ejemplo:** `DemoCheckExample` ejecuta todas las demos del REST y dice cuáles funcionan.
+- **Pruebas:** `MerLabCoreAdapterTest`, `CatalogQueryTest`.
+- **Commit:** `[E4.1] …`, con push de `v2`
+- **Siguiente:** E4.2
