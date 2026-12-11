@@ -53,7 +53,9 @@ final class DirectRecurrent {
             "com.merlab.signals.nn.processor.LSTMProcessor",
             "com.merlab.signals.nn.trainer.LSTMTrainer",
             "com.merlab.signals.nn.processor.GRUProcessor",
-            "com.merlab.signals.nn.trainer.GRUTrainer");
+            "com.merlab.signals.nn.trainer.GRUTrainer",
+            "com.merlab.signals.nn.processor.BidirectionalRNNProcessor",
+            "com.merlab.signals.nn.trainer.BidirectionalRNNTrainer");
 
     private DirectRecurrent() {
     }
@@ -130,6 +132,17 @@ final class DirectRecurrent {
         calls.put("com.merlab.signals.nn.trainer.GRUTrainer", () ->
                 results(state(new GRUTrainer().train(new GRUProcessor(2, 42), memory(), 20, 0.2)),
                 trained(new GRUTrainer().trainWithErrors(new GRUProcessor(2, 42), memory(), 20, 0.2))));
+        // E13.4
+        calls.put("com.merlab.signals.nn.processor.BidirectionalRNNProcessor", () -> {
+            BidirectionalRNNProcessor model = new BidirectionalRNNTrainer().train(
+                    new BidirectionalRNNProcessor(2, 1, 2), around(), 600, 0.2);
+            return results(null, model.predict(signal(0, 1, 1, 0, 0)), model.predictChannels(signal(0, 1, 1, 0, 0)));
+        });
+        calls.put("com.merlab.signals.nn.trainer.BidirectionalRNNTrainer", () ->
+                results(state(new BidirectionalRNNTrainer().train(
+                        new BidirectionalRNNProcessor(2, 1, 2), memory(), 20, 0.2)),
+                trained(new BidirectionalRNNTrainer().trainWithErrors(
+                        new BidirectionalRNNProcessor(2, 1, 2), memory(), 20, 0.2))));
     }
 
     /** The target is the value before. */

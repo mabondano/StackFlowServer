@@ -3696,3 +3696,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo, también todos los pesos que devuelve el entrenador.
 - **Commit:** `[E13.3] …`, con push de `v2`
 - **Siguiente:** E13.4
+
+### [E13.4] RNN bidireccional · 11.12.2026
+- **Agente:** Claude.
+- La tarea contraria: el valor siguiente. Solo lo encuentra la parte que lee hacia atrás (segundo canal de `predictChannels`); `predict` da la media de las dos partes. Necesita la secuencia completa: no sirve para predecir el futuro.
+- Los mismos números que Java directo, también todos los pesos que devuelve el entrenador.
+- **Commit:** `[E13.4] …`, con push de `v2`
+- **Siguiente:** E13.5

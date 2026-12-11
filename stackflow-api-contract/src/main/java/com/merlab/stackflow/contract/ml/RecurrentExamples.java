@@ -124,6 +124,27 @@ final class RecurrentExamples {
                        {"name":"trainWithErrors","data":{"model":{"hiddenSize":2,"seed":42},
                          "data":{"inputs":[[1,0,1,1,0],[0,0,1,0,1]],
                          "targets":[[0,1,0,1,1],[0,0,0,1,0]]},"epochs":20,"learningRate":0.2}}],
+                     "mode":"sync"}"""),
+            // E13.4
+            new Example(PROCESSOR + "BidirectionalRNNProcessor",
+                    "one part reads backwards and finds the value that comes after; predict joins both parts", """
+                    {"params":{"hiddenSize":2,"forwardSeed":1,"backwardSeed":2},
+                     "actions":[
+                       {"name":"train","data":{"data":{"inputs":[[1,0,1,1,0],[0,0,1,0,1]],
+                         "targets":[[0,1,1,0,1],[0,1,0,1,0]]},
+                         "epochs":600,"learningRate":0.2},"errorEvery":120},
+                       {"name":"predict","data":{"sequence":[0,1,1,0,0]}},
+                       {"name":"predictChannels","data":{"sequence":[0,1,1,0,0]}}],
+                     "mode":"sync"}"""),
+            new Example(TRAINER + "BidirectionalRNNTrainer",
+                    "the trainer itself; the answer is the trained network with all its weights", """
+                    {"actions":[
+                       {"name":"train","data":{"model":{"hiddenSize":2,"forwardSeed":1,"backwardSeed":2},
+                         "data":{"inputs":[[1,0,1,1,0],[0,0,1,0,1]],
+                         "targets":[[0,1,0,1,1],[0,0,0,1,0]]},"epochs":20,"learningRate":0.2}},
+                       {"name":"trainWithErrors","data":{"model":{"hiddenSize":2,"forwardSeed":1,"backwardSeed":2},
+                         "data":{"inputs":[[1,0,1,1,0],[0,0,1,0,1]],
+                         "targets":[[0,1,0,1,1],[0,0,0,1,0]]},"epochs":20,"learningRate":0.2}}],
                      "mode":"sync"}""")
     );
 
