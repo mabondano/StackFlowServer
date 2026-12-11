@@ -41,7 +41,8 @@ final class DirectSearches {
             "com.merlab.signals.ml.EclatProcessor",
             "com.merlab.signals.ml.UserBasedCollaborativeFilteringProcessor",
             "com.merlab.signals.ml.ItemBasedCollaborativeFilteringProcessor",
-            "com.merlab.signals.ml.GeneticAlgorithmProcessor");
+            "com.merlab.signals.ml.GeneticAlgorithmProcessor",
+            "com.merlab.signals.ml.SimulatedAnnealingProcessor");
 
     private DirectSearches() {
     }
@@ -62,6 +63,14 @@ final class DirectSearches {
                     x -> 0 - (x[0] - 0.5) * (x[0] - 0.5) - (x[1] + 0.25) * (x[1] + 0.25));
             return results(Map.of("bestChromosome", best.bestChromosome(), "bestFitness", best.bestFitness(),
                     "generations", best.generations()));
+        });
+        // E11.5
+        calls.put("com.merlab.signals.ml.SimulatedAnnealingProcessor", () -> {
+            SimulatedAnnealingProcessor.Result best = new SimulatedAnnealingProcessor(20, 1, 0.01, 0.85, 7).optimize(
+                    new double[] {0, 0}, x -> 0 - (x[0] - 1) * (x[0] - 1) - (x[1] - 1) * (x[1] - 1),
+                    x -> new double[] {x[0] + 0.1, x[1] + 0.1});
+            return results(Map.of("bestState", best.bestState(), "bestObjective", best.bestObjective(),
+                    "iterations", best.iterations()));
         });
     }
 

@@ -3617,3 +3617,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E11.4] …`, con push de `v2`
 - **Siguiente:** E11.5
+
+### [E11.5] Recocido simulado · 11.12.2026
+- **Agente:** Claude.
+- `objective` y `neighborFunction` son fórmulas en RPN; la segunda deja una lista o varios números.
+- El RPN no tiene números al azar: el paso siguiente sale siempre igual, como en la demo `ANNEALING`.
+- Los mismos números que Java directo.
+- **Commit:** `[E11.5] …`, con push de `v2`
+- **Siguiente:** E11.6

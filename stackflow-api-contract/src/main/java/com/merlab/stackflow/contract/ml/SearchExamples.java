@@ -53,6 +53,15 @@ final class SearchExamples {
                      "actions":[
                        {"name":"optimize","data":{"fitness":
                          "0 x0 0.5 - x0 0.5 - * - x1 0.25 + x1 0.25 + * -"}}],
+                     "mode":"sync"}"""),
+            // E11.5
+            new Example(ML + "SimulatedAnnealingProcessor",
+                    "starts at 0, 0 and walks towards 1, 1; both functions are formulas in RPN", """
+                    {"params":{"iterations":20,"initialTemperature":1,"minimumTemperature":0.01,"coolingRate":0.85,"seed":7},
+                     "actions":[
+                       {"name":"optimize","data":{"initialState":[0,0],
+                         "objective":"0 x0 1 - x0 1 - * - x1 1 - x1 1 - * -",
+                         "neighborFunction":"x 0.1 +"}}],
                      "mode":"sync"}""")
     );
 
