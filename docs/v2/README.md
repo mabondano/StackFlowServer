@@ -4,7 +4,7 @@ Implementación nueva de StackFlowServer, la runtime de MerLabCore (stack RPN + 
 
 | Documento | Para qué |
 |---|---|
-| [ROADMAP.md](ROADMAP.md) | qué hay que hacer: 17 grupos, 98 milestones y 548 micropasos; el principal es el **grupo E** (MerLabCore completa) con clases, verificación y DoD |
+| [ROADMAP.md](ROADMAP.md) | qué hay que hacer: 17 grupos, 98 milestones y 545 micropasos; el principal es el **grupo E** (MerLabCore completa) con clases, verificación y DoD |
 | [MERLABCORE_COBERTURA.md](MERLABCORE_COBERTURA.md) | en qué paso entra cada clase pública y cada demo de MerLabCore |
 | [TRACKING.md](TRACKING.md) | estado de cada micropaso: Pendiente, En proceso, Terminado o Bloqueado |
 | [UMSETZUNGSPLAN.md](UMSETZUNGSPLAN.md) | registro de lo hecho: resumen corto, clases implicadas, verificación y commit |
@@ -13,6 +13,7 @@ Implementación nueva de StackFlowServer, la runtime de MerLabCore (stack RPN + 
 | [design/DISENO_REVISION_2.md](design/DISENO_REVISION_2.md) | historial: la misma versión con WildFly y EJB (sustituida por la Revisión 3) |
 | [design/DISENO_REST_UNIFICADO.md](design/DISENO_REST_UNIFICADO.md) | 3.º: endpoints, errores, Anexo A (módulos v1); traducir nombres con Revisión 3 §11 |
 | [design/DISENO_CLASES_REST.md](design/DISENO_CLASES_REST.md) | 3.º: diagramas de clases, estados y secuencias (Mermaid y PlantUML) |
+| [design/ACOMODO_MERLABCORE.md](design/ACOMODO_MERLABCORE.md) | qué habrá que ordenar en MerLabCore (XChart fuera de `RPNParser` y otros 11 puntos), con su arreglo y su orden; sin fecha |
 | [design/FUTURO_SPRING.md](design/FUTURO_SPRING.md) | notas para un posible host Spring (no planificado) |
 | [design/POC_QUARKUS.md](design/POC_QUARKUS.md) | informe medido WildFly frente a Quarkus (Q0.6), base de la decisión DA-006 |
 

@@ -1,0 +1,452 @@
+# Acomodar MerLabCore para el servidor
+
+**Fecha:** 11.12.2026 · **Estado:** propuesta de trabajo, **sin fecha**. MerLabCore no se ha tocado.
+**Versión revisada:** `com.merlab:merlab-core:0.1.0-SNAPSHOT`, commit `01bc0fa`.
+**Decisión relacionada:** [DA-010](DECISIONES.md) (el REST da números; el frontend dibuja).
+
+> **En una frase:** MerLabCore calcula bien, pero en algunos sitios calcular, dibujar, guardar y escribir en la consola están mezclados. En un programa de escritorio no se nota; en un servidor sí. Este documento dice dónde pasa, por qué molesta y cómo separarlo, paso a paso y sin perder nada.
+
+## Contenido
+
+1. [La idea](#1-la-idea)
+2. [Cómo está MerLabCore hoy](#2-cómo-está-merlabcore-hoy)
+3. [Lo que hay que acomodar, punto por punto](#3-lo-que-hay-que-acomodar-punto-por-punto)
+4. [Cómo quedaría](#4-cómo-quedaría)
+5. [En qué orden hacerlo](#5-en-qué-orden-hacerlo)
+6. [Qué hace StackFlow mientras tanto](#6-qué-hace-stackflow-mientras-tanto)
+7. [Qué números necesita el frontend para dibujar](#7-qué-números-necesita-el-frontend-para-dibujar)
+8. [Demos que quedan fuera de la lista del REST](#8-demos-que-quedan-fuera-de-la-lista-del-rest)
+9. [Reglas para este trabajo](#9-reglas-para-este-trabajo)
+10. [Lista de control](#10-lista-de-control)
+
+---
+
+## 1. La idea
+
+Cada parte hace **un solo trabajo**:
+
+| Parte | Su trabajo | Lo que no hace |
+|---|---|---|
+| **MerLabCore** | calcular: señales, RPN, algoritmos, redes | no abre ventanas, no escribe en la consola y no abre bases de datos *mientras calcula* |
+| **StackFlowServer (REST)** | recibir datos, llamar a MerLabCore, devolver **números** en JSON | no dibuja |
+| **Frontend** (FlowScope) | pedir los números y **dibujarlos** con Plotly.js | no calcula |
+
+```mermaid
+flowchart LR
+    F["Frontend<br/>dibuja con Plotly.js"] -- "datos (JSON)" --> R["StackFlowServer<br/>REST"]
+    R --> A["Adaptador"]
+    A --> M["MerLabCore<br/>calcula"]
+    M --> A
+    A --> R
+    R -- "números (JSON)" --> F
+```
+
+Los programas de escritorio no pierden nada: siguen pudiendo dibujar con XChart o con Plotly. Solo cambia que **dibujar se pide**, en vez de ocurrir sin querer al calcular.
+
+---
+
+## 2. Cómo está MerLabCore hoy
+
+Contado sobre el código del commit `01bc0fa`:
+
+| Qué | Cuánto |
+|---|---|
+| Archivos Java | 747: 435 de la librería y 312 de ejemplos y pruebas manuales |
+| Clases públicas (sin ejemplos ni internas) | 436 |
+| Clases en el jar | 955; todas cargan dentro del servidor (E1.6) |
+| Operaciones RPN | 41: 35 funcionan tal cual desde un texto y 6 necesitan ayuda (E1.3) |
+| Demos del catálogo | 297 |
+| Archivos de prueba JUnit | 419 |
+
+**Lo que ya está bien y no hay que tocar:**
+- Ninguna clase de la librería termina el programa con `System.exit`.
+- No hay errores tragados en un `catch` vacío.
+- Ninguna clase de la librería depende de un ejemplo.
+- XChart se usa en **solo 2 clases** de la librería (las dos `SignalPlotter`). El resto son ejemplos.
+- El motor RPN deja la pila como estaba si una operación falla.
+- `RPNParser` ya tiene un constructor que acepta un motor preparado por fuera.
+
+Es decir: **el problema es pequeño y está muy localizado.** No hace falta reescribir la librería.
+
+---
+
+## 3. Lo que hay que acomodar, punto por punto
+
+Resumen, de más a menos importante:
+
+| N.º | Qué pasa | Importancia para el servidor |
+|---|---|---|
+| [P1](#p1--rpnparser-depende-de-xchart) | `RPNParser` depende de XChart | alta |
+| [P2](#p2--el-pipeline-dibuja-mientras-calcula) | El pipeline de señales abre ventanas mientras calcula | alta |
+| [P3](#p3--cerrar-un-gráfico-apaga-el-programa) | Cerrar un gráfico apaga el programa entero | alta |
+| [P4](#p4--seis-operaciones-rpn-que-el-texto-no-puede-usar) | 6 operaciones RPN no se pueden usar desde un texto | alta |
+| [P5](#p5--save-y-databasemanager-esconden-los-errores) | `save` esconde los errores de la base de datos | alta |
+| [P6](#p6--cuatro-demos-de-plotly-se-saltan-la-captura) | 4 demos de Plotly abren el navegador aunque se capture | media |
+| [P7](#p7--la-librería-escribe-en-la-consola) | Operaciones que escriben en la consola al calcular | media |
+| [P8](#p8--examplerunner-cambia-la-consola-de-todo-el-programa) | `ExampleRunner` cambia la consola de todo el programa | media |
+| [P9](#p9--clases-y-nombres-repetidos) | Clases y nombres repetidos | media |
+| [P10](#p10--paquetes-que-dependen-unos-de-otros-en-círculo) | Paquetes que dependen unos de otros en círculo | media |
+| [P11](#p11--los-ejemplos-viajan-dentro-de-la-librería) | Los ejemplos viajan dentro de la librería | baja |
+| [P12](#p12--detalles-pequeños) | Detalles pequeños | baja |
+
+### P1 · `RPNParser` depende de XChart
+
+**Qué pasa.** Un lector de expresiones no debería saber nada de gráficos. Pero le llega por una cadena:
+
+```mermaid
+flowchart LR
+    A["RPNParser"] --> B["RPNOperationProfiles<br/>registerGeneral"]
+    B --> C["PlotOp"] --> D["SignalPlotter"] --> E["XChart"]
+    B --> G["SaveOp"] --> H["DatabaseManager"] --> I["JDBC"]
+```
+
+La causa es una línea de `RPNOperationProfiles.registerGeneral`:
+
+```java
+engine.register("plot", new PlotOp());
+engine.register("save", new SaveOp());
+```
+
+**Por qué molesta.** Para calcular una media hay que tener en el programa una librería de ventanas y otra de base de datos. Sin XChart dejarían de cargar 36 clases, entre ellas `RPNParser`.
+
+**Cómo se arregla.**
+1. `registerGeneral` registra solo operaciones de **cálculo** (39).
+2. `plot` y `save` se registran aparte, por quien las quiera:
+
+```java
+// Servidor, o cualquier cálculo: sin ventanas
+RPNEngine engine = new RPNEngine();
+RPNOperationProfiles.registerGeneral(engine);
+
+// Programa de escritorio que quiere dibujar: una línea más
+PlotOperations.register(engine);      // nuevo, en com.merlab.signals.plot
+RPNParser parser = new RPNParser(engine);   // este constructor ya existe
+```
+
+3. `PlotOp` pasa del paquete `rpn` al paquete `plot`, y `SaveOp` al paquete `persistence`. Así `rpn` ya no depende de ninguno de los dos.
+
+**Qué puede romperse.** Un programa que escriba `plot` o `save` en una expresión con `new RPNParser()` tendrá que añadir la línea. Dentro de MerLabCore, `RPNSignalPlotSaveExample` ya registra las dos a mano, así que solo cambian sus `import`. `RPNOperationProfilesTest` comprueba hoy que el perfil general **tiene** `plot` y `save`: esa prueba cambia.
+
+**Cómo se comprueba.** Una prueba que cargue `RPNParser` sin XChart en el classpath y calcule `a mean`.
+
+### P2 · El pipeline dibuja mientras calcula
+
+**Qué pasa.** `SignalPipelineFacade.runPipeline()` abre de 2 a 4 ventanas («Señal Original», «Señal Procesada», «Media & Varianza», «Características»), siempre, sin poder evitarlo. `SignalManager.runPipeline()` abre una más si usa la red neuronal.
+
+**Por qué molesta.** El pipeline no se puede usar en un servidor, ni en una prueba automática sin pantalla. Además, el paquete `core`, el más básico, depende de los gráficos.
+
+**Cómo se arregla.** `core` define **una interfaz pequeña** y no sabe quién la cumple:
+
+```java
+package com.merlab.signals.core;
+
+/** Recibe las señales que un pipeline quiere enseñar. */
+@FunctionalInterface
+public interface SignalView {
+    void show(String title, Signal signal);
+
+    /** No enseña nada: para servidores y pruebas. */
+    SignalView NONE = (title, signal) -> { };
+}
+```
+
+`SignalPipelineFacade` recibe un `SignalView` y llama a `view.show("Señal Original", raw)`. Un programa de escritorio le pasa `SignalPlotter::plotSignal`; el servidor le pasa uno que **guarda las señales** para devolverlas como números.
+
+**Decisión que hará falta:** qué hace el constructor antiguo, el que no recibe `SignalView`.
+- **Recomendado:** no dibujar. Es lo que permite quitar la dependencia de XChart. Los ejemplos que quieran ventanas pasan `SignalPlotter::plotSignal`.
+- Seguir dibujando mantiene el comportamiento de hoy, pero `core` seguiría atado a XChart.
+
+### P3 · Cerrar un gráfico apaga el programa
+
+**Qué pasa.** `SignalPlotter` usa `new SwingWrapper<>(chart).displayChart()`. Esa ventana lleva de fábrica la opción `EXIT_ON_CLOSE`: al cerrarla, termina **todo el proceso Java**.
+
+**Por qué molesta.** En un servidor, cerrar un gráfico apagaría el servidor entero. En el escritorio también sorprende: cierras un gráfico y se cierran todos, y el cálculo que estuviera en marcha.
+
+**Cómo se arregla.** `displayChart()` devuelve la ventana; basta con cambiarle la opción. Son 3 sitios en `SignalPlotter`:
+
+```java
+JFrame window = new SwingWrapper<>(chart).displayChart();
+window.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+```
+
+Hay que hacer lo mismo en los 9 archivos de ejemplo que usan `SwingWrapper` directamente. Hay que probarlo con una ventana real, porque la ventana se crea en otro hilo.
+
+### P4 · Seis operaciones RPN que el texto no puede usar
+
+Probado de verdad en E1.3. `RPNParser` solo entiende números (`Double`), variables (`Signal`) y operaciones; estas seis piden otra cosa:
+
+| Operación | Qué falla | Arreglo en MerLabCore |
+|---|---|---|
+| `scale` | pide `true` o `false`, y el lector no los entiende. Su propio ejemplo, `sig1 2.0 scale`, falla: faltan argumentos | que el lector entienda `true` y `false`; corregir el ejemplo: `sig1 2.0 false scale` |
+| `acor` | pide un `Integer` y recibe un `Double`; a su ejemplo le falta el desfase | aceptar cualquier `Number` sin decimales: `sig1 1 acor` |
+| `wma` | pide `double[]` para los pesos | aceptar también una `Signal` como pesos |
+| `lqr` | dice que toma **1** argumento, pero lee **2**: el motor nunca puede ejecutarla | `arity()` devuelve 2; aceptar `Signal`; ejemplo: `sig1 0.5 lqr` |
+| `plot` | pide un título de texto, y el lector no entiende textos | que el lector entienda textos entre comillas, también con espacios |
+| `save` | pide un `DatabaseManager` en la pila | ver P5 |
+
+**Ojo con los textos:** hoy el lector separa por espacios (`split("\\s+")`). Para admitir `"Mi título" sig1 plot` hace falta separar respetando las comillas.
+
+**Cómo se comprueba.** Que el ejemplo (`getExample()`) de cada operación **se ejecute de verdad** en una prueba. Así un ejemplo equivocado no vuelve a pasar sin que nadie lo vea.
+
+### P5 · `save` y `DatabaseManager` esconden los errores
+
+**Qué pasa.**
+- `DatabaseManager.saveSignal` escribe «[Save] Signal with … points saved to DB» **antes** de guardar.
+- Si la base de datos falla, escribe el error en la consola y sigue. Quien llamó cree que la señal está guardada, **y no lo está**.
+- Cada guardado abre su propia conexión.
+- `SaveOp` pide ese objeto concreto dentro de la pila, mezclado con los datos.
+
+**Por qué molesta.** Se pierden datos sin aviso. Es el punto más delicado de la lista.
+
+**Cómo se arregla.**
+1. `saveSignal` lanza la excepción en vez de esconderla, y el mensaje sale **después** de guardar, o no sale.
+2. Una interfaz pequeña, `SignalStore` (`void save(Signal signal)`), que `DatabaseManager` cumple. Cada programa decide dónde guarda: MerLabCore, en su base; StackFlow, en la suya.
+3. `SaveOp` recibe el `SignalStore` **al crearse**, no por la pila. Entonces `sig1 save` ya se puede escribir como texto.
+4. Revisar también la lectura: `SignalDatabaseLoader` y `SignalGenerator` escriben el error en la consola y devuelven la señal vacía o a medias, como si todo hubiera ido bien.
+
+**Qué puede romperse.** Un programa que hoy sigue adelante sin base de datos recibirá un error. Es lo correcto, pero hay que saberlo. `PlotSaveOpTest` cambia.
+
+### P6 · Cuatro demos de Plotly se saltan la captura
+
+**Qué pasa.** Tu miniserver tiene una buena idea: con `PlotlyCapture` activo, `PlotlyBrowserViewer.showInBrowser` entrega la página en vez de abrir el navegador. Pero `showInBrowser2` **no mira si se está capturando** y abre siempre el navegador. La usan 4 demos del catálogo: `HousePriceReg`, `HousePriceReg12`, `HousePriceReg13` y `MLPClass11Log3`.
+
+**Cómo se arregla.** Tres líneas al principio de `showInBrowser2`, iguales a las de `showInBrowser`:
+
+```java
+if (PlotlyCapture.isCapturing()) {
+    PlotlyCapture.capture(htmlTemplate);   // aquí la página va sin la librería plotly.min.js
+    return;
+}
+```
+
+Como esa plantilla no carga Plotly, hay que capturarla ya completa, o añadirle la referencia que ya pone `ExampleRunner`.
+
+**Es el arreglo con más beneficio por menos trabajo:** con él, esas 4 demos vuelven a la lista del REST.
+
+### P7 · La librería escribe en la consola
+
+**Qué pasa.** 12 clases de la librería escriben en la consola. Algunas lo hacen a propósito (`ModelReporter`, `printHelp`, `printOperations`) y están bien. Las que molestan escriben **al calcular**:
+
+| Dónde | Qué escribe |
+|---|---|
+| `SignalProcessor` (suma de señales) | `ADD REQUIRE_EQUAL`, `ADD PAD_WITH_ZEROS`, y las señales enteras `x:` e `y:` en un caso |
+| `SignalPlotter` (los dos) | `[Plot] …` |
+| `DatabaseManager` | `[Save] …` |
+| `SignalManager` | aviso de pila vacía |
+
+**Por qué molesta.** Cada suma escribiría líneas en el log del servidor, que debe estar limpio. Con señales grandes, además, es lento.
+
+**Cómo se arregla.** Borrar los mensajes que eran para depurar (los de la suma) y pasar los demás a `System.Logger`, que viene con Java y no añade ninguna dependencia.
+
+### P8 · `ExampleRunner` cambia la consola de todo el programa
+
+**Qué pasa.** Para recoger el texto de una demo, `ExampleRunner` usa `System.setOut`, que cambia la consola de **todo** el proceso, no solo la de esa demo.
+
+**Por qué molesta.** Si dos demos corren a la vez, sus textos se mezclan, y lo que escriba el servidor en ese momento acaba dentro de la respuesta de una demo. Una demo que cree otros hilos tampoco entrega bien su gráfico, porque `PlotlyCapture` guarda por hilo.
+
+**Cómo se arregla.** Dentro de MerLabCore no hace falta nada urgente: StackFlow ya prevé ejecutar las demos **de una en una** (`SerialExecutionBean`, E4.1). A largo plazo, un ejemplo podría recibir dónde escribir, en vez de usar `System.out`.
+
+### P9 · Clases y nombres repetidos
+
+| Repetido | Dónde | Qué hacer |
+|---|---|---|
+| `SignalPlotter` | `core` y `plot`, idénticas salvo el paquete | dejar la de `plot`; la de `core` se marca `@Deprecated` y se retira cuando nadie la use |
+| `ChartType` | `core` y `plot` | igual |
+| `SyntheticCirclesDataset` | `nn.examples` y `data.synthetic`; **no son iguales** | comparar; dejar la de `data.synthetic` con lo que falte de la otra |
+| `KNearestTrainer` | `ml` y `experimental.nn.trainer` | **no son iguales**: comparar primero; si hacen cosas distintas, ponerles nombres distintos |
+| `LogicGateScatterExample` | `nn.examples` y `signals.plot` | un ejemplo no debería estar en `plot` |
+| Demo `MAMBA` | dos demos con la misma clave; `MambaSequenceExample` queda **escondida** | darle otra clave, por ejemplo `MAMBASEQ` |
+| Demo `TSNE` | la misma clase, dos veces | dejar una |
+
+La clave repetida `MAMBA` es un **fallo real**: hoy esa demo no se puede ejecutar desde el catálogo. Una prueba que compruebe que ninguna clave se repite evita que vuelva a pasar.
+
+### P10 · Paquetes que dependen unos de otros en círculo
+
+**Qué pasa.** `core` debería ser la base y no depender de nadie. Hoy depende de `rpn`, `nn.manager`, `nn.processor`, `persistence`, `features` y `plot`, y todos ellos dependen de `core`. También hay círculos entre `data` y `persistence`, `ml` y `nn.processor`, y `ml` y `nn.trainer`.
+
+**Por qué molesta.** No se puede usar ni probar una parte sin arrastrar todas. Es la causa de fondo de P1 y P2.
+
+**De dónde viene.** Casi todo lo de `core` sale de **dos clases**: `SignalManager` y `SignalPipelineFacade`. No son cálculo básico, sino coordinadores que unen varias partes.
+
+**Cómo se arregla.** Mover esas dos clases a un paquete propio, por ejemplo `com.merlab.signals.pipeline`. Con eso y con P9, `core` queda solo con `math`, que es lo correcto. Los círculos de `ml` son más grandes y no molestan al servidor: se dejan para el final.
+
+### P11 · Los ejemplos viajan dentro de la librería
+
+**Qué pasa.** De los 747 archivos, 312 son ejemplos y pruebas manuales, y van dentro del mismo jar que usa el servidor.
+
+**Cómo se arregla.** Se **mueven** a su propio módulo (`merlab-examples`), que depende de la librería. **No se borra ninguno.** Hay una condición: el catálogo (`ExampleRegistry`) y el miniserver los buscan por nombre, así que van al mismo módulo. StackFlow usaría los dos jars y la lista de demos seguiría igual.
+
+Es ordenar, no arreglar: se puede hacer el último, o no hacerlo.
+
+### P12 · Detalles pequeños
+
+- **Leer una señal de un archivo falla siempre:** `SignalGenerator` con el tipo `FROM_FILE` convierte una lista en `Signal` y da `ClassCastException`. **Comprobado ejecutándolo.** Es un fallo real con arreglo de una línea: `return new Signal(loadSignalFromFile(filePath));`. Además, si el archivo no existe, el error dice «tipo de señal no soportado», que confunde.
+- **`gsin`:** su ejemplo dice que toma 3 números, pero no toma ninguno. Corregir el texto.
+- **Azar sin semilla:** un método de `SignalGenerator` usa `new Random()` sin semilla, así que no se puede repetir el mismo resultado. `AbstractSignalGenerator` ya permite darla: usar la misma idea.
+- **`gsmooth`:** si la señal es más corta que la ventana, la devuelve sin suavizar y sin avisar. Documentarlo en su descripción.
+- **JavaFX:** lo usa una sola clase, `PlotlyTestApp`, que es una prueba. Con los gráficos en su módulo, la librería de cálculo ya no lo necesitaría.
+- **`module-info.java`:** exige XChart, JavaFX, el miniserver y JUnit para todo. Se simplifica solo al separar los módulos.
+- **JUnit en el `pom.xml`:** está sin `<scope>test</scope>`, así que viaja con la librería y hoy acaba dentro del servidor. No molesta, pero sobra. `module-info.java` también lo exige: hay que quitarlo de los dos sitios a la vez.
+
+---
+
+## 4. Cómo quedaría
+
+```mermaid
+flowchart TB
+    subgraph nucleo["merlab-core · solo calcula"]
+        MATH["math"] --> CORE["core<br/>Signal, SignalProcessor, SignalView"]
+        CORE --> RPN["rpn<br/>39 operaciones de cálculo"]
+        CORE --> ML["ml, nn, llm"]
+        CORE --> PIPE["pipeline<br/>SignalManager, SignalPipelineFacade"]
+        CORE --> DATA["data, persistence<br/>SignalStore"]
+    end
+    subgraph graf["merlab-plot · dibuja"]
+        XC["SignalPlotter, PlotOp<br/>XChart"]
+        PL["PlotlyBrowserViewer<br/>Plotly, JavaFX"]
+    end
+    subgraph ej["merlab-examples · enseña"]
+        EX["ejemplos, ExampleRegistry, miniserver"]
+    end
+    graf --> nucleo
+    ej --> graf
+    ej --> nucleo
+    SF["StackFlowServer"] --> nucleo
+    SF -. "solo para las demos" .-> ej
+```
+
+**Regla de oro:** las flechas van siempre **hacia** el cálculo. El cálculo no conoce a nadie.
+
+**Cuidado al separar módulos.** MerLabCore tiene `module-info.java`, y Java no permite que un mismo paquete esté en dos módulos. Por eso, antes de separar, `PlotOp` tiene que salir de `rpn` y `SignalPlotter` de `core` (P1 y P9).
+
+**Los tres módulos no son obligatorios.** Con P1, P2 y P9 hechos dentro del proyecto actual ya se consigue casi todo el beneficio. Separar en módulos es la parte más grande y la menos urgente.
+
+---
+
+## 5. En qué orden hacerlo
+
+De lo pequeño y seguro a lo grande. Cada fase se puede hacer sola, y después de cada una MerLabCore compila, pasa sus pruebas y se puede usar.
+
+| Fase | Qué se hace | Puntos | Tamaño | ¿Cambia algo para tus programas? |
+|---|---|---|---|---|
+| **1. Arreglos seguros** | captura de las 4 demos, cierre de ventanas, clave `MAMBA`, `FROM_FILE`, mensajes de depuración, `lqr`, textos de ejemplo | P3, P6, parte de P4, P7, P9 y P12 | pequeño | no; solo se corrigen fallos |
+| **2. RPN completo desde texto** | `true`/`false`, textos entre comillas, `acor` y `wma` más flexibles | P4 | pequeño | no; lo de antes sigue valiendo |
+| **3. Separar el dibujo** | `SignalView`, `plot` fuera del perfil general, una sola `SignalPlotter` | P1, P2, P9 | mediano | sí: quien quiera ventanas lo pide con una línea |
+| **4. Guardar sin esconder errores** | `SignalStore`, excepciones en vez de mensajes | P5 | mediano | sí: un fallo de la base ya no pasa en silencio |
+| **5. Ordenar paquetes** | `pipeline` fuera de `core` | P10 | mediano | sí: cambian algunos `import` |
+| **6. Separar módulos** (opcional) | `merlab-plot` y `merlab-examples` | P11 | grande | sí: cambian las dependencias de Maven |
+
+**Recomendación:** hacer las fases 1 y 2 juntas, porque no rompen nada y son las que más ayudan al REST. La 3 arregla lo que encontraste tú: `RPNParser` sin XChart. La 6, solo si algún día hace falta.
+
+**Cuándo:** nada de esto frena a StackFlow. Se puede hacer en cualquier momento, también al final.
+
+---
+
+## 6. Qué hace StackFlow mientras tanto
+
+MerLabCore no se modifica, así que el adaptador (`stackflow-adapter-merlabcore`) resuelve cada punto por fuera. Cuando un punto se arregle en MerLabCore, su remiendo se quita.
+
+| Punto | Remiendo en StackFlow | Paso | Se quita con la fase |
+|---|---|---|---|
+| P1 | XChart se queda como librería del servidor; no abre ninguna ventana | hecho (E1.2) | 3 |
+| P2 | por resolver al conectar `SignalPipelineFacade`: ejecutar sus etapas una a una, sin `runPipeline()` | grupo E | 3 |
+| P3 | no se ejecuta nada que abra ventanas | E2.3, E4.3 | 1 |
+| P4 | envolturas propias para las 6 operaciones, con el mismo nombre | E2.3 | 2 |
+| P5 | `save` guarda en la base de StackFlow e informa de los errores | E5.15 | 4 |
+| P6 | esas 4 demos quedan fuera de la lista | E4.3 | 1 |
+| P7 | el adaptador recoge el texto para que no llegue al log | E2.3 | 1 |
+| P8 | las demos corren de una en una | E4.1 | no hace falta |
+| P9 | `MambaSequenceExample` se llama por el nombre de su clase | E14.4 | 1 |
+
+Las pruebas `RpnInventoryTest` y `MerLabCoreCoverageTest` **avisan solas** cuando una versión nueva de MerLabCore cambie algo de esto.
+
+---
+
+## 7. Qué números necesita el frontend para dibujar
+
+El REST no dibuja, pero debe dar **todo** lo necesario. Si solo diera el resultado final, el frontend no podría hacer el gráfico.
+
+| Gráfico | Números que devuelve el REST | Ejemplos |
+|---|---|---|
+| Señal | valores en orden; si se conoce, la frecuencia de muestreo | cualquier operación RPN, `plot` |
+| Espectro | parte real e imaginaria de cada punto, y la frecuencia de muestreo | `fft` |
+| Puntos por grupos | grupo de cada punto y centros | K-Means, K-Medians, SOM |
+| Frontera de decisión | clase o probabilidad de cada punto de una rejilla | regresión logística, SVM |
+| Real contra predicho | los dos valores de cada fila | regresión, redes, LSTM |
+| Curva de error | el error de **cada época**, no solo el último | todo lo que se entrena |
+| Matriz de confusión | la tabla clase real × clase predicha y los nombres de las clases | clasificadores |
+| Mapa de calor | la matriz completa | atención, correlaciones |
+| Árbol o grafo | nodos y uniones | árboles de decisión, agrupación jerárquica |
+
+- Los **puntos originales** los tiene el frontend, porque los envió él. No hace falta devolverlos, salvo que vengan de la base de datos.
+- **Con muchos datos**, el frontend no puede dibujar un millón de puntos. Habrá que poder pedir una versión reducida; se decide al llegar al paso, no ahora.
+- El formato exacto se acuerda en **E4.6** y se hace en **E4.11**.
+
+---
+
+## 8. Demos que quedan fuera de la lista del REST
+
+**Regla:** una demo que abre una ventana o el navegador **en el ordenador del servidor** no sale en `/ml/examples`. No se borra nada: sigue en MerLabCore y se ejecuta en Eclipse o NetBeans como siempre.
+
+**Abren una ventana (23):**
+`BasicPipeline`, `LogicGateChart`, `LogicGateScatter`, `LogReg2`, `LogRegLinear`, `LogRegRadial`, `Main`, `MinPipeline`, `MLPClass1`, `MLPReg1`, `MLPReg2`, `MLPReg3`, `MLPReg4`, `MLPReg5b`, `MLPReg6`, `MLPReg7`, `MLPReg8`, `MLPReg9`, `MLPReg12`, `MultiStyleChart`, `PlotPersistPipeline`, `RPNSignalPlotSave`, `XORMLPPlot`.
+
+**Abren el navegador sin poder capturarlo (4):**
+`HousePriceReg`, `HousePriceReg12`, `HousePriceReg13`, `MLPClass11Log3`. Vuelven a la lista con la fase 1 (P6).
+
+**Siguen en la lista:** las otras 268 (el catálogo tiene 297 entradas con 295 claves distintas, ver P9). De ellas, 20 traen su gráfico Plotly, que llega en la respuesta como página HTML.
+
+**Importante:**
+- Esta lista sale de **leer el código**, no de ejecutarlo. La definitiva se saca en E4, ejecutando las demos una por una.
+- **No se pierde ningún cálculo.** Los algoritmos de esas demos (regresión, MLP, XOR…) se usan como algoritmos reales, con números.
+- 14 demos usan una base de datos. Necesitan su propia configuración; se mira en E4.
+
+---
+
+## 9. Reglas para este trabajo
+
+1. **MerLabCore solo se toca cuando el usuario lo pida**, en su propio proyecto y con sus propios commits. Nunca desde StackFlow.
+2. **No se borra ningún algoritmo, operación ni ejemplo.** Se separa y se mueve.
+3. **Los resultados numéricos no cambian.** Antes de cada fase se guardan los resultados de las pruebas; después tienen que ser los mismos.
+4. **Una fase, un commit**, con todas las pruebas en verde.
+5. Lo que se sustituye se marca `@Deprecated` y se mantiene un tiempo. No se quita de golpe.
+6. Después de cada fase: `mvn install` en MerLabCore y build completo de StackFlow.
+
+---
+
+## 10. Lista de control
+
+Para marcar cuando se haga. Nada está empezado.
+
+**Fase 1 · Arreglos seguros**
+- [ ] `showInBrowser2` respeta `PlotlyCapture` (P6)
+- [ ] Cerrar una ventana ya no apaga el programa (P3)
+- [ ] `MambaSequenceExample` tiene su propia clave; `TSNE` aparece una vez (P9)
+- [ ] Sumar señales no escribe en la consola (P7)
+- [ ] Leer una señal de un archivo funciona (P12)
+- [ ] `lqr` declara 2 argumentos (P4)
+- [ ] Ejemplos de `scale`, `acor`, `lqr` y `gsin` corregidos (P4, P12)
+- [ ] Prueba: el ejemplo de cada operación se ejecuta
+- [ ] Prueba: ninguna clave de demo se repite
+
+**Fase 2 · RPN completo desde texto**
+- [ ] El lector entiende `true`, `false` y textos entre comillas (P4)
+- [ ] `acor` acepta `1.0`; `wma` acepta una señal como pesos (P4)
+
+**Fase 3 · Separar el dibujo**
+- [ ] `SignalView` en `core`; el pipeline ya no abre ventanas por su cuenta (P2)
+- [ ] `plot` fuera de `registerGeneral` (P1)
+- [ ] Una sola `SignalPlotter` y un solo `ChartType` (P9)
+- [ ] Prueba: `RPNParser` carga y calcula **sin XChart**
+
+**Fase 4 · Guardar sin esconder errores**
+- [ ] `SignalStore`; `save` fuera de `registerGeneral` (P1, P5)
+- [ ] `saveSignal` lanza el error (P5)
+
+**Fase 5 · Ordenar paquetes**
+- [ ] `SignalManager` y `SignalPipelineFacade` fuera de `core` (P10)
+- [ ] `core` solo depende de `math`
+
+**Fase 6 · Separar módulos (opcional)**
+- [ ] `merlab-plot`
+- [ ] `merlab-examples`

@@ -12,7 +12,8 @@ Este repositorio, en la rama `v2`, es la implementación nueva de **StackFlowSer
 
 - **Un micropaso tras otro** (ver «Ritmo»). Implementa, verifica, actualiza TRACKING y UMSETZUNGSPLAN, haz commit `[<ID>] <resumen>`, **push de `v2`** (`git push origin v2`) y sigue con el siguiente del mismo milestone; al final del milestone, **detente**. Continúa solo cuando el usuario escriba `ROGER` (o `ROGER <ID>`).
 - **Ritmo** (usuario, 11.12.2026): un ROGER cubre el **milestone** entero, con un commit por paso. Las pruebas manuales las hace el agente; se para al final del milestone o ante una decisión del usuario. A una pregunta se responde, sin cambiar nada.
-- **MerLabCore es lo principal** (DA-008): el REST existe para ella. Nunca se quita, excluye ni bloquea nada de MerLabCore ni de MerLabRAG/Pegasus; un conflicto se resuelve haciendo que funcione o preguntando.
+- **MerLabCore es lo principal** (DA-008): el REST existe para ella. Nunca se quita, excluye ni bloquea nada de MerLabCore ni de MerLabRAG/Pegasus; un conflicto se resuelve haciendo que funcione o preguntando. Única excepción, decidida por el usuario: DA-010, punto 4.
+- **El REST devuelve números; el frontend dibuja** (DA-010). Los defectos que se encuentren en MerLabCore se anotan en `docs/v2/design/ACOMODO_MERLABCORE.md`; no se arreglan desde aquí.
 - **Sin pendientes** (DA-003): cada paso termina cerrado del todo. Lo que no se pueda terminar queda `Bloqueado`, dicho explícitamente.
 - Verificación mínima: `mvn -q -P!pegasus,!modelforge clean verify` en verde. Desde J2, también `-Ppegasus`; desde H3, también `-Pmodelforge`.
 - **DA-006 (07.12.2026): Quarkus 3.40 LTS + CDI, sin EJB, Java 21** (sustituye a DA-001; DA-004 obsoleta). Detalle en `design/DISENO_REVISION_3.md`.

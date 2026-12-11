@@ -474,12 +474,21 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 
 ## Grupo E · MerLabCore: el grupo principal
 
+> ### ⚠️ MEGANOTA · Cómo se reparten MerLabCore, el REST y el frontend (11.12.2026, DA-010)
+>
+> 1. **MerLabCore calcula. El REST devuelve NÚMEROS. El frontend DIBUJA** (Plotly.js en FlowScope). En el servidor no hay gráficos.
+> 2. **Algoritmos reales:** la respuesta trae todos los números que necesita su gráfico, no solo el resultado final.
+> 3. **Demos:** solo sirven para ver que la librería funciona. Las que crean una página Plotly la devuelven en la respuesta. Las que abren una ventana (XChart) o el navegador en el servidor **quedan fuera de la lista del REST**; siguen en MerLabCore y se ejecutan en el IDE. Es una excepción a DA-008 decidida por el usuario.
+> 4. **XChart se queda como librería del servidor**, sin abrir ventanas: hoy `RPNParser` no carga sin ella. Eso es un defecto de diseño de MerLabCore, no una necesidad.
+> 5. **MerLabCore se acomodará después**, en su propio proyecto y solo cuando el usuario lo pida. Todo lo encontrado, con su arreglo y su orden: **[design/ACOMODO_MERLABCORE.md](design/ACOMODO_MERLABCORE.md)**. No frena ningún paso: mientras tanto, lo resuelve el adaptador.
+> 6. **Si encuentras otro defecto en MerLabCore**, no lo arregles desde aquí: añádelo a ese documento.
+
 **El REST existe para MerLabCore** (DA-008). Este grupo la conecta **entera**: 436 clases públicas (955 con las internas), 41 operaciones RPN y 297 demos. No se quita ni se bloquea nada. El reparto de cada clase y cada demo está en [MERLABCORE_COBERTURA.md](MERLABCORE_COBERTURA.md).
 
-**32 milestones y 287 micropasos.** E1–E4 ponen la base; desde E5, cada paso conecta una pieza o una pareja de piezas afines, siempre con la misma forma:
+**32 milestones y 284 micropasos.** E1–E4 ponen la base; desde E5, cada paso conecta una pieza o una pareja de piezas afines, siempre con la misma forma:
 
 1. **Se ejecuta** por el endpoint común de E4.9, con los datos de la petición: construir, entrenar si tiene entrenador, predecir o generar, y leer el resultado. La conexión es automática (E4.7); si la clase necesita algo especial, se escribe en este paso.
-2. **Ejemplo en Swagger** con datos que funcionan al pulsar *Execute*, y un ejemplo `main()`. Si el resultado se puede dibujar, se indica su tipo de gráfico común (DA-009).
+2. **Ejemplo en Swagger** con datos que funcionan al pulsar *Execute*, y un ejemplo `main()`. Si el resultado se puede dibujar, trae todos los números de su gráfico (DA-010).
 3. **Sus demos** del catálogo se ejecutan desde el servidor.
 4. **Verificación común:** el resultado por REST es igual al de la llamada directa en Java con los mismos datos y la misma semilla; unos datos mal formados dan un error claro; el log queda limpio.
 
@@ -490,10 +499,10 @@ Los entrenamientos de estos pasos son los pequeños de MerLabCore (tablas de eje
 | **E1** | Integración de MerLabCore | 7 | Tu librería entera dentro del servidor, sin cambiarla y sin quitarle nada. Al terminar, el servidor arranca con ella y lo comprueba en cada arranque. |
 | **E2** | Motor RPN y sesiones | 5 | Escribir una expresión como en tu consola (`señal norm fft`) y recibir el resultado por REST, o ir paso a paso con un stack que se conserva entre llamadas. |
 | **E3** | Registry de operaciones | 4 | Un catálogo buscable de todo lo que el servidor sabe hacer, con descripción y ejemplo de cada cosa. |
-| **E4** | Catálogo, demos y forma común de ejecutar algoritmos | 14 | Las 737 entradas de tu catálogo visibles por REST, las demos ejecutables, y la pieza común con la que después se conecta cada algoritmo con tus propios datos. Números siempre y gráfico Plotly cuando lo pidas (DA-009). |
+| **E4** | Catálogo, demos y forma común de ejecutar algoritmos | 11 | Las 737 entradas de tu catálogo visibles por REST, las demos ejecutables, y la pieza común con la que después se conecta cada algoritmo con tus propios datos. El resultado son siempre números, con todo lo que el frontend necesita para dibujarlos (DA-010). |
 | **E5** | Operaciones RPN, una por una | 15 | Cada operación de tu motor probada por REST contra la llamada directa en Java, con su ejemplo en Swagger. |
 | **E6** | Señales: generar, procesar y medir | 7 | Crear señales de prueba y aplicar todo el procesamiento de señal y la estadística de MerLabCore, también lo que no tiene operación RPN. |
-| **E7** | Gráficos, carga de datos y persistencia | 8 | Los gráficos de MerLabCore salen por REST, y sus cargadores leen CSV, JSON, HDF5, HTTP y bases de datos. |
+| **E7** | Gráficos, carga de datos y persistencia | 8 | Los datos de los gráficos de MerLabCore salen en números por REST, y sus cargadores leen CSV, JSON, HDF5, HTTP y bases de datos. |
 | **E8** | Redes neuronales básicas | 14 | Perceptrón, regresión y redes multicapa: entrenar con una tabla pequeña y predecir. |
 | **E9** | Clasificación clásica | 12 | Aprender de ejemplos etiquetados y clasificar casos nuevos. |
 | **E10** | Agrupar y reducir dimensiones | 6 | Descubrir grupos en datos sin etiquetas y dibujar en 2D datos de muchas columnas. |
@@ -540,7 +549,7 @@ Los entrenamientos de estos pasos son los pequeños de MerLabCore (tablas de eje
 |---|---|---|---|
 | E2.1 | Crear `stackflow-rpn`; `StackElementCodec`: convierte JSON en objetos de MerLabCore y al revés, sin perder datos, con prueba de ida y vuelta por tipo. | `rpn`, `adapter-merlabcore` | unit tests |
 | E2.2 | `StackSession` (Java puro): push, pop, peek, snapshot, profundidad máxima. | `rpn` | unit tests |
-| E2.3 | `MerLabCoreAdapter.applyRpn` con `RPNEngine`: **las 41 operaciones, también `plot` y `save`**. `plot` devuelve un gráfico Plotly (DA-009). | `adapter-merlabcore` | unit tests con ops reales |
+| E2.3 | `MerLabCoreAdapter.applyRpn` con `RPNEngine`: **las 41 operaciones, también `plot` y `save`**. `plot` devuelve el título y los valores de la señal, sin dibujar (DA-010). | `adapter-merlabcore` | unit tests con ops reales |
 | E2.4 | `RPNStackServiceBean`: sesiones en memoria con TTL y límite por usuario; `evaluate(expression)` con `RPNParser`. | `rpn` | JUnit + Mockito |
 | E2.5 | `StackResource`: `/stack/evaluate` y `/stack/sessions…` (crear, push, pop, apply, snapshot, borrar). | `adapter-jakarta` | IT |
 
@@ -563,16 +572,13 @@ Los entrenamientos de estos pasos son los pequeños de MerLabCore (tablas de eje
 | E4.2 | `MLCoreServiceBean` + `AlgorithmJobHandler` y `ExampleJobHandler`: una demo se ejecuta como job, con su texto de salida guardado. | `application`, `jobs` | JUnit + Mockito |
 | E4.3 | `AlgorithmResource` (`/ml/algorithms…`, `/ml/examples…`, runs 202 o `mode=sync`). **Dos listas separadas:** `/ml/algorithms` tiene solo algoritmos para usar con datos; `/ml/examples`, solo demos. | `adapter-jakarta` | IT (p. ej. KMeans) |
 | E4.4 | IT de paridad: todo lo que hace tu miniserver se puede hacer por REST (cada fila MerLabCore de RU §5.6). | `MerLabCoreParityIT` | verde |
-| E4.5 | Gráficos de las demos: lo que abriría una ventana o el navegador llega en la respuesta o como archivo del job. | `PlotlyCapture` | IT con una demo con gráfico |
-| E4.6 | **Diseño de la conversión automática** (DA-008): el servidor lee de cada clase del catálogo sus parámetros, sus métodos (`fit`, `train`, `predict`, `detect`…) y sus resultados, y la llama. Se fija el formato de la petición (`params`, `data`, acción, y cómo se pide el gráfico, DA-009). Solo lo especial (una clase que recibe otra red o una función) se conecta a mano. 👤 Se acuerda contigo antes de programar. | — | diseño aprobado |
+| E4.5 | Gráficos Plotly de las demos: la página que crea la demo llega en la respuesta. Las demos que abren una ventana o el navegador en el servidor quedan fuera de la lista (DA-010); la lista definitiva sale de ejecutarlas una por una. | `PlotlyCapture` | IT con una demo con gráfico |
+| E4.6 | **Diseño de la conversión automática** (DA-008): el servidor lee de cada clase del catálogo sus parámetros, sus métodos (`fit`, `train`, `predict`, `detect`…) y sus resultados, y la llama. Se fija el formato de la petición (`params`, `data`, acción) y el de los números del resultado (DA-010). Solo lo especial (una clase que recibe otra red o una función) se conecta a mano. 👤 Se acuerda contigo antes de programar. | — | diseño aprobado |
 | E4.7 | `AlgorithmBinding` **automático** a partir de la propia clase (Java puro) y `AlgorithmBindingRegistry` para los casos especiales; primer algoritmo real: K-Means. Al final, lista de qué clases funcionan solas y cuáles no. | `KMeansProcessor2` | IT de K-Means |
 | E4.8 | Conversión de datos para algoritmos: señales, tablas, matrices, listas de textos, lotes de secuencias. Añadir a `AlgorithmRunDTO` el campo `data` (hoy solo tiene `params` y `mode`). | — | unit tests por tipo |
 | E4.9 | `POST /ml/algorithms/{id}/runs`: **un solo endpoint** para todo el catálogo, con los datos en JSON, directo o como job. Los datos guardados en la base se añaden con el grupo F y el tiempo real con el grupo I, en el mismo endpoint o con la misma pieza. Las demos no pasan por aquí: tienen su propio endpoint, `/ml/examples`. | — | IT |
 | E4.10 | Ejemplos de Swagger por algoritmo: al elegir uno, sus datos de ejemplo aparecen listos para *Execute*. | — | Swagger UI |
-| E4.11 | Gráfico Plotly en JSON (DA-009): el servidor convierte los números del resultado en la descripción del gráfico (datos y diseño) y la añade solo si la petición lo pide. Los números llegan siempre. | Java puro | unit tests |
-| E4.12 | Tipos de gráfico comunes (1): señal (nace en E2.3 con `plot`), espectro, puntos por grupos con sus centros. | — | unit tests por tipo; IT de K-Means con gráfico |
-| E4.13 | Tipos de gráfico comunes (2): real contra predicho, curva de error, matriz de confusión y mapa de calor. | — | unit tests por tipo |
-| E4.14 | El mismo gráfico como página HTML lista para abrir en el navegador. | — | IT; se abre en el navegador |
+| E4.11 | **Números completos para dibujar** (DA-010): cada resultado trae todo lo que el frontend necesita para su gráfico (por ejemplo, el error de cada época y no solo el último). Formato por tipo en [ACOMODO_MERLABCORE §7](design/ACOMODO_MERLABCORE.md). | — | IT de K-Means y de un entrenamiento |
 
 ### E5 · Operaciones RPN, una por una
 **Objetivo:** Cada operación de tu motor probada por REST contra la llamada directa en Java, con su ejemplo en Swagger. **Depende de:** E3.
@@ -592,7 +598,7 @@ Los entrenamientos de estos pasos son los pequeños de MerLabCore (tablas de eje
 | E5.11 | Dispersión y forma: varianza, desviación, asimetría y curtosis (`var std skew kurt`). | `VarianceOp`, `StdDevOp`, `SkewnessOp`, `KurtosisOp` | común |
 | E5.12 | Cruces por cero y LQR (`zcr lqr`). | `ZeroCrossingRateOp`, `LQROp` | común |
 | E5.13 | Generar señales dentro de una expresión (`gsin gsinall gnorm gnormall`). | `GenerateSineOp`, `GenerateSineAllOp`, `GenerateNormalOp`, `GenerateNormalConfiguredOp` | común |
-| E5.14 | `plot` por REST: el gráfico Plotly llega en la respuesta y la señal sigue en el stack, igual que hoy. | `PlotOp` | común |
+| E5.14 | `plot` por REST: el título y los valores llegan en la respuesta (DA-010) y la señal sigue en el stack, igual que hoy. | `PlotOp` | común |
 | E5.15 | `save` por REST: guarda la señal en la base de datos y la deja en el stack, igual que hoy. | `SaveOp` | común |
 
 ### E6 · Señales: generar, procesar y medir
@@ -609,12 +615,12 @@ Los entrenamientos de estos pasos son los pequeños de MerLabCore (tablas de eje
 | E6.7 | `SignalManager` y `SignalPipelineFacade`: encadenar pasos con la fachada de MerLabCore. | `SignalManager`, `SignalPipelineFacade` | común |
 
 ### E7 · Gráficos, carga de datos y persistencia
-**Objetivo:** Los gráficos de MerLabCore salen por REST, y sus cargadores leen CSV, JSON, HDF5, HTTP y bases de datos. **Depende de:** E4.
+**Objetivo:** Los datos de los gráficos de MerLabCore salen en números por REST, y sus cargadores leen CSV, JSON, HDF5, HTTP y bases de datos. **Depende de:** E4.
 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
-| E7.1 | Gráficos XChart de señales, devueltos como imagen. | `SignalPlotter`, `SignalPlotter`, `ChartType`, `ChartType` | común |
-| E7.2 | Gráficos Plotly, devueltos como HTML, y las aplicaciones de prueba JavaFX. | `PlotlyBrowserViewer`, `PlotlyTestApp`, `PlotlyTestApp2` | común |
+| E7.1 | Clases de gráficos XChart: cargan en el servidor, pero no abren ventanas ni se ofrecen por REST (DA-010). Los valores de la señal salen en números y los dibuja el frontend. | `SignalPlotter`, `SignalPlotter`, `ChartType`, `ChartType` | común |
+| E7.2 | `PlotlyBrowserViewer`: entrega la página de las demos (E4.5). Las aplicaciones de prueba que abren una ventana o el navegador cargan, pero no se ofrecen por REST (DA-010). | `PlotlyBrowserViewer`, `PlotlyTestApp`, `PlotlyTestApp2` | común |
 | E7.3 | Conjuntos de datos: construir, guardar y leer. | `DataSetBuilder`, `DataSetIO` | común |
 | E7.4 | Datos sintéticos de círculos. | `SyntheticCirclesDataset`, `SyntheticCirclesLoader` | común |
 | E7.5 | Cargar CSV y JSON. | `DataLoader`, `DataLoaderConfig`, `DataLoaderFactory`, `CSVDataLoader`, `JSONDataLoader`, `SimpleCSVDataLoader` | común |

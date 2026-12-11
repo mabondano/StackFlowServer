@@ -2821,3 +2821,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Plan:** cuatro pasos nuevos, E4.11–E4.14, al final de E4 para no renumerar. Grupo E: 287 pasos; total: 548.
 - **Corrige E1.3:** `plot` devolverá un gráfico Plotly, no una imagen de XChart.
 - **Siguiente:** E2.1
+
+### [Plan] El REST da números, el frontend dibuja (DA-010) · 11.12.2026
+- **Agente:** Claude, a petición del usuario. Solo documentación; MerLabCore no se ha tocado.
+- **Documento nuevo:** `design/ACOMODO_MERLABCORE.md`, con 12 puntos que conviene ordenar en MerLabCore, su arreglo, el orden en 6 fases y una lista de control. Meganota al principio del grupo E en ROADMAP y TRACKING.
+- **Fallos reales encontrados:** `SignalGenerator` con `FROM_FILE` da siempre `ClassCastException` (comprobado ejecutándolo); `saveSignal` esconde los errores de la base; la demo `MambaSequenceExample` está tapada por otra con la misma clave.
+- **Demos fuera de la lista:** 23 abren una ventana y 4 abren el navegador sin poder capturarlo. Sale de leer el código; se confirma ejecutándolas en E4.
+- **Plan:** E4.11 cambia de contenido y E4.12–E4.14 desaparecen. Grupo E: 284 pasos; total: 545.
+- **Siguiente:** E2.1

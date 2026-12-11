@@ -53,7 +53,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E1        | Integración de MerLabCore                | 7/7   | Terminado  |
 | E     | E2        | Motor RPN y sesiones                     | 0/5   | Pendiente  |
 | E     | E3        | Registry de operaciones                  | 0/4   | Pendiente  |
-| E     | E4        | Catálogo, demos y forma común de ejecutar algoritmos | 0/14  | Pendiente  |
+| E     | E4        | Catálogo, demos y forma común de ejecutar algoritmos | 0/11  | Pendiente  |
 | E     | E5        | Operaciones RPN, una por una             | 0/15  | Pendiente  |
 | E     | E6        | Señales: generar, procesar y medir       | 0/7   | Pendiente  |
 | E     | E7        | Gráficos, carga de datos y persistencia  | 0/8   | Pendiente  |
@@ -447,6 +447,8 @@ Total: 70 milestones, 279 micropasos.
 
 ## Grupo E · MerLabCore: el grupo principal
 
+> **⚠️ MEGANOTA (DA-010):** MerLabCore calcula, el REST devuelve **números** y el **frontend dibuja**. Las demos que abren ventana quedan fuera de la lista del REST. MerLabCore se acomodará después y aparte: [design/ACOMODO_MERLABCORE.md](design/ACOMODO_MERLABCORE.md). El texto completo está en el [ROADMAP](ROADMAP.md), al principio del grupo E.
+
 ### E1 · Integración de MerLabCore
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
@@ -465,7 +467,7 @@ Total: 70 milestones, 279 micropasos.
 |---|---|---|---|---|---|---|
 | E2.1 | Crear stackflow-rpn; StackElementCodec: convierte JSON en objetos de MerLabCore y al revés, sin perder datos, con prueba de ida y vuelta por tipo. |  | Pendiente |  |  |  |
 | E2.2 | StackSession (Java puro): push, pop, peek, snapshot, profundidad máxima. |  | Pendiente |  |  |  |
-| E2.3 | MerLabCoreAdapter.applyRpn con RPNEngine: las 41 operaciones, también plot y save. plot devuelve un gráfico Plotly (DA-009). |  | Pendiente |  |  |  |
+| E2.3 | MerLabCoreAdapter.applyRpn con RPNEngine: las 41 operaciones, también plot y save. plot devuelve el título y los valores de la señal, sin dibujar (DA-010). |  | Pendiente |  |  |  |
 | E2.4 | RPNStackServiceBean: sesiones en memoria con TTL y límite por usuario; evaluate(expression) con RPNParser. |  | Pendiente |  |  |  |
 | E2.5 | StackResource: /stack/evaluate y /stack/sessions… (crear, push, pop, apply, snapshot, borrar). |  | Pendiente |  |  |  |
 
@@ -486,16 +488,13 @@ Total: 70 milestones, 279 micropasos.
 | E4.2 | MLCoreServiceBean + AlgorithmJobHandler y ExampleJobHandler: una demo se ejecuta como job, con su texto de salida guardado. |  | Pendiente |  |  |  |
 | E4.3 | AlgorithmResource (/ml/algorithms…, /ml/examples…, runs 202 o mode=sync). Dos listas separadas: /ml/algorithms tiene solo algoritmos para usar con datos; /ml/examples, solo demos. |  | Pendiente |  |  |  |
 | E4.4 | IT de paridad: todo lo que hace tu miniserver se puede hacer por REST (cada fila MerLabCore de RU §5.6). |  | Pendiente |  |  |  |
-| E4.5 | Gráficos de las demos: lo que abriría una ventana o el navegador llega en la respuesta o como archivo del job. |  | Pendiente |  |  |  |
-| E4.6 | Diseño de la conversión automática (DA-008): el servidor lee de cada clase del catálogo sus parámetros, sus métodos (fit, train, predict, detect…) y sus resultados, y la llama. Se fija el formato de la petición (params, data, acción, y cómo se pide el gráfico, DA-009). Solo lo especial (una clase que recibe otra red o una función) se conecta a mano. 👤 Se acuerda contigo antes de programar. | 👤 | Pendiente |  |  |  |
+| E4.5 | Gráficos Plotly de las demos: la página que crea la demo llega en la respuesta. Las demos que abren una ventana o el navegador en el servidor quedan fuera de la lista (DA-010); la lista definitiva sale de ejecutarlas una por una. |  | Pendiente |  |  |  |
+| E4.6 | Diseño de la conversión automática (DA-008): el servidor lee de cada clase del catálogo sus parámetros, sus métodos (fit, train, predict, detect…) y sus resultados, y la llama. Se fija el formato de la petición (params, data, acción) y el de los números del resultado (DA-010). Solo lo especial (una clase que recibe otra red o una función) se conecta a mano. 👤 Se acuerda contigo antes de programar. | 👤 | Pendiente |  |  |  |
 | E4.7 | AlgorithmBinding automático a partir de la propia clase (Java puro) y AlgorithmBindingRegistry para los casos especiales; primer algoritmo real: K-Means. Al final, lista de qué clases funcionan solas y cuáles no. |  | Pendiente |  |  |  |
 | E4.8 | Conversión de datos para algoritmos: señales, tablas, matrices, listas de textos, lotes de secuencias. Añadir a AlgorithmRunDTO el campo data (hoy solo tiene params y mode). |  | Pendiente |  |  |  |
 | E4.9 | POST /ml/algorithms/{id}/runs: un solo endpoint para todo el catálogo, con los datos en JSON, directo o como job. Los datos guardados en la base se añaden con el grupo F y el tiempo real con el grupo I, en el mismo endpoint o con la misma pieza. Las demos no pasan por aquí: tienen su propio endpoint, /ml/examples. |  | Pendiente |  |  |  |
 | E4.10 | Ejemplos de Swagger por algoritmo: al elegir uno, sus datos de ejemplo aparecen listos para *Execute*. |  | Pendiente |  |  |  |
-| E4.11 | Gráfico Plotly en JSON (DA-009): el servidor convierte los números del resultado en la descripción del gráfico (datos y diseño) y la añade solo si la petición lo pide. Los números llegan siempre. |  | Pendiente |  |  |  |
-| E4.12 | Tipos de gráfico comunes (1): señal (nace en E2.3 con plot), espectro, puntos por grupos con sus centros. |  | Pendiente |  |  |  |
-| E4.13 | Tipos de gráfico comunes (2): real contra predicho, curva de error, matriz de confusión y mapa de calor. |  | Pendiente |  |  |  |
-| E4.14 | El mismo gráfico como página HTML lista para abrir en el navegador. |  | Pendiente |  |  |  |
+| E4.11 | Números completos para dibujar (DA-010): cada resultado trae todo lo que el frontend necesita para su gráfico (por ejemplo, el error de cada época y no solo el último). |  | Pendiente |  |  |  |
 
 ### E5 · Operaciones RPN, una por una
 
@@ -514,7 +513,7 @@ Total: 70 milestones, 279 micropasos.
 | E5.11 | Dispersión y forma: varianza, desviación, asimetría y curtosis (var std skew kurt). |  | Pendiente |  |  |  |
 | E5.12 | Cruces por cero y LQR (zcr lqr). |  | Pendiente |  |  |  |
 | E5.13 | Generar señales dentro de una expresión (gsin gsinall gnorm gnormall). |  | Pendiente |  |  |  |
-| E5.14 | plot por REST: el gráfico Plotly llega en la respuesta y la señal sigue en el stack, igual que hoy. |  | Pendiente |  |  |  |
+| E5.14 | plot por REST: el título y los valores llegan en la respuesta (DA-010) y la señal sigue en el stack, igual que hoy. |  | Pendiente |  |  |  |
 | E5.15 | save por REST: guarda la señal en la base de datos y la deja en el stack, igual que hoy. |  | Pendiente |  |  |  |
 
 ### E6 · Señales: generar, procesar y medir
@@ -533,8 +532,8 @@ Total: 70 milestones, 279 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| E7.1 | Gráficos XChart de señales, devueltos como imagen. |  | Pendiente |  |  |  |
-| E7.2 | Gráficos Plotly, devueltos como HTML, y las aplicaciones de prueba JavaFX. |  | Pendiente |  |  |  |
+| E7.1 | Clases de gráficos XChart: cargan en el servidor, pero no abren ventanas ni se ofrecen por REST (DA-010). Los valores de la señal salen en números y los dibuja el frontend. |  | Pendiente |  |  |  |
+| E7.2 | PlotlyBrowserViewer: entrega la página de las demos (E4.5). Las aplicaciones de prueba que abren una ventana o el navegador cargan, pero no se ofrecen por REST (DA-010). |  | Pendiente |  |  |  |
 | E7.3 | Conjuntos de datos: construir, guardar y leer. |  | Pendiente |  |  |  |
 | E7.4 | Datos sintéticos de círculos. |  | Pendiente |  |  |  |
 | E7.5 | Cargar CSV y JSON. |  | Pendiente |  |  |  |

@@ -12,7 +12,8 @@ Cada decisión se registra solo cuando el usuario la confirma con **ROGER**. Las
 | DA-006 | 07.12.2026 | **Quarkus 3.40 LTS + CDI, sin EJB, Java 21**; MerLab como infraestructura de IA para aplicaciones enterprise; una sola API REST en tres capas | Aprobada (ROGER B) |
 | DA-007 | 11.12.2026 | **MerLabCore entra completo**, con todas sus dependencias (JavaFX, XChart, waffle-jna, driver MariaDB, JUnit): sin `<exclusions>` | Indicada por el usuario |
 | DA-008 | 11.12.2026 | **El REST existe para MerLabCore:** el grupo E es el principal y la conecta entera; nunca se quita ni se bloquea nada de MerLabCore ni de Pegasus | Indicada por el usuario |
-| DA-009 | 11.12.2026 | **Números siempre, gráfico si se pide:** el servidor describe el gráfico Plotly y el navegador lo dibuja | Aprobada por el usuario |
+| DA-009 | 11.12.2026 | **Números siempre, gráfico si se pide:** el servidor describe el gráfico Plotly y el navegador lo dibuja | **Sustituida** por DA-010 |
+| DA-010 | 11.12.2026 | **El REST da números; el frontend dibuja.** Las demos que abren ventana quedan fuera de la lista del REST | Indicada por el usuario |
 
 ---
 
@@ -168,13 +169,13 @@ La usuaria eligió **B**. Con B, las razones a favor de EJB y WildFly (login pro
 **Contexto.** El grupo E tenía 4 milestones y 18 pasos para una librería con 436 clases públicas, 41 operaciones RPN y 297 demos (737 entradas en su catálogo). Solo preveía ejecutar las demos, no cada algoritmo con datos propios. Además, varios documentos excluían o bloqueaban partes.
 
 **Decisión.**
-1. **El grupo E es el principal.** Tiene ahora 32 milestones y 287 micropasos, por familias. Login, permisos y lo demás son complementos.
+1. **El grupo E es el principal.** Tiene ahora 32 milestones y 284 micropasos, por familias. Login, permisos y lo demás son complementos.
 2. **Cobertura total:** cada clase pública y cada demo tiene su paso en [MERLABCORE_COBERTURA.md](../MERLABCORE_COBERTURA.md). Una prueba del build falla si falta alguna.
-3. **No se quita, excluye ni bloquea nada** de MerLabCore ni de MerLabRAG/Pegasus: ni dependencias, ni clases, ni operaciones, ni demos. Un conflicto se resuelve haciendo que funcione.
+3. **No se quita, excluye ni bloquea nada** de MerLabCore ni de MerLabRAG/Pegasus: ni dependencias, ni clases, ni operaciones, ni demos (única excepción: DA-010, punto 4). Un conflicto se resuelve haciendo que funcione.
 4. **Un solo endpoint para todos los algoritmos, con conexión automática** (confirmado por el usuario, 11.12.2026): el servidor busca la clase en el catálogo, lee sus parámetros y métodos y la ejecuta. Los datos llegan en JSON, de la base de datos o en tiempo real; las demos van **separadas** (indicado por el usuario, 11.12.2026): `/ml/algorithms` ofrece solo algoritmos reales para usar con datos, y `/ml/examples` solo demos, que sirven para ver que la librería funciona. Se escribe código propio solo para las clases que necesiten algo especial. Los pasos por familia (E5–E31) comprueban cada algoritmo y le ponen su ejemplo. El formato se acuerda en E4.6.
 
 **Qué corrige.**
-- `plot` y `save` **sí** se ofrecen por REST (antes: «no se exponen»). El gráfico llega en la respuesta.
+- `plot` y `save` **sí** se ofrecen por REST (antes: «no se exponen»). `plot` devuelve los valores de la señal (DA-010).
 - `LlamaCppLoader` y sus DLL **sí** entran (antes: «no se usa en el servidor»). Como el PC no ejecuta LLM, dónde corre el modelo se acuerda en E16.8.
 - `slf4j-simple` de MerLabRAG **no** se excluye (antes: `<exclusions>`). En J2.2 se fija qué logging usa el servidor sin quitar la librería.
 - La frase de POC_QUARKUS §6 sobre excluir dependencias de escritorio queda sin efecto.
@@ -183,7 +184,7 @@ La usuaria eligió **B**. Con B, las razones a favor de EJB y WildFly (login pro
 
 ## DA-009 · Números siempre, gráfico si se pide
 
-**Fecha:** 11.12.2026 · **Estado:** aprobada por el usuario («Sí, anótalo»)
+**Fecha:** 11.12.2026 · **Estado:** sustituida el mismo día por [DA-010](#da-010--el-rest-da-números-el-frontend-dibuja). Se conserva como historial.
 
 **Contexto.** En MerLabCore los algoritmos dan números; los gráficos Plotly los construyen los ejemplos, que escriben una página HTML y la abren en el navegador. `plot` y algunas clases dibujan con XChart en una ventana. Las demos van separadas de los algoritmos reales (DA-008), así que faltaba decir quién hace el gráfico de un algoritmo real.
 
@@ -195,3 +196,20 @@ La usuaria eligió **B**. Con B, las razones a favor de EJB y WildFly (login pro
 5. Las **demos no cambian**: siguen en `/ml/examples`, con su gráfico original (E4.5). Las clases de XChart siguen teniendo su paso (E7.1).
 
 **Pasos.** E2.3 (`plot`), E4.6 (cómo se pide), E4.11–E4.14 (gráficos comunes).
+
+## DA-010 · El REST da números; el frontend dibuja
+
+**Fecha:** 11.12.2026 · **Estado:** indicada por el usuario («la respuesta debe ser numérica»; las demos con XChart «las sacaríamos de la lista»). Sustituye a DA-009.
+
+**Contexto.** DA-009 dejaba que el servidor preparase gráficos Plotly si se le pedían. Mezclaba dos trabajos: con un frontend que dibuja, el servidor no necesita hacerlo.
+
+**Decisión.**
+1. MerLabCore calcula y el REST devuelve **solo números** para los algoritmos reales y las operaciones RPN.
+2. El **frontend** (FlowScope) dibuja con Plotly.js. El servidor no tiene código de gráficos.
+3. El resultado trae **todos los números** necesarios para dibujar (E4.11).
+4. **Demos:** las que crean una página Plotly la devuelven en la respuesta. Las que abren una ventana o el navegador en el servidor **no salen en `/ml/examples`**. Siguen en MerLabCore y se ejecutan en el IDE. Es la única excepción a DA-008, decidida por el usuario; sus algoritmos sí se ofrecen como algoritmos reales.
+5. `plot` sigue siendo una operación del REST: devuelve el título y los valores de la señal.
+6. XChart se queda como dependencia del servidor, sin abrir ventanas, porque hoy `RPNParser` no carga sin ella.
+7. Ese acoplamiento y los demás puntos encontrados en MerLabCore se recogen en [ACOMODO_MERLABCORE.md](ACOMODO_MERLABCORE.md). Se arreglarán en MerLabCore más adelante, cuando el usuario lo pida.
+
+**Pasos.** E2.3 y E5.14 (`plot`), E4.3 y E4.5 (demos), E4.6 (formato), E4.11 (números completos), E7.1 y E7.2. Los pasos E4.12–E4.14 de DA-009 desaparecen.
