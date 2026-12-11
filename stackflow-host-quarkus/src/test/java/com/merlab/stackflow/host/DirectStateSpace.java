@@ -46,7 +46,8 @@ final class DirectStateSpace {
     static final List<String> COMPLETE = List.of(
             "com.merlab.signals.ml.StateSpaceSequenceProcessor",
             "com.merlab.signals.ml.StateSpaceSequenceTrainer",
-            "com.merlab.signals.nn.processor.S4Processor");
+            "com.merlab.signals.nn.processor.S4Processor",
+            "com.merlab.signals.nn.processor.S5Processor");
 
     private static final double[][] BITS = {{1, 0, 1, 1, 0}, {0, 0, 1, 0, 1}};
     private static final double[][] BITS_BEFORE = {{0, 1, 0, 1, 1}, {0, 0, 0, 1, 0}};
@@ -80,6 +81,18 @@ final class DirectStateSpace {
             results.add(null);
             results.add(model.step(2));
             results.add(model.step(0));
+            return results;
+        });
+        // E14.3
+        calls.put("com.merlab.signals.nn.processor.S5Processor", () -> {
+            S5Processor model = new S5Processor(1, 2, 1, 0.9, 42);
+            List<Object> results = new ArrayList<>(results(model.predict(signal(0, 1, 1, 0, 0)), null));
+            model.updateParameters(new double[] {0, 0, 1, 0, 1, 0, 0, 1});
+            results.add(model.predict(signal(0, 1, 1, 0, 0)));
+            model.resetState();
+            results.add(null);
+            results.add(model.step(new double[] {1}));
+            results.add(model.step(new double[] {0}));
             return results;
         });
     }

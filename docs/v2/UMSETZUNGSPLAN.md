@@ -3750,3 +3750,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - MerLabCore no tiene entrenador para esta red: los pesos se dan con `updateParameters`. Los mismos números que Java directo.
 - **Commit:** `[E14.2] …`, con push de `v2`
 - **Siguiente:** E14.3
+
+### [E14.3] S5 · 11.12.2026
+- **Agente:** Claude.
+- Las memorias están conectadas entre sí; con los pesos del ejemplo repite el valor anterior. `predict` admite un número por paso; `step`, varios.
+- MerLabCore no tiene entrenador para esta red: los pesos se dan con `updateParameters`. Los mismos números que Java directo.
+- **Commit:** `[E14.3] …`, con push de `v2`
+- **Siguiente:** E14.4

@@ -58,6 +58,18 @@ final class StateSpaceExamples {
                        {"name":"resetState"},
                        {"name":"step","data":{"input":2}},
                        {"name":"step","data":{"input":0}}],
+                     "mode":"sync"}"""),
+            // E14.3
+            new Example(PROCESSOR + "S5Processor",
+                    "the memories are connected, so it can repeat the value before", """
+                    {"params":{"inputWidth":1,"stateSize":2,"outputWidth":1,"stabilityScale":0.9,"seed":42},
+                     "actions":[
+                       {"name":"predict","data":{"sequence":[0,1,1,0,0]}},
+                       {"name":"updateParameters","data":{"values":[0,0,1,0,1,0,0,1]}},
+                       {"name":"predict","data":{"sequence":[0,1,1,0,0]}},
+                       {"name":"resetState"},
+                       {"name":"step","data":{"input":[1]}},
+                       {"name":"step","data":{"input":[0]}}],
                      "mode":"sync"}""")
     );
 
