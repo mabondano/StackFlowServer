@@ -81,7 +81,14 @@ final class DirectNetworks {
             "com.merlab.signals.nn.trainer.LegacyLogisticTrainerAdapter",
             "com.merlab.signals.nn.processor.LayerLogisticRegressionProcessor",
             "com.merlab.signals.nn.processor.MultiLayerPerceptronProcessor",
-            "com.merlab.signals.reporter.ModelReporter");
+            "com.merlab.signals.reporter.ModelReporter",
+            "com.merlab.signals.experimental.nn.processor.BasicIdentityActivationAlternative",
+            "com.merlab.signals.experimental.nn.processor.BasicReLUActivationAlternative",
+            "com.merlab.signals.experimental.nn.processor.BasicSigmoidActivationAlternative",
+            "com.merlab.signals.experimental.nn.processor.BasicTanhActivationAlternative",
+            "com.merlab.signals.experimental.nn.processor.BasicLayerLogisticRegressionAlternative",
+            "com.merlab.signals.experimental.nn.processor.BasicLinearProcessorAlternative",
+            "com.merlab.signals.experimental.nn.processor.BasicPerceptronProcessorAlternative");
 
     private DirectNetworks() {
     }
@@ -215,6 +222,22 @@ final class DirectNetworks {
                 results(printed(() -> ModelReporter.report(new ModelInfo.Builder("XOR").addLayer(2, 2, "TANH")
                 .addLayer(2, 1, "SIGMOID").epochs(5000).learningRate(0.5).mse(0.0009).accuracy(1).r2(0.996)
                 .maxIterations(5000).addClusterCentroid(a(0, 1)).addClusterCentroid(a(1, 0)).build()))));
+        // E8.13
+        calls.put("com.merlab.signals.experimental.nn.processor.BasicIdentityActivationAlternative", () ->
+                results(ActivationFunctions.IDENTITY.apply(0.5), ActivationFunctions.IDENTITY.derivative(0.5)));
+        calls.put("com.merlab.signals.experimental.nn.processor.BasicReLUActivationAlternative", () ->
+                results(ActivationFunctions.RELU.apply(0.5), ActivationFunctions.RELU.derivative(0.5)));
+        calls.put("com.merlab.signals.experimental.nn.processor.BasicSigmoidActivationAlternative", () ->
+                results(ActivationFunctions.SIGMOID.apply(0.5), ActivationFunctions.SIGMOID.derivative(0.5)));
+        calls.put("com.merlab.signals.experimental.nn.processor.BasicTanhActivationAlternative", () ->
+                results(ActivationFunctions.TANH.apply(0.5), ActivationFunctions.TANH.derivative(0.5)));
+        calls.put("com.merlab.signals.experimental.nn.processor.BasicLayerLogisticRegressionAlternative", () ->
+                results(new BasicLayerLogisticRegressionAlternative(
+                new Layer(new double[][] {{1, -2}}, a(0.5), ActivationFunctions.SIGMOID)).predict(signal(3, 1))));
+        calls.put("com.merlab.signals.experimental.nn.processor.BasicLinearProcessorAlternative", () ->
+                results(new BasicLinearProcessorAlternative(a(1, -2), 0.5).predict(signal(3, 1))));
+        calls.put("com.merlab.signals.experimental.nn.processor.BasicPerceptronProcessorAlternative", () ->
+                results(new BasicPerceptronProcessorAlternative(a(1, -2), 0.5).predict(signal(3, 1))));
     }
 
     private static double[] a(double... values) {

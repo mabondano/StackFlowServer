@@ -3434,3 +3434,9 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Una clase más utilizable: **329 algoritmos**, 113 componentes, 370 operaciones.
 - **Commit:** `[E8.12] …`, con push de `v2`
 - **Siguiente:** E8.13
+
+### [E8.13] Variantes experimentales de capas y activaciones · 11.12.2026
+- **Agente:** Claude.
+- Las siete `Basic…Alternative`, con los mismos números que las clases de hoy.
+- **Commit:** `[E8.13] …`, con push de `v2`
+- **Siguiente:** E8.14

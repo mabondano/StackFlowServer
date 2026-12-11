@@ -239,6 +239,41 @@ final class NetworkExamples {
                          "layers":[{"inputs":2,"outputs":2,"activation":"TANH"},{"inputs":2,"outputs":1,"activation":"SIGMOID"}],
                          "epochs":5000,"learningRate":0.5,"mse":0.0009,"accuracy":1,"r2":0.996,"maxIterations":5000,
                          "centroids":[[0,1],[1,0]]}}}],
+                     "mode":"sync"}"""),
+            // E8.13
+            new Example(OLDER + "processor.BasicIdentityActivationAlternative", "an older way to write IDENTITY", """
+                    {"actions":[
+                       {"name":"apply","data":{"x":0.5}},
+                       {"name":"derivative","data":{"x":0.5}}],
+                     "mode":"sync"}"""),
+            new Example(OLDER + "processor.BasicReLUActivationAlternative", "an older way to write RELU", """
+                    {"actions":[
+                       {"name":"apply","data":{"x":0.5}},
+                       {"name":"derivative","data":{"x":0.5}}],
+                     "mode":"sync"}"""),
+            new Example(OLDER + "processor.BasicSigmoidActivationAlternative", "an older way to write SIGMOID", """
+                    {"actions":[
+                       {"name":"apply","data":{"x":0.5}},
+                       {"name":"derivative","data":{"x":0.5}}],
+                     "mode":"sync"}"""),
+            new Example(OLDER + "processor.BasicTanhActivationAlternative", "an older way to write TANH", """
+                    {"actions":[
+                       {"name":"apply","data":{"x":0.5}},
+                       {"name":"derivative","data":{"x":0.5}}],
+                     "mode":"sync"}"""),
+            new Example(OLDER + "processor.BasicLayerLogisticRegressionAlternative",
+                    "an older way to write a logistic regression of one layer", """
+                    {"params":{"layer":{"weights":[[1,-2]],"biases":[0.5],"activation":"SIGMOID"}},
+                     "actions":[{"name":"predict","data":{"features":[3,1]}}],
+                     "mode":"sync"}"""),
+            new Example(OLDER + "processor.BasicLinearProcessorAlternative",
+                    "an older way to write first - 2 x second + 0.5", """
+                    {"params":{"weights":[1,-2],"bias":0.5},
+                     "actions":[{"name":"predict","data":{"features":[3,1]}}],
+                     "mode":"sync"}"""),
+            new Example(OLDER + "processor.BasicPerceptronProcessorAlternative", "the same with a sigmoid at the end", """
+                    {"params":{"weights":[1,-2],"bias":0.5},
+                     "actions":[{"name":"predict","data":{"features":[3,1]}}],
                      "mode":"sync"}""")
     );
 
