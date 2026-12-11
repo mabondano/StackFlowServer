@@ -50,10 +50,38 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | D     | D4        | REST de jobs                             | 2/2   | Terminado  |
 | D     | D5        | Eventos en tiempo real                   | 1/1   | Terminado  |
 | D     | D6        | Post-proceso y schedules                 | 4/4   | Terminado  |
-| E     | E1        | Integración de MerLabCore                | 1/5   | En proceso |
+| E     | E1        | Integración de MerLabCore                | 1/7   | En proceso |
 | E     | E2        | Motor RPN y sesiones                     | 0/5   | Pendiente  |
 | E     | E3        | Registry de operaciones                  | 0/4   | Pendiente  |
-| E     | E4        | Algoritmos ML y ejemplos                 | 0/4   | Pendiente  |
+| E     | E4        | Catálogo, demos y forma común de ejecutar algoritmos | 0/10  | Pendiente  |
+| E     | E5        | Operaciones RPN, una por una             | 0/15  | Pendiente  |
+| E     | E6        | Señales: generar, procesar y medir       | 0/7   | Pendiente  |
+| E     | E7        | Gráficos, carga de datos y persistencia  | 0/8   | Pendiente  |
+| E     | E8        | Redes neuronales básicas                 | 0/14  | Pendiente  |
+| E     | E9        | Clasificación clásica                    | 0/12  | Pendiente  |
+| E     | E10       | Agrupar y reducir dimensiones            | 0/6   | Pendiente  |
+| E     | E11       | Asociación, recomendación, optimización y refuerzo | 0/7   | Pendiente  |
+| E     | E12       | Series temporales                        | 0/4   | Pendiente  |
+| E     | E13       | Redes recurrentes                        | 0/8   | Pendiente  |
+| E     | E14       | Modelos de espacio de estados            | 0/9   | Pendiente  |
+| E     | E15       | Redes con memoria y redes de energía     | 0/6   | Pendiente  |
+| E     | E16       | Texto y modelos de lenguaje              | 0/8   | Pendiente  |
+| E     | E17       | Atención y Transformers                  | 0/13  | Pendiente  |
+| E     | E18       | Imagen: redes convolucionales            | 0/12  | Pendiente  |
+| E     | E19       | Imagen: segmentar, detectar y Vision Transformers | 0/9   | Pendiente  |
+| E     | E20       | Autoencoders                             | 0/8   | Pendiente  |
+| E     | E21       | GAN                                      | 0/9   | Pendiente  |
+| E     | E22       | Difusión y otros modelos generativos     | 0/13  | Pendiente  |
+| E     | E23       | Grafos: capas y operaciones              | 0/6   | Pendiente  |
+| E     | E24       | Grafos: redes completas                  | 0/13  | Pendiente  |
+| E     | E25       | Geometría y nubes de puntos              | 0/7   | Pendiente  |
+| E     | E26       | Ciencia y física                         | 0/9   | Pendiente  |
+| E     | E27       | Redes neuromórficas                      | 0/6   | Pendiente  |
+| E     | E28       | Comparar, componer y aprender a aprender | 0/9   | Pendiente  |
+| E     | E29       | Multimodal                               | 0/12  | Pendiente  |
+| E     | E30       | Modelos fundacionales y modelos del mundo | 0/8   | Pendiente  |
+| E     | E31       | Frontera                                 | 0/13  | Pendiente  |
+| E     | E32       | Demos completas y cierre                 | 0/6   | Pendiente  |
 | F     | F1        | Archivos                                 | 0/3   | Pendiente  |
 | F     | F2        | Señales y datasets                       | 0/4   | Pendiente  |
 | F     | F3        | Importadores                             | 0/6   | Pendiente  |
@@ -417,25 +445,27 @@ Total: 70 milestones, 279 micropasos.
 | D6.3 | ScheduleServiceBean con quarkus-scheduler (programático; timers reconstruidos desde schedules al arrancar; SKIP si se solapan). |  | Terminado | 11.12.2026 | [D6.3] | ScheduleServiceBean, ScheduleTimers; relojes de Quarkus; ITs 21/21 |
 | D6.4 | ScheduleResource (CRUD, pause, resume). |  | Terminado | 11.12.2026 | [D6.4] | ScheduleResource, ScheduleExamples; SchedulesIT; ITs 22/22 |
 
-## Grupo E · MerLabCore, motor RPN y registry
+## Grupo E · MerLabCore: el grupo principal
 
 ### E1 · Integración de MerLabCore
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | E1.1 | mvn install de MerLabCore (sin cambios) y anotar la versión. | 👤 | Terminado | 11.12.2026 | [E1.1] | merlab-core 0.1.0-SNAPSHOT (01bc0fa), comprobado contra el código |
-| E1.2 | Crear stackflow-adapter-merlabcore; dependencia completa, sin exclusiones (DA-007), y prueba de arranque. |  | Pendiente |  |  |  |
-| E1.3 | Spike: inventario de RPNEngine/RPNOperationProfiles (tokens, aridad, categorías; cuáles tienen efectos secu… | Spike | Pendiente |  |  |  |
+| E1.2 | Crear stackflow-adapter-merlabcore con la dependencia completa (DA-007, DA-008) y prueba de arranque. |  | Pendiente |  |  |  |
+| E1.3 | inventario del motor RPN: los 41 tokens, cuántos argumentos toma cada uno y qué tipos admite el stack (Signal, Complex[], DataSet, Double…); cómo deben funcionar plot y save en un servidor. | Spike | Pendiente |  |  |  |
 | E1.4 | StackElement, ElementType, OperationDescriptor, OperationSource (domain) y MerLabCorePort (ports). |  | Pendiente |  |  |  |
 | E1.5 | MerLabCoreAdapter (Java puro) + producer CDI + health(); integrar en MonitorServiceBean. |  | Pendiente |  |  |  |
+| E1.6 | Prueba de carga: las 956 clases del jar cargan dentro del servidor, una por una, con sus librerías. Si falla una sola, el build falla. |  | Pendiente |  |  |  |
+| E1.7 | Prueba de cobertura: lee MERLABCORE_COBERTURA.md y falla si MerLabCore tiene una clase pública o una demo que no está en la lista (también las que añadas tú más adelante). |  | Pendiente |  |  |  |
 
 ### E2 · Motor RPN y sesiones
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| E2.1 | Crear stackflow-rpn; StackElementCodec (StackElement ↔ objetos de MerLabCore, en el adaptador) con tests de… |  | Pendiente |  |  |  |
+| E2.1 | Crear stackflow-rpn; StackElementCodec: convierte JSON en objetos de MerLabCore y al revés, sin perder datos, con prueba de ida y vuelta por tipo. |  | Pendiente |  |  |  |
 | E2.2 | StackSession (Java puro): push, pop, peek, snapshot, profundidad máxima. |  | Pendiente |  |  |  |
-| E2.3 | MerLabCoreAdapter.applyRpn (vía RPNEngine, bloqueando operaciones con efectos secundarios). |  | Pendiente |  |  |  |
+| E2.3 | MerLabCoreAdapter.applyRpn con RPNEngine: las 41 operaciones, también plot y save. |  | Pendiente |  |  |  |
 | E2.4 | RPNStackServiceBean: sesiones en memoria con TTL y límite por usuario; evaluate(expression) con RPNParser. |  | Pendiente |  |  |  |
 | E2.5 | StackResource: /stack/evaluate y /stack/sessions… (crear, push, pop, apply, snapshot, borrar). |  | Pendiente |  |  |  |
 
@@ -443,19 +473,422 @@ Total: 70 milestones, 279 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| E3.1 | Crear stackflow-registry; OperationRegistryBean (@ApplicationScoped, carga en StartupEvent): operaciones RPN y algoritmos desde MerLabCorePort; búsqueda por texto, categoría y fuente. |  | Pendiente |  |  |  |
+| E3.1 | Crear stackflow-registry; OperationRegistryBean: carga al arrancar las operaciones RPN y los algoritmos; búsqueda por texto, categoría y fuente. |  | Pendiente |  |  |  |
 | E3.2 | OperationResource: GET /operations, GET /operations/{token}. |  | Pendiente |  |  |  |
 | E3.3 | POST /operations/{token}/execute (entradas en línea o refs; respuesta con salidas). |  | Pendiente |  |  |  |
 | E3.4 | Recuentos en /info (operaciones RPN, algoritmos). |  | Pendiente |  |  |  |
 
-### E4 · Algoritmos ML y ejemplos
+### E4 · Catálogo, demos y forma común de ejecutar algoritmos
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| E4.1 | MerLabCoreAdapter.listAlgorithms / runAlgorithm (lectura de AlgorithmCatalog; ExampleRunner en SerialExecut… |  | Pendiente |  |  |  |
-| E4.2 | MLCoreServiceBean + AlgorithmJobHandler y ExampleJobHandler. |  | Pendiente |  |  |  |
+| E4.1 | MerLabCoreAdapter.listAlgorithms / runAlgorithm (lectura de AlgorithmCatalog; demos con ExampleRunner en SerialExecutionBean). |  | Pendiente |  |  |  |
+| E4.2 | MLCoreServiceBean + AlgorithmJobHandler y ExampleJobHandler: una demo se ejecuta como job, con su texto de salida guardado. |  | Pendiente |  |  |  |
 | E4.3 | AlgorithmResource (/ml/algorithms…, /ml/examples…, runs 202 o mode=sync). |  | Pendiente |  |  |  |
-| E4.4 | IT de paridad con cada fila MerLabCore de RU §5.6. |  | Pendiente |  |  |  |
+| E4.4 | IT de paridad: todo lo que hace tu miniserver se puede hacer por REST (cada fila MerLabCore de RU §5.6). |  | Pendiente |  |  |  |
+| E4.5 | Gráficos de las demos: lo que abriría una ventana o el navegador llega en la respuesta o como archivo del job. |  | Pendiente |  |  |  |
+| E4.6 | Diseño de la pieza común AlgorithmBinding: cómo se describe un algoritmo (parámetros, datos de entrada, acciones como fit o predict, resultado). 👤 Se acuerda contigo antes de programar. | 👤 | Pendiente |  |  |  |
+| E4.7 | AlgorithmBinding y AlgorithmBindingRegistry (Java puro), con el primer algoritmo real: K-Means. |  | Pendiente |  |  |  |
+| E4.8 | Conversión de datos para algoritmos: señales, tablas, matrices, listas de textos, lotes de secuencias. |  | Pendiente |  |  |  |
+| E4.9 | POST /ml/algorithms/{id}/runs ejecuta el algoritmo elegido con tus datos y parámetros, directo o como job. |  | Pendiente |  |  |  |
+| E4.10 | Ejemplos de Swagger por algoritmo: al elegir uno, sus datos de ejemplo aparecen listos para *Execute*. |  | Pendiente |  |  |  |
+
+### E5 · Operaciones RPN, una por una
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| E5.1 | Sumar, restar, multiplicar y dividir señales (+ - * /). |  | Pendiente |  |  |  |
+| E5.2 | Señales de distinta longitud: rellenar con ceros y políticas de alineación (+pwz), con sus variantes alternativas. |  | Pendiente |  |  |  |
+| E5.3 | Ajustar valores: normalizar, escalar, recortar y mezclar (norm scale clamp blend). |  | Pendiente |  |  |  |
+| E5.4 | Cambiar la resolución: reducir e interpolar muestras (dec ip). |  | Pendiente |  |  |  |
+| E5.5 | Derivada e integral (deriv intg). |  | Pendiente |  |  |  |
+| E5.6 | Convoluciones: normal, invertida y con paso (conv convR convRS). |  | Pendiente |  |  |  |
+| E5.7 | Filtros paso bajo, paso alto y paso banda (lpf hpf bpf). |  | Pendiente |  |  |  |
+| E5.8 | Espectro y autocorrelación (fft acor). |  | Pendiente |  |  |  |
+| E5.9 | Suavizado: media móvil, media ponderada y gaussiano (movavg wma gsmooth). |  | Pendiente |  |  |  |
+| E5.10 | Medidas básicas: media, mediana, mínimo, máximo y rango (mean median min max range). |  | Pendiente |  |  |  |
+| E5.11 | Dispersión y forma: varianza, desviación, asimetría y curtosis (var std skew kurt). |  | Pendiente |  |  |  |
+| E5.12 | Cruces por cero y LQR (zcr lqr). |  | Pendiente |  |  |  |
+| E5.13 | Generar señales dentro de una expresión (gsin gsinall gnorm gnormall). |  | Pendiente |  |  |  |
+| E5.14 | plot por REST: el gráfico llega en la respuesta y la señal sigue en el stack, igual que hoy. |  | Pendiente |  |  |  |
+| E5.15 | save por REST: guarda la señal en la base de datos y la deja en el stack, igual que hoy. |  | Pendiente |  |  |  |
+
+### E6 · Señales: generar, procesar y medir
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| E6.1 | Generador de señales: senos, ruido y demás formas. |  | Pendiente |  |  |  |
+| E6.2 | Generador a medida y distribuciones estadísticas. |  | Pendiente |  |  |  |
+| E6.3 | SignalProcessor, primera parte: aritmética, filtros y convoluciones. |  | Pendiente |  |  |  |
+| E6.4 | SignalProcessor, segunda parte: espectro, remuestreo, suavizado y el resto de sus métodos. |  | Pendiente |  |  |  |
+| E6.5 | StatisticalProcessor: todas sus medidas. |  | Pendiente |  |  |  |
+| E6.6 | Extracción de características y escalado estándar. |  | Pendiente |  |  |  |
+| E6.7 | SignalManager y SignalPipelineFacade: encadenar pasos con la fachada de MerLabCore. |  | Pendiente |  |  |  |
+
+### E7 · Gráficos, carga de datos y persistencia
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| E7.1 | Gráficos XChart de señales, devueltos como imagen. |  | Pendiente |  |  |  |
+| E7.2 | Gráficos Plotly, devueltos como HTML, y las aplicaciones de prueba JavaFX. |  | Pendiente |  |  |  |
+| E7.3 | Conjuntos de datos: construir, guardar y leer. |  | Pendiente |  |  |  |
+| E7.4 | Datos sintéticos de círculos. |  | Pendiente |  |  |  |
+| E7.5 | Cargar CSV y JSON. |  | Pendiente |  |  |  |
+| E7.6 | Cargar por HTTP: CSV y JSON. |  | Pendiente |  |  |  |
+| E7.7 | Cargar HDF5. |  | Pendiente |  |  |  |
+| E7.8 | Señales y datos desde la base de datos. |  | Pendiente |  |  |  |
+
+### E8 · Redes neuronales básicas
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| E8.1 | Funciones de activación por número. |  | Pendiente |  |  |  |
+| E8.2 | Funciones de activación por vector, medidas de distancia y modos. |  | Pendiente |  |  |  |
+| E8.3 | Capas: densa, BatchNorm y Dropout. |  | Pendiente |  |  |  |
+| E8.4 | Interfaces comunes de red y de entrenador; gestor de redes. |  | Pendiente |  |  |  |
+| E8.5 | Perceptrón con entrenamiento. |  | Pendiente |  |  |  |
+| E8.6 | Modelo lineal y regresión lineal con entrenamiento. |  | Pendiente |  |  |  |
+| E8.7 | Regresión logística. |  | Pendiente |  |  |  |
+| E8.8 | Regresión logística por capas. |  | Pendiente |  |  |  |
+| E8.9 | Red multicapa (MLP) y retropropagación. |  | Pendiente |  |  |  |
+| E8.10 | Todas las demos de regresión con MLP y del precio de casas, con sus gráficos. |  | Pendiente |  |  |  |
+| E8.11 | Todas las demos de clasificación con MLP, con sus gráficos. |  | Pendiente |  |  |  |
+| E8.12 | Informe de un modelo: tamaño y parámetros. |  | Pendiente |  |  |  |
+| E8.13 | Variantes experimentales de capas y activaciones. |  | Pendiente |  |  |  |
+| E8.14 | Variantes experimentales de regresión y sus entrenadores. |  | Pendiente |  |  |  |
+
+### E9 · Clasificación clásica
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| E9.1 | Vecinos más próximos (KNN). |  | Pendiente |  |  |  |
+| E9.2 | Naive Bayes gaussiano (números). |  | Pendiente |  |  |  |
+| E9.3 | Naive Bayes multinomial (conteos, textos). |  | Pendiente |  |  |  |
+| E9.4 | Árbol de decisión. |  | Pendiente |  |  |  |
+| E9.5 | Árbol condicional. |  | Pendiente |  |  |  |
+| E9.6 | Random Forest. |  | Pendiente |  |  |  |
+| E9.7 | AdaBoost. |  | Pendiente |  |  |  |
+| E9.8 | Gradient Boosting. |  | Pendiente |  |  |  |
+| E9.9 | SVM lineal. |  | Pendiente |  |  |  |
+| E9.10 | SVM polinómica y SVM RBF. |  | Pendiente |  |  |  |
+| E9.11 | Learning Vector Quantization (LVQ). |  | Pendiente |  |  |  |
+| E9.12 | Red bayesiana. |  | Pendiente |  |  |  |
+
+### E10 · Agrupar y reducir dimensiones
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| E10.1 | K-Medians. |  | Pendiente |  |  |  |
+| E10.2 | Agrupamiento jerárquico. |  | Pendiente |  |  |  |
+| E10.3 | Mapa autoorganizado (SOM). |  | Pendiente |  |  |  |
+| E10.4 | Teoría de resonancia adaptativa (ART). |  | Pendiente |  |  |  |
+| E10.5 | PCA y PCA en 2D. |  | Pendiente |  |  |  |
+| E10.6 | t-SNE. |  | Pendiente |  |  |  |
+
+### E11 · Asociación, recomendación, optimización y refuerzo
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| E11.1 | Apriori: conjuntos frecuentes y reglas. |  | Pendiente |  |  |  |
+| E11.2 | Eclat. |  | Pendiente |  |  |  |
+| E11.3 | Recomendación por usuarios y por artículos. |  | Pendiente |  |  |  |
+| E11.4 | Algoritmo genético. |  | Pendiente |  |  |  |
+| E11.5 | Recocido simulado. |  | Pendiente |  |  |  |
+| E11.6 | Q-Learning con tabla. |  | Pendiente |  |  |  |
+| E11.7 | Deep Q-Network (DQN). |  | Pendiente |  |  |  |
+
+### E12 · Series temporales
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| E12.1 | ARIMA(1,1,0). |  | Pendiente |  |  |  |
+| E12.2 | Predicción al estilo Prophet. |  | Pendiente |  |  |  |
+| E12.3 | Red convolucional temporal (TCN). |  | Pendiente |  |  |  |
+| E12.4 | Convolución 1D. |  | Pendiente |  |  |  |
+
+### E13 · Redes recurrentes
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| E13.1 | RNN de Elman. |  | Pendiente |  |  |  |
+| E13.2 | LSTM. |  | Pendiente |  |  |  |
+| E13.3 | GRU. |  | Pendiente |  |  |  |
+| E13.4 | RNN bidireccional. |  | Pendiente |  |  |  |
+| E13.5 | LSTM bidireccional. |  | Pendiente |  |  |  |
+| E13.6 | Clockwork RNN. |  | Pendiente |  |  |  |
+| E13.7 | Computación de reservorio (ESN). |  | Pendiente |  |  |  |
+| E13.8 | Extreme Learning Machine y red RBF. |  | Pendiente |  |  |  |
+
+### E14 · Modelos de espacio de estados
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| E14.1 | Modelo de espacio de estados con entrenamiento. |  | Pendiente |  |  |  |
+| E14.2 | S4. |  | Pendiente |  |  |  |
+| E14.3 | S5. |  | Pendiente |  |  |  |
+| E14.4 | Mamba para secuencias, con entrenamiento. |  | Pendiente |  |  |  |
+| E14.5 | Mamba y Mamba 2. |  | Pendiente |  |  |  |
+| E14.6 | Espacio de estados con puertas (GSS). |  | Pendiente |  |  |  |
+| E14.7 | Hyena. |  | Pendiente |  |  |  |
+| E14.8 | RetNet y RWKV. |  | Pendiente |  |  |  |
+| E14.9 | Híbrido Transformer + SSM. |  | Pendiente |  |  |  |
+
+### E15 · Redes con memoria y redes de energía
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| E15.1 | Hopfield. |  | Pendiente |  |  |  |
+| E15.2 | Máquina de Boltzmann y RBM. |  | Pendiente |  |  |  |
+| E15.3 | Red de creencia profunda y Boltzmann profunda. |  | Pendiente |  |  |  |
+| E15.4 | Red de memoria y red de memoria de extremo a extremo. |  | Pendiente |  |  |  |
+| E15.5 | Máquina de Turing neuronal. |  | Pendiente |  |  |  |
+| E15.6 | Computador diferenciable (DNC). |  | Pendiente |  |  |  |
+
+### E16 · Texto y modelos de lenguaje
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| E16.1 | Vocabulario y bolsa de palabras. |  | Pendiente |  |  |  |
+| E16.2 | Word2Vec. |  | Pendiente |  |  |  |
+| E16.3 | MiniGPT. |  | Pendiente |  |  |  |
+| E16.4 | GPT-2 (arquitectura). |  | Pendiente |  |  |  |
+| E16.5 | BERT. |  | Pendiente |  |  |  |
+| E16.6 | T5. |  | Pendiente |  |  |  |
+| E16.7 | Gestor de LLM y MiniLLM: peticiones y respuestas. |  | Pendiente |  |  |  |
+| E16.8 | LlamaCppLoader con sus DLL nativas. 👤 Antes: dónde se ejecuta el modelo, porque acordamos que el PC no ejecuta LLM. | 👤 | Pendiente |  |  |  |
+
+### E17 · Atención y Transformers
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| E17.1 | Autoatención. |  | Pendiente |  |  |  |
+| E17.2 | Red de atención. |  | Pendiente |  |  |  |
+| E17.3 | Bloque Transformer. |  | Pendiente |  |  |  |
+| E17.4 | Transformer codificador. |  | Pendiente |  |  |  |
+| E17.5 | Transformer decodificador. |  | Pendiente |  |  |  |
+| E17.6 | Transformer codificador-decodificador. |  | Pendiente |  |  |  |
+| E17.7 | Longformer. |  | Pendiente |  |  |  |
+| E17.8 | Reformer. |  | Pendiente |  |  |  |
+| E17.9 | Performer. |  | Pendiente |  |  |  |
+| E17.10 | Perceiver. |  | Pendiente |  |  |  |
+| E17.11 | Perceiver IO. |  | Pendiente |  |  |  |
+| E17.12 | Mixture of Experts, fija y entrenable. |  | Pendiente |  |  |  |
+| E17.13 | Transformer MoE. |  | Pendiente |  |  |  |
+
+### E18 · Imagen: redes convolucionales
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| E18.1 | Red convolucional base. |  | Pendiente |  |  |  |
+| E18.2 | LeNet. |  | Pendiente |  |  |  |
+| E18.3 | AlexNet. |  | Pendiente |  |  |  |
+| E18.4 | VGG. |  | Pendiente |  |  |  |
+| E18.5 | Inception. |  | Pendiente |  |  |  |
+| E18.6 | ResNet. |  | Pendiente |  |  |  |
+| E18.7 | DenseNet. |  | Pendiente |  |  |  |
+| E18.8 | Xception. |  | Pendiente |  |  |  |
+| E18.9 | MobileNet. |  | Pendiente |  |  |  |
+| E18.10 | ShuffleNet. |  | Pendiente |  |  |  |
+| E18.11 | EfficientNet. |  | Pendiente |  |  |  |
+| E18.12 | ConvNeXt. |  | Pendiente |  |  |  |
+
+### E19 · Imagen: segmentar, detectar y Vision Transformers
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| E19.1 | U-Net. |  | Pendiente |  |  |  |
+| E19.2 | Red totalmente convolucional (FCN). |  | Pendiente |  |  |  |
+| E19.3 | R-CNN. |  | Pendiente |  |  |  |
+| E19.4 | Fast R-CNN. |  | Pendiente |  |  |  |
+| E19.5 | Faster R-CNN. |  | Pendiente |  |  |  |
+| E19.6 | Mask R-CNN. |  | Pendiente |  |  |  |
+| E19.7 | Vision Transformer (ViT). |  | Pendiente |  |  |  |
+| E19.8 | Swin. |  | Pendiente |  |  |  |
+| E19.9 | DeiT. |  | Pendiente |  |  |  |
+
+### E20 · Autoencoders
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| E20.1 | Autoencoder disperso. |  | Pendiente |  |  |  |
+| E20.2 | Autoencoder que quita ruido. |  | Pendiente |  |  |  |
+| E20.3 | Autoencoder contractivo. |  | Pendiente |  |  |  |
+| E20.4 | Autoencoder convolucional. |  | Pendiente |  |  |  |
+| E20.5 | Autoencoder variacional (VAE). |  | Pendiente |  |  |  |
+| E20.6 | Beta-VAE. |  | Pendiente |  |  |  |
+| E20.7 | VQ-VAE. |  | Pendiente |  |  |  |
+| E20.8 | Autoencoder enmascarado (MAE). |  | Pendiente |  |  |  |
+
+### E21 · GAN
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| E21.1 | Generador y discriminador base, con entrenamiento. |  | Pendiente |  |  |  |
+| E21.2 | GAN condicional. |  | Pendiente |  |  |  |
+| E21.3 | DCGAN. |  | Pendiente |  |  |  |
+| E21.4 | WGAN. |  | Pendiente |  |  |  |
+| E21.5 | Pix2Pix. |  | Pendiente |  |  |  |
+| E21.6 | CycleGAN. |  | Pendiente |  |  |  |
+| E21.7 | GAN progresiva. |  | Pendiente |  |  |  |
+| E21.8 | StyleGAN. |  | Pendiente |  |  |  |
+| E21.9 | BigGAN. |  | Pendiente |  |  |  |
+
+### E22 · Difusión y otros modelos generativos
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| E22.1 | Eliminación de ruido por difusión, con entrenamiento. |  | Pendiente |  |  |  |
+| E22.2 | DDPM. |  | Pendiente |  |  |  |
+| E22.3 | DDIM. |  | Pendiente |  |  |  |
+| E22.4 | Modelos por puntuación (score) y SDE. |  | Pendiente |  |  |  |
+| E22.5 | Difusión latente. |  | Pendiente |  |  |  |
+| E22.6 | Difusión condicional. |  | Pendiente |  |  |  |
+| E22.7 | Transformer de difusión. |  | Pendiente |  |  |  |
+| E22.8 | Modelo de consistencia. |  | Pendiente |  |  |  |
+| E22.9 | Rectified Flow. |  | Pendiente |  |  |  |
+| E22.10 | Puente de Schrödinger. |  | Pendiente |  |  |  |
+| E22.11 | Normalizing Flow y NADE. |  | Pendiente |  |  |  |
+| E22.12 | PixelCNN. |  | Pendiente |  |  |  |
+| E22.13 | PixelRNN. |  | Pendiente |  |  |  |
+
+### E23 · Grafos: capas y operaciones
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| E23.1 | Datos de grafo. |  | Pendiente |  |  |  |
+| E23.2 | Paso de mensajes y GNN básica. |  | Pendiente |  |  |  |
+| E23.3 | Capa de convolución y capa GraphSAGE. |  | Pendiente |  |  |  |
+| E23.4 | Capa de atención y capa de isomorfismo (GIN). |  | Pendiente |  |  |  |
+| E23.5 | Agregación de un grafo completo. |  | Pendiente |  |  |  |
+| E23.6 | Puntuar y filtrar conexiones. |  | Pendiente |  |  |  |
+
+### E24 · Grafos: redes completas
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| E24.1 | GCN. |  | Pendiente |  |  |  |
+| E24.2 | Red GraphSAGE. |  | Pendiente |  |  |  |
+| E24.3 | Red de atención (GAT). |  | Pendiente |  |  |  |
+| E24.4 | Red de isomorfismo (GIN). |  | Pendiente |  |  |  |
+| E24.5 | Autoencoder de grafos. |  | Pendiente |  |  |  |
+| E24.6 | Autoencoder variacional de grafos. |  | Pendiente |  |  |  |
+| E24.7 | Transformer de grafos. |  | Pendiente |  |  |  |
+| E24.8 | Modelo fundacional de grafos. |  | Pendiente |  |  |  |
+| E24.9 | GNN con puertas (GGNN). |  | Pendiente |  |  |  |
+| E24.10 | Grafos con tipos: RGCN y heterogénea. |  | Pendiente |  |  |  |
+| E24.11 | Grafos en el tiempo. |  | Pendiente |  |  |  |
+| E24.12 | EDO neuronal de grafos. |  | Pendiente |  |  |  |
+| E24.13 | GNN multimodal. |  | Pendiente |  |  |  |
+
+### E25 · Geometría y nubes de puntos
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| E25.1 | PointNet. |  | Pendiente |  |  |  |
+| E25.2 | PointNet++. |  | Pendiente |  |  |  |
+| E25.3 | Aprendizaje geométrico y red equivariante. |  | Pendiente |  |  |  |
+| E25.4 | EGNN. |  | Pendiente |  |  |  |
+| E25.5 | Transformer SE(3). |  | Pendiente |  |  |  |
+| E25.6 | Tensor Field Network. |  | Pendiente |  |  |  |
+| E25.7 | Redes sobre mallas. |  | Pendiente |  |  |  |
+
+### E26 · Ciencia y física
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| E26.1 | EDO neuronal. |  | Pendiente |  |  |  |
+| E26.2 | CDE neuronal. |  | Pendiente |  |  |  |
+| E26.3 | Red hamiltoniana. |  | Pendiente |  |  |  |
+| E26.4 | Red lagrangiana. |  | Pendiente |  |  |  |
+| E26.5 | Red simpléctica. |  | Pendiente |  |  |  |
+| E26.6 | DeepONet. |  | Pendiente |  |  |  |
+| E26.7 | Operador neuronal de Fourier (FNO). |  | Pendiente |  |  |  |
+| E26.8 | Redes informadas por la física (PINN). |  | Pendiente |  |  |  |
+| E26.9 | Operador por puntos y operador informado por la física. |  | Pendiente |  |  |  |
+
+### E27 · Redes neuromórficas
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| E27.1 | Neurona LIF. |  | Pendiente |  |  |  |
+| E27.2 | Red de impulsos (SNN). |  | Pendiente |  |  |  |
+| E27.3 | Red de Izhikevich. |  | Pendiente |  |  |  |
+| E27.4 | Aprendizaje STDP. |  | Pendiente |  |  |  |
+| E27.5 | Gradiente sustituto. |  | Pendiente |  |  |  |
+| E27.6 | Máquina de estado líquido. |  | Pendiente |  |  |  |
+
+### E28 · Comparar, componer y aprender a aprender
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| E28.1 | Red siamesa. |  | Pendiente |  |  |  |
+| E28.2 | Red de tripletas. |  | Pendiente |  |  |  |
+| E28.3 | Red de relaciones. |  | Pendiente |  |  |  |
+| E28.4 | Red de cápsulas. |  | Pendiente |  |  |  |
+| E28.5 | Red modular. |  | Pendiente |  |  |  |
+| E28.6 | Hiperred. |  | Pendiente |  |  |  |
+| E28.7 | Metaaprendizaje. |  | Pendiente |  |  |  |
+| E28.8 | Arquitectura generada (NAS). |  | Pendiente |  |  |  |
+| E28.9 | Red de funciones KAN. |  | Pendiente |  |  |  |
+
+### E29 · Multimodal
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| E29.1 | Fusión multimodal. |  | Pendiente |  |  |  |
+| E29.2 | Transformer multimodal. |  | Pendiente |  |  |  |
+| E29.3 | Visión y lenguaje. |  | Pendiente |  |  |  |
+| E29.4 | Transformer de visión y lenguaje. |  | Pendiente |  |  |  |
+| E29.5 | Contraste visión-lenguaje. |  | Pendiente |  |  |  |
+| E29.6 | Estilo CLIP. |  | Pendiente |  |  |  |
+| E29.7 | Codificador-decodificador de imagen a texto. |  | Pendiente |  |  |  |
+| E29.8 | Audio y lenguaje. |  | Pendiente |  |  |  |
+| E29.9 | Voz y lenguaje. |  | Pendiente |  |  |  |
+| E29.10 | Vídeo y lenguaje. |  | Pendiente |  |  |  |
+| E29.11 | Frontera de LLM multimodal. |  | Pendiente |  |  |  |
+| E29.12 | MoE multimodal. |  | Pendiente |  |  |  |
+
+### E30 · Modelos fundacionales y modelos del mundo
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| E30.1 | Modelo fundacional. |  | Pendiente |  |  |  |
+| E30.2 | Generación con recuperación (RAG) de MerLabCore. |  | Pendiente |  |  |  |
+| E30.3 | Gran modelo multimodal. |  | Pendiente |  |  |  |
+| E30.4 | Visión, lenguaje y acción. |  | Pendiente |  |  |  |
+| E30.5 | Arquitectura neuronal con cuerpo. |  | Pendiente |  |  |  |
+| E30.6 | Modelo del mundo. |  | Pendiente |  |  |  |
+| E30.7 | Modelo neuronal del mundo. |  | Pendiente |  |  |  |
+| E30.8 | Modelo multimodal del mundo. |  | Pendiente |  |  |  |
+
+### E31 · Frontera
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| E31.1 | Autómatas celulares neuronales. |  | Pendiente |  |  |  |
+| E31.2 | Representación implícita. |  | Pendiente |  |  |  |
+| E31.3 | NeRF. |  | Pendiente |  |  |  |
+| E31.4 | Representación gaussiana. |  | Pendiente |  |  |  |
+| E31.5 | Campo neuronal. |  | Pendiente |  |  |  |
+| E31.6 | Red líquida. |  | Pendiente |  |  |  |
+| E31.7 | Red líquida de constante de tiempo (LTC). |  | Pendiente |  |  |  |
+| E31.8 | EDO neuronal líquida. |  | Pendiente |  |  |  |
+| E31.9 | Razonamiento algorítmico. |  | Pendiente |  |  |  |
+| E31.10 | Red neurosimbólica. |  | Pendiente |  |  |  |
+| E31.11 | Razonamiento neuronal simbólico. |  | Pendiente |  |  |  |
+| E31.12 | Programa diferenciable. |  | Pendiente |  |  |  |
+| E31.13 | Modelo de equilibrio profundo. |  | Pendiente |  |  |  |
+
+### E32 · Demos completas y cierre
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| E32.1 | Demos que no pertenecen a un solo algoritmo y las que tu catálogo no lista. |  | Pendiente |  |  |  |
+| E32.2 | Todas las demos del catálogo, ejecutadas una tras otra como jobs: informe con las que terminan, las que necesitan un archivo, una base de datos o una red, y lo que hace falta para cada una. |  | Pendiente |  |  |  |
+| E32.3 | Dar a las demos anteriores lo que les falte, hasta que todas terminen. 👤 Si alguna necesita un dato tuyo. | 👤 | Pendiente |  |  |  |
+| E32.4 | Ejecución a la vez: qué algoritmos aguantan varias peticiones simultáneas y cuáles van en fila. |  | Pendiente |  |  |  |
+| E32.5 | Ejemplos main() por familia, para *Run As* / *Run File*, sin argumentos. |  | Pendiente |  |  |  |
+| E32.6 | Cobertura final: 436 clases públicas, 41 operaciones y 297 demos, todas en verde. |  | Pendiente |  |  |  |
 
 ## Grupo F · Archivos y datos
 
@@ -641,7 +1074,7 @@ Total: 70 milestones, 279 micropasos.
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | J2.1 | mvn install de PegasusRAG (sin cambios). | 👤 | Pendiente |  |  |  |
-| J2.2 | Crear stackflow-adapter-pegasus (perfil pegasus): excluir slf4j-simple; revisar las versiones de LangChain4j y Jackson frente al BOM de Quarkus. |  | Pendiente |  |  |  |
+| J2.2 | Crear stackflow-adapter-pegasus (perfil pegasus): completo, sin exclusiones (DA-008); elegir el logging de Quarkus sin quitar slf4j-simple; revisar las versiones de LangChain4j y Jackson frente al BOM de Quarkus. |  | Pendiente |  |  |  |
 | J2.3 | PegasusServerConfig (URL de Ollama en el Mac mini, vector store, memoria, perfiles de casos de uso). |  | Pendiente |  |  |  |
 | J2.4 | PegasusRuntimeProducer (RagApplicationBuilder, adaptadores de la librería, UseCaseRegistry) + RuntimeState… |  | Pendiente |  |  |  |
 | J2.5 | PegasusRagAdapter (@Alternative @Priority): health, use cases y flows. |  | Pendiente |  |  |  |

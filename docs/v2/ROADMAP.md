@@ -59,7 +59,7 @@ Este roadmap describe la implementación completa de StackFlowServer v2, desde c
 | 3 | **B** | Base Quarkus (B0) e infraestructura web | host-quarkus, adapter-jakarta, runtime |
 | 4 | **C** | Storage, seguridad y administración | storage, security, application |
 | 5 | **D** | Jobs: Orchestrator y Worker | jobs, runtime |
-| 6 | **E** | MerLabCore, motor RPN y registry | ports, adapter-merlabcore, rpn, registry |
+| 6 | **E** | **MerLabCore completa: el grupo principal** (DA-008); los demás son complementos | ports, adapter-merlabcore, rpn, registry |
 | 7 | **F** | Archivos y datos (WAV, imágenes, CSV, OHLCV…) | storage |
 | 8 | **G** | Pipelines, batch, escenarios y archivo | pipeline |
 | 9 | **U** | Primeras aplicaciones: audio y trading | (usa todo lo anterior) |
@@ -472,51 +472,530 @@ Aprobado por la usuaria el 05.12.2026: comparar WildFly y Quarkus **con datos** 
 
 ---
 
-## Grupo E · MerLabCore, motor RPN y registry
+## Grupo E · MerLabCore: el grupo principal
+
+**El REST existe para MerLabCore** (DA-008). Este grupo la conecta **entera**: 436 clases públicas (956 con las internas), 41 operaciones RPN y 297 demos. No se quita ni se bloquea nada. El reparto de cada clase y cada demo está en [MERLABCORE_COBERTURA.md](MERLABCORE_COBERTURA.md).
+
+**32 milestones y 283 micropasos.** E1–E4 ponen la base; desde E5, cada paso conecta una pieza o una pareja de piezas afines, siempre con la misma forma:
+
+1. **Se conecta** con tus datos y parámetros: construir, entrenar si tiene entrenador, predecir o generar, y leer el resultado.
+2. **Ejemplo en Swagger** con datos que funcionan al pulsar *Execute*, y un ejemplo `main()`.
+3. **Sus demos** del catálogo se ejecutan desde el servidor.
+4. **Verificación común:** el resultado por REST es igual al de la llamada directa en Java con los mismos datos y la misma semilla; unos datos mal formados dan un error claro; el log queda limpio.
+
+Los entrenamientos de estos pasos son los pequeños de MerLabCore (tablas de ejemplo, en Java). El entrenamiento grande sigue siendo de ModelForge (grupo H). StackFlow no reimplementa nada: siempre ejecuta la clase de MerLabCore.
+
+| Milestone | Tema | Pasos | Qué te aporta |
+|---|---|---|---|
+| **E1** | Integración de MerLabCore | 7 | Tu librería entera dentro del servidor, sin cambiarla y sin quitarle nada. Al terminar, el servidor arranca con ella y lo comprueba en cada arranque. |
+| **E2** | Motor RPN y sesiones | 5 | Escribir una expresión como en tu consola (`señal norm fft`) y recibir el resultado por REST, o ir paso a paso con un stack que se conserva entre llamadas. |
+| **E3** | Registry de operaciones | 4 | Un catálogo buscable de todo lo que el servidor sabe hacer, con descripción y ejemplo de cada cosa. |
+| **E4** | Catálogo, demos y forma común de ejecutar algoritmos | 10 | Las 737 entradas de tu catálogo visibles por REST, las demos ejecutables, y la pieza común con la que después se conecta cada algoritmo con tus propios datos. |
+| **E5** | Operaciones RPN, una por una | 15 | Cada operación de tu motor probada por REST contra la llamada directa en Java, con su ejemplo en Swagger. |
+| **E6** | Señales: generar, procesar y medir | 7 | Crear señales de prueba y aplicar todo el procesamiento de señal y la estadística de MerLabCore, también lo que no tiene operación RPN. |
+| **E7** | Gráficos, carga de datos y persistencia | 8 | Los gráficos de MerLabCore salen por REST, y sus cargadores leen CSV, JSON, HDF5, HTTP y bases de datos. |
+| **E8** | Redes neuronales básicas | 14 | Perceptrón, regresión y redes multicapa: entrenar con una tabla pequeña y predecir. |
+| **E9** | Clasificación clásica | 12 | Aprender de ejemplos etiquetados y clasificar casos nuevos. |
+| **E10** | Agrupar y reducir dimensiones | 6 | Descubrir grupos en datos sin etiquetas y dibujar en 2D datos de muchas columnas. |
+| **E11** | Asociación, recomendación, optimización y refuerzo | 7 | Reglas de compra conjunta, recomendaciones, búsqueda de óptimos y aprendizaje por recompensa. |
+| **E12** | Series temporales | 4 | Predecir los siguientes valores de una serie; es la base de trading. |
+| **E13** | Redes recurrentes | 8 | Aprender de secuencias: precios, audio, sensores. |
+| **E14** | Modelos de espacio de estados | 9 | Secuencias largas con un coste bajo. |
+| **E15** | Redes con memoria y redes de energía | 6 | Redes que guardan y recuperan información, y máquinas de Boltzmann. |
+| **E16** | Texto y modelos de lenguaje | 8 | Del recuento de palabras a un GPT pequeño escrito en Java. |
+| **E17** | Atención y Transformers | 13 | La familia Transformer completa, pieza a pieza. |
+| **E18** | Imagen: redes convolucionales | 12 | Clasificar imágenes con las arquitecturas conocidas. |
+| **E19** | Imagen: segmentar, detectar y Vision Transformers | 9 | Localizar objetos, separar zonas de una imagen y clasificar por atención. |
+| **E20** | Autoencoders | 8 | Comprimir datos, quitar ruido y generar variantes. |
+| **E21** | GAN | 9 | Dos redes que compiten para generar datos nuevos. |
+| **E22** | Difusión y otros modelos generativos | 13 | Generar muestras quitando ruido paso a paso o valor a valor. |
+| **E23** | Grafos: capas y operaciones | 6 | Datos con relaciones: redes sociales, moléculas, mercados conectados. |
+| **E24** | Grafos: redes completas | 13 | Entrenar redes de grafos y predecir con ellas. |
+| **E25** | Geometría y nubes de puntos | 7 | Trabajar con puntos 3D y mallas. |
+| **E26** | Ciencia y física | 9 | Redes que aprenden ecuaciones y sistemas dinámicos. |
+| **E27** | Redes neuromórficas | 6 | Neuronas que se comunican por impulsos, como en el cerebro. |
+| **E28** | Comparar, componer y aprender a aprender | 9 | Medir parecidos con pocos ejemplos y construir redes a partir de otras. |
+| **E29** | Multimodal | 12 | Combinar texto, imagen, audio y vídeo. |
+| **E30** | Modelos fundacionales y modelos del mundo | 8 | Modelos grandes, modelos que imaginan el siguiente estado y acciones. |
+| **E31** | Frontera | 13 | Las arquitecturas más nuevas de tu librería. |
+| **E32** | Demos completas y cierre | 6 | Todas las demos comprobadas desde el servidor y la prueba final de que no falta nada. |
 
 ### E1 · Integración de MerLabCore
-**Objetivo:** la librería dentro de la app, sin modificarla. **Depende de:** B4, D3. **Diseño:** R2 §5; RU §8.2
+**Objetivo:** Tu librería entera dentro del servidor, sin cambiarla y sin quitarle nada. Al terminar, el servidor arranca con ella y lo comprueba en cada arranque. **Depende de:** B4, D3. **Diseño:** R2 §5; RU §8.2
 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
 | E1.1 | 👤 `mvn install` de MerLabCore (sin cambios) y anotar la versión. | — | jar en `~/.m2` |
-| E1.2 | Crear `stackflow-adapter-merlabcore`; dependencia **completa, sin exclusiones** (DA-007) y prueba de arranque. | POM | arranca |
-| E1.3 | **Spike:** inventario de `RPNEngine`/`RPNOperationProfiles` (tokens, aridad, categorías; cuáles tienen efectos secundarios: `plot`, `save`) y de los tipos de objeto del `RPNStack` (Signal, Complex[], DataSet, Double…). | Umsetzungsplan | tabla |
+| E1.2 | Crear `stackflow-adapter-merlabcore` con la dependencia **completa** (DA-007, DA-008) y prueba de arranque. | POM | arranca |
+| E1.3 | **Spike:** inventario del motor RPN: los 41 tokens, cuántos argumentos toma cada uno y qué tipos admite el stack (Signal, Complex[], DataSet, Double…); cómo deben funcionar `plot` y `save` en un servidor. | Umsetzungsplan | tabla |
 | E1.4 | `StackElement`, `ElementType`, `OperationDescriptor`, `OperationSource` (domain) y `MerLabCorePort` (ports). | `domain`, `ports` | compila |
 | E1.5 | `MerLabCoreAdapter` (Java puro) + producer CDI + `health()`; integrar en `MonitorServiceBean`. | `adapter-merlabcore` | `/health/ready` muestra merlabcore |
+| E1.6 | Prueba de carga: las 956 clases del jar cargan dentro del servidor, una por una, con sus librerías. Si falla una sola, el build falla. | — | test de carga |
+| E1.7 | Prueba de cobertura: lee [MERLABCORE_COBERTURA.md](MERLABCORE_COBERTURA.md) y falla si MerLabCore tiene una clase pública o una demo que no está en la lista (también las que añadas tú más adelante). | — | test de cobertura |
 
 ### E2 · Motor RPN y sesiones
-**Objetivo:** stack con estado y expresiones. **Depende de:** E1. **Diseño:** R2 §5
+**Objetivo:** Escribir una expresión como en tu consola (`señal norm fft`) y recibir el resultado por REST, o ir paso a paso con un stack que se conserva entre llamadas. **Depende de:** E1. **Diseño:** R2 §5
 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
-| E2.1 | Crear `stackflow-rpn`; `StackElementCodec` (StackElement ↔ objetos de MerLabCore, en el adaptador) con tests de ida y vuelta por tipo. | `rpn`, `adapter-merlabcore` | unit tests |
+| E2.1 | Crear `stackflow-rpn`; `StackElementCodec`: convierte JSON en objetos de MerLabCore y al revés, sin perder datos, con prueba de ida y vuelta por tipo. | `rpn`, `adapter-merlabcore` | unit tests |
 | E2.2 | `StackSession` (Java puro): push, pop, peek, snapshot, profundidad máxima. | `rpn` | unit tests |
-| E2.3 | `MerLabCoreAdapter.applyRpn` (vía `RPNEngine`, bloqueando operaciones con efectos secundarios). | `adapter-merlabcore` | unit tests con ops reales |
+| E2.3 | `MerLabCoreAdapter.applyRpn` con `RPNEngine`: **las 41 operaciones, también `plot` y `save`**. | `adapter-merlabcore` | unit tests con ops reales |
 | E2.4 | `RPNStackServiceBean`: sesiones en memoria con TTL y límite por usuario; `evaluate(expression)` con `RPNParser`. | `rpn` | JUnit + Mockito |
 | E2.5 | `StackResource`: `/stack/evaluate` y `/stack/sessions…` (crear, push, pop, apply, snapshot, borrar). | `adapter-jakarta` | IT |
 
 ### E3 · Registry de operaciones
-**Objetivo:** `stackflow-registry` (S4). **Depende de:** E2. **Diseño:** R2 §5, §12
+**Objetivo:** Un catálogo buscable de todo lo que el servidor sabe hacer, con descripción y ejemplo de cada cosa. **Depende de:** E2. **Diseño:** R2 §5, §12
 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
-| E3.1 | Crear `stackflow-registry`; `OperationRegistryBean` (`@ApplicationScoped`, carga en `StartupEvent`): operaciones RPN y algoritmos desde `MerLabCorePort`; búsqueda por texto, categoría y fuente. | `registry` | unit tests |
+| E3.1 | Crear `stackflow-registry`; `OperationRegistryBean`: carga al arrancar las operaciones RPN y los algoritmos; búsqueda por texto, categoría y fuente. | `registry` | unit tests |
 | E3.2 | `OperationResource`: `GET /operations`, `GET /operations/{token}`. | `adapter-jakarta` | IT |
 | E3.3 | `POST /operations/{token}/execute` (entradas en línea o refs; respuesta con salidas). | `adapter-jakarta`, `rpn` | IT con `fft` |
 | E3.4 | Recuentos en `/info` (operaciones RPN, algoritmos). | `adapter-jakarta` | IT |
 
-### E4 · Algoritmos ML y ejemplos
-**Objetivo:** catálogo y ejecución (paridad con el miniserver). **Depende de:** E3, D4. **Diseño:** CL §3.5, §5.3
+### E4 · Catálogo, demos y forma común de ejecutar algoritmos
+**Objetivo:** Las 737 entradas de tu catálogo visibles por REST, las demos ejecutables, y la pieza común con la que después se conecta cada algoritmo con tus propios datos. **Depende de:** E3, D4. **Diseño:** CL §3.5, §5.3
 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
-| E4.1 | `MerLabCoreAdapter.listAlgorithms` / `runAlgorithm` (lectura de `AlgorithmCatalog`; `ExampleRunner` en `SerialExecutionBean`). | `adapter-merlabcore` | unit tests |
-| E4.2 | `MLCoreServiceBean` + `AlgorithmJobHandler` y `ExampleJobHandler`. | `application`, `jobs` | JUnit + Mockito |
+| E4.1 | `MerLabCoreAdapter.listAlgorithms` / `runAlgorithm` (lectura de `AlgorithmCatalog`; demos con `ExampleRunner` en `SerialExecutionBean`). | `adapter-merlabcore` | unit tests |
+| E4.2 | `MLCoreServiceBean` + `AlgorithmJobHandler` y `ExampleJobHandler`: una demo se ejecuta como job, con su texto de salida guardado. | `application`, `jobs` | JUnit + Mockito |
 | E4.3 | `AlgorithmResource` (`/ml/algorithms…`, `/ml/examples…`, runs 202 o `mode=sync`). | `adapter-jakarta` | IT (p. ej. KMeans) |
-| E4.4 | IT de paridad con cada fila MerLabCore de RU §5.6. | `MerLabCoreParityIT` | verde |
+| E4.4 | IT de paridad: todo lo que hace tu miniserver se puede hacer por REST (cada fila MerLabCore de RU §5.6). | `MerLabCoreParityIT` | verde |
+| E4.5 | Gráficos de las demos: lo que abriría una ventana o el navegador llega en la respuesta o como archivo del job. | `PlotlyCapture` | IT con una demo con gráfico |
+| E4.6 | **Diseño de la pieza común** `AlgorithmBinding`: cómo se describe un algoritmo (parámetros, datos de entrada, acciones como `fit` o `predict`, resultado). 👤 Se acuerda contigo antes de programar. | — | diseño aprobado |
+| E4.7 | `AlgorithmBinding` y `AlgorithmBindingRegistry` (Java puro), con el primer algoritmo real: K-Means. | `KMeansProcessor2` | IT de K-Means |
+| E4.8 | Conversión de datos para algoritmos: señales, tablas, matrices, listas de textos, lotes de secuencias. | — | unit tests por tipo |
+| E4.9 | `POST /ml/algorithms/{id}/runs` ejecuta el algoritmo elegido con **tus** datos y parámetros, directo o como job. | — | IT |
+| E4.10 | Ejemplos de Swagger por algoritmo: al elegir uno, sus datos de ejemplo aparecen listos para *Execute*. | — | Swagger UI |
 
-**DoD del grupo E:** operaciones RPN y algoritmos de MerLabCore usables por REST.
+### E5 · Operaciones RPN, una por una
+**Objetivo:** Cada operación de tu motor probada por REST contra la llamada directa en Java, con su ejemplo en Swagger. **Depende de:** E3.
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| E5.1 | Sumar, restar, multiplicar y dividir señales (`+ - * /`). | `AddOp`, `SubtractOp`, `MultiplyOp`, `DivideOp` | común |
+| E5.2 | Señales de distinta longitud: rellenar con ceros y políticas de alineación (`+pwz`), con sus variantes alternativas. | `AddPadWithZerosOp`, `BinaryLengthModeOp`, `RPNAlignmentPolicy`, `AlignmentPolicy`, `AddOpSimpleAlternative`, `AddPadWithZerosManualAlternative`, `MultiplyOpSignalOnlyAlternative`, `PadOpAlternative` | común |
+| E5.3 | Ajustar valores: normalizar, escalar, recortar y mezclar (`norm scale clamp blend`). | `NormalizeOp`, `ScaleOp`, `ClampOp`, `BlendOp` | común |
+| E5.4 | Cambiar la resolución: reducir e interpolar muestras (`dec ip`). | `DecimateOp`, `InterpolateOp` | común |
+| E5.5 | Derivada e integral (`deriv intg`). | `DerivativeOp`, `IntegrateOp` | común |
+| E5.6 | Convoluciones: normal, invertida y con paso (`conv convR convRS`). | `ConvolveOp`, `ConvolveReversedOp`, `ConvolveReversedWithStrideOp` | común |
+| E5.7 | Filtros paso bajo, paso alto y paso banda (`lpf hpf bpf`). | `LowPassFilterOp`, `HighPassFilterOp`, `BandPassFilterOp` | común |
+| E5.8 | Espectro y autocorrelación (`fft acor`). | `FFTOp`, `AutocorrelationOp` | común |
+| E5.9 | Suavizado: media móvil, media ponderada y gaussiano (`movavg wma gsmooth`). | `MovingAverageOp`, `WeightedMovingAverageOp`, `GaussianSmoothingOp` | común |
+| E5.10 | Medidas básicas: media, mediana, mínimo, máximo y rango (`mean median min max range`). | `MeanOp`, `MedianOp`, `MinOp`, `MaxOp`, `RangeOp` | común |
+| E5.11 | Dispersión y forma: varianza, desviación, asimetría y curtosis (`var std skew kurt`). | `VarianceOp`, `StdDevOp`, `SkewnessOp`, `KurtosisOp` | común |
+| E5.12 | Cruces por cero y LQR (`zcr lqr`). | `ZeroCrossingRateOp`, `LQROp` | común |
+| E5.13 | Generar señales dentro de una expresión (`gsin gsinall gnorm gnormall`). | `GenerateSineOp`, `GenerateSineAllOp`, `GenerateNormalOp`, `GenerateNormalConfiguredOp` | común |
+| E5.14 | `plot` por REST: el gráfico llega en la respuesta y la señal sigue en el stack, igual que hoy. | `PlotOp` | común |
+| E5.15 | `save` por REST: guarda la señal en la base de datos y la deja en el stack, igual que hoy. | `SaveOp` | común |
+
+### E6 · Señales: generar, procesar y medir
+**Objetivo:** Crear señales de prueba y aplicar todo el procesamiento de señal y la estadística de MerLabCore, también lo que no tiene operación RPN. **Depende de:** E4.
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| E6.1 | Generador de señales: senos, ruido y demás formas. | `SignalGenerator`, `AbstractSignalGenerator`, `SignalProvider` | común |
+| E6.2 | Generador a medida y distribuciones estadísticas. | `CustomSignalGenerator`, `DistributionGenerator` | común |
+| E6.3 | `SignalProcessor`, primera parte: aritmética, filtros y convoluciones. | `SignalProcessor` | común |
+| E6.4 | `SignalProcessor`, segunda parte: espectro, remuestreo, suavizado y el resto de sus métodos. | — | común |
+| E6.5 | `StatisticalProcessor`: todas sus medidas. | `StatisticalProcessor` | común |
+| E6.6 | Extracción de características y escalado estándar. | `FeatureExtractor`, `StandardScaler` | común |
+| E6.7 | `SignalManager` y `SignalPipelineFacade`: encadenar pasos con la fachada de MerLabCore. | `SignalManager`, `SignalPipelineFacade` | común |
+
+### E7 · Gráficos, carga de datos y persistencia
+**Objetivo:** Los gráficos de MerLabCore salen por REST, y sus cargadores leen CSV, JSON, HDF5, HTTP y bases de datos. **Depende de:** E4.
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| E7.1 | Gráficos XChart de señales, devueltos como imagen. | `SignalPlotter`, `SignalPlotter`, `ChartType`, `ChartType` | común |
+| E7.2 | Gráficos Plotly, devueltos como HTML, y las aplicaciones de prueba JavaFX. | `PlotlyBrowserViewer`, `PlotlyTestApp`, `PlotlyTestApp2` | común |
+| E7.3 | Conjuntos de datos: construir, guardar y leer. | `DataSetBuilder`, `DataSetIO` | común |
+| E7.4 | Datos sintéticos de círculos. | `SyntheticCirclesDataset`, `SyntheticCirclesLoader` | común |
+| E7.5 | Cargar CSV y JSON. | `DataLoader`, `DataLoaderConfig`, `DataLoaderFactory`, `CSVDataLoader`, `JSONDataLoader`, `SimpleCSVDataLoader` | común |
+| E7.6 | Cargar por HTTP: CSV y JSON. | `HTTPCSVDataLoader`, `HTTPJSONDataLoader` | común |
+| E7.7 | Cargar HDF5. | `HDF5DataLoader` | común |
+| E7.8 | Señales y datos desde la base de datos. | `DatabaseConfig`, `DatabaseManager`, `SignalDatabaseLoader`, `SignalPersistenceFacade`, `DataSetDatabaseLoader`, `SimpleDataSetDatabaseLoader` | común |
+
+### E8 · Redes neuronales básicas
+**Objetivo:** Perceptrón, regresión y redes multicapa: entrenar con una tabla pequeña y predecir. **Depende de:** E4.
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| E8.1 | Funciones de activación por número. | `ActivationFunction`, `ActivationFunctions`, `ELUActivation`, `LeakyReLUActivation`, `PReLUActivation` | común |
+| E8.2 | Funciones de activación por vector, medidas de distancia y modos. | `VectorActivationFunction`, `VectorActivationFunctions`, `DistanceMetrics`, `Mode` | común |
+| E8.3 | Capas: densa, BatchNorm y Dropout. | `Layer`, `BatchNormLayer`, `DropoutLayer` | común |
+| E8.4 | Interfaces comunes de red y de entrenador; gestor de redes. | `NeuralNetworkProcessor`, `DefaultNeuralNetworkProcessor`, `NeuralNetworkManager`, `ModelTrainer`, `Trainer`, `Trainer2`, `TrainerFactory`, `TrainerFactory2` | común |
+| E8.5 | Perceptrón con entrenamiento. | `ConfigPerceptronProcessor`, `PerceptronTrainer` | común |
+| E8.6 | Modelo lineal y regresión lineal con entrenamiento. | `LinearProcessor`, `RegressionModel`, `RegressionTrainer`, `LinearRegressionTrainer` | común |
+| E8.7 | Regresión logística. | `LogisticRegressionProcessor`, `LogisticTrainer`, `BackpropLogisticTrainer`, `BackpropLogisticTrainer2`, `LegacyLogisticTrainerAdapter` | común |
+| E8.8 | Regresión logística por capas. | `LayerLogisticRegressionProcessor`, `LayerLogisticTrainer`, `LayerBackpropLogisticTrainer` | común |
+| E8.9 | Red multicapa (MLP) y retropropagación. | `MultiLayerPerceptronProcessor`, `MLPTrainer`, `BackpropMLPTrainer`, `LegacyMLPTrainerAdapter` | común |
+| E8.10 | Todas las demos de regresión con MLP y del precio de casas, con sus gráficos. | — | común |
+| E8.11 | Todas las demos de clasificación con MLP, con sus gráficos. | — | común |
+| E8.12 | Informe de un modelo: tamaño y parámetros. | `ModelInfo`, `ModelReporter` | común |
+| E8.13 | Variantes experimentales de capas y activaciones. | `BasicIdentityActivationAlternative`, `BasicLayerLogisticRegressionAlternative`, `BasicLinearProcessorAlternative`, `BasicPerceptronProcessorAlternative`, `BasicReLUActivationAlternative`, `BasicSigmoidActivationAlternative`, `BasicTanhActivationAlternative` | común |
+| E8.14 | Variantes experimentales de regresión y sus entrenadores. | `LinearRegressionModel`, `SimpleRegressionModel`, `LogisticRegressionTrainer`, `ModelTrainer4`, `SimpleLinearRegressionTrainer`, `SimpleLinearRegressionTrainer2`, `SimpleLinearRegressionTrainer3`, `SimpleLinearRegressionTrainer4`, `SimpleModelTrainer`, `SimpleRegressionTrainer` | común |
+
+### E9 · Clasificación clásica
+**Objetivo:** Aprender de ejemplos etiquetados y clasificar casos nuevos. **Depende de:** E4.
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| E9.1 | Vecinos más próximos (KNN). | `KNearestProcessor2`, `KNearestTrainer`, `KNearestTrainer2`, `KNearestTrainer`, `BasicKNearestProcessorAlternative` | común |
+| E9.2 | Naive Bayes gaussiano (números). | `GaussianNaiveBayesProcessor`, `GaussianNaiveBayesTrainer` | común |
+| E9.3 | Naive Bayes multinomial (conteos, textos). | `MultinomialNaiveBayesProcessor`, `MultinomialNaiveBayesTrainer` | común |
+| E9.4 | Árbol de decisión. | `DecisionTreeProcessor`, `DecisionTreeTrainer` | común |
+| E9.5 | Árbol condicional. | `ConditionalDecisionTreeProcessor`, `ConditionalDecisionTreeTrainer` | común |
+| E9.6 | Random Forest. | `RandomForestProcessor`, `RandomForestTrainer` | común |
+| E9.7 | AdaBoost. | `AdaBoostProcessor`, `AdaBoostTrainer` | común |
+| E9.8 | Gradient Boosting. | `GradientBoostingProcessor` | común |
+| E9.9 | SVM lineal. | `LinearSVMProcessor` | común |
+| E9.10 | SVM polinómica y SVM RBF. | `PolynomialSVMProcessor`, `RBFSVMProcessor` | común |
+| E9.11 | Learning Vector Quantization (LVQ). | `LearningVectorQuantizationProcessor` | común |
+| E9.12 | Red bayesiana. | `BayesianNetworkProcessor` | común |
+
+### E10 · Agrupar y reducir dimensiones
+**Objetivo:** Descubrir grupos en datos sin etiquetas y dibujar en 2D datos de muchas columnas. **Depende de:** E4.
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| E10.1 | K-Medians. | `KMediansProcessor2` | común |
+| E10.2 | Agrupamiento jerárquico. | `HierarchicalClusteringProcessor` | común |
+| E10.3 | Mapa autoorganizado (SOM). | `SOMProcessor2` | común |
+| E10.4 | Teoría de resonancia adaptativa (ART). | `AdaptiveResonanceTheoryProcessor` | común |
+| E10.5 | PCA y PCA en 2D. | `PcaTransformer`, `Pca2DTransformer` | común |
+| E10.6 | t-SNE. | `TsneTransformer`, `Fixed2DTsneAlternative` | común |
+
+### E11 · Asociación, recomendación, optimización y refuerzo
+**Objetivo:** Reglas de compra conjunta, recomendaciones, búsqueda de óptimos y aprendizaje por recompensa. **Depende de:** E4.
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| E11.1 | Apriori: conjuntos frecuentes y reglas. | `AprioriProcessor` | común |
+| E11.2 | Eclat. | `EclatProcessor` | común |
+| E11.3 | Recomendación por usuarios y por artículos. | `UserBasedCollaborativeFilteringProcessor`, `ItemBasedCollaborativeFilteringProcessor` | común |
+| E11.4 | Algoritmo genético. | `GeneticAlgorithmProcessor` | común |
+| E11.5 | Recocido simulado. | `SimulatedAnnealingProcessor` | común |
+| E11.6 | Q-Learning con tabla. | `TabularQLearningProcessor` | común |
+| E11.7 | Deep Q-Network (DQN). | `DQNProcessor` | común |
+
+### E12 · Series temporales
+**Objetivo:** Predecir los siguientes valores de una serie; es la base de trading. **Depende de:** E4.
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| E12.1 | ARIMA(1,1,0). | `Arima110Processor` | común |
+| E12.2 | Predicción al estilo Prophet. | `ProphetStyleProcessor` | común |
+| E12.3 | Red convolucional temporal (TCN). | `TemporalConvolutionalNetworkProcessor` | común |
+| E12.4 | Convolución 1D. | `Conv1DProcessor` | común |
+
+### E13 · Redes recurrentes
+**Objetivo:** Aprender de secuencias: precios, audio, sensores. **Depende de:** E4.
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| E13.1 | RNN de Elman. | `ElmanRNNProcessor`, `ElmanRNNTrainer` | común |
+| E13.2 | LSTM. | `LSTMProcessor`, `LSTMTrainer` | común |
+| E13.3 | GRU. | `GRUProcessor`, `GRUTrainer` | común |
+| E13.4 | RNN bidireccional. | `BidirectionalRNNProcessor`, `BidirectionalRNNTrainer` | común |
+| E13.5 | LSTM bidireccional. | `BidirectionalLSTMProcessor`, `BidirectionalLSTMTrainer` | común |
+| E13.6 | Clockwork RNN. | `ClockworkRNNProcessor`, `ClockworkRNNTrainer` | común |
+| E13.7 | Computación de reservorio (ESN). | `ReservoirComputingProcessor` | común |
+| E13.8 | Extreme Learning Machine y red RBF. | `ExtremeLearningMachineProcessor`, `RBFNetworkProcessor` | común |
+
+### E14 · Modelos de espacio de estados
+**Objetivo:** Secuencias largas con un coste bajo. **Depende de:** E4.
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| E14.1 | Modelo de espacio de estados con entrenamiento. | `StateSpaceSequenceProcessor`, `StateSpaceSequenceTrainer` | común |
+| E14.2 | S4. | `S4Processor` | común |
+| E14.3 | S5. | `S5Processor` | común |
+| E14.4 | Mamba para secuencias, con entrenamiento. | `MambaSequenceProcessor`, `MambaSequenceTrainer` | común |
+| E14.5 | Mamba y Mamba 2. | `MambaProcessor`, `Mamba2Processor` | común |
+| E14.6 | Espacio de estados con puertas (GSS). | `GatedStateSpaceProcessor` | común |
+| E14.7 | Hyena. | `HyenaProcessor` | común |
+| E14.8 | RetNet y RWKV. | `RetNetProcessor`, `RWKVProcessor` | común |
+| E14.9 | Híbrido Transformer + SSM. | `TransformerSSMHybridProcessor` | común |
+
+### E15 · Redes con memoria y redes de energía
+**Objetivo:** Redes que guardan y recuperan información, y máquinas de Boltzmann. **Depende de:** E4.
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| E15.1 | Hopfield. | `HopfieldProcessor` | común |
+| E15.2 | Máquina de Boltzmann y RBM. | `BoltzmannMachineProcessor`, `RestrictedBoltzmannMachineProcessor` | común |
+| E15.3 | Red de creencia profunda y Boltzmann profunda. | `DeepBeliefNetworkProcessor`, `DeepBoltzmannMachineProcessor` | común |
+| E15.4 | Red de memoria y red de memoria de extremo a extremo. | `MemoryNetworkProcessor`, `EndToEndMemoryNetworkProcessor` | común |
+| E15.5 | Máquina de Turing neuronal. | `NeuralTuringMachineProcessor`, `NeuralTuringMachineTrainer` | común |
+| E15.6 | Computador diferenciable (DNC). | `DifferentiableComputerProcessor`, `DifferentiableComputerTrainer` | común |
+
+### E16 · Texto y modelos de lenguaje
+**Objetivo:** Del recuento de palabras a un GPT pequeño escrito en Java. **Depende de:** E4.
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| E16.1 | Vocabulario y bolsa de palabras. | `TokenVocabulary`, `BagOfWordsProcessor` | común |
+| E16.2 | Word2Vec. | `Word2VecProcessor` | común |
+| E16.3 | MiniGPT. | `MiniGPTProcessor` | común |
+| E16.4 | GPT-2 (arquitectura). | `GPT2Processor` | común |
+| E16.5 | BERT. | `BERTProcessor` | común |
+| E16.6 | T5. | `T5Processor` | común |
+| E16.7 | Gestor de LLM y MiniLLM: peticiones y respuestas. | `LLMConfig`, `LLMManager`, `LLMModelLoader`, `MiniLLMLoader`, `LLMRequest`, `LLMRequestSimple`, `LLMResponse` | común |
+| E16.8 | `LlamaCppLoader` con sus DLL nativas. 👤 Antes: dónde se ejecuta el modelo, porque acordamos que el PC no ejecuta LLM. | `LlamaCppLoader` | común |
+
+### E17 · Atención y Transformers
+**Objetivo:** La familia Transformer completa, pieza a pieza. **Depende de:** E4.
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| E17.1 | Autoatención. | `SelfAttentionProcessor` | común |
+| E17.2 | Red de atención. | `AttentionNetworkProcessor` | común |
+| E17.3 | Bloque Transformer. | `TransformerProcessor` | común |
+| E17.4 | Transformer codificador. | `EncoderTransformerProcessor` | común |
+| E17.5 | Transformer decodificador. | `DecoderTransformerProcessor` | común |
+| E17.6 | Transformer codificador-decodificador. | `EncoderDecoderTransformerProcessor` | común |
+| E17.7 | Longformer. | `LongformerProcessor` | común |
+| E17.8 | Reformer. | `ReformerProcessor` | común |
+| E17.9 | Performer. | `PerformerProcessor` | común |
+| E17.10 | Perceiver. | `PerceiverProcessor` | común |
+| E17.11 | Perceiver IO. | `PerceiverIOProcessor` | común |
+| E17.12 | Mixture of Experts, fija y entrenable. | `MixtureOfExpertsProcessor`, `TrainableMixtureOfExpertsProcessor`, `TrainableMixtureOfExpertsTrainer` | común |
+| E17.13 | Transformer MoE. | `MoETransformerProcessor` | común |
+
+### E18 · Imagen: redes convolucionales
+**Objetivo:** Clasificar imágenes con las arquitecturas conocidas. **Depende de:** E4.
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| E18.1 | Red convolucional base. | `ConvolutionalNeuralNetworkProcessor` | común |
+| E18.2 | LeNet. | `LeNetProcessor` | común |
+| E18.3 | AlexNet. | `AlexNetProcessor` | común |
+| E18.4 | VGG. | `VGGProcessor` | común |
+| E18.5 | Inception. | `InceptionProcessor` | común |
+| E18.6 | ResNet. | `ResNetProcessor` | común |
+| E18.7 | DenseNet. | `DenseNetProcessor` | común |
+| E18.8 | Xception. | `XceptionProcessor` | común |
+| E18.9 | MobileNet. | `MobileNetProcessor` | común |
+| E18.10 | ShuffleNet. | `ShuffleNetProcessor` | común |
+| E18.11 | EfficientNet. | `EfficientNetProcessor` | común |
+| E18.12 | ConvNeXt. | `ConvNeXtProcessor` | común |
+
+### E19 · Imagen: segmentar, detectar y Vision Transformers
+**Objetivo:** Localizar objetos, separar zonas de una imagen y clasificar por atención. **Depende de:** E4.
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| E19.1 | U-Net. | `UNetProcessor` | común |
+| E19.2 | Red totalmente convolucional (FCN). | `FullyConvolutionalNetworkProcessor` | común |
+| E19.3 | R-CNN. | `RCNNProcessor` | común |
+| E19.4 | Fast R-CNN. | `FastRCNNProcessor` | común |
+| E19.5 | Faster R-CNN. | `FasterRCNNProcessor` | común |
+| E19.6 | Mask R-CNN. | `MaskRCNNProcessor` | común |
+| E19.7 | Vision Transformer (ViT). | `VisionTransformerProcessor` | común |
+| E19.8 | Swin. | `SwinTransformerProcessor` | común |
+| E19.9 | DeiT. | `DeiTProcessor` | común |
+
+### E20 · Autoencoders
+**Objetivo:** Comprimir datos, quitar ruido y generar variantes. **Depende de:** E4.
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| E20.1 | Autoencoder disperso. | `SparseAutoencoderProcessor` | común |
+| E20.2 | Autoencoder que quita ruido. | `DenoisingAutoencoderProcessor` | común |
+| E20.3 | Autoencoder contractivo. | `ContractiveAutoencoderProcessor` | común |
+| E20.4 | Autoencoder convolucional. | `ConvolutionalAutoencoderProcessor` | común |
+| E20.5 | Autoencoder variacional (VAE). | `VariationalAutoencoderProcessor` | común |
+| E20.6 | Beta-VAE. | `BetaVariationalAutoencoderProcessor` | común |
+| E20.7 | VQ-VAE. | `VectorQuantizedVAEProcessor` | común |
+| E20.8 | Autoencoder enmascarado (MAE). | `MaskedAutoencoderProcessor` | común |
+
+### E21 · GAN
+**Objetivo:** Dos redes que compiten para generar datos nuevos. **Depende de:** E4.
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| E21.1 | Generador y discriminador base, con entrenamiento. | `GANGenerator`, `GANDiscriminator`, `LinearGANGenerator`, `LinearGANDiscriminator`, `VectorGANTrainer` | común |
+| E21.2 | GAN condicional. | `ConditionalGANTrainer` | común |
+| E21.3 | DCGAN. | `DeepConvolutionalGANProcessor` | común |
+| E21.4 | WGAN. | `WassersteinGANProcessor` | común |
+| E21.5 | Pix2Pix. | `Pix2PixProcessor` | común |
+| E21.6 | CycleGAN. | `CycleGANProcessor` | común |
+| E21.7 | GAN progresiva. | `ProgressiveGANProcessor` | común |
+| E21.8 | StyleGAN. | `StyleGANProcessor` | común |
+| E21.9 | BigGAN. | `BigGANProcessor` | común |
+
+### E22 · Difusión y otros modelos generativos
+**Objetivo:** Generar muestras quitando ruido paso a paso o valor a valor. **Depende de:** E4.
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| E22.1 | Eliminación de ruido por difusión, con entrenamiento. | `DiffusionDenoisingProcessor`, `DiffusionDenoiserModel`, `DiffusionDenoiserTrainer` | común |
+| E22.2 | DDPM. | `DDPMProcessor` | común |
+| E22.3 | DDIM. | `DDIMProcessor` | común |
+| E22.4 | Modelos por puntuación (score) y SDE. | `ScoreBasedModelProcessor`, `ScoreBasedSDEProcessor` | común |
+| E22.5 | Difusión latente. | `LatentDiffusionProcessor` | común |
+| E22.6 | Difusión condicional. | `ConditionalDiffusionProcessor` | común |
+| E22.7 | Transformer de difusión. | `DiffusionTransformerProcessor` | común |
+| E22.8 | Modelo de consistencia. | `ConsistencyModelProcessor` | común |
+| E22.9 | Rectified Flow. | `RectifiedFlowProcessor` | común |
+| E22.10 | Puente de Schrödinger. | `SchrodingerBridgeProcessor` | común |
+| E22.11 | Normalizing Flow y NADE. | `NormalizingFlowProcessor`, `NADEProcessor` | común |
+| E22.12 | PixelCNN. | `PixelCNNProcessor`, `PixelCNNTrainer` | común |
+| E22.13 | PixelRNN. | `PixelRNNProcessor`, `PixelRNNTrainer` | común |
+
+### E23 · Grafos: capas y operaciones
+**Objetivo:** Datos con relaciones: redes sociales, moléculas, mercados conectados. **Depende de:** E4.
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| E23.1 | Datos de grafo. | `GraphDataSet` | común |
+| E23.2 | Paso de mensajes y GNN básica. | `MessagePassingProcessor`, `GraphNeuralNetworkProcessor` | común |
+| E23.3 | Capa de convolución y capa GraphSAGE. | `GraphConvolutionProcessor`, `GraphSAGEProcessor` | común |
+| E23.4 | Capa de atención y capa de isomorfismo (GIN). | `GraphAttentionProcessor`, `GraphIsomorphismProcessor` | común |
+| E23.5 | Agregación de un grafo completo. | `GraphMeanPoolingProcessor`, `GraphPoolingProcessor` | común |
+| E23.6 | Puntuar y filtrar conexiones. | `GraphEdgeScoreProcessor`, `GraphEdgeThresholdProcessor` | común |
+
+### E24 · Grafos: redes completas
+**Objetivo:** Entrenar redes de grafos y predecir con ellas. **Depende de:** E4.
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| E24.1 | GCN. | `GraphConvolutionalNetworkProcessor`, `GraphConvolutionalNetworkTrainer` | común |
+| E24.2 | Red GraphSAGE. | `GraphSAGENetworkProcessor`, `GraphSAGENetworkTrainer` | común |
+| E24.3 | Red de atención (GAT). | `GraphAttentionNetworkProcessor`, `GraphAttentionNetworkTrainer` | común |
+| E24.4 | Red de isomorfismo (GIN). | `GraphIsomorphismNetworkProcessor`, `GraphIsomorphismNetworkTrainer` | común |
+| E24.5 | Autoencoder de grafos. | `GraphFeatureAutoencoderProcessor`, `GraphFeatureAutoencoderTrainer` | común |
+| E24.6 | Autoencoder variacional de grafos. | `GraphVariationalAutoencoderProcessor`, `GraphVariationalAutoencoderTrainer` | común |
+| E24.7 | Transformer de grafos. | `GraphTransformerProcessor`, `GraphTransformerTrainer` | común |
+| E24.8 | Modelo fundacional de grafos. | `GraphFoundationProcessor`, `GraphFoundationTrainer` | común |
+| E24.9 | GNN con puertas (GGNN). | `GatedGraphNeuralNetworkProcessor` | común |
+| E24.10 | Grafos con tipos: RGCN y heterogénea. | `RelationalGraphConvolutionProcessor`, `HeterogeneousGraphNeuralNetworkProcessor` | común |
+| E24.11 | Grafos en el tiempo. | `TemporalGraphNeuralNetworkProcessor` | común |
+| E24.12 | EDO neuronal de grafos. | `GraphNeuralODEProcessor`, `GraphNeuralODETrainer` | común |
+| E24.13 | GNN multimodal. | `MultimodalGraphNeuralNetworkProcessor` | común |
+
+### E25 · Geometría y nubes de puntos
+**Objetivo:** Trabajar con puntos 3D y mallas. **Depende de:** E4.
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| E25.1 | PointNet. | `PointNetProcessor` | común |
+| E25.2 | PointNet++. | `PointNetPlusPlusProcessor` | común |
+| E25.3 | Aprendizaje geométrico y red equivariante. | `GeometricDeepLearningProcessor`, `EquivariantNeuralNetworkProcessor` | común |
+| E25.4 | EGNN. | `EGNNProcessor` | común |
+| E25.5 | Transformer SE(3). | `SE3TransformerProcessor` | común |
+| E25.6 | Tensor Field Network. | `TensorFieldNetworkProcessor` | común |
+| E25.7 | Redes sobre mallas. | `MeshDataSet`, `MeshNeuralNetworkProcessor` | común |
+
+### E26 · Ciencia y física
+**Objetivo:** Redes que aprenden ecuaciones y sistemas dinámicos. **Depende de:** E4.
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| E26.1 | EDO neuronal. | `NeuralODEProcessor`, `NeuralODETrainer` | común |
+| E26.2 | CDE neuronal. | `NeuralCDEProcessor` | común |
+| E26.3 | Red hamiltoniana. | `HamiltonianNeuralNetworkProcessor` | común |
+| E26.4 | Red lagrangiana. | `LagrangianNeuralNetworkProcessor` | común |
+| E26.5 | Red simpléctica. | `SymplecticNeuralNetworkProcessor` | común |
+| E26.6 | DeepONet. | `DeepONetProcessor` | común |
+| E26.7 | Operador neuronal de Fourier (FNO). | `FourierNeuralOperatorProcessor` | común |
+| E26.8 | Redes informadas por la física (PINN). | `PhysicsResidualProcessor` | común |
+| E26.9 | Operador por puntos y operador informado por la física. | `PointwiseFunctionOperatorProcessor`, `PhysicsInformedOperatorProcessor` | común |
+
+### E27 · Redes neuromórficas
+**Objetivo:** Neuronas que se comunican por impulsos, como en el cerebro. **Depende de:** E4.
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| E27.1 | Neurona LIF. | `LIFNeuronProcessor` | común |
+| E27.2 | Red de impulsos (SNN). | `SpikingNeuralNetworkProcessor` | común |
+| E27.3 | Red de Izhikevich. | `IzhikevichNetworkProcessor` | común |
+| E27.4 | Aprendizaje STDP. | `STDPProcessor` | común |
+| E27.5 | Gradiente sustituto. | `SurrogateGradientProcessor` | común |
+| E27.6 | Máquina de estado líquido. | `LiquidStateMachineProcessor` | común |
+
+### E28 · Comparar, componer y aprender a aprender
+**Objetivo:** Medir parecidos con pocos ejemplos y construir redes a partir de otras. **Depende de:** E4.
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| E28.1 | Red siamesa. | `SiameseNetworkProcessor` | común |
+| E28.2 | Red de tripletas. | `TripletNetworkProcessor` | común |
+| E28.3 | Red de relaciones. | `RelationNetworkProcessor` | común |
+| E28.4 | Red de cápsulas. | `CapsuleNetworkProcessor` | común |
+| E28.5 | Red modular. | `NeuralModuleNetworkProcessor` | común |
+| E28.6 | Hiperred. | `HypernetworkProcessor` | común |
+| E28.7 | Metaaprendizaje. | `MetaLearningNetworkProcessor` | común |
+| E28.8 | Arquitectura generada (NAS). | `NASGeneratedNetworkProcessor` | común |
+| E28.9 | Red de funciones KAN. | `KANFunctionLayerProcessor`, `KANFunctionLayerTrainer` | común |
+
+### E29 · Multimodal
+**Objetivo:** Combinar texto, imagen, audio y vídeo. **Depende de:** E4.
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| E29.1 | Fusión multimodal. | `MultimodalProcessor` | común |
+| E29.2 | Transformer multimodal. | `MultimodalTransformerProcessor` | común |
+| E29.3 | Visión y lenguaje. | `VisionLanguageProcessor` | común |
+| E29.4 | Transformer de visión y lenguaje. | `VisionLanguageTransformerProcessor` | común |
+| E29.5 | Contraste visión-lenguaje. | `ContrastiveVisionLanguageProcessor` | común |
+| E29.6 | Estilo CLIP. | `ClipStyleProcessor` | común |
+| E29.7 | Codificador-decodificador de imagen a texto. | `ImageTextEncoderDecoderProcessor` | común |
+| E29.8 | Audio y lenguaje. | `AudioLanguageProcessor` | común |
+| E29.9 | Voz y lenguaje. | `SpeechLanguageProcessor` | común |
+| E29.10 | Vídeo y lenguaje. | `VideoLanguageProcessor` | común |
+| E29.11 | Frontera de LLM multimodal. | `MultimodalLLMBoundaryProcessor` | común |
+| E29.12 | MoE multimodal. | `MultimodalMixtureOfExpertsProcessor` | común |
+
+### E30 · Modelos fundacionales y modelos del mundo
+**Objetivo:** Modelos grandes, modelos que imaginan el siguiente estado y acciones. **Depende de:** E4.
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| E30.1 | Modelo fundacional. | `FoundationModelProcessor` | común |
+| E30.2 | Generación con recuperación (RAG) de MerLabCore. | `RetrievalAugmentedProcessor` | común |
+| E30.3 | Gran modelo multimodal. | `LargeMultimodalModelProcessor` | común |
+| E30.4 | Visión, lenguaje y acción. | `VisionLanguageActionProcessor` | común |
+| E30.5 | Arquitectura neuronal con cuerpo. | `EmbodiedNeuralArchitectureProcessor` | común |
+| E30.6 | Modelo del mundo. | `WorldModelProcessor` | común |
+| E30.7 | Modelo neuronal del mundo. | `NeuralWorldModelProcessor` | común |
+| E30.8 | Modelo multimodal del mundo. | `MultimodalWorldModelProcessor` | común |
+
+### E31 · Frontera
+**Objetivo:** Las arquitecturas más nuevas de tu librería. **Depende de:** E4.
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| E31.1 | Autómatas celulares neuronales. | `NeuralCellularAutomataProcessor` | común |
+| E31.2 | Representación implícita. | `ImplicitNeuralRepresentationProcessor` | común |
+| E31.3 | NeRF. | `NeuralRadianceFieldProcessor` | común |
+| E31.4 | Representación gaussiana. | `GaussianNeuralRepresentationProcessor` | común |
+| E31.5 | Campo neuronal. | `NeuralFieldProcessor` | común |
+| E31.6 | Red líquida. | `LiquidNeuralNetworkProcessor` | común |
+| E31.7 | Red líquida de constante de tiempo (LTC). | `LiquidTimeConstantNetworkProcessor` | común |
+| E31.8 | EDO neuronal líquida. | `LiquidNeuralODEProcessor` | común |
+| E31.9 | Razonamiento algorítmico. | `NeuralAlgorithmicReasoningProcessor` | común |
+| E31.10 | Red neurosimbólica. | `NeuroSymbolicNetworkProcessor` | común |
+| E31.11 | Razonamiento neuronal simbólico. | `NeuralSymbolicReasoningProcessor` | común |
+| E31.12 | Programa diferenciable. | `DifferentiableProgramProcessor` | común |
+| E31.13 | Modelo de equilibrio profundo. | `DeepEquilibriumProcessor` | común |
+
+### E32 · Demos completas y cierre
+**Objetivo:** Todas las demos comprobadas desde el servidor y la prueba final de que no falta nada. **Depende de:** todos los anteriores del grupo.
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| E32.1 | Demos que no pertenecen a un solo algoritmo y las que tu catálogo no lista. | — | común |
+| E32.2 | Todas las demos del catálogo, ejecutadas una tras otra como jobs: informe con las que terminan, las que necesitan un archivo, una base de datos o una red, y lo que hace falta para cada una. | — | informe |
+| E32.3 | Dar a las demos anteriores lo que les falte, hasta que todas terminen. 👤 Si alguna necesita un dato tuyo. | — | común |
+| E32.4 | Ejecución a la vez: qué algoritmos aguantan varias peticiones simultáneas y cuáles van en fila. | — | IT con varios hilos |
+| E32.5 | Ejemplos `main()` por familia, para *Run As* / *Run File*, sin argumentos. | — | se ejecutan |
+| E32.6 | Cobertura final: 436 clases públicas, 41 operaciones y 297 demos, todas en verde. | — | test de cobertura verde |
+
+**DoD del grupo E:** toda MerLabCore utilizable por REST, sin nada fuera: cada clase pública, operación y demo de la lista de cobertura, en verde.
 
 ---
 
@@ -746,7 +1225,7 @@ Todo lo de CL §3.6, §3.9, §3.10, §4.2–4.6 y §5.1/§5.6 sigue válido con 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
 | J2.1 | 👤 `mvn install` de PegasusRAG (sin cambios). | — | jar en `~/.m2` |
-| J2.2 | Crear `stackflow-adapter-pegasus` (perfil `pegasus`): excluir `slf4j-simple`; revisar las versiones de LangChain4j y Jackson frente al BOM de Quarkus. | POMs | `-Ppegasus` arranca |
+| J2.2 | Crear `stackflow-adapter-pegasus` (perfil `pegasus`): **completo, sin exclusiones** (DA-008); elegir el logging de Quarkus sin quitar `slf4j-simple`; revisar las versiones de LangChain4j y Jackson frente al BOM de Quarkus. | POMs | `-Ppegasus` arranca |
 | J2.3 | `PegasusServerConfig` (URL de Ollama en el Mac mini, vector store, memoria, perfiles de casos de uso). | `adapter-pegasus` | unit test |
 | J2.4 | `PegasusRuntimeProducer` (`RagApplicationBuilder`, adaptadores de la librería, `UseCaseRegistry`) + `RuntimeState` + sonda + `/admin/pegasus/reload`. | `adapter-pegasus` | READY/DEGRADED |
 | J2.5 | `PegasusRagAdapter` (`@Alternative @Priority`): health, use cases y flows. | `adapter-pegasus` | `/rag/usecases` con datos |

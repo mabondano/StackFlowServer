@@ -86,7 +86,7 @@ Para los **Mac mini** y para pasar todo a una sola máquina, Quarkus es más sim
 |---|---|
 | `stackflow-api-contract` (grupo A, 328 tests) | **sin cambios**: DTOs y validadores propios (`@RefXorValue` comprobado), gracias a `quarkus.index-dependency` |
 | `stackflow-domain` | sin cambios |
-| MerLabCore | sin cambios, como JAR. Sus dependencias de escritorio (JavaFX, XChart, Waffle, jHDF…) se excluyen; **en el WAR de WildFly hará falta lo mismo** |
+| MerLabCore | sin cambios, como JAR, con todas sus dependencias (DA-007, DA-008; en la prueba de concepto se excluyeron las de escritorio) |
 | Tests de caja negra (R5) | **el mismo `IndexIT` pasa contra los dos** cambiando solo `-Dstackflow.baseUrl` |
 | JSON | hay que fijar `non-null` y `fail-on-unknown-properties` (Quarkus por defecto hace lo contrario) |
 | Idioma de los mensajes | en los dos servidores salen en alemán si no se fija el locale (`quarkus.default-locale=en`) |

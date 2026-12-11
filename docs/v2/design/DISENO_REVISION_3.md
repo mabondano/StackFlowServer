@@ -598,7 +598,7 @@ PipelineExecutorBean --> OperationRegistryBean : validate steps
 ```
 
 **Notas**
-- Las operaciones con efectos secundarios de MerLabCore (`plot` abre ventanas; `save` escribe en disco) se marcan `sideEffects=true`. **No se exponen** por REST: `SAVE` lo gestiona StackFlow mediante `DataManagerServiceBean`, y los gráficos se devuelven como datos o HTML.
+- Las operaciones con efectos secundarios de MerLabCore (`plot` dibuja; `save` escribe en la base de datos) se marcan `sideEffects=true` y **se ofrecen por REST como las demás** (DA-008): el gráfico de `plot` llega en la respuesta, y `save` guarda como en MerLabCore. `SAVE` de los pipelines lo gestiona `DataManagerServiceBean`.
 - Una expresión RPN completa (por ejemplo `"norm 8000 lp fft"`) se ejecuta con el `RPNParser` de MerLabCore. Los pipelines guardan sus pasos como lista estructurada (`PipelineStep`) para poder validarlos y versionarlos.
 - Si para trading o audio falta alguna operación en MerLabCore (por ejemplo RSI o detección de picos), **la añade el usuario en MerLabCore** (Eclipse, fuera de este roadmap) o se aporta como plugin (grupo L). StackFlow nunca reimplementa algoritmos.
 

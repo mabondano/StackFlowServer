@@ -11,6 +11,7 @@ Cada decisión se registra solo cuando el usuario la confirma con **ROGER**. Las
 | DA-005 | 05.12.2026 | **Mismos nombres de tipo de job** en el dominio (`JobType`) y en el REST (`JobTypes`), sin mapper | Aprobada ("haz esto") |
 | DA-006 | 07.12.2026 | **Quarkus 3.40 LTS + CDI, sin EJB, Java 21**; MerLab como infraestructura de IA para aplicaciones enterprise; una sola API REST en tres capas | Aprobada (ROGER B) |
 | DA-007 | 11.12.2026 | **MerLabCore entra completo**, con todas sus dependencias (JavaFX, XChart, waffle-jna, driver MariaDB, JUnit): sin `<exclusions>` | Indicada por el usuario |
+| DA-008 | 11.12.2026 | **El REST existe para MerLabCore:** el grupo E es el principal y la conecta entera; nunca se quita ni se bloquea nada de MerLabCore ni de Pegasus | Indicada por el usuario |
 
 ---
 
@@ -157,4 +158,23 @@ La usuaria eligió **B**. Con B, las razones a favor de EJB y WildFly (login pro
 - ⚠️ Las versiones que también usa Quarkus (driver MariaDB, `slf4j-api`, Caffeine, JUnit) las fija el BOM: una sola versión de cada una, que puede no ser la del POM de MerLabCore. Se comprueba en E1.2.
 - ⚠️ Si al arrancar choca alguna librería, se pregunta al usuario antes de quitar nada.
 - ⚠️ Que una clase cargue no significa que pueda abrir una ventana en un servidor: cómo se tratan los gráficos (`plot`) se ve en E1.3 y E2.3.
-- La exclusión de `slf4j-simple` en MerLabRAG (RU §8.3) es otro asunto y no cambia.
+- `slf4j-simple` de MerLabRAG tampoco se excluye: ver DA-008.
+
+## DA-008 · El REST existe para MerLabCore; nunca se quita nada
+
+**Fecha:** 11.12.2026 · **Estado:** indicada por el usuario («todo el REST es para MerLabCore», «nunca se quita nada de MerLabCore o del RAG Pegasus»)
+
+**Contexto.** El grupo E tenía 4 milestones y 18 pasos para una librería con 436 clases públicas, 41 operaciones RPN y 297 demos (737 entradas en su catálogo). Solo preveía ejecutar las demos, no cada algoritmo con datos propios. Además, varios documentos excluían o bloqueaban partes.
+
+**Decisión.**
+1. **El grupo E es el principal.** Tiene ahora 32 milestones y 283 micropasos, por familias. Login, permisos y lo demás son complementos.
+2. **Cobertura total:** cada clase pública y cada demo tiene su paso en [MERLABCORE_COBERTURA.md](../MERLABCORE_COBERTURA.md). Una prueba del build falla si falta alguna.
+3. **No se quita, excluye ni bloquea nada** de MerLabCore ni de MerLabRAG/Pegasus: ni dependencias, ni clases, ni operaciones, ni demos. Un conflicto se resuelve haciendo que funcione.
+
+**Qué corrige.**
+- `plot` y `save` **sí** se ofrecen por REST (antes: «no se exponen»). El gráfico llega en la respuesta.
+- `LlamaCppLoader` y sus DLL **sí** entran (antes: «no se usa en el servidor»). Como el PC no ejecuta LLM, dónde corre el modelo se acuerda en E16.8.
+- `slf4j-simple` de MerLabRAG **no** se excluye (antes: `<exclusions>`). En J2.2 se fija qué logging usa el servidor sin quitar la librería.
+- La frase de POC_QUARKUS §6 sobre excluir dependencias de escritorio queda sin efecto.
+
+**Consecuencia.** MerLabCore y MerLabRAG siguen sin modificarse: lo que haga falta se escribe en los adaptadores de StackFlow.

@@ -2719,3 +2719,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Comprobado en el jar:** sin XChart fallarían 36 clases, entre ellas `RPNParser`, `RPNOperationProfiles`, `SignalManager` y `SignalPipelineFacade`. JavaFX lo usa una (`PlotlyTestApp`).
 - **Cambiado:** `DECISIONES.md`, `DISENO_REST_UNIFICADO.md` (§3.1 y §8.2), `ROADMAP.md` y `TRACKING.md` (E1.2).
 - **Siguiente:** E1.2 `stackflow-adapter-merlabcore`
+
+### [Plan] Grupo E rehecho: MerLabCore entera · 11.12.2026
+- **Decisión del usuario (11.12.2026):** el REST existe para MerLabCore; nunca se quita nada de ella ni de Pegasus. Registrada como **DA-008**.
+- **Antes:** 4 milestones y 18 pasos. **Ahora:** 32 milestones y 283 micropasos. Los ID E1.1–E4.4 no cambian.
+- **Cobertura:** `MERLABCORE_COBERTURA.md`, generada a partir del jar y del código: 436 clases públicas y 297 demos, cada una en un solo paso, más 11 demos que el catálogo no lista.
+- **Encontrado en MerLabCore** (no se ha tocado): el registro de demos repite dos nombres. `TSNE` apunta las dos veces a la misma demo. `MAMBA` apunta a dos distintas, y solo se llega a la segunda (`MambaExample`); `MambaSequenceExample` queda oculta. El servidor llegará a ella por el nombre de su clase (E14.4).
+- **Corregido:** `plot`, `save`, `LlamaCppLoader` y `slf4j-simple` ya no se bloquean ni se excluyen en ningún documento vigente (`DISENO_REVISION_3`, `DISENO_REST_UNIFICADO`, `POC_QUARKUS`, `ROADMAP`, `TRACKING`, `AGENTS.md`).
+- **Verificación:** el script que genera el plan se detiene si una clase pública falta o se repite. Solo cambian documentos; no se ejecutó el build.
+- **Siguiente:** E1.2 `stackflow-adapter-merlabcore`, con MerLabCore completa

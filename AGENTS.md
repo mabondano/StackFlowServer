@@ -11,6 +11,7 @@ Este repositorio, en la rama `v2`, es la implementación nueva de **StackFlowSer
 ## Cómo trabajar
 
 - **Un micropaso por turno.** Implementa, verifica, actualiza TRACKING y UMSETZUNGSPLAN, haz commit `[<ID>] <resumen>`, **push de `v2`** (`git push origin v2`) y **detente**. Continúa solo cuando el usuario escriba `ROGER` (o `ROGER <ID>`).
+- **MerLabCore es lo principal** (DA-008): el REST existe para ella. Nunca se quita, excluye ni bloquea nada de MerLabCore ni de MerLabRAG/Pegasus; un conflicto se resuelve haciendo que funcione o preguntando.
 - **Sin pendientes** (DA-003): cada paso termina cerrado del todo. Lo que no se pueda terminar queda `Bloqueado`, dicho explícitamente.
 - Verificación mínima: `mvn -q -P!pegasus,!modelforge clean verify` en verde. Desde J2, también `-Ppegasus`; desde H3, también `-Pmodelforge`.
 - **DA-006 (07.12.2026): Quarkus 3.40 LTS + CDI, sin EJB, Java 21** (sustituye a DA-001; DA-004 obsoleta). Detalle en `design/DISENO_REVISION_3.md`.

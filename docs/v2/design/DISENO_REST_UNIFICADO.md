@@ -89,7 +89,7 @@ stackflow-parent/
 
 Dependencias externas:
 - `merlab-core`: el JAR tal cual; con todas sus dependencias, sin exclusiones (DA-007).
-- `merlab-rag`: el JAR tal cual; `slf4j-simple` se excluye en el pom de StackFlow (8.3).
+- `merlab-rag`: el JAR tal cual; con todas sus dependencias, sin exclusiones (DA-008).
 
 Regla de capas (comprobable con ArchUnit, como ya haces en MerLabRAG):
 `web → service → port ← adapter`. `service` no importa `pegasus.*` ni `com.merlab.signals.*`.
@@ -458,7 +458,7 @@ Los 4 mappers actuales se unifican en una jerarquía `StackflowException` con un
 ### 8.2 `stackflow-adapter-merlabcore` (usa MerLabCore sin cambiarlo)
 1. **Dependencias:** todas, sin `<exclusions>` (DA-007, 11.12.2026): sin XChart no funcionan `RPNParser` ni `SignalManager`. MerLabCore no cambia.
 2. **Catálogo:** el adaptador **lee** `AlgorithmCatalog`, `AlgorithmDescriptor` y `ExampleRegistry` (paquete `miniserver`) como clases normales: solo lectura, sin modificarlas y sin arrancar el miniserver. Si alguna no es pública o necesita algo del miniserver al iniciarse, se resuelve en el adaptador.
-3. JNI (`LlamaCppLoader`): no se usa en el servidor (`ml.native.enabled=false`). El LLM va por Ollama.
+3. JNI (`LlamaCppLoader`): **entra también** (DA-008), en el paso E16.8. Como el PC no ejecuta LLM, allí se acuerda dónde corre el modelo. El LLM de Pegasus va por Ollama.
 
 ### 8.3 `stackflow-adapter-merlabrag` (usa MerLabRAG sin cambiarlo)
 `UseCaseRegistry` y `RagApplicationBuilder` **ya existen y se usan tal cual**. Lo que falta no está en la librería, sino en la parte de "arranque" que hoy solo hace el miniserver. Ese arranque se escribe en StackFlow:
@@ -469,7 +469,7 @@ Los 4 mappers actuales se unifican en una jerarquía `StackflowException` con un
    - la configuración viene de WildFly, no de `local-secrets.properties`.
 2. **`RagUseCaseDispatcher`** (en StackFlow). `UseCaseRegistry` **describe** los casos de uso (id, título, `defaultFlow`), pero **no los ejecuta**: los casos reales se ejecutan con sus clases `*Runner` (`UcA0SinglePassageAnswerRunner`, `MusicRagRunner`, `TechnicalScenarioRunner`…). Estas clases son públicas y se instancian igual que en el miniserver. El dispatcher solo dice: "para `useCaseId` X, llama al Runner Y". Si el caso de uso solo tiene un `defaultFlow`, se usa `PegasusEngine.run()`.
 3. **Telemetría:** StackFlow implementa `ObservabilityPort` / `AuditSinkPort` (son interfaces de MerLabRAG) y los registra con `bindPort`. Así los eventos llegan al `JobContext` sin tocar la librería.
-4. **Dependencias:** en el `pom.xml` de StackFlow, `<exclusions>` para `slf4j-simple`. Revisar los conflictos con WildFly (Jackson 2.21, gRPC/Netty de Qdrant) en `jboss-deployment-structure.xml`.
+4. **Dependencias:** todas, sin `<exclusions>` (DA-008). `slf4j-simple` se queda y se fija qué logging usa el servidor. Revisar los conflictos con WildFly (Jackson 2.21, gRPC/Netty de Qdrant) en `jboss-deployment-structure.xml`.
 5. **Concurrencia:** probar si `PegasusRuntime` y los Runners se pueden usar desde varios hilos. Si no, el adaptador los serializa o crea un pool. Todo eso en StackFlow.
 
 ---
