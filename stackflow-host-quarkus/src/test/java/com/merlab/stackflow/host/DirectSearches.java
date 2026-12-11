@@ -43,7 +43,8 @@ final class DirectSearches {
             "com.merlab.signals.ml.ItemBasedCollaborativeFilteringProcessor",
             "com.merlab.signals.ml.GeneticAlgorithmProcessor",
             "com.merlab.signals.ml.SimulatedAnnealingProcessor",
-            "com.merlab.signals.ml.TabularQLearningProcessor");
+            "com.merlab.signals.ml.TabularQLearningProcessor",
+            "com.merlab.signals.ml.DQNProcessor");
 
     private DirectSearches() {
     }
@@ -83,6 +84,16 @@ final class DirectSearches {
             List<Object> results = new ArrayList<>(results(null, model.bestAction(0), model.qValue(2, 1), null));
             results.add(model.fitFrom(0, next, rewards, end).qValue(0, 1));
             return results;
+        });
+        // E11.7
+        calls.put("com.merlab.signals.ml.DQNProcessor", () -> {
+            DQNProcessor model = new DQNProcessor(new MultiLayerPerceptronProcessor(List.of(
+                    new Layer(new double[][] {{0.1, 0}, {0, 0.1}}, new double[] {0, 0}, ActivationFunctions.IDENTITY))),
+                    10, 2, 0.1, 0.9, 0.1, 2, 42);
+            model.remember(signal(1, 0), 1, 1, signal(1, 0), true);
+            model.remember(signal(0, 1), 0, 1, signal(0, 1), true);
+            return results(null, null, model.trainStep(), model.trainStep(), model.trainStep(),
+                    model.selectAction(signal(1, 0)), model.bestAction(signal(1, 0)), model.qValues(signal(1, 0)));
         });
     }
 

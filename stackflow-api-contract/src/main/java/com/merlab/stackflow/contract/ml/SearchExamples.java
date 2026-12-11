@@ -76,6 +76,22 @@ final class SearchExamples {
                        {"name":"fitFrom","data":{"startState":0,"nextStates":[[0,1],[0,2],[1,3],[3,3]],"rewards":[[0,0],[0,0],[0,1],[0,0]],
                          "terminalStates":[false,false,false,true]}},
                        {"name":"qValue","data":{"state":0,"action":1}}],
+                     "mode":"sync"}"""),
+            // E11.7
+            new Example(ML + "DQNProcessor",
+                    "a network learns from what it remembers: in place 0 the action 1 is good, in place 1 the action 0", """
+                    {"params":{"initialNetwork":{"layers":[{"weights":[[0.1,0],[0,0.1]],"biases":[0,0],"activation":"IDENTITY"}]},
+                       "replayCapacity":10,"batchSize":2,"learningRate":0.1,"discountFactor":0.9,"explorationRate":0.1,
+                       "targetSyncInterval":2,"seed":42},
+                     "actions":[
+                       {"name":"remember","data":{"state":[1,0],"action":1,"reward":1,"nextState":[1,0],"terminal":true}},
+                       {"name":"remember","data":{"state":[0,1],"action":0,"reward":1,"nextState":[0,1],"terminal":true}},
+                       {"name":"trainStep"},
+                       {"name":"trainStep"},
+                       {"name":"trainStep"},
+                       {"name":"selectAction","data":{"state":[1,0]}},
+                       {"name":"bestAction","data":{"state":[1,0]}},
+                       {"name":"qValues","data":{"state":[1,0]}}],
                      "mode":"sync"}""")
     );
 

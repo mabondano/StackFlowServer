@@ -3632,3 +3632,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E11.6] …`, con push de `v2`
 - **Siguiente:** E11.7
+
+### [E11.7] Deep Q-Network (DQN) · 11.12.2026
+- **Agente:** Claude.
+- Recuerda lo vivido (`remember`), entrena paso a paso (`trainStep`) y elige la mejor acción.
+- Los mismos números que Java directo.
+- Ejemplo para el IDE: `SearchExample` (Run File). Las 8 demos de E11 funcionan por REST.
+- **Pruebas de E11:** 1323 en verde y 39 de integración contra el servidor empaquetado, con todas las demos (258 de 269 funcionan); log limpio. 144 ejemplos en Swagger.
+- **Commit:** `[E11.7] …`, con push de `v2`
+- **Siguiente:** E12.1
