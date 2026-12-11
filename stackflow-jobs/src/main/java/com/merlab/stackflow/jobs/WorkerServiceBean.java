@@ -159,7 +159,7 @@ public class WorkerServiceBean implements WorkerService {
     private void run(JobId id, CompletableFuture<JobResult> future) {
         Job job = lifecycle.start(id);
         DefaultJobContext context =
-                new DefaultJobContext(id, job.correlationId(), event -> lifecycle.event(id, event));
+                new DefaultJobContext(id, job.correlationId(), job.createdBy(), event -> lifecycle.event(id, event));
         running.put(id, context);
         if (job.correlationId() != null) {
             MDC.put(MDC_KEY, job.correlationId());

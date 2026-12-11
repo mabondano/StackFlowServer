@@ -16,6 +16,7 @@
 package com.merlab.stackflow.adapter.merlabcore.algorithm;
 
 import com.merlab.signals.core.Signal;
+import com.merlab.signals.core.SignalStack;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.GenericArrayType;
 import java.lang.reflect.Modifier;
@@ -38,7 +39,7 @@ final class TypeText {
             Map.entry(double.class, "number"), Map.entry(Double.class, "number"), Map.entry(boolean.class, "boolean"),
             Map.entry(Boolean.class, "boolean"), Map.entry(String.class, "text"), Map.entry(Signal.class, "signal"),
             Map.entry(Object.class, "any value"), Map.entry(Random.class, "integer (seed)"),
-            Map.entry(Path.class, "file name"));
+            Map.entry(Path.class, "file name"), Map.entry(SignalStack.class, "list of signals, the last one on top"));
 
     private final Library library;
     private final ParameterNames names;

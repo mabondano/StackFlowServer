@@ -97,7 +97,9 @@ public final class AlgorithmEngine {
         List<String> all = names.of(call);
         List<Input> inputs = new ArrayList<>();
         for (int i = fixed; i < all.size(); i++) {
-            inputs.add(new Input(all.get(i), types.of(call.getGenericParameterTypes()[i])));
+            if (!JsonToJava.ownedByServer(call.getParameterTypes()[i])) {
+                inputs.add(new Input(all.get(i), types.of(call.getGenericParameterTypes()[i])));
+            }
         }
         return inputs;
     }

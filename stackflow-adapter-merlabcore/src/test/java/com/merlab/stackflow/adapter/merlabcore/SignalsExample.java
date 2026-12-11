@@ -62,7 +62,10 @@ public final class SignalsExample {
         show("com.merlab.signals.preprocessing.StandardScaler", "{}",
                 Action.of("fit", json("{'signals':[[1,200],[2,300],[3,700]]}")),
                 Action.of("transform", json("{'signals':[[1,200],[2,300],[3,700]]}")));
-        // next signals
+        System.out.println("\nPipeline");
+        show(CORE + "SignalPipelineFacade", "{'provider':{'class':'SignalGenerator'},'signalStack':[],'doStats':true,"
+                + "'doFeatures':false}", Action.of("addSignal", json("{'signal':[10,20,30,40]}")),
+                Action.of("normalizeLastSignal", null), Action.of("statsLastSignal", null));
     }
 
     private static void show(String algorithm, String params, Action... actions) {

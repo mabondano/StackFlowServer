@@ -21,6 +21,7 @@ import static org.hamcrest.Matchers.startsWith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+import com.merlab.stackflow.contract.ml.AlgorithmExamples;
 import com.merlab.stackflow.contract.operation.OperationRequests;
 import com.merlab.stackflow.contract.stack.StackExamples;
 import com.merlab.stackflow.storage.dao.SignalBytes;
@@ -30,6 +31,8 @@ import io.quarkus.narayana.jta.QuarkusTransaction;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
+import io.restassured.response.ExtractableResponse;
+import io.restassured.response.Response;
 import io.restassured.response.ValidatableResponse;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
@@ -116,6 +119,19 @@ class SaveSignalTest {
                 .body("stack[0].type", equalTo("SCALAR")).extract().path("saved[0]");
         assertEquals("Smoothed prices", stored(reference).getName());
         assertEquals(8, values(stored(reference)).size());
+    }
+
+    /** A {@code SignalManager} saves through StackFlow (E6.7). */
+    @Test
+    void withAnAlgorithm() {
+        AlgorithmExamples.Example example = AlgorithmExamples.ALL.stream()
+                .filter(one -> one.name().endsWith("SignalManager")).findFirst().orElseThrow();
+        ExtractableResponse<Response> answer = post("/ml/algorithms/" + example.id() + "/runs", example.body())
+                .statusCode(200).extract();
+        Signals signal = stored(answer.path("saved[0]"));
+        assertEquals(1, count());
+        assertEquals(answer.jsonPath().getList("state.lastSignal").size(), signal.getLength());
+        assertEquals("signal", signal.getName());
     }
 
     /** More than one row of {@code signal_data}. */

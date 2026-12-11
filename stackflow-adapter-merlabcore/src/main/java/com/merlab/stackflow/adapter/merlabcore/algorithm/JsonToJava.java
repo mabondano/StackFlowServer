@@ -16,7 +16,9 @@
 package com.merlab.stackflow.adapter.merlabcore.algorithm;
 
 import com.merlab.signals.core.Signal;
+import com.merlab.signals.core.SignalStack;
 import com.merlab.signals.nn.processor.ActivationFunctions;
+import com.merlab.signals.persistence.DatabaseManager;
 import com.merlab.stackflow.ports.MerLabCorePort;
 import java.lang.reflect.Array;
 import java.lang.reflect.Constructor;
@@ -92,7 +94,18 @@ final class JsonToJava {
 
     private List<String> given(Executable call, int fixed) {
         List<String> all = names.of(call);
-        return all.subList(fixed, all.size());
+        List<String> given = new ArrayList<>();
+        for (int i = fixed; i < all.size(); i++) {
+            if (!ownedByServer(call.getParameterTypes()[i])) {
+                given.add(all.get(i));
+            }
+        }
+        return given;
+    }
+
+    /** The place to save is StackFlow itself; no request gives the address of a database. */
+    static boolean ownedByServer(Class<?> type) {
+        return type == DatabaseManager.class;
     }
 
     /** The names are the same; the last one may be missing if it is a Java {@code ...}. */
@@ -113,6 +126,9 @@ final class JsonToJava {
             Object value = values.get(name);
             boolean left = call.isVarArgs() && i == arguments.length - 1 && value == null;
             Class<?> type = call.getParameterTypes()[i];
+            if (ownedByServer(type)) {
+                continue; // ServerPipeline
+            }
             if (type == int.class && SIZES.contains(name) && value instanceof Number size
                     && size.doubleValue() > MerLabCorePort.MAX_VALUES) {
                 throw new InputProblem(at + "." + name, "must be at most " + MerLabCorePort.MAX_VALUES);
@@ -169,6 +185,14 @@ final class JsonToJava {
             List<Double> numbers = new ArrayList<>();
             list(value, at).forEach(one -> numbers.add(number(one, at + "[" + numbers.size() + "]")));
             return new Signal(numbers);
+        }
+        if (raw == SignalStack.class) {
+            SignalStack stack = new SignalStack();
+            int i = 0;
+            for (Object one : list(value, at)) {
+                stack.push((Signal) convert(one, Signal.class, at + "[" + i++ + "]"));
+            }
+            return stack;
         }
         if (raw.isArray()) {
             return array(list(value, at), type, raw, at);
@@ -231,6 +255,9 @@ final class JsonToJava {
         }
         Library.Named named = library.find(is(name, String.class, "the name of a class", at + "." + CLASS), wanted,
                 at + "." + CLASS);
+        if (Library.opensDatabase(named.type())) {
+            throw new InputProblem(at + "." + CLASS, name + " opens a database by its address; send the values instead");
+        }
         if (named.method() != null) {
             List<Method> makers = makers(named.type(), named.method(), wanted);
             if (makers.isEmpty()) {

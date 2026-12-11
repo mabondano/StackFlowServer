@@ -37,10 +37,13 @@ import com.merlab.stackflow.domain.ml.CatalogEntry;
 import com.merlab.stackflow.domain.ml.CatalogEntry.Kind;
 import com.merlab.stackflow.domain.ml.CatalogQuery;
 import com.merlab.stackflow.domain.ml.ExampleRun;
+import com.merlab.stackflow.domain.stack.StackElement;
 import com.merlab.stackflow.ports.MerLabCorePort;
+import com.merlab.stackflow.ports.SignalStore;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -49,8 +52,9 @@ class MLCoreServiceBeanTest {
 
     private final MerLabCorePort merLabCore = mock(MerLabCorePort.class);
     private final MLCoreServiceBean service = new MLCoreServiceBean(merLabCore);
+    private final SignalStore signals = mock(SignalStore.class);
     private final ExampleJobHandler handler = new ExampleJobHandler(service);
-    private final AlgorithmJobHandler algorithms = new AlgorithmJobHandler(service);
+    private final AlgorithmJobHandler algorithms = new AlgorithmJobHandler(service, signals);
 
     private static CatalogEntry entry(String id, Kind kind, boolean executable) {
         return new CatalogEntry(id, kind, List.of(), id, "c", "d", "IMPLEMENTED", List.of(), executable);
@@ -119,6 +123,19 @@ class MLCoreServiceBeanTest {
                 List.of(new AlgorithmOutcome.ActionResult("train", null, List.of(0.5))), Map.of("labels", List.of(1))));
         assertEquals(JobResult.success(Map.of("success", true, "results", List.of(Map.of("name", "train", "errors",
                 List.of(0.5))), "state", Map.of("labels", List.of(1)))), algorithms.execute(payload, mock(JobContext.class)));
+    }
+
+    /** What the algorithm wants to save belongs to who created the job. */
+    @Test
+    void theJobStoresTheSignals() {
+        StackElement signal = StackElement.signal(List.of(1.0, 2.0));
+        when(merLabCore.runAlgorithm(any())).thenReturn(new AlgorithmOutcome(List.of(), Map.of(), List.of(signal)));
+        when(signals.together(any())).thenAnswer(call -> call.<Supplier<Object>>getArgument(0).get());
+        when(signals.save("anna", signal)).thenReturn("signal:12");
+        JobContext context = mock(JobContext.class);
+        when(context.username()).thenReturn("anna");
+        assertEquals(JobResult.success(Map.of("success", true, "results", List.of(), "state", Map.of(), "saved",
+                List.of("signal:12"))), algorithms.execute(payload("a.kmeans", List.of()), context));
     }
 
     @Test

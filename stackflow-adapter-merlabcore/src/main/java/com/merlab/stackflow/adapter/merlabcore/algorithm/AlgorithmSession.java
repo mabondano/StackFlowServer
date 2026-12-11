@@ -27,6 +27,7 @@ import java.lang.reflect.Modifier;
 import java.lang.reflect.RecordComponent;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -44,6 +45,9 @@ final class AlgorithmSession {
     private Object self;
     private Class<?> type;
     private boolean created;
+
+    /** Only for the classes that chain steps. */
+    private ServerPipeline pipeline;
 
     /** What the last action gave back, if it is another object of MerLabCore: the next one may be meant for it. */
     private Object other;
@@ -66,7 +70,12 @@ final class AlgorithmSession {
         for (Action action : run.actions()) {
             results.add(perform(action, "actions[" + results.size() + "]"));
         }
-        return new AlgorithmOutcome(results, self == null ? Map.of() : JavaToJson.state(self));
+        if (pipeline == null) {
+            return new AlgorithmOutcome(results, self == null ? Map.of() : JavaToJson.state(self));
+        }
+        Map<String, Object> state = new LinkedHashMap<>(JavaToJson.state(self));
+        state.put("signalStack", pipeline.stack());
+        return new AlgorithmOutcome(results, state, pipeline.saved());
     }
 
     private void create() {
@@ -94,6 +103,7 @@ final class AlgorithmSession {
         JsonToJava.Call<Executable> call = engine.values.choose(ways, params, 0, "params");
         created = true;
         if (!rehearsal) {
+            pipeline = ServerPipeline.of(type, engine.names.of(call.target()), call.arguments());
             self = Calls.invoke(call.target(), null, call.arguments(), "params");
         }
     }
@@ -122,6 +132,9 @@ final class AlgorithmSession {
                     + AlgorithmEngine.possible(engine.describe(run.algorithm())));
         }
         JsonToJava.Call<Method> call = engine.values.choose(own, action.data(), 0, at + ".data");
+        if (pipeline != null && name.equals(ServerPipeline.RUN)) {
+            return new ActionResult(name, Calls.calculate(() -> pipeline.run(self), at), null);
+        }
         Object result = null;
         if (!rehearsal) {
             Object target = Modifier.isStatic(call.target().getModifiers()) ? null : self;

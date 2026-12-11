@@ -275,8 +275,47 @@ final class SignalExamples {
                        {"name":"fit","data":{"signals":[[1,200],[2,300],[3,700]]}},
                        {"name":"transform","data":{"signals":[[1,200],[2,300],[3,700]]}},
                        {"name":"inverseTransform","data":{"signals":[[0,0],[1,-1]]}}],
+                     "mode":"sync"}"""),
+            // E6.7
+            new Example(CORE + "SignalPipelineFacade", "the whole pipeline: normalize, statistics, features; and its charts", """
+                    {"params":{"provider":{"class":"CustomSignalGenerator","type":"SINE","size":16,"amplitude":2,
+                         "frequency":1,"phase":0,"p1":0,"p2":0,"seed":1},
+                       "signalStack":[],"doStats":true,"doFeatures":true},
+                     "actions":[{"name":"runPipeline"}],
+                     "mode":"sync"}"""),
+            new Example(CORE + "SignalPipelineFacade steps", "the same steps one by one, with your own signal", """
+                    {"params":{"provider":{"class":"SignalGenerator"},"signalStack":[],"doStats":true,"doFeatures":true},
+                     "actions":[
+                       {"name":"addSignal","data":{"signal":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}},
+                       {"name":"normalizeLastSignal"},
+                       {"name":"statsLastSignal"},
+                       {"name":"featuresLastSignal"}],
+                     "mode":"sync"}"""),
+            new Example(CORE + "SignalManager", "pipeline with a neural network; it saves the last signal in StackFlow", """
+                    {"params":{"provider":{"class":"CustomSignalGenerator","type":"NORMAL","size":16,"amplitude":1,
+                         "frequency":1,"phase":0,"p1":100,"p2":5,"seed":42},
+                       "signalStack":[],"doStats":true,"doFeatures":false,"doNN":true,
+                       "neuralNetworkProcessor":{"class":"DefaultNeuralNetworkProcessor","scale":2,"bias":1,
+                         "activation":"IDENTITY"}},
+                     "actions":[{"name":"runPipeline"}],
+                     "mode":"sync"}"""),
+            new Example(CORE + "SignalManager steps", "operations on a stack of signals", """
+                    {"params":{"provider":{"class":"SignalGenerator"},"signalStack":[[10,20,30],[1,2,3]],
+                       "doStats":false,"doFeatures":false,"doNN":false},
+                     "actions":[
+                       {"name":"operateRPN","data":{"op":"ADD","mode":"REQUIRE_EQUAL"}},
+                       {"name":"addSignal","data":{"signal":[2,2]}},
+                       {"name":"operateRPN","data":{"op":"SUBTRACT","policy":"PAD_WITH_ZEROS"}},
+                       {"name":"addSignal","data":{"signal":[1,1,1]}},
+                       {"name":"sumLastTwoSignals"},
+                       {"name":"operateWithRPN","data":{"tokens":["prices","fees","+"],
+                         "variables":{"prices":[10,20],"fees":[1,2]}}},
+                       {"name":"normalizeLastSignal"},{"name":"normalizeLastSignal2"},{"name":"normalizeLastSignal3"},
+                       {"name":"statsLastSignal"},{"name":"featuresLastSignal"},
+                       {"name":"nnLastSignal"},{"name":"nnLastSignal2"},
+                       {"name":"showStack"},{"name":"showStack2"},
+                       {"name":"saveLastSignal"}],
                      "mode":"sync"}""")
-            // next signals
     );
 
     private SignalExamples() {

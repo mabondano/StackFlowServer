@@ -72,7 +72,8 @@ class DefaultJobContextTest {
     void theContextKnowsItsJobAndPassesTheEventsOn() {
         JobId id = JobId.create();
         List<JobEvent> events = new ArrayList<>();
-        DefaultJobContext context = new DefaultJobContext(id, "c0ffee", events::add);
+        DefaultJobContext context = new DefaultJobContext(id, "c0ffee", "anna", events::add);
+        assertEquals("anna", context.username());
         JobEvent event = JobEvent.of(NOW, "fft", "COMPLETED", "1024 samples");
         context.emit(event);
         assertEquals(id, context.jobId());
@@ -84,7 +85,7 @@ class DefaultJobContextTest {
     @Test
     void aRunningHandlerSeesTheCancellation() {
         EndlessHandler handler = new EndlessHandler();
-        DefaultJobContext context = new DefaultJobContext(JobId.create(), null, event -> { });
+        DefaultJobContext context = new DefaultJobContext(JobId.create(), null, "anna", event -> { });
         assertFalse(context.isCancellationRequested());
         assertTimeoutPreemptively(Duration.ofSeconds(10), () -> {
             try (ExecutorService thread = Executors.newSingleThreadExecutor()) {

@@ -16,6 +16,7 @@
 package com.merlab.stackflow.contract.ml;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 import java.util.Map;
 
@@ -35,11 +36,19 @@ import java.util.Map;
  * @param chartHtml     chart of a demo as HTML (Plotly); optional
  * @param results       what each action of an algorithm gave back, in the same order; optional
  * @param state         what can be read from the algorithm at the end, such as its centroids; optional
+ * @param saved         references to the signals that it was asked to store, such as {@code signal:12}; optional
  */
 public record AlgorithmResultDTO(
         boolean success,
         String consoleOutput,
         String chartHtml,
         List<@Valid AlgorithmActionResultDTO> results,
-        Map<String, Object> state) {
+        Map<String, Object> state,
+        List<@NotNull String> saved) {
+
+    /** Nothing saved. */
+    public AlgorithmResultDTO(boolean success, String consoleOutput, String chartHtml,
+            List<AlgorithmActionResultDTO> results, Map<String, Object> state) {
+        this(success, consoleOutput, chartHtml, results, state, null);
+    }
 }

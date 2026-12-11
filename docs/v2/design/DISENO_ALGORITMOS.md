@@ -115,6 +115,8 @@ Responde `[2.0, 3.0, 4.0]`.
 | una clase elegida entre varias | lo mismo, con su nombre: `{"class": "LeakyReLUActivation", …}` |
 | función de un número | su nombre: `"tanh"`, `"sigmoid"`, `"relu"`… |
 | `Random` | su semilla: `42` |
+| `SignalStack` | una lista de señales; la última queda arriba: `[[1, 2], [3, 4]]` |
+| `DatabaseManager` | no se envía: el servidor guarda en su propia base y devuelve `saved: ["signal:12"]` |
 
 `NaN` e infinito van como texto, igual que ya hace el RPN.
 

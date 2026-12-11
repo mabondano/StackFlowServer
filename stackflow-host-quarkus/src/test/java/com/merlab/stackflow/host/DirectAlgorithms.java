@@ -34,6 +34,7 @@ import com.merlab.signals.preprocessing.StandardScaler;
 import com.merlab.stackflow.contract.ml.AlgorithmExamples;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -54,8 +55,9 @@ final class DirectAlgorithms {
             "com.merlab.signals.core.SignalProcessor",
             "com.merlab.signals.core.StatisticalProcessor",
             "com.merlab.signals.features.FeatureExtractor",
-            "com.merlab.signals.preprocessing.StandardScaler"
-            // next classes
+            "com.merlab.signals.preprocessing.StandardScaler",
+            "com.merlab.signals.core.SignalPipelineFacade",
+            "com.merlab.signals.core.SignalManager"
     );
 
     /** They read a file ({@code AlgorithmDataTest}), give other random numbers each time, or only print text. */
@@ -238,7 +240,14 @@ final class DirectAlgorithms {
             scaler.fit(columns);
             return results(null, scaler.transform(columns), scaler.inverseTransform(List.of(signal(0, 0), signal(1, -1))));
         });
-        // next calls
+        CALLS.put("com.merlab.signals.core.SignalPipelineFacade", () -> results((Object) pipeline(
+                new CustomSignalGenerator(CustomSignalGenerator.DistType.SINE, 16, 2, 1, 0, 0, 0, 1L).getSignal(), true, false)));
+        CALLS.put("com.merlab.signals.core.SignalPipelineFacade steps", () -> results(null, null, null, null));
+        CALLS.put("com.merlab.signals.core.SignalManager", () -> results((Object) pipeline(
+                new CustomSignalGenerator(CustomSignalGenerator.DistType.NORMAL, 16, 1, 1, 0, 100, 5, 42L).getSignal(), false,
+                true)));
+        CALLS.put("com.merlab.signals.core.SignalManager steps", () -> results(null, null, null, null, null,
+                signal(11, 22), null, null, null, null, null, null, null, null, null, null));
     }
 
     private DirectAlgorithms() {
@@ -258,6 +267,27 @@ final class DirectAlgorithms {
 
     static Signal signal(double... values) {
         return new Signal(list(values));
+    }
+
+    /** The charts of {@code runPipeline}, with the static functions that it uses; its first normalized value is always 0. */
+    private static List<Object> pipeline(Signal signal, boolean features, boolean network) {
+        double max = StatisticalProcessor.max(signal);
+        List<Double> processed = new ArrayList<>(signal.getValues().stream().map(value -> value / max).toList());
+        processed.set(0, 0.0);
+        Signal stats = StatisticalProcessor.extractStats(new Signal(processed));
+        List<Object> charts = new ArrayList<>(List.of(chart("Señal Original", signal),
+                chart("Señal Procesada", new Signal(processed)), chart("Media & Varianza", stats)));
+        if (features) {
+            charts.add(chart("Características", FeatureExtractor.extractFeatures(stats)));
+        }
+        if (network) {
+            charts.add(chart("Salida NN", new Signal(stats.getValues().stream().map(value -> 2 * value + 1).toList())));
+        }
+        return charts;
+    }
+
+    private static Map<String, Object> chart(String title, Signal signal) {
+        return Map.of("title", title, "values", signal);
     }
 
     /** Only the examples of the families; the first twelve have their own tests. */
@@ -298,6 +328,11 @@ final class DirectAlgorithms {
         }
         if (value instanceof List<?> list) {
             return list.stream().map(DirectAlgorithms::plain).toList();
+        }
+        if (value instanceof Map<?, ?> map) {
+            Map<Object, Object> plain = new HashMap<>();
+            map.forEach((name, one) -> plain.put(name, plain(one)));
+            return plain;
         }
         return value instanceof Number number ? (Object) number.doubleValue() : value;
     }

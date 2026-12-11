@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E6.7**   |
-| Último terminado     | E6.6       |
+| Siguiente micropaso  | **E7.1**   |
+| Último terminado     | E6.7       |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -55,7 +55,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E3        | Registry de operaciones                  | 4/4   | Terminado  |
 | E     | E4        | Catálogo, demos y forma común de ejecutar algoritmos | 11/11 | Terminado  |
 | E     | E5        | Operaciones RPN, una por una             | 15/15 | Terminado  |
-| E     | E6        | Señales: generar, procesar y medir       | 6/7   | En proceso |
+| E     | E6        | Señales: generar, procesar y medir       | 7/7   | Terminado  |
 | E     | E7        | Gráficos, carga de datos y persistencia  | 0/8   | Pendiente  |
 | E     | E8        | Redes neuronales básicas                 | 0/14  | Pendiente  |
 | E     | E9        | Clasificación clásica                    | 0/12  | Pendiente  |
@@ -526,7 +526,7 @@ Total: 70 milestones, 279 micropasos.
 | E6.4 | SignalProcessor, segunda parte: espectro, remuestreo, suavizado y el resto de sus métodos. |  | Terminado | 11.12.2026 | [E6.4] | SignalProcessor completo: espectro, remuestreo, escalado, suavizado, medidas; límite de interpolate |
 | E6.5 | StatisticalProcessor: todas sus medidas. |  | Terminado | 11.12.2026 | [E6.5] | StatisticalProcessor: todas sus medidas, REST = Java directo |
 | E6.6 | Extracción de características y escalado estándar. |  | Terminado | 11.12.2026 | [E6.6] | FeatureExtractor y StandardScaler: REST = Java directo |
-| E6.7 | SignalManager y SignalPipelineFacade: encadenar pasos con la fachada de MerLabCore. |  | Pendiente |  |  |  |
+| E6.7 | SignalManager y SignalPipelineFacade: encadenar pasos con la fachada de MerLabCore. |  | Terminado | 11.12.2026 | [E6.7] | SignalManager y SignalPipelineFacade con datos propios; runPipeline sin ventanas; saveLastSignal guarda en StackFlow |
 
 ### E7 · Gráficos, carga de datos y persistencia
 

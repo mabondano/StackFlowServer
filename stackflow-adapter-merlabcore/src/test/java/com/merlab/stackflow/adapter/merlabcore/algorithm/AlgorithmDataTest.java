@@ -32,6 +32,7 @@ import com.merlab.stackflow.domain.ml.AlgorithmRun.Action;
 import com.merlab.stackflow.domain.ml.AlgorithmShape;
 import com.merlab.stackflow.domain.ml.AlgorithmShape.Call;
 import com.merlab.stackflow.domain.ml.CatalogEntry;
+import com.merlab.stackflow.domain.stack.StackElement;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -125,6 +126,29 @@ class AlgorithmDataTest {
     private static String problem(String algorithm, String params) {
         return assertThrows(ValidationFailedException.class, () -> run(algorithm, null, params)).details().get(0)
                 .message();
+    }
+
+    /** The steps, and what is on the stack at the end. */
+    @Test
+    void aStackOfSignals() {
+        String manager = "com.merlab.signals.core.SignalManager";
+        String params = "{'provider':{'class':'%s'},'signalStack':[[1,2,4],[1,1,1]],'doStats':false,'doFeatures':false,"
+                + "'doNN':false}";
+        AlgorithmOutcome outcome = run(manager, null, params.formatted("SignalGenerator"), action("saveLastSignal", null),
+                action("sumLastTwoSignals", null), action("addSignal", "{'signal':[0,5,10]}"),
+                action("normalizeLastSignal", null), action("saveLastSignal", null));
+        assertEquals(List.of(List.of(2.0, 3.0, 5.0), List.of(0.0, 0.5, 1.0)), outcome.state().get("signalStack"));
+        assertEquals(List.of(0.0, 0.5, 1.0), outcome.state().get("lastSignal"));
+        assertEquals(List.of(StackElement.signal(List.of(1.0, 1.0, 1.0)), StackElement.signal(List.of(0.0, 0.5, 1.0))),
+                outcome.toSave());
+        assertEquals("actions[0]: Se requieren al menos 2 señales en el stack para sumar", assertThrows(
+                UnprocessableResultException.class, () -> run(manager, null, params.formatted("SignalGenerator")
+                        .replace(",[1,1,1]", ""), action("sumLastTwoSignals", null))).getMessage());
+
+        assertFalse(new MerLabCoreAdapter().describeAlgorithm(manager).create().toString().contains("database"));
+        assertEquals("SignalDatabaseLoader opens a database by its address; send the values instead", assertThrows(
+                ValidationFailedException.class, () -> run(manager, null, params.formatted(
+                        "SignalDatabaseLoader','url':'jdbc:x','user':'x','password':'x"))).details().get(0).message());
     }
 
     /** A signal of two billion values would take all the memory. */

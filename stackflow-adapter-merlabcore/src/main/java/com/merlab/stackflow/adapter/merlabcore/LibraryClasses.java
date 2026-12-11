@@ -34,7 +34,7 @@ final class LibraryClasses {
 
     /** The category {@code core} has both. */
     private static final Set<String> CORE = Set.of("SignalProcessor", "StatisticalProcessor", "SignalGenerator",
-            "CustomSignalGenerator", "DistributionGenerator");
+            "CustomSignalGenerator", "DistributionGenerator", "SignalManager", "SignalPipelineFacade");
 
     /** They receive a function written in Java; as a formula it comes with the step of their family (DA-012). */
     private static final Set<String> FORMULA = Set.of("DeepEquilibriumProcessor", "GeneticAlgorithmProcessor",

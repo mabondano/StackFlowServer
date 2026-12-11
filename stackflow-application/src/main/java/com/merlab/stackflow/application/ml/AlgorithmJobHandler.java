@@ -25,6 +25,7 @@ import com.merlab.stackflow.domain.ml.AlgorithmOutcome;
 import com.merlab.stackflow.domain.ml.AlgorithmRun;
 import com.merlab.stackflow.jobs.ExecutionLane;
 import com.merlab.stackflow.jobs.JobHandler;
+import com.merlab.stackflow.ports.SignalStore;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Instant;
@@ -40,7 +41,8 @@ import java.util.Set;
  *
  * <p>Payload: the id and the fields of {@code AlgorithmRunDTO} without {@code mode}, such as {@code {"algorithm":
  * "com.merlab.signals.ml.KMeansProcessor2","params":{…},"actions":[{"name":"fit","data":{…}}]}}. Result, with the fields
- * of {@code AlgorithmResultDTO}: {@code {"success":true,"results":[…],"state":{…}}}.</p>
+ * of {@code AlgorithmResultDTO}: {@code {"success":true,"results":[…],"state":{…}}}, and {@code saved} with
+ * the references of the signals that it was asked to store.</p>
  */
 @ApplicationScoped
 public class AlgorithmJobHandler implements JobHandler {
@@ -56,10 +58,12 @@ public class AlgorithmJobHandler implements JobHandler {
     public static final String ERROR_EVERY = "errorEvery";
 
     private final MLCoreService mlCore;
+    private final SignalStore signals;
 
     @Inject
-    public AlgorithmJobHandler(MLCoreService mlCore) {
+    public AlgorithmJobHandler(MLCoreService mlCore, SignalStore signals) {
         this.mlCore = mlCore;
+        this.signals = signals;
     }
 
     @Override
@@ -96,6 +100,10 @@ public class AlgorithmJobHandler implements JobHandler {
         result.put("success", true);
         result.put("results", results);
         result.put("state", outcome.state());
+        if (!outcome.toSave().isEmpty()) {
+            result.put("saved", signals.together(() -> outcome.toSave().stream()
+                    .map(signal -> signals.save(context.username(), signal)).toList()));
+        }
         return JobResult.success(result);
     }
 

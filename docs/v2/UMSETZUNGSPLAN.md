@@ -3226,3 +3226,15 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `AlgorithmResourceTest` (REST = Java directo).
 - **Commit:** `[E6.6] …`, con push de `v2`
 - **Siguiente:** E6.7
+
+### [E6.7] SignalManager y pipeline · 11.12.2026
+- **Agente:** Claude.
+- `SignalManager` y `SignalPipelineFacade` se usan con tus datos. Ahora hay **309 algoritmos** y 133 clases de apoyo.
+- `runPipeline` en MerLabCore abre una ventana por gráfico. En el servidor se ejecutan las mismas etapas de MerLabCore una a una, y los gráficos vuelven como título y valores (ACOMODO_MERLABCORE P2, DA-010).
+- **Guardar:** `saveLastSignal` guarda en la base de StackFlow, a nombre de quien lanza el trabajo. La respuesta trae `saved: ["signal:12"]`. Si una acción falla, no se guarda nada.
+- El estado final trae `signalStack`; la última señal de la lista es la de arriba.
+- **Seguridad:** la petición no puede dar la dirección de una base de datos. `SignalDatabaseLoader` se rechaza con un mensaje claro.
+- Las demos `BasicPipeline` y `MinPipeline` abren ventanas y siguen siendo del IDE. `Examples` funciona, pero no escribe nada: en MerLabCore todo su código está comentado.
+- **Pruebas:** `AlgorithmResourceTest`, `AlgorithmDataTest.aStackOfSignals`, `SaveSignalTest.withAnAlgorithm`, `MLCoreServiceBeanTest`.
+- **Commit:** `[E6.7] …`, con push de `v2`
+- **Siguiente:** E7.1

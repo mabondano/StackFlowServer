@@ -34,6 +34,7 @@ public final class DefaultJobContext implements JobContext {
 
     private final JobId jobId;
     private final String correlationId;
+    private final String username;
     private final Consumer<JobEvent> events;
     private final CountDownLatch cancelRequested = new CountDownLatch(1);
     private final AtomicBoolean cancelSeen = new AtomicBoolean();
@@ -42,11 +43,13 @@ public final class DefaultJobContext implements JobContext {
     /**
      * @param jobId         the running job
      * @param correlationId of the request that created the job; may be {@code null}
+     * @param username      who created the job
      * @param events        receives every event, for example to store it
      */
-    public DefaultJobContext(JobId jobId, String correlationId, Consumer<JobEvent> events) {
+    public DefaultJobContext(JobId jobId, String correlationId, String username, Consumer<JobEvent> events) {
         this.jobId = Objects.requireNonNull(jobId, "jobId");
         this.correlationId = correlationId;
+        this.username = username;
         this.events = Objects.requireNonNull(events, "events");
     }
 
@@ -58,6 +61,11 @@ public final class DefaultJobContext implements JobContext {
     @Override
     public String correlationId() {
         return correlationId;
+    }
+
+    @Override
+    public String username() {
+        return username;
     }
 
     /** Once the job has ended, for example by a timeout, the events of a handler that still works are ignored. */

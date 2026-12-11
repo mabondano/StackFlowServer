@@ -43,7 +43,7 @@ class TestEchoJobHandlerTest {
     private final ConfigProvider config = mock(ConfigProvider.class);
     private final TestEchoJobHandler echo = new TestEchoJobHandler(config, 10);
     private final List<JobEvent> events = new ArrayList<>();
-    private final DefaultJobContext context = new DefaultJobContext(JobId.create(), null, events::add);
+    private final DefaultJobContext context = new DefaultJobContext(JobId.create(), null, "anna", events::add);
 
     private WorkerServiceBean worker(String switchedOn) {
         when(config.get(ConfigKeys.JOBS_TEST_ECHO)).thenReturn(switchedOn);

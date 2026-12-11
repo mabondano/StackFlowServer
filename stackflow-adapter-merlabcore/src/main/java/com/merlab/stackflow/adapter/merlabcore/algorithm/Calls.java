@@ -20,6 +20,7 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Executable;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.util.function.Supplier;
 
 /** Calls MerLabCore. Whatever goes wrong inside becomes a readable error. */
 final class Calls {
@@ -35,6 +36,15 @@ final class Calls {
         } catch (InvocationTargetException e) {
             throw failed(e.getCause(), at);
         } catch (ReflectiveOperationException e) {
+            throw failed(e, at);
+        }
+    }
+
+    /** Several calls, not through reflection. */
+    static <T> T calculate(Supplier<T> work, String at) {
+        try {
+            return work.get();
+        } catch (RuntimeException | Error e) {
             throw failed(e, at);
         }
     }

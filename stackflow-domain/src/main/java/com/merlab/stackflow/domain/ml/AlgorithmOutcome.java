@@ -15,6 +15,7 @@
  */
 package com.merlab.stackflow.domain.ml;
 
+import com.merlab.stackflow.domain.stack.StackElement;
 import java.util.List;
 import java.util.Map;
 
@@ -23,8 +24,9 @@ import java.util.Map;
  *
  * @param results one for each action, in the same order
  * @param state   what can be read from the algorithm at the end, such as the centroids; empty if there is nothing
+ * @param toSave  the signals that a {@code SignalManager} was asked to save, in that order; whoever runs it stores them
  */
-public record AlgorithmOutcome(List<ActionResult> results, Map<String, Object> state) {
+public record AlgorithmOutcome(List<ActionResult> results, Map<String, Object> state, List<StackElement> toSave) {
 
     /**
      * Result of one action.
@@ -38,5 +40,11 @@ public record AlgorithmOutcome(List<ActionResult> results, Map<String, Object> s
 
     public AlgorithmOutcome {
         results = List.copyOf(results);
+        toSave = List.copyOf(toSave);
+    }
+
+    /** Nothing to save. */
+    public AlgorithmOutcome(List<ActionResult> results, Map<String, Object> state) {
+        this(results, state, List.of());
     }
 }

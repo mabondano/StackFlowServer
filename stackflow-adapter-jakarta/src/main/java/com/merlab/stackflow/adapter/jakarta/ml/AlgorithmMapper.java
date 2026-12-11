@@ -112,7 +112,7 @@ public final class AlgorithmMapper {
                 result.get("results") instanceof List<?> actions ? actions.stream().map(one -> (Map<?, ?>) one)
                         .map(one -> new AlgorithmActionResultDTO((String) one.get("name"), one.get("value"),
                                 (List<Double>) one.get("errors"))).toList() : null,
-                (Map<String, Object>) result.get("state"));
+                (Map<String, Object>) result.get("state"), (List<String>) result.get("saved"));
     }
 
     private static String filled(String text) {

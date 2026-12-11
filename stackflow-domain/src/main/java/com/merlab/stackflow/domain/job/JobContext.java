@@ -23,6 +23,9 @@ public interface JobContext {
     /** {@code X-Correlation-Id} of the request that created the job, for the logs; may be {@code null}. */
     String correlationId();
 
+    /** Who created the job; what it stores belongs to them. */
+    String username();
+
     /** Reports progress. The sequence of the event is ignored; the server assigns it. */
     void emit(JobEvent event);
 
