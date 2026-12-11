@@ -151,6 +151,53 @@ final class MemoryExamples {
                          "model":{"memoryRows":4,"memoryWidth":1,"controllerSize":3,"readHeadCount":1,
                            "writeHeadCount":1,"seed":42},
                          "data":{"inputs":[[1,0,1,1,0],[0,0,1,0,1]],"targets":[[0,1,0,1,1],[0,0,0,1,0]]}}}],
+                     "mode":"sync"}"""),
+            // E15.6
+            new Example(PROCESSOR + "DifferentiableComputerProcessor",
+                    "a network that also remembers the order in which it wrote learns the same task", """
+                    {"params":{"memoryRows":4,"memoryWidth":1,"controllerSize":3,"readHeadCount":1,"seed":42},
+                     "actions":[
+                       {"name":"train","data":{
+                         "data":{"inputs":[[1,0,1,1,0],[0,0,1,0,1]],"targets":[[0,1,0,1,1],[0,0,0,1,0]]},
+                         "epochs":500,"learningRate":0.02}},
+                       {"name":"predict","data":{"sequence":[0,1,1,0,0]}}],
+                     "mode":"sync"}"""),
+            new Example(PROCESSOR + "DifferentiableComputerProcessor by hand",
+                    "two values go to different places of the memory and come back", """
+                    {"params":{"memoryRows":3,"memoryWidth":1,"controllerSize":1,"readHeadCount":1,
+                       "writeRate":1,"temperature":1,"seed":42},
+                     "actions":[
+                       {"name":"write","data":{"key":10,"value":5,"erase":1}},
+                       {"name":"write","data":{"key":-10,"value":3,"erase":1}},
+                       {"name":"attentionWeights","data":{"input":10}},
+                       {"name":"read","data":{"key":10}},
+                       {"name":"read","data":{"key":-10}},
+                       {"name":"resetMemory"},
+                       {"name":"predictWithKeys","data":{"keys":[10,-10],"values":[5,3]}},
+                       {"name":"predictStateful","data":{"sequence":[1,0]}},
+                       {"name":"step","data":{"input":0}},
+                       {"name":"resetState"},
+                       {"name":"step","data":{"input":0}},
+                       {"name":"updateParameters","data":{"parameters":[
+                         0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,
+                         0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1]}},
+                       {"name":"predict","data":{"sequence":[1,0]}}],
+                     "mode":"sync"}"""),
+            new Example(TRAINER + "DifferentiableComputerTrainer",
+                    "the trainer itself; the answer is the trained network with all its weights", """
+                    {"params":{"perturbation":0.02,"seed":83},
+                     "actions":[
+                       {"name":"train","data":{
+                         "model":{"memoryRows":4,"memoryWidth":1,"controllerSize":3,"readHeadCount":1,"seed":42},
+                         "data":{"inputs":[[1,0,1,1,0],[0,0,1,0,1]],"targets":[[0,1,0,1,1],[0,0,0,1,0]]},"epochs":20,
+                           "learningRate":0.02}},
+                       {"name":"trainWithErrors","data":{
+                         "model":{"memoryRows":4,"memoryWidth":1,"controllerSize":3,"readHeadCount":1,"seed":42},
+                         "data":{"inputs":[[1,0,1,1,0],[0,0,1,0,1]],"targets":[[0,1,0,1,1],[0,0,0,1,0]]},"epochs":20,
+                           "learningRate":0.02}},
+                       {"name":"meanSquaredError","data":{
+                         "model":{"memoryRows":4,"memoryWidth":1,"controllerSize":3,"readHeadCount":1,"seed":42},
+                         "data":{"inputs":[[1,0,1,1,0],[0,0,1,0,1]],"targets":[[0,1,0,1,1],[0,0,0,1,0]]}}}],
                      "mode":"sync"}""")
     );
 

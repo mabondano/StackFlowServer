@@ -52,7 +52,9 @@ final class DirectMemory {
             "com.merlab.signals.ml.MemoryNetworkProcessor",
             "com.merlab.signals.ml.EndToEndMemoryNetworkProcessor",
             "com.merlab.signals.nn.processor.NeuralTuringMachineProcessor",
-            "com.merlab.signals.nn.trainer.NeuralTuringMachineTrainer");
+            "com.merlab.signals.nn.trainer.NeuralTuringMachineTrainer",
+            "com.merlab.signals.nn.processor.DifferentiableComputerProcessor",
+            "com.merlab.signals.nn.trainer.DifferentiableComputerTrainer");
 
     private DirectMemory() {
     }
@@ -145,6 +147,43 @@ final class DirectMemory {
                     trained(trainer.trainWithErrors(new NeuralTuringMachineProcessor(4, 1, 3, 1, 1, 42), memory(), 20,
                             0.02)),
                     NeuralTuringMachineTrainer.meanSquaredError(new NeuralTuringMachineProcessor(4, 1, 3, 1, 1, 42),
+                            memory()));
+        });
+        // E15.6
+        calls.put("com.merlab.signals.nn.processor.DifferentiableComputerProcessor", () -> results(null,
+                new DifferentiableComputerTrainer().train(new DifferentiableComputerProcessor(4, 1, 3, 1, 42), memory(),
+                        500, 0.02).predict(signal(0, 1, 1, 0, 0))));
+        calls.put("com.merlab.signals.nn.processor.DifferentiableComputerProcessor by hand", () -> {
+            DifferentiableComputerProcessor model = new DifferentiableComputerProcessor(3, 1, 1, 1, 1, 1, 42);
+            List<Object> results = new ArrayList<>();
+            model.write(10, 5, 1);
+            results.add(null);
+            model.write(-10, 3, 1);
+            results.add(null);
+            results.add(model.attentionWeights(10));
+            results.add(model.read(10));
+            results.add(model.read(-10));
+            model.resetMemory();
+            results.add(null);
+            results.add(model.predictWithKeys(signal(10, -10), signal(5, 3)));
+            results.add(model.predictStateful(signal(1, 0)));
+            results.add(model.step(0));
+            model.resetState();
+            results.add(null);
+            results.add(model.step(0));
+            double[] same = new double[31];
+            Arrays.fill(same, 0.1);
+            model.updateParameters(same);
+            results.add(null);
+            results.add(model.predict(signal(1, 0)));
+            return results;
+        });
+        calls.put("com.merlab.signals.nn.trainer.DifferentiableComputerTrainer", () -> {
+            DifferentiableComputerTrainer trainer = new DifferentiableComputerTrainer(0.02, 83);
+            return results(state(trainer.train(new DifferentiableComputerProcessor(4, 1, 3, 1, 42), memory(), 20, 0.02)),
+                    trained(trainer.trainWithErrors(new DifferentiableComputerProcessor(4, 1, 3, 1, 42), memory(), 20,
+                            0.02)),
+                    DifferentiableComputerTrainer.meanSquaredError(new DifferentiableComputerProcessor(4, 1, 3, 1, 42),
                             memory()));
         });
     }
