@@ -88,7 +88,13 @@ final class DirectNetworks {
             "com.merlab.signals.experimental.nn.processor.BasicTanhActivationAlternative",
             "com.merlab.signals.experimental.nn.processor.BasicLayerLogisticRegressionAlternative",
             "com.merlab.signals.experimental.nn.processor.BasicLinearProcessorAlternative",
-            "com.merlab.signals.experimental.nn.processor.BasicPerceptronProcessorAlternative");
+            "com.merlab.signals.experimental.nn.processor.BasicPerceptronProcessorAlternative",
+            "com.merlab.signals.experimental.nn.trainer.simple.SimpleLinearRegressionTrainer",
+            "com.merlab.signals.experimental.nn.trainer.simple.SimpleLinearRegressionTrainer2",
+            "com.merlab.signals.experimental.nn.trainer.simple.SimpleLinearRegressionTrainer3",
+            "com.merlab.signals.experimental.nn.trainer.simple.SimpleLinearRegressionTrainer4",
+            "com.merlab.signals.experimental.nn.model.LinearRegressionModel",
+            "com.merlab.signals.experimental.nn.model.SimpleRegressionModel");
 
     private DirectNetworks() {
     }
@@ -238,6 +244,16 @@ final class DirectNetworks {
                 results(new BasicLinearProcessorAlternative(a(1, -2), 0.5).predict(signal(3, 1))));
         calls.put("com.merlab.signals.experimental.nn.processor.BasicPerceptronProcessorAlternative", () ->
                 results(new BasicPerceptronProcessorAlternative(a(1, -2), 0.5).predict(signal(3, 1))));
+        // E8.14
+        calls.put("com.merlab.signals.experimental.nn.trainer.simple.SimpleLinearRegressionTrainer", () -> older(null));
+        calls.put("com.merlab.signals.experimental.nn.trainer.simple.SimpleLinearRegressionTrainer2", () ->
+                older(ActivationFunctions.SIGMOID));
+        calls.put("com.merlab.signals.experimental.nn.trainer.simple.SimpleLinearRegressionTrainer3", () ->
+                older(ActivationFunctions.IDENTITY));
+        calls.put("com.merlab.signals.experimental.nn.trainer.simple.SimpleLinearRegressionTrainer4", () ->
+                results(older(null).get(0)));
+        calls.put("com.merlab.signals.experimental.nn.model.LinearRegressionModel", () -> results());
+        calls.put("com.merlab.signals.experimental.nn.model.SimpleRegressionModel", () -> results());
     }
 
     private static double[] a(double... values) {

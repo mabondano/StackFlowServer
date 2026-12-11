@@ -274,7 +274,37 @@ final class NetworkExamples {
             new Example(OLDER + "processor.BasicPerceptronProcessorAlternative", "the same with a sigmoid at the end", """
                     {"params":{"weights":[1,-2],"bias":0.5},
                      "actions":[{"name":"predict","data":{"features":[3,1]}}],
-                     "mode":"sync"}""")
+                     "mode":"sync"}"""),
+            // E8.14
+            new Example(OLDER + "trainer.simple.SimpleLinearRegressionTrainer",
+                    "it finds the line 2x + 1 and gives a LinearProcessor", """
+                    {"actions":[
+                       {"name":"train","data":{"inputs":[[1],[2],[3],[4]],"targets":[[3],[5],[7],[9]],
+                         "modelOutputPath":"examples/line.txt"}},
+                       {"name":"predict","data":{"features":[10]}}],
+                     "mode":"sync"}"""),
+            new Example(OLDER + "trainer.simple.SimpleLinearRegressionTrainer2",
+                    "the same line, with a sigmoid at the end", """
+                    {"actions":[
+                       {"name":"train","data":{"inputs":[[1],[2],[3],[4]],"targets":[[3],[5],[7],[9]],
+                         "modelOutputPath":"examples/line.txt"}},
+                       {"name":"predict","data":{"features":[10]}}],
+                     "mode":"sync"}"""),
+            new Example(OLDER + "trainer.simple.SimpleLinearRegressionTrainer3", "the same line, as a perceptron", """
+                    {"actions":[
+                       {"name":"train","data":{"inputs":[[1],[2],[3],[4]],"targets":[[3],[5],[7],[9]],
+                         "modelOutputPath":"examples/line.txt"}},
+                       {"name":"predict","data":{"features":[10]}}],
+                     "mode":"sync"}"""),
+            new Example(OLDER + "trainer.simple.SimpleLinearRegressionTrainer4", "the same line, only its numbers", """
+                    {"actions":[
+                       {"name":"train","data":{"inputs":[[1],[2],[3],[4]],"targets":[[3],[5],[7],[9]],
+                         "modelOutputPath":"examples/line.txt"}}],
+                     "mode":"sync"}"""),
+            new Example(OLDER + "model.LinearRegressionModel", "it only keeps the numbers of a line", """
+                    {"params":{"weights":[2],"bias":1},"actions":[],"mode":"sync"}"""),
+            new Example(OLDER + "model.SimpleRegressionModel", "it only keeps the numbers of a line", """
+                    {"params":{"weights":[2],"bias":1},"actions":[],"mode":"sync"}""")
     );
 
     private NetworkExamples() {

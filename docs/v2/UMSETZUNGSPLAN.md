@@ -3440,3 +3440,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Las siete `Basic…Alternative`, con los mismos números que las clases de hoy.
 - **Commit:** `[E8.13] …`, con push de `v2`
 - **Siguiente:** E8.14
+
+### [E8.14] Variantes experimentales de regresión y sus entrenadores · 11.12.2026
+- **Agente:** Claude.
+- Los cuatro `SimpleLinearRegressionTrainer` encuentran la recta 2x + 1; el 2 pone una sigmoide al final, por eso su resultado está entre 0 y 1.
+- `LinearRegressionModel` y `SimpleRegressionModel` solo guardan números: salen en `state`. `LogisticRegressionTrainer` (experimental) está vacía en MerLabCore: se puede crear, pero no calcula nada.
+- `BasicNN`, `BasicNN2` y `BasicNN3` (y `BasicNN4` de E8.6) necesitan la configuración de base de datos de MerLabCore: están entre las 9 demos ya conocidas.
+- **Pruebas de E8:** 1319 en verde y 39 de integración contra el servidor empaquetado, con todas las demos (258 de 269 funcionan); log limpio. 106 ejemplos en Swagger, comparados con Java directo.
+- **Commit:** `[E8.14] …`, con push de `v2`
+- **Siguiente:** E9.1

@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E8.14**  |
-| Último terminado     | E8.13      |
+| Siguiente micropaso  | **E9.1**   |
+| Último terminado     | E8.14      |
 | Última actualización | 11.12.2026 |
 
 ## Resumen por milestone
@@ -57,7 +57,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E5        | Operaciones RPN, una por una                         | 15/15 | Terminado |
 | E     | E6        | Señales: generar, procesar y medir                   | 7/7   | Terminado |
 | E     | E7        | Gráficos, carga de datos y persistencia              | 8/8   | Terminado |
-| E     | E8        | Redes neuronales básicas                             | 13/14 | En proceso |
+| E     | E8        | Redes neuronales básicas                             | 14/14 | Terminado  |
 | E     | E9        | Clasificación clásica                                | 0/12  | Pendiente |
 | E     | E10       | Agrupar y reducir dimensiones                        | 0/6   | Pendiente |
 | E     | E11       | Asociación, recomendación, optimización y refuerzo   | 0/7   | Pendiente |
@@ -558,7 +558,7 @@ Total: 70 milestones, 279 micropasos.
 | E8.11 | Todas las demos de clasificación con MLP, con sus gráficos. |  | Terminado | 11.12.2026 | [E8.11] | 2 of 7 demos by REST, 5 open windows |
 | E8.12 | Informe de un modelo: tamaño y parámetros. |  | Terminado | 11.12.2026 | [E8.12] | The printed report is the result |
 | E8.13 | Variantes experimentales de capas y activaciones. |  | Terminado | 11.12.2026 | [E8.13] | 7 older classes |
-| E8.14 | Variantes experimentales de regresión y sus entrenadores. |  | Pendiente |  |  |  |
+| E8.14 | Variantes experimentales de regresión y sus entrenadores. |  | Terminado | 11.12.2026 | [E8.14] | 4 older trainers, 2 models; E8 tested |
 
 ### E9 · Clasificación clásica
 
