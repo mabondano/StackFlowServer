@@ -42,6 +42,9 @@ public final class OperationRequests {
 
     private static final String PRICES = "{\"type\":\"SIGNAL\",\"value\":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}";
 
+    private static final String SHORT = inputs("{\"type\":\"SIGNAL\",\"value\":[1,2,3,4]}",
+            "{\"type\":\"SIGNAL\",\"value\":[10,20]}");
+
     /** All of them, in the order of Swagger UI; the first one fits the token that the path starts with. */
     public static final List<Request> ALL = List.of(
             new Request("fft", "Spectrum of a signal", OperationExamples.EXECUTE_FFT),
@@ -53,7 +56,13 @@ public final class OperationRequests {
                     "{\"type\":\"SIGNAL\",\"value\":[1,0.75,0.5,0.25]}")),
             new Request("* number", "Multiply a signal by a number", inputs(PRICES, number(1.19))),
             new Request("/", "Ratio of two prices", inputs("{\"type\":\"SIGNAL\",\"value\":[50,51,54,52]}",
-                    "{\"type\":\"SIGNAL\",\"value\":[100,102,100,104]}"))
+                    "{\"type\":\"SIGNAL\",\"value\":[100,102,100,104]}")),
+            // E5.2
+            new Request("+pwz", "Add a short signal; the rest counts as zeros", SHORT),
+            new Request("+ pad", "The same with +, chosen in params", with(SHORT, "\"alignment\":\"PAD_WITH_ZEROS\"")),
+            new Request("- pad", "Subtract a short signal", with(SHORT, "\"alignment\":\"PAD_WITH_ZEROS\"")),
+            new Request("* variant", "The other class of MerLabCore for *",
+                    with(OperationExamples.EXECUTE_PLUS, "\"variant\":\"MultiplyOpSignalOnlyAlternative\""))
             // next operations
     );
 
@@ -62,6 +71,10 @@ public final class OperationRequests {
 
     private static String inputs(String... elements) {
         return "{\"inputs\":[" + String.join(",", elements) + "]}";
+    }
+
+    private static String with(String request, String params) {
+        return request.substring(0, request.length() - 1) + ",\"params\":{" + params + "}}";
     }
 
     private static String number(double value) {

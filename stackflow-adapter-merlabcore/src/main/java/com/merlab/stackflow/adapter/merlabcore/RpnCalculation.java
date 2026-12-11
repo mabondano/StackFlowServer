@@ -17,6 +17,7 @@ package com.merlab.stackflow.adapter.merlabcore;
 
 import com.merlab.signals.core.Signal;
 import com.merlab.signals.data.DataSet;
+import com.merlab.signals.math.AlignmentPolicy;
 import com.merlab.signals.rpn.RPNEngine;
 import com.merlab.signals.rpn.RPNParser;
 import com.merlab.signals.rpn.RPNStack;
@@ -47,6 +48,7 @@ final class RpnCalculation {
     private final Deque<Integer> sizes = new ArrayDeque<>();
     private long values;
     private boolean pad;
+    private AlignmentPolicy alignment;
 
     /** A token that cannot be done; the message is for the client and names it. */
     static final class Problem extends RuntimeException {
@@ -86,6 +88,16 @@ final class RpnCalculation {
                 throw new Problem(place(tokens, i) + ": ", ex.getMessage(), ex);
             }
         }
+    }
+
+    /** One operation with {@link OperationOptions}. */
+    void run(String token, Map<String, Object> options) {
+        OperationOptions chosen = OperationOptions.of(token, engine.findOperationByName(token), options);
+        alignment = chosen.alignment();
+        if (chosen.variant() != null) {
+            engine.register(token, chosen.variant());
+        }
+        run(List.of(token), Map.of());
     }
 
     RpnResult result() {
@@ -138,7 +150,11 @@ final class RpnCalculation {
         String types = types(arity);
         try {
             boolean addition = "+".equals(token);
-            parse(addition && pad ? List.of(PAD, token) : List.of(token));
+            if (alignment == null) {
+                parse(addition && pad ? List.of(PAD, token) : List.of(token));
+            } else {
+                engine.execute(token, stack, alignment);
+            }
             if (addition || "+pwz".equals(token)) {
                 pad = false; // as in the parser: it counts for one addition
             }

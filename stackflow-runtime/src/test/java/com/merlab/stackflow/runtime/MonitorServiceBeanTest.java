@@ -84,7 +84,7 @@ class MonitorServiceBeanTest {
             }
 
             @Override
-            public List<StackElement> applyRpn(String token, List<StackElement> stack) {
+            public List<StackElement> applyRpn(String token, List<StackElement> stack, Map<String, Object> options) {
                 throw new UnsupportedOperationException();
             }
 

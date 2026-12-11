@@ -54,6 +54,7 @@ public final class OperationsExample {
     static {
         EXPRESSIONS.put("Add, subtract, multiply, divide", List.of("prices other +", "prices other -", "prices other *",
                 "prices 1.19 *", "prices other /"));
+        EXPRESSIONS.put("Signals of different length", List.of("prices three +pwz", "pad prices three +"));
         // next operations
     }
 }

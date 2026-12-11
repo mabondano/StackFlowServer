@@ -52,11 +52,17 @@ public interface MerLabCorePort {
      * Runs one operation on a stack: it takes its arguments from the top and puts its result there.
      *
      * @param stack bottom first; not changed
+     * @param options what a few operations can do differently (E5.2), such as {@code alignment}; usually empty
      * @return the new stack; what the operation did not touch is the same as before
-     * @throws com.merlab.stackflow.domain.error.ValidationFailedException if there is no such operation
+     * @throws com.merlab.stackflow.domain.error.ValidationFailedException if there is no such operation or option
      * @throws com.merlab.stackflow.domain.error.ConflictException if it cannot work with what lies on the stack
      */
-    List<StackElement> applyRpn(String token, List<StackElement> stack);
+    List<StackElement> applyRpn(String token, List<StackElement> stack, Map<String, Object> options);
+
+    /** Without options. */
+    default List<StackElement> applyRpn(String token, List<StackElement> stack) {
+        return applyRpn(token, stack, Map.of());
+    }
 
     /**
      * Runs a whole expression with the parser of MerLabCore. A token is an operation, {@code pad} (the next {@code +}

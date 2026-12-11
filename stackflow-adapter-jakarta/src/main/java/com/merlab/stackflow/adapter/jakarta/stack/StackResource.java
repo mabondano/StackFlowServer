@@ -263,7 +263,7 @@ public class StackResource {
                             value = StackExamples.ERROR_TOO_FEW)))
     public StackSessionDTO apply(@Parameter(description = ID) @PathParam(ApiPaths.Params.ID) String id,
             @Valid @NotNull StackApplyDTO body, @Context SecurityContext security) {
-        return StackMapper.toDTO(stacks.apply(name(security), id, StackMapper.toToken(body)));
+        return StackMapper.toDTO(stacks.apply(name(security), id, body.token(), StackMapper.toOptions(body.params())));
     }
 
     @GET

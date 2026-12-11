@@ -174,7 +174,7 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
     }
 
     @Override
-    public List<StackElement> applyRpn(String token, List<StackElement> stack) {
+    public List<StackElement> applyRpn(String token, List<StackElement> stack, Map<String, Object> options) {
         OperationDescriptor operation = operations.get(token);
         if (operation == null) {
             throw new ValidationFailedException("Request is invalid",
@@ -183,7 +183,11 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
         int rest = Math.max(0, stack.size() - operation.arity());
         try {
             List<StackElement> result = new ArrayList<>(stack.subList(0, rest));
-            result.addAll(calculate(List.of(token), stack.subList(rest, stack.size()), Map.of()).stack());
+            result.addAll(QuietConsole.quietly(() -> {
+                RpnCalculation calculation = new RpnCalculation(stack.subList(rest, stack.size()));
+                calculation.run(token, options);
+                return calculation.result();
+            }).stack());
             return result;
         } catch (RpnCalculation.Problem ex) {
             throw new ConflictException(token + ": " + ex.reason());
@@ -193,19 +197,15 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
     @Override
     public RpnResult evaluate(List<String> tokens, List<StackElement> inputs, Map<String, StackElement> variables) {
         try {
-            return calculate(tokens, inputs, variables);
+            return QuietConsole.quietly(() -> {
+                RpnCalculation calculation = new RpnCalculation(inputs);
+                calculation.run(tokens, variables);
+                return calculation.result();
+            });
         } catch (RpnCalculation.Problem ex) {
             throw new ValidationFailedException("Request is invalid",
                     List.of(new ErrorDetail("expression", ex.getMessage())));
         }
-    }
-
-    private static RpnResult calculate(List<String> tokens, List<StackElement> inputs, Map<String, StackElement> variables) {
-        return QuietConsole.quietly(() -> {
-            RpnCalculation calculation = new RpnCalculation(inputs);
-            calculation.run(tokens, variables);
-            return calculation.result();
-        });
     }
 
     @Override

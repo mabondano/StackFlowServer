@@ -144,7 +144,9 @@ public class OperationResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @RolesAllowed(Roles.ANALYST)
     @Operation(summary = "Run one operation", description = "Needs the role ANALYST. inputs are the values it takes, in the "
-            + "order of its example; arity says how many. For several operations in a row use POST /stack/evaluate.")
+            + "order of its example; arity says how many. For several operations in a row use POST /stack/evaluate. "
+            + "params is only for + - * /: alignment PAD_WITH_ZEROS fills up the shorter signal with zeros; variant chooses "
+            + "another class of MerLabCore, such as AddOpSimpleAlternative for +.")
     @RequestBody(required = true, content = @Content(mediaType = MediaType.APPLICATION_JSON,
             schema = @Schema(implementation = OperationExecuteDTO.class))) // examples: OperationExamplesFilter
     @APIResponse(responseCode = "200", description = "What the operation leaves, bottom first",
@@ -177,8 +179,7 @@ public class OperationResource {
     public OperationResultDTO execute(@Parameter(description = "Token of an RPN operation, from GET /operations",
             example = "fft") @PathParam(ApiPaths.Params.TOKEN) String token, @Valid @NotNull OperationExecuteDTO body) {
         OperationDescriptor operation = registry.get(token);
-        StackMapper.refuseOptions(token, body.params());
-        return new OperationResultDTO(
-                StackMapper.toDTOs(stacks.execute(operation, StackMapper.toElements("inputs", body.inputs()))));
+        return new OperationResultDTO(StackMapper.toDTOs(stacks.execute(operation,
+                StackMapper.toElements("inputs", body.inputs()), StackMapper.toOptions(body.params()))));
     }
 }

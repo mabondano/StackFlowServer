@@ -19,7 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import com.merlab.stackflow.contract.stack.StackApplyDTO;
 import com.merlab.stackflow.contract.stack.StackElementDTO;
 import com.merlab.stackflow.contract.stack.StackSessionDTO;
 import com.merlab.stackflow.contract.stack.StackSnapshotDTO;
@@ -64,8 +63,7 @@ class StackMapperTest {
 
     @Test
     void optionsAreNotIgnoredSilently() {
-        assertEquals("movavg", StackMapper.toToken(new StackApplyDTO("movavg", Map.of())));
-        assertEquals("params", detail(() -> StackMapper.toToken(new StackApplyDTO("movavg", Map.of("window", 3)))).field());
+        assertEquals(Map.of(), StackMapper.toOptions(null));
     }
 
     @Test

@@ -29,7 +29,7 @@ import java.util.Map;
  * <p>Example: {@code {"token":"movavg"}}</p>
  *
  * @param token  operation token, as in {@code GET /operations}
- * @param params named options, for operations that have some; those of MerLabCore have none
+ * @param params named options, only for + - * /: {@code {"alignment":"PAD_WITH_ZEROS"}} or a {@code variant} (E5.2)
  */
 public record StackApplyDTO(
         @NotBlank @Size(max = 100) @Pattern(regexp = "\\S+") String token,

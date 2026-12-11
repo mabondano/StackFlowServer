@@ -102,20 +102,20 @@ class RPNStackServiceBeanTest {
     @Test
     void executeRunsOneOperation() {
         OperationDescriptor mean = operation("mean", OperationSource.MERLABCORE_RPN);
-        when(merLabCore.applyRpn("mean", List.of(ONE))).thenReturn(List.of(TWO));
-        assertEquals(List.of(TWO), service.execute(mean, List.of(ONE)));
+        when(merLabCore.applyRpn("mean", List.of(ONE), Map.of())).thenReturn(List.of(TWO));
+        assertEquals(List.of(TWO), service.execute(mean, List.of(ONE), Map.of()));
         assertEquals("mean needs 1 input, not 2", assertThrows(ValidationFailedException.class,
-                () -> service.execute(mean, List.of(ONE, TWO))).details().get(0).message());
-        assertThrows(CapabilityNotSupportedException.class, () -> service.execute(mean, List.of(STORED)));
+                () -> service.execute(mean, List.of(ONE, TWO), Map.of())).details().get(0).message());
+        assertThrows(CapabilityNotSupportedException.class, () -> service.execute(mean, List.of(STORED), Map.of()));
         assertThrows(CapabilityNotSupportedException.class,
-                () -> service.execute(operation("x.KMeans", OperationSource.MERLABCORE_ALGORITHM), List.of(ONE)));
+                () -> service.execute(operation("x.KMeans", OperationSource.MERLABCORE_ALGORITHM), List.of(ONE), Map.of()));
 
-        when(merLabCore.applyRpn("mean", List.of(TWO))).thenThrow(new ConflictException("mean: no"));
+        when(merLabCore.applyRpn("mean", List.of(TWO), Map.of())).thenThrow(new ConflictException("mean: no"));
         assertEquals("inputs", assertThrows(ValidationFailedException.class,
-                () -> service.execute(mean, List.of(TWO))).details().get(0).field());
-        when(merLabCore.applyRpn("save", List.of(TWO))).thenThrow(new CapabilityNotSupportedException("not yet"));
+                () -> service.execute(mean, List.of(TWO), Map.of())).details().get(0).field());
+        when(merLabCore.applyRpn("save", List.of(TWO), Map.of())).thenThrow(new CapabilityNotSupportedException("not yet"));
         assertThrows(CapabilityNotSupportedException.class,
-                () -> service.execute(operation("save", OperationSource.MERLABCORE_RPN), List.of(TWO)));
+                () -> service.execute(operation("save", OperationSource.MERLABCORE_RPN), List.of(TWO), Map.of()));
     }
 
     @Test
@@ -123,8 +123,8 @@ class RPNStackServiceBeanTest {
         StackState empty = service.createSession("ana");
         assertEquals(new StackState(empty.id(), 3, List.of(), time("10:30")), empty);
         assertEquals(List.of(ONE, TWO), service.push("ana", empty.id(), List.of(ONE, TWO)).elements());
-        when(merLabCore.applyRpn("+", List.of(ONE, TWO))).thenReturn(List.of(StackElement.scalar(3)));
-        assertEquals(StackElement.scalar(3), service.apply("ana", empty.id(), "+").top());
+        when(merLabCore.applyRpn("+", List.of(ONE, TWO), Map.of())).thenReturn(List.of(StackElement.scalar(3)));
+        assertEquals(StackElement.scalar(3), service.apply("ana", empty.id(), "+", Map.of()).top());
         assertEquals(List.of(), service.pop("ana", empty.id()).elements());
         assertThrows(ConflictException.class, () -> service.pop("ana", empty.id()));
         service.deleteSession("ana", empty.id());
@@ -135,8 +135,8 @@ class RPNStackServiceBeanTest {
     void aFailedCallLeavesTheStackAsItWas() {
         String id = service.createSession("ana").id();
         service.push("ana", id, List.of(ONE, TWO));
-        when(merLabCore.applyRpn(any(), any())).thenThrow(new ConflictException("no"));
-        assertThrows(ConflictException.class, () -> service.apply("ana", id, "norm"));
+        when(merLabCore.applyRpn(any(), any(), any())).thenThrow(new ConflictException("no"));
+        assertThrows(ConflictException.class, () -> service.apply("ana", id, "norm", Map.of()));
         assertThrows(ConflictException.class, () -> service.push("ana", id, List.of(ONE, ONE)));
         assertThrows(CapabilityNotSupportedException.class, () -> service.push("ana", id, List.of(STORED)));
         assertEquals(List.of(ONE, TWO), service.get("ana", id).elements());

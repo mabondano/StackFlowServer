@@ -34,7 +34,7 @@ import java.util.Map;
  * {@code {"inputs":[{"type":"SIGNAL","value":[1,2,3,4]},{"type":"SCALAR","value":2}]}}</p>
  *
  * @param inputs stack elements to work on, bottom first; at most {@value #MAX_INPUTS}
- * @param params named options, for operations that have some; those of MerLabCore have none, a window size is an input
+ * @param params named options, only for + - * /: {@code {"alignment":"PAD_WITH_ZEROS"}} or a {@code variant} (E5.2)
  */
 public record OperationExecuteDTO(
         @NotNull @Size(max = MAX_INPUTS) List<@NotNull @Valid StackElementDTO> inputs,

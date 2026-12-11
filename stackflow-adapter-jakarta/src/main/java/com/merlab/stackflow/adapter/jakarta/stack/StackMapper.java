@@ -62,17 +62,8 @@ public final class StackMapper {
         return result;
     }
 
-    /** @throws ValidationFailedException (400) if there are options */
-    public static String toToken(StackApplyDTO body) {
-        refuseOptions(body.token(), body.params());
-        return body.token();
-    }
-
-    /** @throws ValidationFailedException (400) if there are options: no operation of MerLabCore has some */
-    public static void refuseOptions(String token, Map<String, Object> params) {
-        if (params != null && !params.isEmpty()) {
-            throw invalid("params", token + " has no options; it takes all its arguments from the stack");
-        }
+    public static Map<String, Object> toOptions(Map<String, Object> params) {
+        return params == null ? Map.of() : params;
     }
 
     public static RpnResultDTO toDTO(RpnResult result) {

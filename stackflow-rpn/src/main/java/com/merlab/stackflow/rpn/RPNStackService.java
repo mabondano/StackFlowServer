@@ -44,12 +44,13 @@ public interface RPNStackService {
     /**
      * Runs one operation on its own (E3.3).
      *
-     * @param inputs exactly as many as it takes, the last one on top
+     * @param inputs  exactly as many as it takes, the last one on top
+     * @param options what a few operations can do differently (E5.2); usually empty
      * @return what it leaves, bottom first
      * @throws com.merlab.stackflow.domain.error.ValidationFailedException if it cannot work with the inputs
      * @throws com.merlab.stackflow.domain.error.CapabilityNotSupportedException if it is no RPN operation
      */
-    List<StackElement> execute(OperationDescriptor operation, List<StackElement> inputs);
+    List<StackElement> execute(OperationDescriptor operation, List<StackElement> inputs, Map<String, Object> options);
 
     /** @throws com.merlab.stackflow.domain.error.ConflictException if the user has too many sessions */
     StackState createSession(String username);
@@ -66,10 +67,11 @@ public interface RPNStackService {
     /**
      * Runs one operation on the stack. If it fails, the stack stays as it was.
      *
-     * @throws com.merlab.stackflow.domain.error.ValidationFailedException if there is no such operation
+     * @param options as in {@link #execute}
+     * @throws com.merlab.stackflow.domain.error.ValidationFailedException if there is no such operation or option
      * @throws com.merlab.stackflow.domain.error.ConflictException if it cannot work with what lies on the stack
      */
-    StackState apply(String username, String id, String token);
+    StackState apply(String username, String id, String token, Map<String, Object> options);
 
     void deleteSession(String username, String id);
 }

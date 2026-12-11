@@ -97,7 +97,7 @@ public class RPNStackServiceBean implements RPNStackService {
     }
 
     @Override
-    public List<StackElement> execute(OperationDescriptor operation, List<StackElement> inputs) {
+    public List<StackElement> execute(OperationDescriptor operation, List<StackElement> inputs, Map<String, Object> options) {
         if (operation.source() != OperationSource.MERLABCORE_RPN) {
             throw new CapabilityNotSupportedException(
                     operation.token() + " is an algorithm; run it with POST /ml/algorithms/{id}/runs");
@@ -109,7 +109,7 @@ public class RPNStackServiceBean implements RPNStackService {
                     + inputs.size());
         }
         try {
-            return merLabCore.applyRpn(operation.token(), inputs);
+            return merLabCore.applyRpn(operation.token(), inputs, options);
         } catch (CapabilityNotSupportedException e) {
             throw e;
         } catch (ConflictException e) {
@@ -147,8 +147,8 @@ public class RPNStackServiceBean implements RPNStackService {
     }
 
     @Override
-    public StackState apply(String username, String id, String token) {
-        return use(username, id, stack -> stack.replace(merLabCore.applyRpn(token, stack.snapshot())));
+    public StackState apply(String username, String id, String token, Map<String, Object> options) {
+        return use(username, id, stack -> stack.replace(merLabCore.applyRpn(token, stack.snapshot(), options)));
     }
 
     @Override

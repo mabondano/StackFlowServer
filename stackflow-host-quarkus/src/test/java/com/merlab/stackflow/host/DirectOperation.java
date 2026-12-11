@@ -20,7 +20,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.merlab.signals.core.Complex;
 import com.merlab.signals.core.Signal;
+import com.merlab.signals.math.AlignmentPolicy;
 import com.merlab.signals.rpn.RPNEngine;
+import com.merlab.signals.rpn.RPNOperation;
 import com.merlab.signals.rpn.RPNOperationProfiles;
 import com.merlab.signals.rpn.RPNStack;
 import com.merlab.stackflow.contract.operation.OperationRequests;
@@ -43,7 +45,12 @@ final class DirectOperation {
         RPNOperationProfiles.registerGeneral(engine);
         RPNStack stack = new RPNStack();
         body(request).get("inputs").forEach(input -> stack.push(value(input)));
-        Object result = engine.execute(request.token(), stack);
+        JsonNode params = body(request).path("params");
+        if (params.has("variant")) {
+            engine.register(request.token(), variant(params.get("variant").asText()));
+        }
+        Object result = engine.execute(request.token(), stack,
+                AlignmentPolicy.valueOf(params.path("alignment").asText("REQUIRE_EQUAL")));
         if (result instanceof Signal signal) {
             return signal.getValues();
         }
@@ -51,6 +58,14 @@ final class DirectOperation {
             return spectrum.stream().map(Complex.class::cast).map(one -> List.of(one.re, one.im)).toList();
         }
         return result;
+    }
+
+    private static RPNOperation variant(String name) {
+        try {
+            return (RPNOperation) Class.forName("com.merlab.signals.experimental.rpn." + name).getConstructor().newInstance();
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalArgumentException(name, e);
+        }
     }
 
     static JsonNode body(OperationRequests.Request request) {

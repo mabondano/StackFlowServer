@@ -3052,3 +3052,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Antes de empezar se sondearon las 41 operaciones con señales vacías y números raros (0, negativos, enormes): ninguna se cuelga ni da un 500.
 - **Commit:** `[E5.1] …`, con push de `v2`
 - **Siguiente:** E5.2
+
+### [E5.2] Señales de distinta longitud · 11.12.2026
+- **Agente:** Claude.
+- `+pwz` y las políticas de alineación de MerLabCore (`AlignmentPolicy`) llegan por REST: `"params": {"alignment": "PAD_WITH_ZEROS"}` en `+ - * /`. Sin `params`, dos longitudes distintas siguen siendo un error.
+- Las clases alternativas se eligen con `"params": {"variant": "AddOpSimpleAlternative"}` (también `AddPadWithZerosManualAlternative` en `+pwz` y `MultiplyOpSignalOnlyAlternative` en `*`). `PadOpAlternative` devuelve la señal sin cambios: es lo mismo que la palabra `pad` sola en una expresión.
+- `params` vale en `POST /operations/{token}/execute` y en `POST /stack/sessions/{id}/apply`. Una opción que no existe da un 400 que dice cuáles hay.
+- **Pruebas:** `OperationOptionsTest`, `OperationParityTest`.
+- **Commit:** `[E5.2] …`, con push de `v2`
+- **Siguiente:** E5.3
