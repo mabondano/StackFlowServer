@@ -120,6 +120,43 @@ final class AttentionExamples {
                      "actions":[
                        {"name":"decode","data":{"input":[1,2,3,10,4,5]}},
                        {"name":"queryCount"}],
+                     "mode":"sync"}"""),
+            // E17.12
+            new Example(ML + "MixtureOfExpertsProcessor",
+                    "two experts as RPN formulas: the first adds, the second subtracts; x0 larger chooses the first", """
+                    {"params":{"inputDimension":2,"outputDimension":1,"experts":["x0 x1 +","x0 x1 -"],
+                      "routingWeights":[[1,0],[0,1]]},
+                     "actions":[
+                       {"name":"selectExpert","data":{"input":[5,1]}},
+                       {"name":"predict","data":{"input":[5,1]}},
+                       {"name":"selectExpert","data":{"input":[1,5]}},
+                       {"name":"predict","data":{"input":[1,5]}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "TrainableMixtureOfExpertsProcessor",
+                    "two experts learn |x|; afterwards the second answers for x = -2", """
+                    {"create":"random",
+                     "params":{"inputDimension":1,"outputDimension":1,"expertCount":2,"topK":1,"seed":1,"scale":0.5},
+                     "actions":[
+                       {"name":"train","trainerParams":{"epochs":500,"learningRate":0.3,"gradientStep":0.0001},
+                         "data":{"inputs":[[-2],[-1],[1],[2]],"targets":[[2],[1],[1],[2]]}},
+                       {"name":"predict","data":{"input":[-2]}},
+                       {"name":"selectedExperts","data":{"input":[-2]}},
+                       {"name":"routingProbabilities","data":{"input":[-2]}},
+                       {"name":"expertOutput","data":{"expert":0,"input":[-2]}},
+                       {"name":"parameterCount","data":{"inputDimension":1,"outputDimension":1,"expertCount":2}},
+                       {"name":"withParameters","data":{"newParameters":[0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1]}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "TrainableMixtureOfExpertsTrainer",
+                    "the trainer itself; meanSquaredError says how wrong a model is before training", """
+                    {"params":{"epochs":500,"learningRate":0.3,"gradientStep":0.0001},
+                     "actions":[
+                       {"name":"train","data":{"initial":{"inputDimension":1,"outputDimension":1,"expertCount":2,
+                         "topK":1,"seed":1,"scale":0.5,"class":"TrainableMixtureOfExpertsProcessor.random"},
+                         "inputs":[[-2],[-1],[1],[2]],"targets":[[2],[1],[1],[2]]}},
+                       {"name":"meanSquaredError","data":{"model":{"inputDimension":1,"outputDimension":1,
+                         "expertCount":2,"topK":1,"seed":1,"scale":0.5,
+                         "class":"TrainableMixtureOfExpertsProcessor.random"},"inputs":[[-2],[-1],[1],[2]],
+                         "targets":[[2],[1],[1],[2]]}}],
                      "mode":"sync"}""")
     );
 

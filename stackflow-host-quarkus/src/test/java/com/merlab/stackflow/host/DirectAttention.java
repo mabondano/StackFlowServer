@@ -54,7 +54,10 @@ final class DirectAttention {
             "com.merlab.signals.ml.ReformerProcessor",
             "com.merlab.signals.ml.PerformerProcessor",
             "com.merlab.signals.ml.PerceiverProcessor",
-            "com.merlab.signals.ml.PerceiverIOProcessor");
+            "com.merlab.signals.ml.PerceiverIOProcessor",
+            "com.merlab.signals.ml.MixtureOfExpertsProcessor",
+            "com.merlab.signals.ml.TrainableMixtureOfExpertsProcessor",
+            "com.merlab.signals.ml.TrainableMixtureOfExpertsTrainer");
 
     private DirectAttention() {
     }
@@ -124,6 +127,34 @@ final class DirectAttention {
         calls.put("com.merlab.signals.ml.PerceiverIOProcessor", () -> {
             PerceiverIOProcessor model = new PerceiverIOProcessor(new PerceiverProcessor(2, 1), 3, 1);
             return results(model.decode(signal(1, 2, 3, 10, 4, 5)), model.queryCount());
+        });
+        // E17.12
+        calls.put("com.merlab.signals.ml.MixtureOfExpertsProcessor", () -> {
+            MixtureOfExpertsProcessor model = new MixtureOfExpertsProcessor(2, 1, List.<MixtureOfExpertsProcessor.Expert>of(
+                    x -> new double[] {x[0] + x[1]}, x -> new double[] {x[0] - x[1]}), new double[][] {{1, 0}, {0, 1}});
+            return results(model.selectExpert(new double[] {5, 1}), model.predict(new double[] {5, 1}),
+                    model.selectExpert(new double[] {1, 5}), model.predict(new double[] {1, 5}));
+        });
+        calls.put("com.merlab.signals.ml.TrainableMixtureOfExpertsProcessor", () -> {
+            TrainableMixtureOfExpertsTrainer.TrainingResult result = new TrainableMixtureOfExpertsTrainer(500, 0.3, 0.0001)
+                    .train(TrainableMixtureOfExpertsProcessor.random(1, 1, 2, 1, 1, 0.5), List.of(new double[] {-2},
+                            new double[] {-1}, new double[] {1}, new double[] {2}), List.of(new double[] {2},
+                            new double[] {1}, new double[] {1}, new double[] {2}));
+            TrainableMixtureOfExpertsProcessor model = result.model();
+            double[] x = {-2};
+            return results(Map.of("loss", result.loss(), "epochs", result.epochs()), model.predict(x),
+                    model.selectedExperts(x), model.routingProbabilities(x), model.expertOutput(0, x),
+                    TrainableMixtureOfExpertsProcessor.parameterCount(1, 1, 2), null);
+        });
+        calls.put("com.merlab.signals.ml.TrainableMixtureOfExpertsTrainer", () -> {
+            TrainableMixtureOfExpertsProcessor initial = TrainableMixtureOfExpertsProcessor.random(1, 1, 2, 1, 1, 0.5);
+            TrainableMixtureOfExpertsTrainer.TrainingResult result = new TrainableMixtureOfExpertsTrainer(500, 0.3, 0.0001)
+                    .train(initial, List.of(new double[] {-2}, new double[] {-1}, new double[] {1}, new double[] {2}),
+                            List.of(new double[] {2}, new double[] {1}, new double[] {1}, new double[] {2}));
+            return results(Map.of("model", DirectRecurrent.state(result.model()), "loss", result.loss(),
+                    "epochs", result.epochs()), TrainableMixtureOfExpertsTrainer.meanSquaredError(initial,
+                            List.of(new double[] {-2}, new double[] {-1}, new double[] {1}, new double[] {2}),
+                            List.of(new double[] {2}, new double[] {1}, new double[] {1}, new double[] {2})));
         });
     }
 }

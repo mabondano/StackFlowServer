@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E17.12** |
-| Último terminado     | E17.11     |
+| Siguiente micropaso  | **E17.13** |
+| Último terminado     | E17.12     |
 | Última actualización | 12.12.2026 |
 
 ## Resumen por milestone
@@ -66,7 +66,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E14       | Modelos de espacio de estados                        | 9/9   | Terminado  |
 | E     | E15       | Redes con memoria y redes de energía                 | 6/6   | Terminado  |
 | E     | E16       | Texto y modelos de lenguaje                          | 8/8   | Terminado  |
-| E     | E17       | Atención y Transformers                              | 11/13 | En proceso |
+| E     | E17       | Atención y Transformers                              | 12/13 | En proceso |
 | E     | E18       | Imagen: redes convolucionales                        | 0/12  | Pendiente |
 | E     | E19       | Imagen: segmentar, detectar y Vision Transformers    | 0/9   | Pendiente |
 | E     | E20       | Autoencoders                                         | 0/8   | Pendiente |
@@ -675,7 +675,7 @@ Total: 70 milestones, 279 micropasos.
 | E17.9 | Performer. |  | Terminado | 12.12.2026 | [E17.9] | Fast attention |
 | E17.10 | Perceiver. |  | Terminado | 12.12.2026 | [E17.10] | Latents |
 | E17.11 | Perceiver IO. |  | Terminado | 12.12.2026 | [E17.11] | Queries |
-| E17.12 | Mixture of Experts, fija y entrenable. |  | Pendiente |  |  |  |
+| E17.12 | Mixture of Experts, fija y entrenable. |  | Terminado | 12.12.2026 | [E17.12] | Experts as RPN formulas |
 | E17.13 | Transformer MoE. |  | Pendiente |  |  |  |
 
 ### E18 · Imagen: redes convolucionales

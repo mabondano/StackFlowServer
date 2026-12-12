@@ -3995,3 +3995,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E17.11] …`, con push de `v2`
 - **Siguiente:** E17.12
+
+### [E17.12] Mixture of Experts · 12.12.2026
+- **Agente:** Claude.
+- Los expertos llegan como fórmulas RPN que dan una lista (DA-012): `x0 x1 +`. Cambio en el motor: `JsonToJava` y `TypeText` aceptan `MixtureOfExpertsProcessor.Expert`; `MixtureOfExpertsProcessor` y `MoETransformerProcessor` salen de la lista de clases que esperan fórmula. Prueba nueva `AlgorithmDataTest.expertsAreFormulas`.
+- La versión entrenable aprende |x| con dos expertos (pérdida 1e-22, semilla 1). Los mismos números que Java directo.
+- **Commit:** `[E17.12] …`, con push de `v2`
+- **Siguiente:** E17.13
