@@ -4343,3 +4343,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E22.9] …`, con push de `v2`
 - **Siguiente:** E22.10
+
+### [E22.10] Puente de Schrödinger · 12.12.2026
+- **Agente:** Claude.
+- Un puente entre un origen y un destino: a mitad de camino entre 0 0 y 2 4 está 1 2.
+- Los mismos números que Java directo.
+- **Commit:** `[E22.10] …`, con push de `v2`
+- **Siguiente:** E22.11

@@ -144,6 +144,15 @@ final class DiffusionExamples {
                        {"name":"transport","data":{"start":[0,0],"target":2}},
                        {"name":"velocity","data":{"state":0,"time":0.5,"target":2}},
                        {"name":"sample","data":{"length":3,"condition":2,"seed":7}}],
+                     "mode":"sync"}"""),
+            // E22.10
+            new Example(NN + "SchrodingerBridgeProcessor",
+                    "a bridge between a source and a target: halfway between 0 0 and 2 4 is 1 2", """
+                    {"params":{"steps":10,"driftScale":1,"diffusionScale":0.1},
+                     "actions":[
+                       {"name":"predict","data":{"features":[1,2]}},
+                       {"name":"interpolate","data":{"source":[0,0],"target":[2,4],"time":0.5}},
+                       {"name":"sample","data":{"length":3,"source":0,"target":2,"seed":7}}],
                      "mode":"sync"}""")
     );
 
