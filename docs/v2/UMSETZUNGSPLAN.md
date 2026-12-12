@@ -4031,3 +4031,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E18.3] …`, con push de `v2`
 - **Siguiente:** E18.4
+
+### [E18.4] VGG · 12.12.2026
+- **Agente:** Claude.
+- Los mismos filtros al estilo VGG: núcleos pequeños y una media por canal.
+- Los mismos números que Java directo.
+- **Commit:** `[E18.4] …`, con push de `v2`
+- **Siguiente:** E18.5

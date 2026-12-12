@@ -42,7 +42,8 @@ final class DirectImage {
     static final List<String> COMPLETE = List.of(
             "com.merlab.signals.ml.AlexNetProcessor",
             "com.merlab.signals.ml.ConvolutionalNeuralNetworkProcessor",
-            "com.merlab.signals.ml.LeNetProcessor");
+            "com.merlab.signals.ml.LeNetProcessor",
+            "com.merlab.signals.ml.VGGProcessor");
 
     private static final double[][] HEAD = {{1, 0}, {0, 1}};
 
@@ -74,6 +75,13 @@ final class DirectImage {
         // E18.3
         calls.put("com.merlab.signals.ml.AlexNetProcessor", () -> {
             AlexNetProcessor model = new AlexNetProcessor(List.of(twoFilters()), HEAD, new double[] {0, 0});
+            return results(model.predict(signal(0, 0, 1, 1, 0, 0)), model.predict(signal(1, 1, 1, 1, 1, 1)),
+                    model.convolutionLayerCount(),
+                    model.outputWidth());
+        });
+        // E18.4
+        calls.put("com.merlab.signals.ml.VGGProcessor", () -> {
+            VGGProcessor model = new VGGProcessor(List.of(twoFilters()), HEAD, new double[] {0, 0});
             return results(model.predict(signal(0, 0, 1, 1, 0, 0)), model.predict(signal(1, 1, 1, 1, 1, 1)),
                     model.convolutionLayerCount(),
                     model.outputWidth());
