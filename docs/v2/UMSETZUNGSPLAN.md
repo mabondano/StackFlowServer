@@ -4336,3 +4336,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E22.8] …`, con push de `v2`
 - **Siguiente:** E22.9
+
+### [E22.9] Rectified flow · 12.12.2026
+- **Agente:** Claude.
+- Caminos rectos desde el inicio hacia un objetivo; la velocidad dice lo rápido que avanza.
+- Los mismos números que Java directo.
+- **Commit:** `[E22.9] …`, con push de `v2`
+- **Siguiente:** E22.10

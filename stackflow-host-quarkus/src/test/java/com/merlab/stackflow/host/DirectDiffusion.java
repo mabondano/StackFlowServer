@@ -58,7 +58,8 @@ final class DirectDiffusion {
             "com.merlab.signals.nn.processor.LatentDiffusionProcessor",
             "com.merlab.signals.nn.processor.ConditionalDiffusionProcessor",
             "com.merlab.signals.nn.processor.DiffusionTransformerProcessor",
-            "com.merlab.signals.nn.processor.ConsistencyModelProcessor");
+            "com.merlab.signals.nn.processor.ConsistencyModelProcessor",
+            "com.merlab.signals.nn.processor.RectifiedFlowProcessor");
 
     private static final List<double[]> CLEAN = List.of(v(1, 1, 0, 0), v(0, 0, 1, 1));
     private static final List<double[]> PIXELS = List.of(v(1, 0, 1, 0, 1, 0), v(0, 1, 0, 1, 0, 1));
@@ -130,6 +131,12 @@ final class DirectDiffusion {
         calls.put("com.merlab.signals.nn.processor.ConsistencyModelProcessor", () -> {
             ConsistencyModelProcessor model = new ConsistencyModelProcessor(0.1, 1, 1, 0.5);
             return results(model.predict(signal(1, 2)), model.consistency(signal(1, 2), 0.5), model.sample(3, 2, 7));
+        });
+        // E22.9
+        calls.put("com.merlab.signals.nn.processor.RectifiedFlowProcessor", () -> {
+            RectifiedFlowProcessor model = new RectifiedFlowProcessor(10, 1, 1);
+            return results(model.predict(signal(1, 2)), model.transport(signal(0, 0), 2), model.velocity(0, 0.5, 2),
+                    model.sample(3, 2, 7));
         });
     }
 

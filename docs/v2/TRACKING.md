@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E22.9**  |
-| Último terminado     | E22.8      |
+| Siguiente micropaso  | **E22.10** |
+| Último terminado     | E22.9      |
 | Última actualización | 12.12.2026 |
 
 ## Resumen por milestone
@@ -71,7 +71,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E19       | Imagen: segmentar, detectar y Vision Transformers    | 9/9   | Terminado  |
 | E     | E20       | Autoencoders                                         | 8/8   | Terminado  |
 | E     | E21       | GAN                                                  | 9/9   | Terminado  |
-| E     | E22       | Difusión y otros modelos generativos                 | 8/13  | En proceso |
+| E     | E22       | Difusión y otros modelos generativos                 | 9/13  | En proceso |
 | E     | E23       | Grafos: capas y operaciones                          | 0/6   | Pendiente |
 | E     | E24       | Grafos: redes completas                              | 0/13  | Pendiente |
 | E     | E25       | Geometría y nubes de puntos                          | 0/7   | Pendiente |
@@ -748,7 +748,7 @@ Total: 70 milestones, 279 micropasos.
 | E22.6 | Difusión condicional. |  | Terminado | 12.12.2026 | [E22.6] | Condition |
 | E22.7 | Transformer de difusión. |  | Terminado | 12.12.2026 | [E22.7] | Transformer |
 | E22.8 | Modelo de consistencia. |  | Terminado | 12.12.2026 | [E22.8] | Few steps |
-| E22.9 | Rectified Flow. |  | Pendiente |  |  |  |
+| E22.9 | Rectified Flow. |  | Terminado | 12.12.2026 | [E22.9] | Straight paths |
 | E22.10 | Puente de Schrödinger. |  | Pendiente |  |  |  |
 | E22.11 | Normalizing Flow y NADE. |  | Pendiente |  |  |  |
 | E22.12 | PixelCNN. |  | Pendiente |  |  |  |

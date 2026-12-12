@@ -134,6 +134,16 @@ final class DiffusionExamples {
                        {"name":"predict","data":{"features":[1,2]}},
                        {"name":"consistency","data":{"noisy":[1,2],"sigma":0.5}},
                        {"name":"sample","data":{"length":3,"steps":2,"seed":7}}],
+                     "mode":"sync"}"""),
+            // E22.9
+            new Example(NN + "RectifiedFlowProcessor",
+                    "straight paths from the start towards a target; the velocity says how fast", """
+                    {"params":{"integrationSteps":10,"conditionScale":1,"velocityScale":1},
+                     "actions":[
+                       {"name":"predict","data":{"features":[1,2]}},
+                       {"name":"transport","data":{"start":[0,0],"target":2}},
+                       {"name":"velocity","data":{"state":0,"time":0.5,"target":2}},
+                       {"name":"sample","data":{"length":3,"condition":2,"seed":7}}],
                      "mode":"sync"}""")
     );
 
