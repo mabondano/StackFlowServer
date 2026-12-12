@@ -4621,3 +4621,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** 1331 en verde y 39 de integración contra el servidor empaquetado; log limpio. 346 ejemplos en Swagger.
 - **Commit:** `[E26.9] …`, con push de `v2`
 - **Siguiente:** E27.1
+
+### [E27.1] Neurona LIF · 12.12.2026
+- **Agente:** Claude.
+- Una neurona que pierde carga y dispara al llegar a 1: con 0,5 en cada paso dispara en el tercero. Con ganancia 2 dispara un paso sí y otro no, porque descansa 1 paso tras cada impulso.
+- Los pasos E27.1 a E27.6 se desarrollaron y probaron juntos, sin cambiar el motor.
+- **Commit:** `[E27.1] …`, con push de `v2`
+- **Siguiente:** E27.2

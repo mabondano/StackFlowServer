@@ -1,0 +1,64 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.host;
+
+import static com.merlab.stackflow.host.DirectAlgorithms.results;
+
+import com.merlab.signals.ml.IzhikevichNetworkProcessor;
+import com.merlab.signals.ml.LIFNeuronProcessor;
+import com.merlab.signals.ml.LiquidStateMachineProcessor;
+import com.merlab.signals.ml.STDPProcessor;
+import com.merlab.signals.ml.SpikingNeuralNetworkProcessor;
+import com.merlab.signals.ml.SurrogateGradientProcessor;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+
+/** The part of {@link DirectAlgorithms} with neuromorphic networks (E27). */
+final class DirectSpiking {
+
+    /** Classes whose examples use every method that calculates. */
+    static final List<String> COMPLETE = List.of(
+            "com.merlab.signals.ml.LIFNeuronProcessor");
+
+    /** Two inputs over 4 steps: the first one is on 3 times, then the second one. */
+    private static final double[][] FIRST = {{1, 0}, {1, 0}, {1, 0}, {0, 1}};
+    private static final double[][] SECOND = {{0, 1}, {0, 1}, {0, 1}, {1, 0}};
+
+    private DirectSpiking() {
+    }
+
+    static void addTo(Map<String, Supplier<List<Object>>> calls) {
+        // E27.1
+        calls.put("com.merlab.signals.ml.LIFNeuronProcessor", () -> {
+            LIFNeuronProcessor model = new LIFNeuronProcessor(0.9, 1, 0);
+            LIFNeuronProcessor.Simulation simulation = new LIFNeuronProcessor.Simulation(v(0.5, 0, 0.5), v(0, 1, 0));
+            return results(model.simulate(v(0.5, 0.5, 0.5, 0, 0.5)), model.initialState(),
+                    model.simulateStateful(v(0.5, 0.5), new LIFNeuronProcessor.State(0.2, 0)), model.firingRate(simulation),
+                    model.spikeCount(simulation));
+        });
+        calls.put("com.merlab.signals.ml.LIFNeuronProcessor gain", () -> results(new LIFNeuronProcessor(0.9, 1, 0, 0, 2,
+                1).simulate(v(0.5, 0.5, 0.5, 0, 0.5))));
+    }
+
+    private static IzhikevichNetworkProcessor izhikevich() {
+        return new IzhikevichNetworkProcessor(new double[][] {{1}}, new double[][] {{0}}, 0.02, 0.2, -65, 8);
+    }
+
+    private static double[] v(double... values) {
+        return values;
+    }
+}
