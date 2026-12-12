@@ -73,6 +73,19 @@ final class GanExamples {
                        {"name":"sampleAll","data":{"count":2,"seed":3}},
                        {"name":"realProbability","data":{"sample":[1,1,0,0]}},
                        {"name":"realProbabilities","data":{"samples":[[1,1,0,0]]}}],
+                     "mode":"sync"}"""),
+            // E21.4
+            new Example(ML + "WassersteinGANProcessor",
+                    "a critic gives scores instead of probabilities; real 2 2 against generated 1 1 gives 2", """
+                    {"params":{"generator":{"weights":[[1],[1]],"bias":[0,0]},"criticWeights":[1,1],"criticBias":0},
+                     "actions":[
+                       {"name":"generate","data":{"noise":[2]}},
+                       {"name":"generateAll","data":{"noises":[[1],[2]]}},
+                       {"name":"criticScore","data":{"sample":[2,2]}},
+                       {"name":"wassersteinEstimate","data":{"realSamples":[[2,2]],"generatedSamples":[[1,1]]}},
+                       {"name":"sample","data":{"seed":3}},
+                       {"name":"sampleAll","data":{"count":2,"seed":3}},
+                       {"name":"criticScores","data":{"samples":[[1,1],[2,2]]}}],
                      "mode":"sync"}""")
     );
 

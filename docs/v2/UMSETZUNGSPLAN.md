@@ -4237,3 +4237,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E21.3] …`, con push de `v2`
 - **Siguiente:** E21.4
+
+### [E21.4] WGAN · 12.12.2026
+- **Agente:** Claude.
+- Un crítico da puntuaciones en vez de probabilidades; real 2 2 contra generado 1 1 da 2.
+- Los mismos números que Java directo.
+- **Commit:** `[E21.4] …`, con push de `v2`
+- **Siguiente:** E21.5

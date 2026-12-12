@@ -42,7 +42,8 @@ final class DirectGan {
             "com.merlab.signals.ml.DeepConvolutionalGANProcessor",
             "com.merlab.signals.ml.LinearGANDiscriminator",
             "com.merlab.signals.ml.LinearGANGenerator",
-            "com.merlab.signals.ml.VectorGANTrainer");
+            "com.merlab.signals.ml.VectorGANTrainer",
+            "com.merlab.signals.ml.WassersteinGANProcessor");
 
     private DirectGan() {
     }
@@ -78,6 +79,15 @@ final class DirectGan {
             return results(model.generate(v(1, 0)), model.generateAll(new double[][] {{1, 0}, {0, 1}}), model.sample(3),
                     model.sampleAll(2, 3),
                     model.realProbability(signal(1, 1, 0, 0)), model.realProbabilities(List.of(signal(1, 1, 0, 0))));
+        });
+        // E21.4
+        calls.put("com.merlab.signals.ml.WassersteinGANProcessor", () -> {
+            WassersteinGANProcessor model = new WassersteinGANProcessor(new LinearGANGenerator(new double[][] {{1},
+                    {1}}, v(0, 0)),
+                    v(1, 1), 0);
+            return results(model.generate(v(2)), model.generateAll(new double[][] {{1}, {2}}), model.criticScore(v(2, 2)),
+                    model.wassersteinEstimate(List.of(v(2, 2)), List.of(v(1, 1))), model.sample(3), model.sampleAll(2,
+                            3), model.criticScores(List.of(v(1, 1), v(2, 2))));
         });
     }
 
