@@ -93,6 +93,19 @@ final class AutoencoderExamples {
                          "learningRate":0.05,"seed":7}},
                        {"name":"reconstruct","data":{"samples":[[1,1,0,0],[0,0,1,1]],"seed":7}},
                        {"name":"beta"}],
+                     "mode":"sync"}"""),
+            // E20.7
+            new Example(ML + "VectorQuantizedVAEProcessor",
+                    "each input is replaced by the nearest of 2 codes of a codebook: code 1 and code 0", """
+                    {"create":"train",
+                     "params":{"samples":[[1,1,0,0],[0,0,1,1],[1,1,0,0],[0,0,1,1]],"latentSize":2,"codebookSize":2,
+                       "epochs":1000,"learningRate":0.1,"commitmentCoefficient":0.25,"seed":1},
+                     "actions":[
+                       {"name":"encode","data":{"input":[1,1,0,0]}},
+                       {"name":"quantize","data":{"encoded":[1,0]}},
+                       {"name":"decode","data":{"quantized":[1,0]}},
+                       {"name":"reconstruct","data":{"input":[1,1,0,0]}},
+                       {"name":"reconstructAll","data":{"inputs":[[1,1,0,0],[0,0,1,1]]}}],
                      "mode":"sync"}""")
     );
 

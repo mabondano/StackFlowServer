@@ -43,7 +43,8 @@ final class DirectAutoencoder {
             "com.merlab.signals.ml.ConvolutionalAutoencoderProcessor",
             "com.merlab.signals.ml.DenoisingAutoencoderProcessor",
             "com.merlab.signals.ml.SparseAutoencoderProcessor",
-            "com.merlab.signals.ml.VariationalAutoencoderProcessor");
+            "com.merlab.signals.ml.VariationalAutoencoderProcessor",
+            "com.merlab.signals.ml.VectorQuantizedVAEProcessor");
 
     private static final Signal[] SAMPLES = {signal(1, 1, 0, 0), signal(0, 0, 1, 1), signal(1, 1, 0, 0), signal(0, 0, 1, 1)};
     private static final Signal[] TWO = {signal(1, 1, 0, 0), signal(0, 0, 1, 1)};
@@ -92,6 +93,12 @@ final class DirectAutoencoder {
         calls.put("com.merlab.signals.ml.BetaVariationalAutoencoderProcessor", () -> {
             BetaVariationalAutoencoderProcessor model = new BetaVariationalAutoencoderProcessor(vae(), 4);
             return results(model.train(List.of(SAMPLES), 3000, 0.05, 7), model.reconstruct(List.of(TWO), 7), model.beta());
+        });
+        // E20.7
+        calls.put("com.merlab.signals.ml.VectorQuantizedVAEProcessor", () -> {
+            VectorQuantizedVAEProcessor model = VectorQuantizedVAEProcessor.train(SAMPLES, 2, 2, 1000, 0.1, 0.25, 1);
+            return results(model.encode(signal(1, 1, 0, 0)), model.quantize(signal(1, 0)), model.decode(signal(1, 0)),
+                    model.reconstruct(signal(1, 1, 0, 0)), model.reconstructAll(TWO));
         });
     }
 

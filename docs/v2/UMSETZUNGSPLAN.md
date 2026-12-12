@@ -4201,3 +4201,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Con tasa 0,2 las pérdidas dejan de ser finitas y MerLabCore lo rechaza; por eso el ejemplo usa 0,05. Los mismos números que Java directo.
 - **Commit:** `[E20.6] …`, con push de `v2`
 - **Siguiente:** E20.7
+
+### [E20.7] VQ-VAE · 12.12.2026
+- **Agente:** Claude.
+- Cada entrada se sustituye por el más cercano de 2 códigos de un diccionario: el código 1 para 1 1 0 0 y el 0 para 0 0 1 1.
+- Los mismos números que Java directo.
+- **Commit:** `[E20.7] …`, con push de `v2`
+- **Siguiente:** E20.8
