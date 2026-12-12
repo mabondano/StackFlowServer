@@ -64,6 +64,16 @@ final class VisionExamples {
                      "actions":[
                        {"name":"classify","data":{"regions":[[0,0],[1,1],[0,1],[2,2]]}},
                        {"name":"threshold"}],
+                     "mode":"sync"}"""),
+            // E19.5
+            new Example(ML + "FasterRCNNProcessor",
+                    "R-CNN proposes the windows and Fast R-CNN checks them", """
+                    {"params":{"proposer":{"classifier":{"kernels":[[1,1]],"biases":[-1],"stride":1,
+                      "activation":"RELU"},"windowLength":2,"stride":1,"threshold":0.5},
+                       "classifier":{"classifier":{"kernels":[[1,1]],"biases":[-1],"stride":1,"activation":"RELU"},
+                         "threshold":0.5}},
+                     "actions":[
+                       {"name":"detect","data":{"input":[0,0,1,1,0,0,2,2]}}],
                      "mode":"sync"}""")
     );
 

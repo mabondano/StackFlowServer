@@ -44,6 +44,7 @@ final class DirectVision {
     /** Classes whose examples use every method that calculates. */
     static final List<String> COMPLETE = List.of(
             "com.merlab.signals.ml.FastRCNNProcessor",
+            "com.merlab.signals.ml.FasterRCNNProcessor",
             "com.merlab.signals.ml.FullyConvolutionalNetworkProcessor",
             "com.merlab.signals.ml.RCNNProcessor",
             "com.merlab.signals.ml.UNetProcessor");
@@ -84,6 +85,10 @@ final class DirectVision {
                     .map(found -> Map.of("regionIndex", found.regionIndex(), "score", found.score())).toList(),
                     model.threshold());
         });
+        // E19.5
+        calls.put("com.merlab.signals.ml.FasterRCNNProcessor", () -> results(new FasterRCNNProcessor(proposer(),
+                classifier()).detect(signal(0, 0, 1, 1, 0, 0, 2, 2)).stream()
+                .map(found -> Map.of("start", found.start(), "end", found.end(), "score", found.score())).toList()));
     }
 
     /** The sum of a window minus 1, never below 0. */

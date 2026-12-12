@@ -4123,3 +4123,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E19.4] …`, con push de `v2`
 - **Siguiente:** E19.5
+
+### [E19.5] Faster R-CNN · 12.12.2026
+- **Agente:** Claude.
+- R-CNN propone las ventanas y Fast R-CNN las comprueba.
+- Los mismos números que Java directo.
+- **Commit:** `[E19.5] …`, con push de `v2`
+- **Siguiente:** E19.6
