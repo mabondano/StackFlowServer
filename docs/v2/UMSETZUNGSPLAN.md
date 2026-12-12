@@ -4194,3 +4194,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - `train` cambia el modelo y da las pérdidas; después `reconstruct` usa el modelo entrenado. Los mismos números que Java directo.
 - **Commit:** `[E20.5] …`, con push de `v2`
 - **Siguiente:** E20.6
+
+### [E20.6] β-VAE · 12.12.2026
+- **Agente:** Claude.
+- Con beta 4 la dispersión cuenta cuatro veces: el código se colapsa y los dos patrones salen casi iguales (pérdida 0,25). Así se ve el efecto de beta.
+- Con tasa 0,2 las pérdidas dejan de ser finitas y MerLabCore lo rechaza; por eso el ejemplo usa 0,05. Los mismos números que Java directo.
+- **Commit:** `[E20.6] …`, con push de `v2`
+- **Siguiente:** E20.7

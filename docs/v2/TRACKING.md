@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E20.6**  |
-| Último terminado     | E20.5      |
+| Siguiente micropaso  | **E20.7**  |
+| Último terminado     | E20.6      |
 | Última actualización | 12.12.2026 |
 
 ## Resumen por milestone
@@ -69,7 +69,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E17       | Atención y Transformers                              | 13/13 | Terminado  |
 | E     | E18       | Imagen: redes convolucionales                        | 12/12 | Terminado  |
 | E     | E19       | Imagen: segmentar, detectar y Vision Transformers    | 9/9   | Terminado  |
-| E     | E20       | Autoencoders                                         | 5/8   | En proceso |
+| E     | E20       | Autoencoders                                         | 6/8   | En proceso |
 | E     | E21       | GAN                                                  | 0/9   | Pendiente |
 | E     | E22       | Difusión y otros modelos generativos                 | 0/13  | Pendiente |
 | E     | E23       | Grafos: capas y operaciones                          | 0/6   | Pendiente |
@@ -718,7 +718,7 @@ Total: 70 milestones, 279 micropasos.
 | E20.3 | Autoencoder contractivo. |  | Terminado | 12.12.2026 | [E20.3] | Small changes |
 | E20.4 | Autoencoder convolucional. |  | Terminado | 12.12.2026 | [E20.4] | Filters |
 | E20.5 | Autoencoder variacional (VAE). |  | Terminado | 12.12.2026 | [E20.5] | Mean and spread |
-| E20.6 | Beta-VAE. |  | Pendiente |  |  |  |
+| E20.6 | Beta-VAE. |  | Terminado | 12.12.2026 | [E20.6] | Beta |
 | E20.7 | VQ-VAE. |  | Pendiente |  |  |  |
 | E20.8 | Autoencoder enmascarado (MAE). |  | Pendiente |  |  |  |
 

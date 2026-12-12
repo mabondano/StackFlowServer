@@ -38,6 +38,7 @@ final class DirectAutoencoder {
 
     /** Classes whose examples use every method that calculates. */
     static final List<String> COMPLETE = List.of(
+            "com.merlab.signals.ml.BetaVariationalAutoencoderProcessor",
             "com.merlab.signals.ml.ContractiveAutoencoderProcessor",
             "com.merlab.signals.ml.ConvolutionalAutoencoderProcessor",
             "com.merlab.signals.ml.DenoisingAutoencoderProcessor",
@@ -86,6 +87,11 @@ final class DirectAutoencoder {
             return results(model.reconstruct(two, 7), model.train(List.of(SAMPLES), 3000, 0.2, 0.1, 7),
                     model.reconstruct(two, 7),
                     model.reconstruct(two));
+        });
+        // E20.6
+        calls.put("com.merlab.signals.ml.BetaVariationalAutoencoderProcessor", () -> {
+            BetaVariationalAutoencoderProcessor model = new BetaVariationalAutoencoderProcessor(vae(), 4);
+            return results(model.train(List.of(SAMPLES), 3000, 0.05, 7), model.reconstruct(List.of(TWO), 7), model.beta());
         });
     }
 

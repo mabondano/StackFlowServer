@@ -80,6 +80,19 @@ final class AutoencoderExamples {
                          "learningRate":0.2,"beta":0.1,"seed":7}},
                        {"name":"reconstruct","data":{"samples":[[1,1,0,0],[0,0,1,1]],"seed":7}},
                        {"name":"reconstruct","data":{"samples":[[1,1,0,0],[0,0,1,1]]}}],
+                     "mode":"sync"}"""),
+            // E20.6
+            new Example(ML + "BetaVariationalAutoencoderProcessor",
+                    "with beta 4 the spread counts 4 times: the code collapses and both patterns look alike", """
+                    {"params":{"vae":{"meanProjection":[[0.5,0.5,-0.5,-0.5]],"meanBias":[0],
+                         "logVarianceProjection":[[0,0,0,0]],"logVarianceBias":[-4],
+                         "decoderProjection":[[0.1],[0.1],[-0.1],[-0.1]],"decoderBias":[0.5,0.5,0.5,0.5]},
+                       "beta":4},
+                     "actions":[
+                       {"name":"train","data":{"samples":[[1,1,0,0],[0,0,1,1],[1,1,0,0],[0,0,1,1]],"epochs":3000,
+                         "learningRate":0.05,"seed":7}},
+                       {"name":"reconstruct","data":{"samples":[[1,1,0,0],[0,0,1,1]],"seed":7}},
+                       {"name":"beta"}],
                      "mode":"sync"}""")
     );
 
