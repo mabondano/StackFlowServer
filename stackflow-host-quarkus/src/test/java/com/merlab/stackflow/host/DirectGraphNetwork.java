@@ -77,7 +77,8 @@ final class DirectGraphNetwork {
             "com.merlab.signals.ml.GraphTransformerProcessor",
             "com.merlab.signals.ml.GraphTransformerTrainer",
             "com.merlab.signals.ml.GraphFoundationProcessor",
-            "com.merlab.signals.ml.GraphFoundationTrainer");
+            "com.merlab.signals.ml.GraphFoundationTrainer",
+            "com.merlab.signals.ml.GatedGraphNeuralNetworkProcessor");
 
     private static final List<Signal> TARGETS = List.of(signal(0.5, 0.5), signal(1, 1), signal(1.5, 1.5));
     private static final double[][] IDENTITY = {{1, 0}, {0, 1}};
@@ -234,6 +235,14 @@ final class DirectGraphNetwork {
                             List.of(signal(1, 1), signal(0, 0)));
             return results(Map.of("model", model(result.model()), "loss", result.loss(), "epochs", result.epochs()));
         });
+        // E24.9
+        calls.put("com.merlab.signals.ml.GatedGraphNeuralNetworkProcessor", () -> {
+            GatedGraphNeuralNetworkProcessor model = new GatedGraphNeuralNetworkProcessor(2, 0.5, 0.5, 0, 0.5, 0.5, 0,
+                    1, 1, 0);
+            return results(model.encode(graph()), model.encodeSteps(graph()));
+        });
+        calls.put("com.merlab.signals.ml.GatedGraphNeuralNetworkProcessor random",
+                () -> results(GatedGraphNeuralNetworkProcessor.randomModel(2, 7, 0.5).encode(graph())));
     }
 
     /** 3 nodes with 2 values each; edges from 0 to 1 and from 1 to 2. */

@@ -210,6 +210,26 @@ final class GraphNetworkExamples {
                          "edges":[{"source":0,"target":1},{"source":1,"target":2}]},{"nodeCount":3,
                          "nodeFeatures":[[0.9,0.1],[0.1,0.9],[0.9,0.9]],"edges":[{"source":0,"target":1},{"source":1,
                          "target":2}]}],"targets":[[1,1],[0,0]]}}],
+                     "mode":"sync"}"""),
+            // E24.9
+            new Example(ML + "GatedGraphNeuralNetworkProcessor",
+                    "gates like a GRU decide how much of each message to keep; encodeSteps shows each round", """
+                    {"params":{"steps":2,"resetSelfWeight":0.5,"resetMessageWeight":0.5,"resetBias":0,
+                      "updateSelfWeight":0.5,"updateMessageWeight":0.5,"updateBias":0,"candidateSelfWeight":1,
+                      "candidateMessageWeight":1,"candidateBias":0},
+                     "actions":[
+                       {"name":"encode","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]}}},
+                       {"name":"encodeSteps","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]}}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "GatedGraphNeuralNetworkProcessor random",
+                    "the same with weights at random", """
+                    {"create":"randomModel",
+                     "params":{"steps":2,"seed":7,"scale":0.5},
+                     "actions":[
+                       {"name":"encode","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]}}}],
                      "mode":"sync"}""")
     );
 

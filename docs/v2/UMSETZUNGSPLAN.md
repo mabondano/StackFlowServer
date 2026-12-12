@@ -4471,3 +4471,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E24.8] …`, con push de `v2`
 - **Siguiente:** E24.9
+
+### [E24.9] GGNN · 12.12.2026
+- **Agente:** Claude.
+- Puertas como en una GRU deciden cuánto se guarda de cada mensaje; `encodeSteps` muestra cada ronda. También con pesos al azar.
+- Los mismos números que Java directo.
+- **Commit:** `[E24.9] …`, con push de `v2`
+- **Siguiente:** E24.10
