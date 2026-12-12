@@ -96,6 +96,14 @@ final class AttentionExamples {
                      "actions":[
                        {"name":"apply","data":{"input":[1,2,3,10,-4,-5]}},
                        {"name":"bucketCount"}],
+                     "mode":"sync"}"""),
+            // E17.9
+            new Example(ML + "PerformerProcessor",
+                    "a fast approximation of attention with a few features", """
+                    {"params":{"featureScale":1},
+                     "actions":[
+                       {"name":"apply","data":{"input":[1,2,3,10]}},
+                       {"name":"featureDimension"}],
                      "mode":"sync"}""")
     );
 

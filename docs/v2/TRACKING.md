@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E17.9**  |
-| Último terminado     | E17.8      |
+| Siguiente micropaso  | **E17.10** |
+| Último terminado     | E17.9      |
 | Última actualización | 12.12.2026 |
 
 ## Resumen por milestone
@@ -66,7 +66,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E14       | Modelos de espacio de estados                        | 9/9   | Terminado  |
 | E     | E15       | Redes con memoria y redes de energía                 | 6/6   | Terminado  |
 | E     | E16       | Texto y modelos de lenguaje                          | 8/8   | Terminado  |
-| E     | E17       | Atención y Transformers                              | 8/13  | En proceso |
+| E     | E17       | Atención y Transformers                              | 9/13  | En proceso |
 | E     | E18       | Imagen: redes convolucionales                        | 0/12  | Pendiente |
 | E     | E19       | Imagen: segmentar, detectar y Vision Transformers    | 0/9   | Pendiente |
 | E     | E20       | Autoencoders                                         | 0/8   | Pendiente |
@@ -672,7 +672,7 @@ Total: 70 milestones, 279 micropasos.
 | E17.6 | Transformer codificador-decodificador. |  | Terminado | 12.12.2026 | [E17.6] | Source and answer |
 | E17.7 | Longformer. |  | Terminado | 12.12.2026 | [E17.7] | Local window |
 | E17.8 | Reformer. |  | Terminado | 12.12.2026 | [E17.8] | Buckets |
-| E17.9 | Performer. |  | Pendiente |  |  |  |
+| E17.9 | Performer. |  | Terminado | 12.12.2026 | [E17.9] | Fast attention |
 | E17.10 | Perceiver. |  | Pendiente |  |  |  |
 | E17.11 | Perceiver IO. |  | Pendiente |  |  |  |
 | E17.12 | Mixture of Experts, fija y entrenable. |  | Pendiente |  |  |  |

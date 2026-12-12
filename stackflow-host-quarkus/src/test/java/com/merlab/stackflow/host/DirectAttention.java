@@ -51,7 +51,8 @@ final class DirectAttention {
             "com.merlab.signals.ml.DecoderTransformerProcessor",
             "com.merlab.signals.ml.EncoderDecoderTransformerProcessor",
             "com.merlab.signals.ml.LongformerProcessor",
-            "com.merlab.signals.ml.ReformerProcessor");
+            "com.merlab.signals.ml.ReformerProcessor",
+            "com.merlab.signals.ml.PerformerProcessor");
 
     private DirectAttention() {
     }
@@ -106,6 +107,11 @@ final class DirectAttention {
         calls.put("com.merlab.signals.ml.ReformerProcessor", () -> {
             ReformerProcessor model = new ReformerProcessor(2, 1);
             return results(model.apply(signal(1, 2, 3, 10, -4, -5)), model.bucketCount());
+        });
+        // E17.9
+        calls.put("com.merlab.signals.ml.PerformerProcessor", () -> {
+            PerformerProcessor model = new PerformerProcessor(1);
+            return results(model.apply(signal(1, 2, 3, 10)), model.featureDimension());
         });
     }
 }

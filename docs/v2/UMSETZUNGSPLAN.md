@@ -3974,3 +3974,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E17.8] …`, con push de `v2`
 - **Siguiente:** E17.9
+
+### [E17.9] Performer · 12.12.2026
+- **Agente:** Claude.
+- Una aproximación rápida de la atención con pocas características.
+- Los mismos números que Java directo.
+- **Commit:** `[E17.9] …`, con push de `v2`
+- **Siguiente:** E17.10
