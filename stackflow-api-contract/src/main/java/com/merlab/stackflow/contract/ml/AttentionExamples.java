@@ -88,6 +88,14 @@ final class AttentionExamples {
                        {"name":"apply","data":{"input":[1,2,3,10,4,5]}},
                        {"name":"windowRadius"},
                        {"name":"globalPositions"}],
+                     "mode":"sync"}"""),
+            // E17.8
+            new Example(ML + "ReformerProcessor",
+                    "values go into buckets and only look inside their own: positives and negatives stay apart", """
+                    {"params":{"bucketCount":2,"temperature":1},
+                     "actions":[
+                       {"name":"apply","data":{"input":[1,2,3,10,-4,-5]}},
+                       {"name":"bucketCount"}],
                      "mode":"sync"}""")
     );
 
