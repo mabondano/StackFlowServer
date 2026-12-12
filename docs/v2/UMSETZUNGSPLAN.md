@@ -4606,3 +4606,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E26.7] …`, con push de `v2`
 - **Siguiente:** E26.8
+
+### [E26.8] PINN · 12.12.2026
+- **Agente:** Claude.
+- La ecuación llega como fórmula RPN (DA-012): en `dynamics`, x0 es el tiempo y x1 el estado; en `solution`, x0 es el tiempo y x1, x2… los parámetros. Las fórmulas no tienen `exp`, así que el ejemplo busca un polinomio: `train` encuentra y ≈ 1 − 0,95 t + 0,31 t² con y(0) = 1 para dy/dt = −y.
+- El motor (`JsonToJava`, `TypeText`) acepta ahora esas fórmulas; `PhysicsResidualProcessor` ya se puede ejecutar. Solo `DeepEquilibriumProcessor` sigue esperando su fórmula (E31.13); el ejemplo del error 409 lo usa a él.
+- **Commit:** `[E26.8] …`, con push de `v2`
+- **Siguiente:** E26.9

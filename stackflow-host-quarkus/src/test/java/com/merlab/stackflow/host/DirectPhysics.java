@@ -48,7 +48,8 @@ final class DirectPhysics {
             "com.merlab.signals.ml.LagrangianNeuralNetworkProcessor",
             "com.merlab.signals.ml.SymplecticNeuralNetworkProcessor",
             "com.merlab.signals.ml.DeepONetProcessor",
-            "com.merlab.signals.ml.FourierNeuralOperatorProcessor");
+            "com.merlab.signals.ml.FourierNeuralOperatorProcessor",
+            "com.merlab.signals.ml.PhysicsResidualProcessor");
 
     private static final List<NeuralODETrainer.TrajectorySample> ODE_SAMPLES =
             List.of(new NeuralODETrainer.TrajectorySample(v(1), 0, new double[][] {{1}, {0.75}, {0.5625}}));
@@ -141,6 +142,15 @@ final class DirectPhysics {
         calls.put("com.merlab.signals.ml.FourierNeuralOperatorProcessor random",
                 () -> results(FourierNeuralOperatorProcessor.randomModel(2, 7, 0.5, 0.5, 0,
                 FeatureActivation.IDENTITY).forward(signal(1, 0, -1, 0))));
+        // E26.8
+        calls.put("com.merlab.signals.ml.PhysicsResidualProcessor", () -> {
+            PhysicsResidualProcessor model = new PhysicsResidualProcessor((time, state) -> state * -1);
+            List<PhysicsResidualProcessor.BoundaryCondition> start =
+                    List.of(new PhysicsResidualProcessor.BoundaryCondition(0, 1, 1));
+            return results(model.residuals(v(0, 1), v(1, 0.5)), model.predict(POLYNOMIAL, v(1, -1, 0.5), v(0, 0.5, 1)),
+                    model.physicsLoss(POLYNOMIAL, v(1, -1, 0.5), v(0, 0.5, 1), start, 0.001),
+                    model.train(POLYNOMIAL, v(0, 0, 0), v(0, 0.25, 0.5, 0.75, 1), start, 500, 0.1, 0.001, 0.001));
+        });
     }
 
     private static NeuralODEProcessor.ParametricDynamics dynamics() {

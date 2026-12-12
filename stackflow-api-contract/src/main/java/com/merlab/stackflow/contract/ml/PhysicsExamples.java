@@ -162,6 +162,21 @@ final class PhysicsExamples {
                      "params":{"modeCount":2,"seed":7,"scale":0.5,"skipWeight":0.5,"bias":0,"activation":"IDENTITY"},
                      "actions":[
                        {"name":"forward","data":{"input":[1,0,-1,0]}}],
+                     "mode":"sync"}"""),
+            // E26.8
+            new Example(ML + "PhysicsResidualProcessor",
+                    "the equation dy/dt = -y as a formula; train finds y = p0 + p1 t + p2 t² with y(0) = 1", """
+                    {"params":{"dynamics":"x1 -1 *"},
+                     "actions":[
+                       {"name":"residuals","data":{"times":[0,1],"predictedStates":[1,0.5]}},
+                       {"name":"predict","data":{"solution":"x1 x2 x0 * + x3 x0 * x0 * +","parameters":[1,-1,0.5],
+                         "times":[0,0.5,1]}},
+                       {"name":"physicsLoss","data":{"solution":"x1 x2 x0 * + x3 x0 * x0 * +","parameters":[1,-1,0.5],
+                         "collocationTimes":[0,0.5,1],"boundaries":[{"time":0,"value":1,"weight":1}],
+                         "derivativeStep":0.001}},
+                       {"name":"train","data":{"solution":"x1 x2 x0 * + x3 x0 * x0 * +","initialParameters":[0,0,0],
+                         "collocationTimes":[0,0.25,0.5,0.75,1],"boundaries":[{"time":0,"value":1,"weight":1}],
+                         "epochs":500,"learningRate":0.1,"derivativeStep":0.001,"parameterStep":0.001}}],
                      "mode":"sync"}""")
     );
 
