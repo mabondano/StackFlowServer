@@ -35,7 +35,8 @@ final class DirectSpiking {
             "com.merlab.signals.ml.LIFNeuronProcessor",
             "com.merlab.signals.ml.SpikingNeuralNetworkProcessor",
             "com.merlab.signals.ml.IzhikevichNetworkProcessor",
-            "com.merlab.signals.ml.STDPProcessor");
+            "com.merlab.signals.ml.STDPProcessor",
+            "com.merlab.signals.ml.SurrogateGradientProcessor");
 
     /** Two inputs over 4 steps: the first one is on 3 times, then the second one. */
     private static final double[][] FIRST = {{1, 0}, {1, 0}, {1, 0}, {0, 1}};
@@ -88,6 +89,11 @@ final class DirectSpiking {
                     model.updateWeight(0.5, v(15), v(10)),
                     model.updateWeights(new double[][] {{0.5}}, new double[][] {{1}, {0}, {0}}, new double[][] {{0},
                             {1}, {0}}, 1));
+        });
+        // E27.5
+        calls.put("com.merlab.signals.ml.SurrogateGradientProcessor", () -> {
+            SurrogateGradientProcessor model = new SurrogateGradientProcessor(1, 5);
+            return results(model.spike(1.2), model.gradient(1), model.gradients(v(0, 0.8, 1, 1.2)));
         });
     }
 

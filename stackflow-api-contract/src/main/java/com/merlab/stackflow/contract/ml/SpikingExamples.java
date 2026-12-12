@@ -93,6 +93,15 @@ final class SpikingExamples {
                        {"name":"updateWeight","data":{"initialWeight":0.5,"preSpikeTimes":[15],"postSpikeTimes":[10]}},
                        {"name":"updateWeights","data":{"initialWeights":[[0.5]],"preSpikeTrain":[[1],[0],[0]],
                          "postSpikeTrain":[[0],[1],[0]],"timeStep":1}}],
+                     "mode":"sync"}"""),
+            // E27.5
+            new Example(ML + "SurrogateGradientProcessor",
+                    "a spike has no slope, so training uses a soft one: highest at the threshold", """
+                    {"params":{"threshold":1,"slope":5},
+                     "actions":[
+                       {"name":"spike","data":{"membranePotential":1.2}},
+                       {"name":"gradient","data":{"membranePotential":1}},
+                       {"name":"gradients","data":{"membranePotentials":[0,0.8,1,1.2]}}],
                      "mode":"sync"}""")
     );
 

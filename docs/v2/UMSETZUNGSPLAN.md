@@ -4649,3 +4649,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E27.4] …`, con push de `v2`
 - **Siguiente:** E27.5
+
+### [E27.5] Gradiente sustituto · 12.12.2026
+- **Agente:** Claude.
+- Un impulso no tiene pendiente, así que el entrenamiento usa una suave, máxima en el umbral.
+- Los mismos números que Java directo.
+- **Commit:** `[E27.5] …`, con push de `v2`
+- **Siguiente:** E27.6
