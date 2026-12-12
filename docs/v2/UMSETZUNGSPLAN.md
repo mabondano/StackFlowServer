@@ -4429,3 +4429,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E24.2] …`, con push de `v2`
 - **Siguiente:** E24.3
+
+### [E24.3] Red GAT · 12.12.2026
+- **Agente:** Claude.
+- Capas de atención; `train` cambia cuánto pesa cada vecino.
+- Los mismos números que Java directo.
+- **Commit:** `[E24.3] …`, con push de `v2`
+- **Siguiente:** E24.4

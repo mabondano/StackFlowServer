@@ -65,7 +65,9 @@ final class DirectGraphNetwork {
             "com.merlab.signals.ml.GraphConvolutionalNetworkProcessor",
             "com.merlab.signals.ml.GraphConvolutionalNetworkTrainer",
             "com.merlab.signals.ml.GraphSAGENetworkProcessor",
-            "com.merlab.signals.ml.GraphSAGENetworkTrainer");
+            "com.merlab.signals.ml.GraphSAGENetworkTrainer",
+            "com.merlab.signals.ml.GraphAttentionNetworkProcessor",
+            "com.merlab.signals.ml.GraphAttentionNetworkTrainer");
 
     private static final List<Signal> TARGETS = List.of(signal(0.5, 0.5), signal(1, 1), signal(1.5, 1.5));
     private static final double[][] IDENTITY = {{1, 0}, {0, 1}};
@@ -112,6 +114,21 @@ final class DirectGraphNetwork {
                     0.1).train(new GraphSAGENetworkProcessor(List.of(new GraphSAGEProcessor(new double[][] {{1, 0, 0.5,
                     0}, {0, 1, 0, 0.5}}, new double[] {0, 0},
                     GraphSAGEProcessor.Activation.IDENTITY))), graph(), TARGETS);
+            return results(Map.of("model", model(result.model()), "loss", result.loss(), "epochs", result.epochs()));
+        });
+        // E24.3
+        calls.put("com.merlab.signals.ml.GraphAttentionNetworkProcessor", () -> {
+            GraphAttentionNetworkProcessor model = new GraphAttentionNetworkProcessor(
+                    List.of(new GraphAttentionProcessor(1)));
+            List<Signal> before = model.encode(graph());
+            GraphAttentionNetworkTrainer.TrainingResult result = new GraphAttentionNetworkTrainer(200, 0.1).train(model,
+                    graph(), TARGETS);
+            return results(before, Map.of("loss", result.loss(), "epochs", result.epochs()), result.model().encode(graph()));
+        });
+        calls.put("com.merlab.signals.ml.GraphAttentionNetworkTrainer", () -> {
+            GraphAttentionNetworkTrainer.TrainingResult result = new GraphAttentionNetworkTrainer(200,
+                    0.1).train(new GraphAttentionNetworkProcessor(List.of(new GraphAttentionProcessor(1))), graph(),
+                    TARGETS);
             return results(Map.of("model", model(result.model()), "loss", result.loss(), "epochs", result.epochs()));
         });
     }

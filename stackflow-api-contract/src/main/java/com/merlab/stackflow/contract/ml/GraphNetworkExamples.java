@@ -68,6 +68,27 @@ final class GraphNetworkExamples {
                        {"name":"train","data":{"model":{"layers":[{"projection":[[1,0,0.5,0],[0,1,0,0.5]],"bias":[0,0],
                          "activation":"IDENTITY"}]},"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
                          "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"targets":[[0.5,0.5],[1,1],[1.5,1.5]]}}],
+                     "mode":"sync"}"""),
+            // E24.3
+            new Example(ML + "GraphAttentionNetworkProcessor",
+                    "attention layers; train changes how each node weighs its neighbours", """
+                    {"params":{"layers":[{"temperature":1}]},
+                     "actions":[
+                       {"name":"encode","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]}}},
+                       {"name":"train","trainerParams":{"epochs":200,"learningRate":0.1},
+                         "data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],"edges":[{"source":0,
+                           "target":1},{"source":1,"target":2}]},"targets":[[0.5,0.5],[1,1],[1.5,1.5]]}},
+                       {"name":"encode","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]}}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "GraphAttentionNetworkTrainer",
+                    "the trainer alone", """
+                    {"params":{"epochs":200,"learningRate":0.1},
+                     "actions":[
+                       {"name":"train","data":{"model":{"layers":[{"temperature":1}]},"graph":{"nodeCount":3,
+                         "nodeFeatures":[[1,0],[0,1],[1,1]],"edges":[{"source":0,"target":1},{"source":1,"target":2}]},
+                         "targets":[[0.5,0.5],[1,1],[1.5,1.5]]}}],
                      "mode":"sync"}""")
     );
 
