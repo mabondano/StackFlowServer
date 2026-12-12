@@ -3960,3 +3960,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E17.6] …`, con push de `v2`
 - **Siguiente:** E17.7
+
+### [E17.7] Longformer · 12.12.2026
+- **Agente:** Claude.
+- Para entradas largas: cada valor mira solo a sus vecinos; la posición 0 mira a todos.
+- Los mismos números que Java directo.
+- **Commit:** `[E17.7] …`, con push de `v2`
+- **Siguiente:** E17.8

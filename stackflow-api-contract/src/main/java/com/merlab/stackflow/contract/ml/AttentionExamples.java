@@ -79,6 +79,15 @@ final class AttentionExamples {
                        {"name":"decode","data":{"source":[1,2,3,10],"targetPrefix":[1,2]}},
                        {"name":"decode","data":{"source":[[1,2],[0,5]],"targetPrefix":[[1],[2]]}},
                        {"name":"encoderDepth"}],
+                     "mode":"sync"}"""),
+            // E17.7
+            new Example(ML + "LongformerProcessor",
+                    "for long inputs: each value looks only at its neighbours; position 0 looks at all", """
+                    {"params":{"windowRadius":1,"temperature":1,"globalPositions":[0]},
+                     "actions":[
+                       {"name":"apply","data":{"input":[1,2,3,10,4,5]}},
+                       {"name":"windowRadius"},
+                       {"name":"globalPositions"}],
                      "mode":"sync"}""")
     );
 
