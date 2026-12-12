@@ -61,6 +61,14 @@ final class AttentionExamples {
                        {"name":"encode","data":{"input":[1,2,3,10]}},
                        {"name":"encode","data":{"inputs":[[1,0,0],[0,5,0]]}},
                        {"name":"depth"}],
+                     "mode":"sync"}"""),
+            // E17.5
+            new Example(ML + "DecoderTransformerProcessor",
+                    "each value only sees itself and the ones before it, as when text is written", """
+                    {"params":{"temperature":1,"feedForwardScale":0.5,"feedForwardBias":0},
+                     "actions":[
+                       {"name":"apply","data":{"input":[1,2,3,10]}},
+                       {"name":"apply","data":{"inputs":[[1,0,0],[0,5,0]]}}],
                      "mode":"sync"}""")
     );
 
