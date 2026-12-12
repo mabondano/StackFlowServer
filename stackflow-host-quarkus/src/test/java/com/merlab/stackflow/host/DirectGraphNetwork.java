@@ -78,7 +78,9 @@ final class DirectGraphNetwork {
             "com.merlab.signals.ml.GraphTransformerTrainer",
             "com.merlab.signals.ml.GraphFoundationProcessor",
             "com.merlab.signals.ml.GraphFoundationTrainer",
-            "com.merlab.signals.ml.GatedGraphNeuralNetworkProcessor");
+            "com.merlab.signals.ml.GatedGraphNeuralNetworkProcessor",
+            "com.merlab.signals.ml.RelationalGraphConvolutionProcessor",
+            "com.merlab.signals.ml.HeterogeneousGraphNeuralNetworkProcessor");
 
     private static final List<Signal> TARGETS = List.of(signal(0.5, 0.5), signal(1, 1), signal(1.5, 1.5));
     private static final double[][] IDENTITY = {{1, 0}, {0, 1}};
@@ -243,6 +245,32 @@ final class DirectGraphNetwork {
         });
         calls.put("com.merlab.signals.ml.GatedGraphNeuralNetworkProcessor random",
                 () -> results(GatedGraphNeuralNetworkProcessor.randomModel(2, 7, 0.5).encode(graph())));
+        // E24.10
+        calls.put("com.merlab.signals.ml.RelationalGraphConvolutionProcessor", () -> {
+            RelationalGraphConvolutionProcessor model = new RelationalGraphConvolutionProcessor(Map.of("friend", 1.0,
+                    "rival", -1.0), 1, 0,
+                    RelationalGraphConvolutionProcessor.Activation.IDENTITY);
+            return results(model.propagate(graph(), List.of(edge(0, 1, "friend"), edge(1, 2, "rival"))),
+                    model.propagateSteps(graph(), List.of(edge(0, 1, "friend")), 2), model.relationWeight("rival"));
+        });
+        calls.put("com.merlab.signals.ml.RelationalGraphConvolutionProcessor random",
+                () -> results(RelationalGraphConvolutionProcessor.randomModel(List.of("friend", "rival"), 1, 0,
+                RelationalGraphConvolutionProcessor.Activation.IDENTITY, 7, 0.5).relationWeight("rival")));
+        calls.put("com.merlab.signals.ml.HeterogeneousGraphNeuralNetworkProcessor", () -> {
+            HeterogeneousGraphNeuralNetworkProcessor model = new HeterogeneousGraphNeuralNetworkProcessor(TYPE_WEIGHTS,
+                    BUYS_WEIGHT, 0);
+            return results(model(model.propagate(graph(), TYPES, BUYS)),
+                    model.propagateSteps(graph(), TYPES, BUYS, 2).stream().map(DirectGraphNetwork::model).toList(),
+                    model.graphEmbedding(graph(), TYPES, BUYS));
+        });
+        calls.put("com.merlab.signals.ml.HeterogeneousGraphNeuralNetworkProcessor tanh",
+                () -> results(new HeterogeneousGraphNeuralNetworkProcessor(TYPE_WEIGHTS, BUYS_WEIGHT, 0,
+                ActivationFunctions.TANH::apply)
+                .graphEmbedding(graph(), TYPES, BUYS)));
+        calls.put("com.merlab.signals.ml.HeterogeneousGraphNeuralNetworkProcessor random",
+                () -> results(HeterogeneousGraphNeuralNetworkProcessor.randomModel(List.of("user", "item"),
+                List.of("buys"), 7, 0.5)
+                .graphEmbedding(graph(), TYPES, BUYS)));
     }
 
     /** 3 nodes with 2 values each; edges from 0 to 1 and from 1 to 2. */

@@ -4478,3 +4478,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E24.9] …`, con push de `v2`
 - **Siguiente:** E24.10
+
+### [E24.10] Grafos con tipos · 12.12.2026
+- **Agente:** Claude.
+- R-GCN: cada tipo de arista tiene su peso (un amigo suma, un rival resta). Heterogénea: nodos de distinto tipo (un usuario compra un artículo), también con `tanh` y al azar.
+- Los mismos números que Java directo.
+- **Commit:** `[E24.10] …`, con push de `v2`
+- **Siguiente:** E24.11

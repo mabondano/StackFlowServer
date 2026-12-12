@@ -230,6 +230,59 @@ final class GraphNetworkExamples {
                      "actions":[
                        {"name":"encode","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
                          "edges":[{"source":0,"target":1},{"source":1,"target":2}]}}}],
+                     "mode":"sync"}"""),
+            // E24.10
+            new Example(ML + "RelationalGraphConvolutionProcessor",
+                    "each kind of edge has its own weight: a friend adds, a rival subtracts", """
+                    {"params":{"relationWeights":{"friend":1,"rival":-1},"selfWeight":1,"bias":0,"activation":"IDENTITY"},
+                     "actions":[
+                       {"name":"propagate","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"edges":[{"source":0,"target":1,
+                         "relation":"friend"},{"source":1,"target":2,"relation":"rival"}]}},
+                       {"name":"propagateSteps","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"edges":[{"source":0,"target":1,
+                         "relation":"friend"}],"steps":2}},
+                       {"name":"relationWeight","data":{"relation":"rival"}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "RelationalGraphConvolutionProcessor random",
+                    "the same with the weights of the relations at random", """
+                    {"create":"randomModel",
+                     "params":{"relations":["friend","rival"],"selfWeight":1,"bias":0,"activation":"IDENTITY","seed":7,
+                       "scale":0.5},
+                     "actions":[
+                       {"name":"relationWeight","data":{"relation":"rival"}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "HeterogeneousGraphNeuralNetworkProcessor",
+                    "nodes of different kinds: a user (node 0) buys an item (node 1)", """
+                    {"params":{"nodeTypeWeights":{"user":1,"item":0.5},"relationWeights":{"buys":1},"bias":0},
+                     "actions":[
+                       {"name":"propagate","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"nodeTypes":["user","item","item"],
+                         "typedEdges":[{"source":0,"target":1,"relation":"buys"}]}},
+                       {"name":"propagateSteps","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"nodeTypes":["user","item","item"],
+                         "typedEdges":[{"source":0,"target":1,"relation":"buys"}],"steps":2}},
+                       {"name":"graphEmbedding","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"nodeTypes":["user","item","item"],
+                         "typedEdges":[{"source":0,"target":1,"relation":"buys"}]}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "HeterogeneousGraphNeuralNetworkProcessor tanh",
+                    "the same with a tanh activation", """
+                    {"params":{"nodeTypeWeights":{"user":1,"item":0.5},"relationWeights":{"buys":1},"bias":0,
+                      "activation":"tanh"},
+                     "actions":[
+                       {"name":"graphEmbedding","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"nodeTypes":["user","item","item"],
+                         "typedEdges":[{"source":0,"target":1,"relation":"buys"}]}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "HeterogeneousGraphNeuralNetworkProcessor random",
+                    "the same with weights at random", """
+                    {"create":"randomModel",
+                     "params":{"nodeTypes":["user","item"],"relations":["buys"],"seed":7,"scale":0.5},
+                     "actions":[
+                       {"name":"graphEmbedding","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"nodeTypes":["user","item","item"],
+                         "typedEdges":[{"source":0,"target":1,"relation":"buys"}]}}],
                      "mode":"sync"}""")
     );
 

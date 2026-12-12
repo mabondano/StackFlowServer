@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E24.10** |
-| Último terminado     | E24.9      |
+| Siguiente micropaso  | **E24.11** |
+| Último terminado     | E24.10     |
 | Última actualización | 12.12.2026 |
 
 ## Resumen por milestone
@@ -73,7 +73,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E21       | GAN                                                  | 9/9   | Terminado  |
 | E     | E22       | Difusión y otros modelos generativos                 | 13/13 | Terminado  |
 | E     | E23       | Grafos: capas y operaciones                          | 6/6   | Terminado  |
-| E     | E24       | Grafos: redes completas                              | 9/13  | En proceso |
+| E     | E24       | Grafos: redes completas                              | 10/13 | En proceso |
 | E     | E25       | Geometría y nubes de puntos                          | 0/7   | Pendiente |
 | E     | E26       | Ciencia y física                                     | 0/9   | Pendiente |
 | E     | E27       | Redes neuromórficas                                  | 0/6   | Pendiente |
@@ -778,7 +778,7 @@ Total: 70 milestones, 279 micropasos.
 | E24.7 | Transformer de grafos. |  | Terminado | 12.12.2026 | [E24.7] | Transformer |
 | E24.8 | Modelo fundacional de grafos. |  | Terminado | 12.12.2026 | [E24.8] | Foundation |
 | E24.9 | GNN con puertas (GGNN). |  | Terminado | 12.12.2026 | [E24.9] | Gates |
-| E24.10 | Grafos con tipos: RGCN y heterogénea. |  | Pendiente |  |  |  |
+| E24.10 | Grafos con tipos: RGCN y heterogénea. |  | Terminado | 12.12.2026 | [E24.10] | Types |
 | E24.11 | Grafos en el tiempo. |  | Pendiente |  |  |  |
 | E24.12 | EDO neuronal de grafos. |  | Pendiente |  |  |  |
 | E24.13 | GNN multimodal. |  | Pendiente |  |  |  |
