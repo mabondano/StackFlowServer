@@ -1,0 +1,44 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.contract.ml;
+
+import com.merlab.stackflow.contract.ml.AlgorithmExamples.Example;
+import java.util.List;
+
+/** The requests of {@link AlgorithmExamples} to segment, detect and read images with Transformers (E19). */
+final class VisionExamples {
+
+    private static final String ML = "com.merlab.signals.ml.";
+
+    static final List<Example> ALL = List.of(
+            // E19.1
+            new Example(ML + "UNetProcessor",
+                    "an encoder, a decoder and the skip connection between them: the channels of both are joined", """
+                    {"params":{"encoder":{"separableBlock":{"depthwiseKernels":[[2],[0.5]],"pointwiseWeights":[[1,1],
+                      [1,-1]],"biases":[0,0],"stride":1,"activation":"RELU"},"residual":true},
+                       "decoder":{"separableBlock":{"depthwiseKernels":[[2],[0.5]],"pointwiseWeights":[[1,1],[1,-1]],
+                         "biases":[0,0],"stride":1,"activation":"RELU"},"residual":false},
+                       "skipScale":0.5},
+                     "actions":[
+                       {"name":"apply","data":{"inputs":[[1,2,3],[3,2,1]]}},
+                       {"name":"encoderChannels"},
+                       {"name":"decoderChannels"}],
+                     "mode":"sync"}""")
+    );
+
+    private VisionExamples() {
+    }
+}

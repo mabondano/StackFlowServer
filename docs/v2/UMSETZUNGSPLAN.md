@@ -4095,3 +4095,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** 1330 en verde y 39 de integración contra el servidor empaquetado; log limpio. 226 ejemplos en Swagger.
 - **Commit:** `[E18.12] …`, con push de `v2`
 - **Siguiente:** E19.1
+
+### [E19.1] U-Net · 12.12.2026
+- **Agente:** Claude.
+- Un codificador, un decodificador y la conexión entre ellos: los canales de los dos se juntan.
+- Los pasos E19.1 a E19.9 se desarrollaron y probaron juntos, sin cambiar el motor.
+- **Commit:** `[E19.1] …`, con push de `v2`
+- **Siguiente:** E19.2

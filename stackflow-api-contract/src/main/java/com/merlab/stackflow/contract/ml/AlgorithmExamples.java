@@ -150,7 +150,8 @@ public final class AlgorithmExamples {
             SeriesExamples.ALL, RecurrentExamples.ALL, StateSpaceExamples.ALL, MemoryExamples.ALL,
             TextExamples.ALL,
             AttentionExamples.ALL,
-            ImageExamples.ALL).flatMap(List::stream).toList();
+            ImageExamples.ALL,
+            VisionExamples.ALL).flatMap(List::stream).toList();
 
     private AlgorithmExamples() {
     }

@@ -1,0 +1,84 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.host;
+
+import static com.merlab.signals.ml.ConvolutionalNeuralNetworkProcessor.Activation.IDENTITY;
+import static com.merlab.signals.ml.ConvolutionalNeuralNetworkProcessor.Activation.RELU;
+import static com.merlab.stackflow.host.DirectAlgorithms.results;
+import static com.merlab.stackflow.host.DirectAlgorithms.signal;
+
+import com.merlab.signals.ml.ConvolutionalNeuralNetworkProcessor;
+import com.merlab.signals.ml.DeiTProcessor;
+import com.merlab.signals.ml.EncoderTransformerProcessor;
+import com.merlab.signals.ml.FastRCNNProcessor;
+import com.merlab.signals.ml.FasterRCNNProcessor;
+import com.merlab.signals.ml.FullyConvolutionalNetworkProcessor;
+import com.merlab.signals.ml.MaskRCNNProcessor;
+import com.merlab.signals.ml.MobileNetProcessor;
+import com.merlab.signals.ml.RCNNProcessor;
+import com.merlab.signals.ml.SwinTransformerProcessor;
+import com.merlab.signals.ml.TransformerProcessor;
+import com.merlab.signals.ml.UNetProcessor;
+import com.merlab.signals.ml.VisionTransformerProcessor;
+import com.merlab.signals.ml.XceptionProcessor;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+
+/** The part of {@link DirectAlgorithms} to segment, detect and read images with Transformers (E19). */
+final class DirectVision {
+
+    /** Classes whose examples use every method that calculates. */
+    static final List<String> COMPLETE = List.of(
+            "com.merlab.signals.ml.UNetProcessor");
+
+    private DirectVision() {
+    }
+
+    static void addTo(Map<String, Supplier<List<Object>>> calls) {
+        // E19.1
+        calls.put("com.merlab.signals.ml.UNetProcessor", () -> {
+            UNetProcessor model = new UNetProcessor(new MobileNetProcessor(block(), true),
+                    new MobileNetProcessor(block(), false),
+                    0.5);
+            return results(model.apply(List.of(signal(1, 2, 3), signal(3, 2, 1))), model.encoderChannels(),
+                    model.decoderChannels());
+        });
+    }
+
+    /** The sum of a window minus 1, never below 0. */
+    private static ConvolutionalNeuralNetworkProcessor window() {
+        return new ConvolutionalNeuralNetworkProcessor(new double[][] {{1, 1}}, new double[] {-1}, 1, RELU);
+    }
+
+    private static RCNNProcessor proposer() {
+        return new RCNNProcessor(window(), 2, 1, 0.5);
+    }
+
+    private static FastRCNNProcessor classifier() {
+        return new FastRCNNProcessor(window(), 0.5);
+    }
+
+    /** One filter per channel (2 and 0.5), then the sum and the difference of the channels. */
+    private static XceptionProcessor block() {
+        return new XceptionProcessor(new double[][] {{2}, {0.5}}, new double[][] {{1, 1}, {1, -1}}, new double[] {0, 0}, 1,
+                XceptionProcessor.Activation.RELU);
+    }
+
+    private static EncoderTransformerProcessor encoder() {
+        return new EncoderTransformerProcessor(List.of(new TransformerProcessor(1, 0.5, 0)));
+    }
+}
