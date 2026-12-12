@@ -4045,3 +4045,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E18.5] …`, con push de `v2`
 - **Siguiente:** E18.6
+
+### [E18.6] ResNet · 12.12.2026
+- **Agente:** Claude.
+- La entrada se suma a lo que las capas hacen con ella (conexión residual); los negativos pasan a 0.
+- Los mismos números que Java directo.
+- **Commit:** `[E18.6] …`, con push de `v2`
+- **Siguiente:** E18.7

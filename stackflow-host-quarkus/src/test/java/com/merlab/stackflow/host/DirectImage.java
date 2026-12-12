@@ -44,6 +44,7 @@ final class DirectImage {
             "com.merlab.signals.ml.ConvolutionalNeuralNetworkProcessor",
             "com.merlab.signals.ml.InceptionProcessor",
             "com.merlab.signals.ml.LeNetProcessor",
+            "com.merlab.signals.ml.ResNetProcessor",
             "com.merlab.signals.ml.VGGProcessor");
 
     private static final double[][] HEAD = {{1, 0}, {0, 1}};
@@ -94,6 +95,12 @@ final class DirectImage {
                     new ConvolutionalNeuralNetworkProcessor(new double[][] {{0.5, 0.5}}, new double[] {0}, 1, RELU)),
                             HEAD, new double[] {0, 0});
             return results(model.predict(signal(0, 0, 1, 1, 0, 0)), model.branchCount());
+        });
+        // E18.6
+        calls.put("com.merlab.signals.ml.ResNetProcessor", () -> {
+            ResNetProcessor model = new ResNetProcessor(List.of(new ConvolutionalNeuralNetworkProcessor.LayerConfig(
+                    new double[][][] {{{1}}}, new double[] {0}, 1, RELU)), 1, 0, ResNetProcessor.Activation.RELU);
+            return results(model.predict(signal(0, -1, 1, 2)), model.skipScale());
         });
     }
 

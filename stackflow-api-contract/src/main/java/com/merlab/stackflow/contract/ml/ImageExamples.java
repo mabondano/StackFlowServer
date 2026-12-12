@@ -88,6 +88,15 @@ final class ImageExamples {
                      "actions":[
                        {"name":"predict","data":{"input":[0,0,1,1,0,0]}},
                        {"name":"branchCount"}],
+                     "mode":"sync"}"""),
+            // E18.6
+            new Example(ML + "ResNetProcessor",
+                    "the input is added to what the layers make of it (skip connection); negatives become 0", """
+                    {"params":{"mainLayers":[{"kernels":[[[1]]],"biases":[0],"stride":1,"activation":"RELU"}],
+                      "skipScale":1,"bias":0,"activation":"RELU"},
+                     "actions":[
+                       {"name":"predict","data":{"input":[0,-1,1,2]}},
+                       {"name":"skipScale"}],
                      "mode":"sync"}""")
     );
 
