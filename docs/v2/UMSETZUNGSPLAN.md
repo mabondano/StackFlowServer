@@ -4393,3 +4393,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E23.3] …`, con push de `v2`
 - **Siguiente:** E23.4
+
+### [E23.4] GAT y GIN · 12.12.2026
+- **Agente:** Claude.
+- GAT pesa a cada vecino según lo parecido que es; GIN suma el nodo y sus vecinos y proyecta.
+- Los mismos números que Java directo.
+- **Commit:** `[E23.4] …`, con push de `v2`
+- **Siguiente:** E23.5

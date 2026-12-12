@@ -58,6 +58,21 @@ final class GraphExamples {
                      "actions":[
                        {"name":"propagate","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
                          "edges":[{"source":0,"target":1},{"source":1,"target":2}]}}}],
+                     "mode":"sync"}"""),
+            // E23.4
+            new Example(ML + "GraphAttentionProcessor",
+                    "each node weighs itself and its neighbours by how similar they are", """
+                    {"params":{"temperature":1},
+                     "actions":[
+                       {"name":"propagate","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]}}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "GraphIsomorphismProcessor",
+                    "the sum of itself and its neighbours, then a projection: it tells graphs apart well", """
+                    {"params":{"epsilon":0,"projection":[[1,0],[0,1]],"bias":[0,0],"activation":"IDENTITY"},
+                     "actions":[
+                       {"name":"propagate","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]}}}],
                      "mode":"sync"}""")
     );
 
