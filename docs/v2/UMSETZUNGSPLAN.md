@@ -3939,3 +3939,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E17.3] …`, con push de `v2`
 - **Siguiente:** E17.4
+
+### [E17.4] Codificador Transformer · 12.12.2026
+- **Agente:** Claude.
+- Dos bloques Transformer, uno detrás de otro, en `params.layers`.
+- Los mismos números que Java directo.
+- **Commit:** `[E17.4] …`, con push de `v2`
+- **Siguiente:** E17.5

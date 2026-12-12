@@ -46,7 +46,8 @@ final class DirectAttention {
     static final List<String> COMPLETE = List.of(
             "com.merlab.signals.ml.SelfAttentionProcessor",
             "com.merlab.signals.ml.AttentionNetworkProcessor",
-            "com.merlab.signals.ml.TransformerProcessor");
+            "com.merlab.signals.ml.TransformerProcessor",
+            "com.merlab.signals.ml.EncoderTransformerProcessor");
 
     private DirectAttention() {
     }
@@ -70,6 +71,13 @@ final class DirectAttention {
             return results(model.apply(signal(1, 2, 3, 10)), model.apply(List.of(signal(1, 0, 0), signal(0, 5, 0))),
                     model.temperature(),
                     model.feedForwardScale());
+        });
+        // E17.4
+        calls.put("com.merlab.signals.ml.EncoderTransformerProcessor", () -> {
+            EncoderTransformerProcessor model = new EncoderTransformerProcessor(List.of(new TransformerProcessor(1, 0.5, 0),
+                    new TransformerProcessor(2, 1, 0.1)));
+            return results(model.encode(signal(1, 2, 3, 10)), model.encode(List.of(signal(1, 0, 0), signal(0, 5, 0))),
+                    model.depth());
         });
     }
 }

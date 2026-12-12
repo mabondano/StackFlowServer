@@ -51,6 +51,16 @@ final class AttentionExamples {
                        {"name":"apply","data":{"inputs":[[1,0,0],[0,5,0]]}},
                        {"name":"temperature"},
                        {"name":"feedForwardScale"}],
+                     "mode":"sync"}"""),
+            // E17.4
+            new Example(ML + "EncoderTransformerProcessor",
+                    "two Transformer blocks, one after the other", """
+                    {"params":{"layers":[{"temperature":1,"feedForwardScale":0.5,"feedForwardBias":0},
+                       {"temperature":2,"feedForwardScale":1,"feedForwardBias":0.1}]},
+                     "actions":[
+                       {"name":"encode","data":{"input":[1,2,3,10]}},
+                       {"name":"encode","data":{"inputs":[[1,0,0],[0,5,0]]}},
+                       {"name":"depth"}],
                      "mode":"sync"}""")
     );
 
