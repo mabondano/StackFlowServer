@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E25.1**  |
-| Último terminado     | E24.13     |
+| Siguiente micropaso  | **E25.2**  |
+| Último terminado     | E25.1      |
 | Última actualización | 12.12.2026 |
 
 ## Resumen por milestone
@@ -74,7 +74,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E22       | Difusión y otros modelos generativos                 | 13/13 | Terminado  |
 | E     | E23       | Grafos: capas y operaciones                          | 6/6   | Terminado  |
 | E     | E24       | Grafos: redes completas                              | 13/13 | Terminado  |
-| E     | E25       | Geometría y nubes de puntos                          | 0/7   | Pendiente |
+| E     | E25       | Geometría y nubes de puntos                          | 1/7   | En proceso |
 | E     | E26       | Ciencia y física                                     | 0/9   | Pendiente |
 | E     | E27       | Redes neuromórficas                                  | 0/6   | Pendiente |
 | E     | E28       | Comparar, componer y aprender a aprender             | 0/9   | Pendiente |
@@ -787,7 +787,7 @@ Total: 70 milestones, 279 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| E25.1 | PointNet. |  | Pendiente |  |  |  |
+| E25.1 | PointNet. |  | Terminado | 12.12.2026 | [E25.1] | Point clouds |
 | E25.2 | PointNet++. |  | Pendiente |  |  |  |
 | E25.3 | Aprendizaje geométrico y red equivariante. |  | Pendiente |  |  |  |
 | E25.4 | EGNN. |  | Pendiente |  |  |  |

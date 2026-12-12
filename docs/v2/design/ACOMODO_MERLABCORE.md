@@ -415,6 +415,7 @@ Nada se recorta ni se redondea. Cada familia (E5–E31) comprueba que su clase d
 - **Algunas redes cambian sus pesos antes de comprobarlos** (visto en E14): en `updateParameters` de `S4Processor`, `MambaProcessor`, `Mamba2Processor`, `RetNetProcessor` y `RWKVProcessor`, un olvido fuera de rango da error, pero los números malos ya se han copiado. Convendría comprobar primero. Por REST no afecta: la petición termina con el error.
 - **S4, S5, Mamba, Mamba 2, GSS, Hyena, RetNet, RWKV y el híbrido no tienen entrenador** (visto en E14): sus pesos se dan con `updateParameters`.
 - **`HopfieldProcessor` no deja leer sus pesos** (visto en E15): por REST hay que repetir `fit` en cada petición, y el frontend no puede dibujarlos.
+- **`geometricEdgeWeights` y `radialEdgeWeights` pierden el orden de las aristas** (visto en E25): `GeometricDeepLearningProcessor` y `TensorFieldNetworkProcessor` llenan un `LinkedHashMap` y lo devuelven con `Map.copyOf`, cuyo orden cambia en cada arranque de Java. El REST ordena esas entradas por su clave; convendría devolver el `LinkedHashMap` tal cual.
 
 ---
 

@@ -30,6 +30,7 @@ import com.merlab.signals.ml.AprioriProcessor;
 import com.merlab.signals.ml.Arima110Processor;
 import com.merlab.signals.ml.BoltzmannMachineProcessor;
 import com.merlab.signals.ml.EclatProcessor;
+import com.merlab.signals.ml.GraphDataSet;
 import com.merlab.signals.ml.HierarchicalClusteringProcessor;
 import com.merlab.signals.ml.ProphetStyleProcessor;
 import com.merlab.signals.ml.SOMProcessor2;
@@ -607,5 +608,16 @@ class AlgorithmDataTest {
         formulas.remove("LlamaCppLoader"); // its NativeBindings exist only in Java; it is also created by a library name
         assertEquals(notExecutable, formulas);
         assertEquals(3, formulas.size());
+    }
+
+    /** A map without an order of its own comes out sorted by key: the same in every start of Java (E25). */
+    @Test
+    void unorderedMapsAreSorted() {
+        for (Map<GraphDataSet.Edge, Double> weights : List.of(Map.of(new GraphDataSet.Edge(1, 2), 0.1, new GraphDataSet.Edge(0, 1), 0.3),
+                Map.of(new GraphDataSet.Edge(0, 1), 0.3, new GraphDataSet.Edge(1, 2), 0.1))) {
+            List<?> entries = (List<?>) JavaToJson.value(weights);
+            assertEquals("[0, 1]", entries.stream().map(entry -> ((Map<?, ?>) ((Map<?, ?>) entry).get("key")).get("source").toString())
+                    .toList().toString());
+        }
     }
 }

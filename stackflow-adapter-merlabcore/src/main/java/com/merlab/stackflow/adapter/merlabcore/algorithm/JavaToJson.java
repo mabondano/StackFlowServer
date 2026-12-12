@@ -34,6 +34,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.SequencedMap;
 import java.util.Set;
 
 /** Turns what MerLabCore gives back into numbers, texts, lists and maps. */
@@ -90,7 +91,10 @@ final class JavaToJson {
         return isLibraryObject(value) && depth < DEEPEST ? fields(value, null, depth) : null;
     }
 
-    /** With other keys than texts and numbers, such as the edges of a graph, it becomes a list. */
+    /**
+     * With other keys than texts and numbers, such as the edges of a graph, it becomes a list. A map without an order of its
+     * own (such as {@code Map.copyOf}) changes its order from one start of Java to the next, so its entries are sorted by key.
+     */
     private static Object map(Map<?, ?> map, int depth) {
         if (map.keySet().stream().allMatch(key -> key instanceof String || key instanceof Number || key instanceof Enum<?>)) {
             Map<String, Object> result = new LinkedHashMap<>();
@@ -98,13 +102,24 @@ final class JavaToJson {
             return result;
         }
         List<Object> entries = new ArrayList<>();
-        map.forEach((key, one) -> {
+        inOrder(map).forEach((key, one) -> {
             Map<String, Object> entry = new LinkedHashMap<>();
             entry.put("key", value(key, depth));
             entry.put("value", value(one, depth));
             entries.add(entry);
         });
         return entries;
+    }
+
+    /** The map itself if it keeps an order; otherwise its entries sorted by the text of their keys. */
+    static Map<?, ?> inOrder(Map<?, ?> map) {
+        if (map instanceof SequencedMap<?, ?>) {
+            return map;
+        }
+        Map<Object, Object> sorted = new LinkedHashMap<>();
+        map.entrySet().stream().sorted(Comparator.comparing(entry -> String.valueOf(entry.getKey())))
+                .forEach(entry -> sorted.put(entry.getKey(), entry.getValue()));
+        return sorted;
     }
 
     /** An object of MerLabCore that is not a function written in the code. */

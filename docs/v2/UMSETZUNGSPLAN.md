@@ -4507,3 +4507,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** 1330 en verde y 39 de integración contra el servidor empaquetado; log limpio. 314 ejemplos en Swagger.
 - **Commit:** `[E24.13] …`, con push de `v2`
 - **Siguiente:** E25.1
+
+### [E25.1] PointNet · 12.12.2026
+- **Agente:** Claude.
+- Una nube de puntos es una lista de puntos: la clase 0 se extiende a lo largo de x y la 1 a lo largo de y. Usa todos sus métodos, también `fit`, y un segundo ejemplo con pesos al azar.
+- Los pasos E25.1 a E25.7 se desarrollaron y probaron juntos. Este commit lleva también el cambio del motor de E25.3 (`JavaToJson.inOrder`) y su prueba.
+- **Commit:** `[E25.1] …`, con push de `v2`
+- **Siguiente:** E25.2
