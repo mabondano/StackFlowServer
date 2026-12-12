@@ -4216,3 +4216,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** 1330 en verde y 39 de integración contra el servidor empaquetado; log limpio. 245 ejemplos en Swagger.
 - **Commit:** `[E20.8] …`, con push de `v2`
 - **Siguiente:** E21.1
+
+### [E21.1] GAN básica · 12.12.2026
+- **Agente:** Claude.
+- El generador convierte ruido en una muestra; el discriminador dice si una muestra parece real; `VectorGANTrainer` los hace competir y, tras 500 rondas, el generador da muestras cerca de 2 2, como las reales.
+- `GANGenerator` y `GANDiscriminator` son interfaces: se usan con sus clases lineales. Los pasos E21.1 a E21.9 se desarrollaron y probaron juntos, sin cambiar el motor.
+- **Commit:** `[E21.1] …`, con push de `v2`
+- **Siguiente:** E21.2

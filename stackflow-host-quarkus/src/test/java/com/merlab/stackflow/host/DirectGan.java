@@ -1,0 +1,67 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.host;
+
+import static com.merlab.stackflow.host.DirectAlgorithms.results;
+import static com.merlab.stackflow.host.DirectAlgorithms.signal;
+
+import com.merlab.signals.ml.BigGANProcessor;
+import com.merlab.signals.ml.ConditionalGANTrainer;
+import com.merlab.signals.ml.CycleGANProcessor;
+import com.merlab.signals.ml.DeepConvolutionalGANProcessor;
+import com.merlab.signals.ml.LinearGANDiscriminator;
+import com.merlab.signals.ml.LinearGANGenerator;
+import com.merlab.signals.ml.Pix2PixProcessor;
+import com.merlab.signals.ml.ProgressiveGANProcessor;
+import com.merlab.signals.ml.StyleGANProcessor;
+import com.merlab.signals.ml.VectorGANTrainer;
+import com.merlab.signals.ml.WassersteinGANProcessor;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+
+/** The part of {@link DirectAlgorithms} with generative adversarial networks (E21). */
+final class DirectGan {
+
+    /** Classes whose examples use every method that calculates. */
+    static final List<String> COMPLETE = List.of(
+            "com.merlab.signals.ml.LinearGANDiscriminator",
+            "com.merlab.signals.ml.LinearGANGenerator",
+            "com.merlab.signals.ml.VectorGANTrainer");
+
+    private DirectGan() {
+    }
+
+    static void addTo(Map<String, Supplier<List<Object>>> calls) {
+        // E21.1
+        calls.put("com.merlab.signals.ml.LinearGANGenerator", () -> {
+            LinearGANGenerator model = new LinearGANGenerator(new double[][] {{1}, {2}}, v(0, 1));
+            return results(model.generate(v(3)), model.noiseSize(), model.outputSize());
+        });
+        calls.put("com.merlab.signals.ml.LinearGANDiscriminator", () -> {
+            LinearGANDiscriminator model = new LinearGANDiscriminator(v(1, 1), -4);
+            return results(model.probability(v(2, 2)), model.probability(v(0, 0)));
+        });
+        calls.put("com.merlab.signals.ml.VectorGANTrainer",
+                () -> results(new VectorGANTrainer(new LinearGANGenerator(new double[][] {{0.1}, {0.1}}, v(0, 0)),
+                new LinearGANDiscriminator(v(0.1, 0.1), 0), 0.05).train(List.of(v(2, 2), v(2.1, 1.9), v(1.9, 2.1), v(2,
+                        2.2)), 500, 7)));
+    }
+
+    private static double[] v(double... values) {
+        return values;
+    }
+}

@@ -1,0 +1,54 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.contract.ml;
+
+import com.merlab.stackflow.contract.ml.AlgorithmExamples.Example;
+import java.util.List;
+
+/** The requests of {@link AlgorithmExamples} for generative adversarial networks (E21). */
+final class GanExamples {
+
+    private static final String ML = "com.merlab.signals.ml.";
+
+    static final List<Example> ALL = List.of(
+            // E21.1
+            new Example(ML + "LinearGANGenerator",
+                    "the generator: noise in, a sample out (here 1·3 + 0 and 2·3 + 1)", """
+                    {"params":{"weights":[[1],[2]],"bias":[0,1]},
+                     "actions":[
+                       {"name":"generate","data":{"noise":[3]}},
+                       {"name":"noiseSize"},
+                       {"name":"outputSize"}],
+                     "mode":"sync"}"""),
+            new Example(ML + "LinearGANDiscriminator",
+                    "the discriminator: how likely a sample is real; 2 2 gives 0.5, 0 0 almost 0", """
+                    {"params":{"weights":[1,1],"bias":-4},
+                     "actions":[
+                       {"name":"probability","data":{"sample":[2,2]}},
+                       {"name":"probability","data":{"sample":[0,0]}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "VectorGANTrainer",
+                    "both compete: after 500 rounds the generator makes samples near 2 2, like the real ones", """
+                    {"params":{"generator":{"weights":[[0.1],[0.1]],"bias":[0,0]},
+                       "discriminator":{"weights":[0.1,0.1],"bias":0},"learningRate":0.05},
+                     "actions":[
+                       {"name":"train","data":{"realSamples":[[2,2],[2.1,1.9],[1.9,2.1],[2,2.2]],"epochs":500,"seed":7}}],
+                     "mode":"sync"}""")
+    );
+
+    private GanExamples() {
+    }
+}
