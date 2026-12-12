@@ -125,6 +125,15 @@ final class DiffusionExamples {
                        {"name":"predict","data":{"features":[1,2]}},
                        {"name":"denoise","data":{"noisy":[1,1],"timestep":5,"condition":1}},
                        {"name":"sample","data":{"length":3,"condition":1,"seed":7}}],
+                     "mode":"sync"}"""),
+            // E22.8
+            new Example(NN + "ConsistencyModelProcessor",
+                    "it jumps from noise to a sample in very few steps (here 2)", """
+                    {"params":{"sigmaMin":0.1,"sigmaMax":1,"consistencyScale":1,"denoiserScale":0.5},
+                     "actions":[
+                       {"name":"predict","data":{"features":[1,2]}},
+                       {"name":"consistency","data":{"noisy":[1,2],"sigma":0.5}},
+                       {"name":"sample","data":{"length":3,"steps":2,"seed":7}}],
                      "mode":"sync"}""")
     );
 

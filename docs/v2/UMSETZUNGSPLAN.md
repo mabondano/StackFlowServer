@@ -4329,3 +4329,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E22.7] …`, con push de `v2`
 - **Siguiente:** E22.8
+
+### [E22.8] Modelo de consistencia · 12.12.2026
+- **Agente:** Claude.
+- Salta del ruido a una muestra en muy pocos pasos (aquí 2).
+- Los mismos números que Java directo.
+- **Commit:** `[E22.8] …`, con push de `v2`
+- **Siguiente:** E22.9
