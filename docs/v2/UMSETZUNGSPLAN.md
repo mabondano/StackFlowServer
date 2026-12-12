@@ -4258,3 +4258,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E21.6] …`, con push de `v2`
 - **Siguiente:** E21.7
+
+### [E21.7] Progressive GAN · 12.12.2026
+- **Agente:** Claude.
+- Crece por etapas: primero 2 valores y luego 4; la mezcla combina las dos etapas.
+- Los mismos números que Java directo.
+- **Commit:** `[E21.7] …`, con push de `v2`
+- **Siguiente:** E21.8

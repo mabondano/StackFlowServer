@@ -115,6 +115,17 @@ final class GanExamples {
                        {"name":"cycleAtoA","data":{"domainA":[3,1]}},
                        {"name":"cycleBtoB","data":{"domainB":[6,2]}},
                        {"name":"cycleConsistencyLoss","data":{"domainASamples":[[3,1]],"domainBSamples":[[6,2]]}}],
+                     "mode":"sync"}"""),
+            // E21.7
+            new Example(ML + "ProgressiveGANProcessor",
+                    "it grows step by step: first 2 values, then 4; the blend mixes both steps", """
+                    {"create":"randomProgression",
+                     "params":{"initialNoiseSize":2,"resolutions":[2,4],"seed":7,"scale":0.5},
+                     "actions":[
+                       {"name":"generate","data":{"initialNoise":[1,0]}},
+                       {"name":"generateWithTransitionBlend","data":{"initialNoise":[1,0],"transitionBlend":0.5}},
+                       {"name":"generateStages","data":{"initialNoise":[1,0]}},
+                       {"name":"generateAll","data":{"initialNoiseBatch":[[1,0],[0,1]]}}],
                      "mode":"sync"}""")
     );
 

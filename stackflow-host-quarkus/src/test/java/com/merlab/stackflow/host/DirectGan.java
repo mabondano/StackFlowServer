@@ -44,6 +44,7 @@ final class DirectGan {
             "com.merlab.signals.ml.LinearGANDiscriminator",
             "com.merlab.signals.ml.LinearGANGenerator",
             "com.merlab.signals.ml.Pix2PixProcessor",
+            "com.merlab.signals.ml.ProgressiveGANProcessor",
             "com.merlab.signals.ml.VectorGANTrainer",
             "com.merlab.signals.ml.WassersteinGANProcessor");
 
@@ -110,6 +111,12 @@ final class DirectGan {
                     model.translateAllAtoB(List.of(v(1, 0))),
                     model.translateAllBtoA(List.of(v(2, 0))), model.cycleAtoA(v(3, 1)), model.cycleBtoB(v(6, 2)),
                     model.cycleConsistencyLoss(List.of(v(3, 1)), List.of(v(6, 2))));
+        });
+        // E21.7
+        calls.put("com.merlab.signals.ml.ProgressiveGANProcessor", () -> {
+            ProgressiveGANProcessor model = ProgressiveGANProcessor.randomProgression(2, new int[] {2, 4}, 7, 0.5);
+            return results(model.generate(v(1, 0)), model.generateWithTransitionBlend(v(1, 0), 0.5),
+                    model.generateStages(v(1, 0)), model.generateAll(new double[][] {{1, 0}, {0, 1}}));
         });
     }
 
