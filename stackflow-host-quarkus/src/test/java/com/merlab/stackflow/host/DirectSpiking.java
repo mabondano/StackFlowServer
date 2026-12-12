@@ -36,7 +36,8 @@ final class DirectSpiking {
             "com.merlab.signals.ml.SpikingNeuralNetworkProcessor",
             "com.merlab.signals.ml.IzhikevichNetworkProcessor",
             "com.merlab.signals.ml.STDPProcessor",
-            "com.merlab.signals.ml.SurrogateGradientProcessor");
+            "com.merlab.signals.ml.SurrogateGradientProcessor",
+            "com.merlab.signals.ml.LiquidStateMachineProcessor");
 
     /** Two inputs over 4 steps: the first one is on 3 times, then the second one. */
     private static final double[][] FIRST = {{1, 0}, {1, 0}, {1, 0}, {0, 1}};
@@ -94,6 +95,15 @@ final class DirectSpiking {
         calls.put("com.merlab.signals.ml.SurrogateGradientProcessor", () -> {
             SurrogateGradientProcessor model = new SurrogateGradientProcessor(1, 5);
             return results(model.spike(1.2), model.gradient(1), model.gradients(v(0, 0.8, 1, 1.2)));
+        });
+        // E27.6
+        calls.put("com.merlab.signals.ml.LiquidStateMachineProcessor", () -> {
+            LiquidStateMachineProcessor model = new LiquidStateMachineProcessor(new double[][] {{1.2, 0}, {0, 1.2}},
+                    new double[][] {{0, 0.3}, {0.3, 0}}, 0.9, 1, 0);
+            return results(model.simulate(FIRST), model.initialState(),
+                    model.simulateStateful(FIRST, new LiquidStateMachineProcessor.State(v(0, 0), v(0, 0))),
+                    model.trainReadout(new double[][][] {FIRST, SECOND}, new double[][] {{1}, {0}}, 0.01),
+                    model.predict(FIRST, new double[][] {{0.5, 0.5, 0}}));
         });
     }
 

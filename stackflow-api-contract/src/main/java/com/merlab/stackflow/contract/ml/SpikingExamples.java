@@ -102,6 +102,20 @@ final class SpikingExamples {
                        {"name":"spike","data":{"membranePotential":1.2}},
                        {"name":"gradient","data":{"membranePotential":1}},
                        {"name":"gradients","data":{"membranePotentials":[0,0.8,1,1.2]}}],
+                     "mode":"sync"}"""),
+            // E27.6
+            new Example(ML + "LiquidStateMachineProcessor",
+                    "a pool of spiking neurons; only the readout is trained (ridge regression)", """
+                    {"params":{"inputWeights":[[1.2,0],[0,1.2]],"recurrentWeights":[[0,0.3],[0.3,0]],"leak":0.9,
+                      "threshold":1,"resetPotential":0},
+                     "actions":[
+                       {"name":"simulate","data":{"inputSequence":[[1,0],[1,0],[1,0],[0,1]]}},
+                       {"name":"initialState"},
+                       {"name":"simulateStateful","data":{"inputSequence":[[1,0],[1,0],[1,0],[0,1]],
+                         "initialState":{"membrane":[0,0],"previousSpikes":[0,0]}}},
+                       {"name":"trainReadout","data":{"inputSequences":[[[1,0],[1,0],[1,0],[0,1]],[[0,1],[0,1],[0,1],
+                         [1,0]]],"targets":[[1],[0]],"ridge":0.01}},
+                       {"name":"predict","data":{"inputSequence":[[1,0],[1,0],[1,0],[0,1]],"readoutWeights":[[0.5,0.5,0]]}}],
                      "mode":"sync"}""")
     );
 

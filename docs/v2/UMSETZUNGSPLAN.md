@@ -4656,3 +4656,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E27.5] …`, con push de `v2`
 - **Siguiente:** E27.6
+
+### [E27.6] Máquina de estado líquido · 12.12.2026
+- **Agente:** Claude.
+- Un conjunto de neuronas de impulsos; solo se entrena la lectura (regresión ridge).
+- Ejemplo para el IDE: `SpikingExample` (Run File). Las 6 demos de E27 funcionan.
+- **Pruebas:** 1331 en verde y 39 de integración contra el servidor empaquetado; log limpio. 355 ejemplos en Swagger.
+- **Commit:** `[E27.6] …`, con push de `v2`
+- **Siguiente:** E28.1
