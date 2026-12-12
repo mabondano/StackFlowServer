@@ -28,6 +28,22 @@ final class GraphExamples {
 
     static final List<Example> ALL = List.of(
             // E23.1
+            // E23.2
+            new Example(ML + "MessagePassingProcessor",
+                    "each node keeps its values and adds half of the node its edge points to", """
+                    {"params":{"selfWeight":1,"neighborWeight":0.5,"bias":0,"activation":"IDENTITY"},
+                     "actions":[
+                       {"name":"propagate","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]}}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "GraphNeuralNetworkProcessor",
+                    "two message passing layers, one after the other", """
+                    {"params":{"layers":[{"selfWeight":1,"neighborWeight":0.5,"bias":0,"activation":"IDENTITY"},
+                       {"selfWeight":1,"neighborWeight":0.5,"bias":0,"activation":"RELU"}]},
+                     "actions":[
+                       {"name":"encode","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]}}}],
+                     "mode":"sync"}""")
     );
 
     private GraphExamples() {

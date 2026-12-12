@@ -4379,3 +4379,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Sin ejemplo propio en Swagger; su demo `GRAPHDATASET` funciona. Los pasos E23.1 a E23.6 se desarrollaron y probaron juntos, sin cambiar el motor.
 - **Commit:** `[E23.1] …`, con push de `v2`
 - **Siguiente:** E23.2
+
+### [E23.2] Paso de mensajes y GNN · 12.12.2026
+- **Agente:** Claude.
+- Cada nodo conserva sus valores y suma la mitad del nodo al que apunta su arista; la GNN pone dos capas seguidas.
+- Los mismos números que Java directo.
+- **Commit:** `[E23.2] …`, con push de `v2`
+- **Siguiente:** E23.3
