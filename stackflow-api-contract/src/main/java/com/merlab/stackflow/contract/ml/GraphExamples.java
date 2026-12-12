@@ -73,6 +73,23 @@ final class GraphExamples {
                      "actions":[
                        {"name":"propagate","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
                          "edges":[{"source":0,"target":1},{"source":1,"target":2}]}}}],
+                     "mode":"sync"}"""),
+            // E23.5
+            new Example(ML + "GraphMeanPoolingProcessor",
+                    "the whole graph in one signal: the average of its nodes", """
+                    {"params":{},
+                     "actions":[
+                       {"name":"pool","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]}}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "GraphPoolingProcessor",
+                    "the same with a sum or a maximum", """
+                    {"params":{},
+                     "actions":[
+                       {"name":"pool","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"mode":"SUM"}},
+                       {"name":"pool","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"mode":"MAX"}}],
                      "mode":"sync"}""")
     );
 

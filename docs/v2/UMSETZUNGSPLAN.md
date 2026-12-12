@@ -4400,3 +4400,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E23.4] …`, con push de `v2`
 - **Siguiente:** E23.5
+
+### [E23.5] Pooling de grafos · 12.12.2026
+- **Agente:** Claude.
+- Todo el grafo en una señal: la media, la suma o el máximo de sus nodos.
+- Los mismos números que Java directo.
+- **Commit:** `[E23.5] …`, con push de `v2`
+- **Siguiente:** E23.6
