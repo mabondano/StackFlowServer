@@ -20,6 +20,9 @@ import com.merlab.signals.core.SignalStack;
 import com.merlab.signals.data.DataLoader;
 import com.merlab.signals.data.DataLoaderConfig;
 import com.merlab.signals.data.DataSet;
+import com.merlab.signals.llm.loader.LLMModelLoader;
+import com.merlab.signals.llm.loader.LlamaCppLoader;
+import com.merlab.signals.llm.manager.LLMManager;
 import com.merlab.signals.nn.processor.ActivationFunctions;
 import com.merlab.signals.nn.processor.Layer;
 import com.merlab.signals.nn.trainer.ModelTrainer;
@@ -60,6 +63,9 @@ final class JsonToJava {
 
     /** Field of an object that names its class; a Java parameter can never have this name. */
     static final String CLASS = "class";
+
+    /** A language model learns from this text, or from a file of the folder (E16.7). */
+    static final String MEMORY = "memory:";
 
     /** Texts of MerLabCore that are the name of a file. */
     private static final Set<String> FILES = Set.of("filePath", "modelSource", "csvPath", "jsonPath", "hdf5Path");
@@ -194,8 +200,16 @@ final class JsonToJava {
                 arguments[i] = owned(name, type);
                 continue;
             }
+            if (modelSource(call) && value instanceof String text && !text.startsWith(MEMORY)) {
+                arguments[i] = files.resolve(text, at + "." + name).toString();
+                continue;
+            }
             arguments[i] = parameter(name, left ? List.of() : value, typeOf(owner, call, i),
                     call instanceof Constructor<?>, at + "." + name); // SignalGenerator needs a file only for FROM_FILE
+            if (arguments[i] instanceof LlamaCppLoader) {
+                throw new InputProblem(at + "." + name, "cannot be a LlamaCppLoader yet: where its model runs is decided "
+                        + "in E16.8, because this computer does not run language models");
+            }
         }
         if (call.getDeclaringClass() == SignalDatabaseLoader.class && !database.get().own()) {
             throw new InputProblem(at, "are not possible: SignalDatabaseLoader reads the table signals of MerLabCore, and "
@@ -217,6 +231,12 @@ final class JsonToJava {
             throw new InputProblem(at + ".factor", "would give more than " + MerLabCorePort.MAX_VALUES + " values");
         }
         return arguments;
+    }
+
+    /** Where a language model reads its text: MerLabCore would read any file (E16.7, DA-013). */
+    private static boolean modelSource(Executable call) {
+        return call.getName().equals("loadModel") && (LLMModelLoader.class.isAssignableFrom(call.getDeclaringClass())
+                || call.getDeclaringClass() == LLMManager.class);
     }
 
     /** One value by its name: some of them have a limit. */

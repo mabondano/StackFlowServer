@@ -3895,3 +3895,14 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **E16.7 espera al usuario:** las clases de LLM son hoy componentes que no se ejecutan, y `MiniLLMLoader.loadModel` lee cualquier ruta (DA-013 solo permite `stackflow.ml.filesDir`). E16.8 también: dónde corre `LlamaCppLoader`.
 - **Commit:** `[E16.6] …`, con push de `v2`
 - **Siguiente:** E16.7
+
+### [E16.7] Gestor de LLM y MiniLLM · 12.12.2026
+- **Agente:** Claude.
+- Decisión del usuario (DA-013, punto 5): `LLMManager`, `MiniLLMLoader` y `LLMRequestSimple` se pueden usar; aprenden de `memory:texto` o de un archivo de la carpeta `stackflow.ml.filesDir`. Una ruta de fuera da 400. Los ejemplos de Swagger usan `memory:` y funcionan tal cual.
+- Cambio en el motor: `LibraryClasses` (dos categorías nuevas que calculan) y `JsonToJava` (la ruta de `loadModel`). Pruebas nuevas en `AlgorithmDataTest.textForALanguageModel`. Hay 3 algoritmos más.
+- `LLMRequest`, `LLMResponse` y `LLMConfig` siguen como componentes: solo guardan datos. `LLMModelLoader` es una interfaz y se usa con `setLoader`. `LlamaCppLoader` se rechaza hasta E16.8.
+- El modelo es pequeño: cuenta qué palabra sigue a cuál y elige con azar fijo, así que la misma pregunta da siempre la misma respuesta. Los mismos textos que Java directo.
+- Demos: `MINI_LLM` funciona por REST. `LLMExampleDemo` y `LLMExampleDemo2` no están en el catálogo de MerLabCore; funcionan con Java directo y los ejemplos de Swagger hacen lo mismo. `LLMExampleDemo3` usa `LlamaCppLoader` (E16.8).
+- **Pruebas:** 1328 en verde y 39 de integración contra el servidor empaquetado; log limpio. 198 ejemplos en Swagger.
+- **Commit:** `[E16.7] …`, con push de `v2`
+- **Siguiente:** E16.8

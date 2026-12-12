@@ -19,6 +19,8 @@ import static com.merlab.stackflow.host.DirectAlgorithms.results;
 import static com.merlab.stackflow.host.DirectAlgorithms.signal;
 
 import com.merlab.signals.core.Signal;
+import com.merlab.signals.llm.loader.MiniLLMLoader;
+import com.merlab.signals.llm.manager.LLMManager;
 import com.merlab.signals.ml.BERTProcessor;
 import com.merlab.signals.ml.BagOfWordsProcessor;
 import com.merlab.signals.ml.DecoderTransformerProcessor;
@@ -44,7 +46,12 @@ final class DirectText {
             "com.merlab.signals.ml.MiniGPTProcessor",
             "com.merlab.signals.ml.GPT2Processor",
             "com.merlab.signals.ml.BERTProcessor",
-            "com.merlab.signals.ml.T5Processor");
+            "com.merlab.signals.ml.T5Processor",
+            "com.merlab.signals.llm.manager.LLMManager",
+            "com.merlab.signals.llm.loader.MiniLLMLoader",
+            "com.merlab.signals.llm.model.LLMRequestSimple");
+
+    private static final String TEXT = "memory:the cat sat on the mat. the dog sat on the cat.";
 
     private DirectText() {
     }
@@ -97,6 +104,20 @@ final class DirectText {
             return results(model.transform(signal(1, 2), signal(0.5, 1)),
                     model.transform(List.of(signal(1, 2), signal(0, 1)), List.of(signal(0.5, 1), signal(1, 0))));
         });
+        // E16.7
+        calls.put("com.merlab.signals.llm.manager.LLMManager", () -> {
+            LLMManager manager = new LLMManager();
+            String before = manager.askLLM("the dog");
+            manager.setLoader(new MiniLLMLoader());
+            manager.loadModel(TEXT);
+            return results(before, null, null, manager.askLLM("the dog"), null);
+        });
+        calls.put("com.merlab.signals.llm.loader.MiniLLMLoader", () -> {
+            MiniLLMLoader loader = new MiniLLMLoader();
+            loader.loadModel(TEXT);
+            return results(null, loader.infer("the dog", 6, 0.5), loader.infer("the"), null, null);
+        });
+        calls.put("com.merlab.signals.llm.model.LLMRequestSimple", () -> results(null, null, null));
     }
 
     private static EncoderTransformerProcessor encoder() {

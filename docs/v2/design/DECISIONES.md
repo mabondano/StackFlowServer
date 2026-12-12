@@ -264,5 +264,6 @@ La usuaria eligió **B**. Con B, las razones a favor de EJB y WildFly (login pro
 2. **HTTP:** solo los servidores de `stackflow.ml.httpHosts`, separados por comas. De fábrica, el propio servidor.
 3. **Base de datos:** la petición nunca da una dirección ni una contraseña; las pone el servidor. De fábrica usa la base de StackFlow, pero **solo tablas que empiezan por `ml_`**, para que nadie lea ni cambie las de StackFlow. Con `stackflow.ml.db.url`, `.user` y `.password` se usa otra base, con cualquier tabla.
 4. **Señales:** `saveSignal` guarda en la base de StackFlow, a nombre de quien lanza el trabajo, igual que en E6.7.
+5. **Modelos de lenguaje** (E16.7, 12.12.2026, aprobado por el usuario: «ROGER propuesta»): `loadModel` de `MiniLLMLoader` y de `LLMManager` aprende de un texto escrito en la petición, que empieza por `memory:`, o de un archivo de `stackflow.ml.filesDir`; cualquier otra ruta da error. `LlamaCppLoader` se rechaza hasta E16.8, donde se decide en qué máquina corre su modelo, porque el PC no ejecuta LLM.
 
-**Pasos.** E7.5–E7.8.
+**Pasos.** E7.5–E7.8; el punto 5, E16.7.

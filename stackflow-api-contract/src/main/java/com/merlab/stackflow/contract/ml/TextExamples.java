@@ -22,6 +22,7 @@ import java.util.List;
 final class TextExamples {
 
     private static final String ML = "com.merlab.signals.ml.";
+    private static final String LLM = "com.merlab.signals.llm.";
 
     static final List<Example> ALL = List.of(
             // E16.1
@@ -90,6 +91,35 @@ final class TextExamples {
                      "actions":[
                        {"name":"transform","data":{"source":[1,2],"targetPrefix":[0.5,1]}},
                        {"name":"transform","data":{"source":[[1,2],[0,1]],"targetPrefix":[[0.5,1],[1,0]]}}],
+                     "mode":"sync"}"""),
+            // E16.7
+            new Example(LLM + "manager.LLMManager",
+                    "a small language model learns which word follows which; the text can also be a file of the folder", """
+                    {"params":{},
+                     "actions":[
+                       {"name":"askLLM","data":{"prompt":"the dog"}},
+                       {"name":"setLoader","data":{"loader":{"class":"MiniLLMLoader"}}},
+                       {"name":"loadModel","data":{"path":"memory:the cat sat on the mat. the dog sat on the cat."}},
+                       {"name":"askLLM","data":{"prompt":"the dog"}},
+                       {"name":"unloadModel"}],
+                     "mode":"sync"}"""),
+            new Example(LLM + "loader.MiniLLMLoader",
+                    "the same without the manager, with a length and a temperature", """
+                    {"params":{},
+                     "actions":[
+                       {"name":"loadModel","data":{"source":"memory:the cat sat on the mat. the dog sat on the cat."}},
+                       {"name":"infer","data":{"prompt":"the dog","maxTokens":6,"temperature":0.5}},
+                       {"name":"infer","data":{"prompt":"the"}},
+                       {"name":"unloadModel"},
+                       {"name":"close"}],
+                     "mode":"sync"}"""),
+            new Example(LLM + "model.LLMRequestSimple",
+                    "only holds a question for a language model; what it holds is in the state", """
+                    {"params":{},
+                     "actions":[
+                       {"name":"setPrompt","data":{"prompt":"Where does the cat sit?"}},
+                       {"name":"setMaxTokens","data":{"maxTokens":6}},
+                       {"name":"setTemperature","data":{"temperature":0.5}}],
                      "mode":"sync"}""")
     );
 

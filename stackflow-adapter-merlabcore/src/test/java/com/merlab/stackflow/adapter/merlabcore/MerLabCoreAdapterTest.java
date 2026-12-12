@@ -66,7 +66,7 @@ class MerLabCoreAdapterTest {
     void theCatalogIsComplete() {
         Map<CatalogEntry.Kind, Long> count = adapter.catalog().stream()
                 .collect(Collectors.groupingBy(CatalogEntry::kind, Collectors.counting()));
-        assertEquals(Map.of(CatalogEntry.Kind.ALGORITHM, 329L, CatalogEntry.Kind.COMPONENT, 113L,
+        assertEquals(Map.of(CatalogEntry.Kind.ALGORITHM, 332L, CatalogEntry.Kind.COMPONENT, 110L,
                 CatalogEntry.Kind.EXAMPLE, 296L), count);
         Map<String, CatalogEntry> byId = adapter.catalog().stream()
                 .collect(Collectors.toMap(CatalogEntry::id, Function.identity()));
@@ -117,7 +117,7 @@ class MerLabCoreAdapterTest {
     void offersTheAlgorithmsAsOperations() {
         Map<String, OperationDescriptor> byToken = adapter.listAlgorithms().stream()
                 .collect(Collectors.toMap(OperationDescriptor::token, Function.identity()));
-        assertEquals(329, byToken.size());
+        assertEquals(332, byToken.size());
         OperationDescriptor kMeans = byToken.get("com.merlab.signals.ml.KMeansProcessor2");
         assertEquals("KMeansProcessor2", kMeans.name());
         assertEquals(OperationSource.MERLABCORE_ALGORITHM, kMeans.source());

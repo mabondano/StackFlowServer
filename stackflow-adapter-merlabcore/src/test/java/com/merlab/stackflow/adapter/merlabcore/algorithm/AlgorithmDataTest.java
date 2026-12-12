@@ -25,6 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.merlab.signals.core.Signal;
 import com.merlab.signals.data.DataSet;
+import com.merlab.signals.llm.loader.MiniLLMLoader;
 import com.merlab.signals.ml.AprioriProcessor;
 import com.merlab.signals.ml.Arima110Processor;
 import com.merlab.signals.ml.BoltzmannMachineProcessor;
@@ -68,6 +69,7 @@ class AlgorithmDataTest {
     private static final String ML = "com.merlab.signals.ml.";
     private static final Supplier<AlgorithmDatabase> NO_DATABASE = () -> new AlgorithmDatabase("", "", "", false);
     private static final String GENERATOR = "com.merlab.signals.core.SignalGenerator";
+    private static final String LLM = "com.merlab.signals.llm.";
     private static final String PROCESSOR = "com.merlab.signals.nn.processor.";
 
     private static Object first(AlgorithmOutcome outcome) {
@@ -426,6 +428,35 @@ class AlgorithmDataTest {
         assertEquals("would give more than 1000000 values", assertThrows(ValidationFailedException.class,
                 () -> run("com.merlab.signals.core.SignalProcessor", null, null,
                         action("interpolate", "{'inputSignal':[1,2],'factor':2000000000}"))).details().get(0).message());
+    }
+
+    /** A language model learns from a text in the request or from a file of the folder, never from others (E16.7). */
+    @Test
+    void textForALanguageModel(@TempDir Path folder) throws Exception {
+        Path inside = Files.createDirectory(folder.resolve("ml"));
+        Files.writeString(folder.resolve("secret.txt"), "secret words");
+        Files.writeString(inside.resolve("story.txt"), "the cat sat on the mat");
+        MerLabCoreAdapter merLabCore = new MerLabCoreAdapter(new ServerAccess(() -> inside, () -> "", NO_DATABASE));
+        MiniLLMLoader loader = new MiniLLMLoader();
+        loader.loadModel("memory:the cat sat on the mat");
+        String answer = loader.infer("the", 3, 0.7);
+        for (String source : List.of("memory:the cat sat on the mat", "story.txt")) {
+            AlgorithmRun run = new AlgorithmRun(LLM + "loader.MiniLLMLoader", null, json("{}"), List.of(
+                    action("loadModel", "{'source':'" + source + "'}"),
+                    action("infer", "{'prompt':'the','maxTokens':3,'temperature':0.7}")));
+            assertEquals(answer, merLabCore.runAlgorithm(run).results().get(1).value(), source);
+        }
+        for (String outside : List.of("../secret.txt", folder.resolve("secret.txt").toString())) {
+            AlgorithmRun run = new AlgorithmRun(LLM + "manager.LLMManager", null, json("{}"), List.of(
+                    action("setLoader", "{'loader':{'class':'MiniLLMLoader'}}"),
+                    action("loadModel", "{'path':'" + outside.replace('\\', '/') + "'}")));
+            assertEquals("must be a file inside the folder of stackflow.ml.filesDir", assertThrows(
+                    ValidationFailedException.class, () -> merLabCore.runAlgorithm(run), outside).details().get(0).message());
+        }
+        AlgorithmRun llama = new AlgorithmRun(LLM + "manager.LLMManager", null, json("{}"),
+                List.of(action("setLoader", "{'loader':{'class':'LlamaCppLoader'}}")));
+        assertTrue(assertThrows(ValidationFailedException.class, () -> merLabCore.runAlgorithm(llama)).details().get(0)
+                .message().startsWith("cannot be a LlamaCppLoader yet"));
     }
 
     /** Two methods with the same names: the data decides. */

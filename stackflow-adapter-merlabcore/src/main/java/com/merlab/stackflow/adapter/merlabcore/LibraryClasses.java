@@ -31,7 +31,7 @@ final class LibraryClasses {
 
     /** In a category that calculates, but they only hold data or create others. */
     private static final Set<String> HELPERS = Set.of("DecisionTreeNode", "GraphDataSet", "MeshDataSet", "TokenVocabulary",
-            "LLMRequest", "LLMRequestSimple", "LLMResponse", "TrainerFactory", "TrainerFactory2");
+            "LLMRequest", "LLMResponse", "TrainerFactory", "TrainerFactory2");
 
     /** The category {@code core} has both. */
     private static final Set<String> CORE = Set.of("SignalProcessor", "StatisticalProcessor", "SignalGenerator",
@@ -60,7 +60,8 @@ final class LibraryClasses {
         boolean calculates = switch (category) {
             case "core" -> CORE.contains(name);
             case "data", "synthetic", "persistence" -> TABLES.contains(name);
-            case "manager" -> name.equals("NeuralNetworkManager");
+            case "manager" -> name.equals("NeuralNetworkManager") || name.equals("LLMManager");
+            case "loader" -> name.equals("MiniLLMLoader"); // LlamaCppLoader comes with E16.8
             case "reporter" -> name.equals("ModelReporter");
             default -> CALCULATE.contains(category) && !HELPERS.contains(name);
         };
