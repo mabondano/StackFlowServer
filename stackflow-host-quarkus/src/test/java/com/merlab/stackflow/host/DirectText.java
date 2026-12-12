@@ -40,7 +40,8 @@ final class DirectText {
     /** Classes whose examples use every method. */
     static final List<String> COMPLETE = List.of(
             "com.merlab.signals.ml.BagOfWordsProcessor",
-            "com.merlab.signals.ml.Word2VecProcessor");
+            "com.merlab.signals.ml.Word2VecProcessor",
+            "com.merlab.signals.ml.MiniGPTProcessor");
 
     private DirectText() {
     }
@@ -61,6 +62,13 @@ final class DirectText {
                     model.nearestNeighbors("cat", 2).stream()
                             .map(near -> Map.of("token", near.token(), "similarity", near.similarity())).toList(),
                     model.vector("cat"));
+        });
+        // E16.3
+        calls.put("com.merlab.signals.ml.MiniGPTProcessor text", () -> {
+            MiniGPTProcessor model = new MiniGPTProcessor(new TokenVocabulary(List.of("<unk>", "a", "b", " ")), 8, 42);
+            return results(model.encode("ab a"), model.decode(List.of(1, 2, 3, 1)),
+                    model.nextTokenProbabilities(List.of(1, 2)), model.predictNextToken(List.of(1, 2)),
+                    model.generate("ab", 4), model.generate(List.of(1, 2), 4));
         });
     }
 

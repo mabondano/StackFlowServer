@@ -43,6 +43,18 @@ final class TextExamples {
                        {"name":"similarity","data":{"first":"cat","second":"car"}},
                        {"name":"nearestNeighbors","data":{"token":"cat","limit":2}},
                        {"name":"vector","data":{"token":"cat"}}],
+                     "mode":"sync"}"""),
+            // E16.3
+            new Example(ML + "MiniGPTProcessor text",
+                    "letters become numbers and back; it is not trained, so it continues by chance", """
+                    {"params":{"vocabulary":{"tokens":["<unk>","a","b"," "]},"embeddingSize":8,"seed":42},
+                     "actions":[
+                       {"name":"encode","data":{"text":"ab a"}},
+                       {"name":"decode","data":{"ids":[1,2,3,1]}},
+                       {"name":"nextTokenProbabilities","data":{"history":[1,2]}},
+                       {"name":"predictNextToken","data":{"history":[1,2]}},
+                       {"name":"generate","data":{"prompt":"ab","maxNewTokens":4}},
+                       {"name":"generate","data":{"prompt":[1,2],"maxNewTokens":4}}],
                      "mode":"sync"}""")
     );
 

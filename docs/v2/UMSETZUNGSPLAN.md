@@ -3864,3 +3864,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E16.2] …`, con push de `v2`
 - **Siguiente:** E16.3
+
+### [E16.3] MiniGPT · 12.12.2026
+- **Agente:** Claude.
+- Letras a números y vuelta; sin entrenar, continúa al azar (MerLabCore no trae entrenador). El ejemplo de E4 se conserva; este se llama `MiniGPTProcessor text`.
+- Los mismos números que Java directo.
+- **Commit:** `[E16.3] …`, con push de `v2`
+- **Siguiente:** E16.4
