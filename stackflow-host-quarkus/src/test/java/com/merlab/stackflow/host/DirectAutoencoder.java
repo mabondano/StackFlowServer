@@ -38,6 +38,7 @@ final class DirectAutoencoder {
 
     /** Classes whose examples use every method that calculates. */
     static final List<String> COMPLETE = List.of(
+            "com.merlab.signals.ml.DenoisingAutoencoderProcessor",
             "com.merlab.signals.ml.SparseAutoencoderProcessor");
 
     private static final Signal[] SAMPLES = {signal(1, 1, 0, 0), signal(0, 0, 1, 1), signal(1, 1, 0, 0), signal(0, 0, 1, 1)};
@@ -52,6 +53,12 @@ final class DirectAutoencoder {
             SparseAutoencoderProcessor model = SparseAutoencoderProcessor.train(SAMPLES, 2, 500, 0.1, 0.001, 42);
             return results(model.encode(signal(1, 1, 0, 0)), model.decode(signal(1, 0)), model.reconstruct(signal(1, 1,
                     0, 0)),
+                    model.reconstructAll(TWO));
+        });
+        // E20.2
+        calls.put("com.merlab.signals.ml.DenoisingAutoencoderProcessor", () -> {
+            DenoisingAutoencoderProcessor model = DenoisingAutoencoderProcessor.train(SAMPLES, 2, 500, 0.1, 0.001, 0.1, 42);
+            return results(model.corrupt(signal(1, 1, 0, 0)), model.reconstruct(signal(1, 1, 0, 0)),
                     model.reconstructAll(TWO));
         });
     }

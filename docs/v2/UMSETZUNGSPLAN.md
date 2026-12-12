@@ -4166,3 +4166,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los pasos E20.1 a E20.8 se desarrollaron y probaron juntos, sin cambiar el motor. La comparación con Java directo ahora entiende los `record` de MerLabCore (la REST los escribe como objetos).
 - **Commit:** `[E20.1] …`, con push de `v2`
 - **Siguiente:** E20.2
+
+### [E20.2] Autoencoder de ruido · 12.12.2026
+- **Agente:** Claude.
+- Aprende a reconstruir el patrón limpio a partir de una copia con ruido (desviación 0,1, semilla fija).
+- Los mismos números que Java directo.
+- **Commit:** `[E20.2] …`, con push de `v2`
+- **Siguiente:** E20.3

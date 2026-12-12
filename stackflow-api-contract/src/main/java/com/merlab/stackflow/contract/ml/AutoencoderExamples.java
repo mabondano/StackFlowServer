@@ -35,6 +35,17 @@ final class AutoencoderExamples {
                        {"name":"decode","data":{"code":[1,0]}},
                        {"name":"reconstruct","data":{"input":[1,1,0,0]}},
                        {"name":"reconstructAll","data":{"inputs":[[1,1,0,0],[0,0,1,1]]}}],
+                     "mode":"sync"}"""),
+            // E20.2
+            new Example(ML + "DenoisingAutoencoderProcessor",
+                    "it learns to rebuild the clean pattern from a noisy copy (noise 0.1, fixed seed)", """
+                    {"create":"train",
+                     "params":{"cleanSamples":[[1,1,0,0],[0,0,1,1],[1,1,0,0],[0,0,1,1]],"codeSize":2,"epochs":500,
+                       "learningRate":0.1,"sparsityCoefficient":0.001,"noiseStd":0.1,"seed":42},
+                     "actions":[
+                       {"name":"corrupt","data":{"cleanInput":[1,1,0,0]}},
+                       {"name":"reconstruct","data":{"cleanInput":[1,1,0,0]}},
+                       {"name":"reconstructAll","data":{"cleanInputs":[[1,1,0,0],[0,0,1,1]]}}],
                      "mode":"sync"}""")
     );
 
