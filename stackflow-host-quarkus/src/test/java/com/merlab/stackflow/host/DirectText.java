@@ -1,0 +1,59 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.host;
+
+import static com.merlab.stackflow.host.DirectAlgorithms.results;
+import static com.merlab.stackflow.host.DirectAlgorithms.signal;
+
+import com.merlab.signals.core.Signal;
+import com.merlab.signals.ml.BERTProcessor;
+import com.merlab.signals.ml.BagOfWordsProcessor;
+import com.merlab.signals.ml.DecoderTransformerProcessor;
+import com.merlab.signals.ml.EncoderDecoderTransformerProcessor;
+import com.merlab.signals.ml.EncoderTransformerProcessor;
+import com.merlab.signals.ml.GPT2Processor;
+import com.merlab.signals.ml.MiniGPTProcessor;
+import com.merlab.signals.ml.T5Processor;
+import com.merlab.signals.ml.TokenVocabulary;
+import com.merlab.signals.ml.TransformerProcessor;
+import com.merlab.signals.ml.Word2VecProcessor;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+
+/** The part of {@link DirectAlgorithms} with text and language models (E16). */
+final class DirectText {
+
+    /** Classes whose examples use every method. */
+    static final List<String> COMPLETE = List.of(
+            "com.merlab.signals.ml.BagOfWordsProcessor");
+
+    private DirectText() {
+    }
+
+    static void addTo(Map<String, Supplier<List<Object>>> calls) {
+        // E16.1
+        calls.put("com.merlab.signals.ml.BagOfWordsProcessor", () -> {
+            BagOfWordsProcessor model = new BagOfWordsProcessor().fit(List.of("the cat eats fish", "the dog eats meat",
+                    "the cat and the dog"));
+            return results(null, model.vectorize("a cat and a fish"));
+        });
+    }
+
+    private static EncoderTransformerProcessor encoder() {
+        return new EncoderTransformerProcessor(List.of(new TransformerProcessor(1, 0.5, 0)));
+    }
+}

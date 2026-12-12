@@ -32,6 +32,7 @@ import com.merlab.signals.ml.EclatProcessor;
 import com.merlab.signals.ml.HierarchicalClusteringProcessor;
 import com.merlab.signals.ml.ProphetStyleProcessor;
 import com.merlab.signals.ml.SOMProcessor2;
+import com.merlab.signals.ml.Word2VecProcessor;
 import com.merlab.signals.nn.distance.DistanceMetrics;
 import com.merlab.signals.nn.processor.ActivationFunctions;
 import com.merlab.signals.nn.processor.DifferentiableComputerProcessor;
@@ -385,6 +386,22 @@ class AlgorithmDataTest {
                 "{'memorySize':3,'writeRate':1,'temperature':1}",
                 Action.of("write", Map.of("key", 10, "value", 5, "erase", 1))).state();
         assertEquals(Arrays.stream(computer.memorySnapshot()).boxed().toList(), state.get("memorySnapshot"));
+    }
+
+    /** What a text model learns is in the state (E16). */
+    @Test
+    void wordsAndTheirCounts() {
+        Map<String, Object> state = run("com.merlab.signals.ml.BagOfWordsProcessor", null, "{}",
+                Action.of("fit", Map.of("documents", List.of("the cat", "the dog and the cat")))).state();
+        assertEquals(List.of("and", "cat", "dog", "the"), state.get("vocabulary"));
+        assertEquals(List.of(List.of(0, 1, 0, 1), List.of(1, 1, 1, 2)), state.get("documentVectors"));
+
+        Word2VecProcessor words = new Word2VecProcessor(2, 1, 5, 0.05, 42).fit(List.of("cat dog", "dog fish"));
+        state = run("com.merlab.signals.ml.Word2VecProcessor", null,
+                "{'embeddingDimension':2,'windowSize':1,'epochs':5,'learningRate':0.05,'seed':42}",
+                Action.of("fit", Map.of("documents", List.of("cat dog", "dog fish")))).state();
+        assertEquals(words.finalTrainingLoss(), state.get("finalTrainingLoss"));
+        assertEquals(words.getVocabulary(), state.get("vocabulary"));
     }
 
     /** The report of a model is the text that MerLabCore prints (E8.12). */

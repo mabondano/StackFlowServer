@@ -3849,3 +3849,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas de E15:** 1326 en verde y 39 de integración contra el servidor empaquetado, con todas las demos; log limpio. 189 ejemplos en Swagger.
 - **Commit:** `[E15.6] …`, con push de `v2`
 - **Siguiente:** E16.1
+
+### [E16.1] Vocabulario y bolsa de palabras · 12.12.2026
+- **Agente:** Claude.
+- Cuenta las palabras de cada texto; la lista de palabras y los recuentos están en `state`.
+- `TokenVocabulary` es un componente: se usa dentro de MiniGPT (`encode`, `decode`). Los mismos números que Java directo.
+- Los pasos E16.1 a E16.6 se desarrollaron y probaron juntos, sin cambiar el motor.
+- **Commit:** `[E16.1] …`, con push de `v2`
+- **Siguiente:** E16.2
