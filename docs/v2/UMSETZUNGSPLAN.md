@@ -4244,3 +4244,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E21.4] …`, con push de `v2`
 - **Siguiente:** E21.5
+
+### [E21.5] Pix2Pix · 12.12.2026
+- **Agente:** Claude.
+- Aprende de pares a traducir un origen en un destino (`create: fitPairedLinear`): aquí duplica, y 3 1 da 6 2.
+- Los mismos números que Java directo.
+- **Commit:** `[E21.5] …`, con push de `v2`
+- **Siguiente:** E21.6

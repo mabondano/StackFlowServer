@@ -42,6 +42,7 @@ final class DirectGan {
             "com.merlab.signals.ml.DeepConvolutionalGANProcessor",
             "com.merlab.signals.ml.LinearGANDiscriminator",
             "com.merlab.signals.ml.LinearGANGenerator",
+            "com.merlab.signals.ml.Pix2PixProcessor",
             "com.merlab.signals.ml.VectorGANTrainer",
             "com.merlab.signals.ml.WassersteinGANProcessor");
 
@@ -88,6 +89,17 @@ final class DirectGan {
             return results(model.generate(v(2)), model.generateAll(new double[][] {{1}, {2}}), model.criticScore(v(2, 2)),
                     model.wassersteinEstimate(List.of(v(2, 2)), List.of(v(1, 1))), model.sample(3), model.sampleAll(2,
                             3), model.criticScores(List.of(v(1, 1), v(2, 2))));
+        });
+        // E21.5
+        calls.put("com.merlab.signals.ml.Pix2PixProcessor", () -> {
+            Pix2PixProcessor model = Pix2PixProcessor.fitPairedLinear(List.of(v(1, 0), v(0, 1), v(1, 1)), List.of(v(2,
+                    0), v(0, 2), v(2, 2)));
+            List<double[]> one = List.of(v(1, 0));
+            List<double[]> two = List.of(v(2, 0));
+            return results(model.translate(v(3, 1)), model.translateAll(one), model.pairedL1Loss(one, two),
+                    model.pairedMseLoss(one, two), model.realPairProbability(v(1, 0), v(2, 0)),
+                    model.generatedPairProbability(v(1, 0)), model.realPairProbabilities(one, two),
+                    model.generatedPairProbabilities(one));
         });
     }
 

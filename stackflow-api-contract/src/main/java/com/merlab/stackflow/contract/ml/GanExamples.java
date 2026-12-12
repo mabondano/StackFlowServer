@@ -86,6 +86,21 @@ final class GanExamples {
                        {"name":"sample","data":{"seed":3}},
                        {"name":"sampleAll","data":{"count":2,"seed":3}},
                        {"name":"criticScores","data":{"samples":[[1,1],[2,2]]}}],
+                     "mode":"sync"}"""),
+            // E21.5
+            new Example(ML + "Pix2PixProcessor",
+                    "it learns from pairs to translate a source into a target: here it doubles; 3 1 gives 6 2", """
+                    {"create":"fitPairedLinear",
+                     "params":{"sources":[[1,0],[0,1],[1,1]],"targets":[[2,0],[0,2],[2,2]]},
+                     "actions":[
+                       {"name":"translate","data":{"source":[3,1]}},
+                       {"name":"translateAll","data":{"sources":[[1,0]]}},
+                       {"name":"pairedL1Loss","data":{"sources":[[1,0]],"targets":[[2,0]]}},
+                       {"name":"pairedMseLoss","data":{"sources":[[1,0]],"targets":[[2,0]]}},
+                       {"name":"realPairProbability","data":{"source":[1,0],"target":[2,0]}},
+                       {"name":"generatedPairProbability","data":{"source":[1,0]}},
+                       {"name":"realPairProbabilities","data":{"sources":[[1,0]],"targets":[[2,0]]}},
+                       {"name":"generatedPairProbabilities","data":{"sources":[[1,0]]}}],
                      "mode":"sync"}""")
     );
 
