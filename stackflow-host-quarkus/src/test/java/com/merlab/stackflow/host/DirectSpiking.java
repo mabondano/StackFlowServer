@@ -33,7 +33,8 @@ final class DirectSpiking {
     /** Classes whose examples use every method that calculates. */
     static final List<String> COMPLETE = List.of(
             "com.merlab.signals.ml.LIFNeuronProcessor",
-            "com.merlab.signals.ml.SpikingNeuralNetworkProcessor");
+            "com.merlab.signals.ml.SpikingNeuralNetworkProcessor",
+            "com.merlab.signals.ml.IzhikevichNetworkProcessor");
 
     /** Two inputs over 4 steps: the first one is on 3 times, then the second one. */
     private static final double[][] FIRST = {{1, 0}, {1, 0}, {1, 0}, {0, 1}};
@@ -69,6 +70,16 @@ final class DirectSpiking {
                 () -> results(new SpikingNeuralNetworkProcessor(new double[][] {{1.2, 0}, {0, 1.2}}, new double[][] {{0,
                 0.5}, {0.5, 0}}, 0.9, 1, 0, 1)
                 .simulate(FIRST)));
+        // E27.3
+        calls.put("com.merlab.signals.ml.IzhikevichNetworkProcessor", () -> {
+            IzhikevichNetworkProcessor model = izhikevich();
+            return results(model.simulate(new double[][] {{10}, {10}, {10}, {10}, {10}}), model.initialState(),
+                    model.simulateStateful(new double[][] {{10}, {10}}, new IzhikevichNetworkProcessor.State(v(-60),
+                            v(-12))));
+        });
+        calls.put("com.merlab.signals.ml.IzhikevichNetworkProcessor start",
+                () -> results(new IzhikevichNetworkProcessor(new double[][] {{1}}, new double[][] {{0}}, 0.02, 0.2, -65,
+                8, -70, -14).initialState()));
     }
 
     private static IzhikevichNetworkProcessor izhikevich() {

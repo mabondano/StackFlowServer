@@ -4635,3 +4635,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E27.2] …`, con push de `v2`
 - **Siguiente:** E27.3
+
+### [E27.3] Izhikevich · 12.12.2026
+- **Agente:** Claude.
+- El modelo de Izhikevich: el potencial sube desde −65 hasta que dispara en el quinto paso; también con otro potencial de partida.
+- Los mismos números que Java directo.
+- **Commit:** `[E27.3] …`, con push de `v2`
+- **Siguiente:** E27.4

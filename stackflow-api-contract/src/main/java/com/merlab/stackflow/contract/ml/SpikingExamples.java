@@ -64,6 +64,23 @@ final class SpikingExamples {
                       "threshold":1,"resetPotential":0,"refractorySteps":1},
                      "actions":[
                        {"name":"simulate","data":{"inputSequence":[[1,0],[1,0],[1,0],[0,1]]}}],
+                     "mode":"sync"}"""),
+            // E27.3
+            new Example(ML + "IzhikevichNetworkProcessor",
+                    "the Izhikevich model: the potential rises from -65 until it fires at the fifth step", """
+                    {"params":{"inputWeights":[[1]],"recurrentWeights":[[0]],"a":0.02,"b":0.2,"c":-65,"d":8},
+                     "actions":[
+                       {"name":"simulate","data":{"inputs":[[10],[10],[10],[10],[10]]}},
+                       {"name":"initialState"},
+                       {"name":"simulateStateful","data":{"inputs":[[10],[10]],"initialState":{"potential":[-60],
+                         "recovery":[-12]}}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "IzhikevichNetworkProcessor start",
+                    "the same, starting at another potential", """
+                    {"params":{"inputWeights":[[1]],"recurrentWeights":[[0]],"a":0.02,"b":0.2,"c":-65,"d":8,
+                      "initialPotential":-70,"initialRecovery":-14},
+                     "actions":[
+                       {"name":"initialState"}],
                      "mode":"sync"}""")
     );
 
