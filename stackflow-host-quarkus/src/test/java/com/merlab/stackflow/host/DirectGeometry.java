@@ -41,7 +41,9 @@ final class DirectGeometry {
     /** Classes whose examples use every method that calculates. */
     static final List<String> COMPLETE = List.of(
             "com.merlab.signals.ml.PointNetProcessor",
-            "com.merlab.signals.ml.PointNetPlusPlusProcessor");
+            "com.merlab.signals.ml.PointNetPlusPlusProcessor",
+            "com.merlab.signals.ml.GeometricDeepLearningProcessor",
+            "com.merlab.signals.ml.EquivariantNeuralNetworkProcessor");
 
     /** Two point clouds: one spread along x (class 0), one along y (class 1). */
     private static final List<Signal> A = List.of(signal(0, 0), signal(1, 0), signal(0, 0.2));
@@ -77,6 +79,24 @@ final class DirectGeometry {
         calls.put("com.merlab.signals.ml.PointNetPlusPlusProcessor random",
                 () -> results(PointNetPlusPlusProcessor.randomModel(2, 2, 2, 3, 2, 7, 0.5,
                 FeatureActivation.RELU).predict(A)));
+        // E25.3
+        calls.put("com.merlab.signals.ml.GeometricDeepLearningProcessor", () -> {
+            GeometricDeepLearningProcessor model = new GeometricDeepLearningProcessor(1, 0.5, 1, 0);
+            return results(DirectGraphNetwork.model(model.propagate(graph(), XYZ)),
+                    DirectGraphNetwork.model(model.propagateSteps(graph(), XYZ, 2)),
+                            edges(model.geometricEdgeWeights(graph(), XYZ)),
+                    model.graphEmbedding(graph(), XYZ), model.distance(signal(0, 0, 0), signal(3, 4, 0)));
+        });
+        calls.put("com.merlab.signals.ml.GeometricDeepLearningProcessor random",
+                () -> results(GeometricDeepLearningProcessor.randomModel(7, 0.5, 1).graphEmbedding(graph(), XYZ)));
+        calls.put("com.merlab.signals.ml.EquivariantNeuralNetworkProcessor", () -> {
+            EquivariantNeuralNetworkProcessor model = new EquivariantNeuralNetworkProcessor(1, 0.5, 0.1, 1, 0);
+            return results(moved(model.forward(graph(), XYZ)), model.forwardSteps(graph(), XYZ,
+                    2).stream().map(DirectGeometry::moved).toList(),
+                    model.graphEmbedding(graph(), XYZ), model.radialWeight(signal(0, 0, 0), signal(1, 0, 0)));
+        });
+        calls.put("com.merlab.signals.ml.EquivariantNeuralNetworkProcessor random",
+                () -> results(EquivariantNeuralNetworkProcessor.randomModel(7, 0.5, 1).graphEmbedding(graph(), XYZ)));
     }
 
     /** The graph of E23: 3 nodes with 2 values each; edges from 0 to 1 and from 1 to 2. */

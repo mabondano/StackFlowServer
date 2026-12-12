@@ -4521,3 +4521,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E25.2] …`, con push de `v2`
 - **Siguiente:** E25.3
+
+### [E25.3] Grafos geométricos · 12.12.2026
+- **Agente:** Claude.
+- Grafos cuyos nodos tienen un sitio en el espacio: los vecinos cercanos pesan más. La red equivariante mueve también los puntos. El motor ordena ahora por clave los mapas sin orden propio (`Map.copyOf`), porque su orden cambiaba en cada arranque de Java; anotado en `ACOMODO_MERLABCORE.md`.
+- Los mismos números que Java directo, también contra el servidor empaquetado.
+- **Commit:** `[E25.3] …`, con push de `v2`
+- **Siguiente:** E25.4
