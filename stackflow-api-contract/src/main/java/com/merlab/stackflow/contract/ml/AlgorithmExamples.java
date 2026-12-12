@@ -149,7 +149,8 @@ public final class AlgorithmExamples {
             ClassifierExamples.ALL, GroupExamples.ALL, SearchExamples.ALL,
             SeriesExamples.ALL, RecurrentExamples.ALL, StateSpaceExamples.ALL, MemoryExamples.ALL,
             TextExamples.ALL,
-            AttentionExamples.ALL).flatMap(List::stream).toList();
+            AttentionExamples.ALL,
+            ImageExamples.ALL).flatMap(List::stream).toList();
 
     private AlgorithmExamples() {
     }

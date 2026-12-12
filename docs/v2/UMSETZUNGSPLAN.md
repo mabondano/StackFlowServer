@@ -4010,3 +4010,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** 1330 en verde y 39 de integración contra el servidor empaquetado; log limpio. 213 ejemplos en Swagger.
 - **Commit:** `[E17.13] …`, con push de `v2`
 - **Siguiente:** E18.1
+
+### [E18.1] Red convolucional base · 12.12.2026
+- **Agente:** Claude.
+- Dos filtros recorren la señal: el primero encuentra dónde sube, el segundo la suaviza. Un segundo ejemplo usa dos capas, la segunda con paso 2.
+- Los pasos E18.1 a E18.12 se desarrollaron y probaron juntos, sin cambiar el motor. Una señal hace de fila de píxeles.
+- **Commit:** `[E18.1] …`, con push de `v2`
+- **Siguiente:** E18.2
