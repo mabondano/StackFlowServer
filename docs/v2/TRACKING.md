@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E27.2**  |
-| Último terminado     | E27.1      |
+| Siguiente micropaso  | **E27.3**  |
+| Último terminado     | E27.2      |
 | Última actualización | 12.12.2026 |
 
 ## Resumen por milestone
@@ -76,7 +76,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E24       | Grafos: redes completas                              | 13/13 | Terminado  |
 | E     | E25       | Geometría y nubes de puntos                          | 7/7   | Terminado  |
 | E     | E26       | Ciencia y física                                     | 9/9   | Terminado  |
-| E     | E27       | Redes neuromórficas                                  | 1/6   | En proceso |
+| E     | E27       | Redes neuromórficas                                  | 2/6   | En proceso |
 | E     | E28       | Comparar, componer y aprender a aprender             | 0/9   | Pendiente |
 | E     | E29       | Multimodal                                           | 0/12  | Pendiente |
 | E     | E30       | Modelos fundacionales y modelos del mundo            | 0/8   | Pendiente |
@@ -814,7 +814,7 @@ Total: 70 milestones, 279 micropasos.
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | E27.1 | Neurona LIF. |  | Terminado | 12.12.2026 | [E27.1] | LIF |
-| E27.2 | Red de impulsos (SNN). |  | Pendiente |  |  |  |
+| E27.2 | Red de impulsos (SNN). |  | Terminado | 12.12.2026 | [E27.2] | SNN |
 | E27.3 | Red de Izhikevich. |  | Pendiente |  |  |  |
 | E27.4 | Aprendizaje STDP. |  | Pendiente |  |  |  |
 | E27.5 | Gradiente sustituto. |  | Pendiente |  |  |  |

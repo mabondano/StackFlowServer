@@ -4628,3 +4628,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los pasos E27.1 a E27.6 se desarrollaron y probaron juntos, sin cambiar el motor.
 - **Commit:** `[E27.1] …`, con push de `v2`
 - **Siguiente:** E27.2
+
+### [E27.2] Red de impulsos · 12.12.2026
+- **Agente:** Claude.
+- 2 neuronas; `fitReadout` aprende cuál dispara más y `predict` da la clase. Otro ejemplo añade conexiones entre las neuronas y descanso tras cada impulso.
+- Los mismos números que Java directo.
+- **Commit:** `[E27.2] …`, con push de `v2`
+- **Siguiente:** E27.3

@@ -32,7 +32,8 @@ final class DirectSpiking {
 
     /** Classes whose examples use every method that calculates. */
     static final List<String> COMPLETE = List.of(
-            "com.merlab.signals.ml.LIFNeuronProcessor");
+            "com.merlab.signals.ml.LIFNeuronProcessor",
+            "com.merlab.signals.ml.SpikingNeuralNetworkProcessor");
 
     /** Two inputs over 4 steps: the first one is on 3 times, then the second one. */
     private static final double[][] FIRST = {{1, 0}, {1, 0}, {1, 0}, {0, 1}};
@@ -52,6 +53,22 @@ final class DirectSpiking {
         });
         calls.put("com.merlab.signals.ml.LIFNeuronProcessor gain", () -> results(new LIFNeuronProcessor(0.9, 1, 0, 0, 2,
                 1).simulate(v(0.5, 0.5, 0.5, 0, 0.5))));
+        // E27.2
+        calls.put("com.merlab.signals.ml.SpikingNeuralNetworkProcessor", () -> {
+            SpikingNeuralNetworkProcessor model = new SpikingNeuralNetworkProcessor(new double[][] {{1.2, 0}, {0, 1.2}},
+                    0.9, 1, 0);
+            return results(model.simulate(FIRST), model.zeroState(), model.simulateStateful(FIRST,
+                            new SpikingNeuralNetworkProcessor.NetworkState(v(0.5, 0), v(0, 0), new int[] {0, 0})),
+                    model.firingRates(new SpikingNeuralNetworkProcessor.Simulation(new double[][] {{0, 0}},
+                            new double[][] {{1, 0}})),
+                    model.fitReadout(List.of(FIRST, SECOND), new int[] {0, 1}, 2, 100, 0.5),
+                    model.predict(FIRST, new SpikingNeuralNetworkProcessor.ReadoutModel(new double[][] {{1, -1}, {-1,
+                            1}}, v(0, 0))));
+        });
+        calls.put("com.merlab.signals.ml.SpikingNeuralNetworkProcessor recurrent",
+                () -> results(new SpikingNeuralNetworkProcessor(new double[][] {{1.2, 0}, {0, 1.2}}, new double[][] {{0,
+                0.5}, {0.5, 0}}, 0.9, 1, 0, 1)
+                .simulate(FIRST)));
     }
 
     private static IzhikevichNetworkProcessor izhikevich() {

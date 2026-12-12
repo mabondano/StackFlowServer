@@ -42,6 +42,28 @@ final class SpikingExamples {
                       "refractorySteps":1},
                      "actions":[
                        {"name":"simulate","data":{"inputSequence":[0.5,0.5,0.5,0,0.5]}}],
+                     "mode":"sync"}"""),
+            // E27.2
+            new Example(ML + "SpikingNeuralNetworkProcessor",
+                    "2 neurons; fitReadout learns which one fires more, and predict tells the class", """
+                    {"params":{"weights":[[1.2,0],[0,1.2]],"leak":0.9,"threshold":1,"resetPotential":0},
+                     "actions":[
+                       {"name":"simulate","data":{"inputSequence":[[1,0],[1,0],[1,0],[0,1]]}},
+                       {"name":"zeroState"},
+                       {"name":"simulateStateful","data":{"inputSequence":[[1,0],[1,0],[1,0],[0,1]],
+                         "initialState":{"membrane":[0.5,0],"previousSpikes":[0,0],"refractory":[0,0]}}},
+                       {"name":"firingRates","data":{"simulation":{"membrane":[[0,0]],"spikes":[[1,0]]}}},
+                       {"name":"fitReadout","data":{"sequences":[[[1,0],[1,0],[1,0],[0,1]],[[0,1],[0,1],[0,1],[1,0]]],
+                         "labels":[0,1],"classCount":2,"epochs":100,"learningRate":0.5}},
+                       {"name":"predict","data":{"sequence":[[1,0],[1,0],[1,0],[0,1]],"model":{"weights":[[1,-1],
+                         [-1,1]],"bias":[0,0]}}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "SpikingNeuralNetworkProcessor recurrent",
+                    "the neurons also feed each other, and rest 1 step after a spike", """
+                    {"params":{"weights":[[1.2,0],[0,1.2]],"recurrentWeights":[[0,0.5],[0.5,0]],"leak":0.9,
+                      "threshold":1,"resetPotential":0,"refractorySteps":1},
+                     "actions":[
+                       {"name":"simulate","data":{"inputSequence":[[1,0],[1,0],[1,0],[0,1]]}}],
                      "mode":"sync"}""")
     );
 
