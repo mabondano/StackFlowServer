@@ -4144,3 +4144,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E19.7] …`, con push de `v2`
 - **Siguiente:** E19.8
+
+### [E19.8] Swin · 12.12.2026
+- **Agente:** Claude.
+- Atención solo dentro de ventanas de 2; el desplazamiento hace que las ventanas se solapen.
+- Los mismos números que Java directo.
+- **Commit:** `[E19.8] …`, con push de `v2`
+- **Siguiente:** E19.9

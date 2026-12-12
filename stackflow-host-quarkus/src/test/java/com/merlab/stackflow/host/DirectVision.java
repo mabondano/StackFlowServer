@@ -48,6 +48,7 @@ final class DirectVision {
             "com.merlab.signals.ml.FullyConvolutionalNetworkProcessor",
             "com.merlab.signals.ml.MaskRCNNProcessor",
             "com.merlab.signals.ml.RCNNProcessor",
+            "com.merlab.signals.ml.SwinTransformerProcessor",
             "com.merlab.signals.ml.UNetProcessor",
             "com.merlab.signals.ml.VisionTransformerProcessor");
 
@@ -108,6 +109,11 @@ final class DirectVision {
             VisionTransformerProcessor model = new VisionTransformerProcessor(1, 2, encoder());
             return results(model.encode(new double[][] {{1, 2, 3, 4}, {5, 6, 7, 8}}), model.patchHeight(),
                     model.patchWidth());
+        });
+        // E19.8
+        calls.put("com.merlab.signals.ml.SwinTransformerProcessor", () -> {
+            SwinTransformerProcessor model = new SwinTransformerProcessor(2, 1, 1);
+            return results(model.apply(signal(1, 2, 3, 10)), model.apply(List.of(signal(1, 2, 3, 10))), model.shiftSize());
         });
     }
 

@@ -106,6 +106,15 @@ final class VisionExamples {
                        {"name":"encode","data":{"image":[[1,2,3,4],[5,6,7,8]]}},
                        {"name":"patchHeight"},
                        {"name":"patchWidth"}],
+                     "mode":"sync"}"""),
+            // E19.8
+            new Example(ML + "SwinTransformerProcessor",
+                    "attention only inside windows of 2; the shift lets the windows overlap", """
+                    {"params":{"windowSize":2,"shiftSize":1,"temperature":1},
+                     "actions":[
+                       {"name":"apply","data":{"input":[1,2,3,10]}},
+                       {"name":"apply","data":{"inputs":[[1,2,3,10]]}},
+                       {"name":"shiftSize"}],
                      "mode":"sync"}""")
     );
 

@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E19.8**  |
-| Último terminado     | E19.7      |
+| Siguiente micropaso  | **E19.9**  |
+| Último terminado     | E19.8      |
 | Última actualización | 12.12.2026 |
 
 ## Resumen por milestone
@@ -68,7 +68,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E16       | Texto y modelos de lenguaje                          | 8/8   | Terminado  |
 | E     | E17       | Atención y Transformers                              | 13/13 | Terminado  |
 | E     | E18       | Imagen: redes convolucionales                        | 12/12 | Terminado  |
-| E     | E19       | Imagen: segmentar, detectar y Vision Transformers    | 7/9   | En proceso |
+| E     | E19       | Imagen: segmentar, detectar y Vision Transformers    | 8/9   | En proceso |
 | E     | E20       | Autoencoders                                         | 0/8   | Pendiente |
 | E     | E21       | GAN                                                  | 0/9   | Pendiente |
 | E     | E22       | Difusión y otros modelos generativos                 | 0/13  | Pendiente |
@@ -706,7 +706,7 @@ Total: 70 milestones, 279 micropasos.
 | E19.5 | Faster R-CNN. |  | Terminado | 12.12.2026 | [E19.5] | Propose and check |
 | E19.6 | Mask R-CNN. |  | Terminado | 12.12.2026 | [E19.6] | Masks |
 | E19.7 | Vision Transformer (ViT). |  | Terminado | 12.12.2026 | [E19.7] | Patches |
-| E19.8 | Swin. |  | Pendiente |  |  |  |
+| E19.8 | Swin. |  | Terminado | 12.12.2026 | [E19.8] | Windows |
 | E19.9 | DeiT. |  | Pendiente |  |  |  |
 
 ### E20 · Autoencoders
