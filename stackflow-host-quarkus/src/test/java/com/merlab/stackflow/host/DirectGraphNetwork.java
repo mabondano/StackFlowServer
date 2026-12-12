@@ -67,7 +67,9 @@ final class DirectGraphNetwork {
             "com.merlab.signals.ml.GraphSAGENetworkProcessor",
             "com.merlab.signals.ml.GraphSAGENetworkTrainer",
             "com.merlab.signals.ml.GraphAttentionNetworkProcessor",
-            "com.merlab.signals.ml.GraphAttentionNetworkTrainer");
+            "com.merlab.signals.ml.GraphAttentionNetworkTrainer",
+            "com.merlab.signals.ml.GraphIsomorphismNetworkProcessor",
+            "com.merlab.signals.ml.GraphIsomorphismNetworkTrainer");
 
     private static final List<Signal> TARGETS = List.of(signal(0.5, 0.5), signal(1, 1), signal(1.5, 1.5));
     private static final double[][] IDENTITY = {{1, 0}, {0, 1}};
@@ -129,6 +131,23 @@ final class DirectGraphNetwork {
             GraphAttentionNetworkTrainer.TrainingResult result = new GraphAttentionNetworkTrainer(200,
                     0.1).train(new GraphAttentionNetworkProcessor(List.of(new GraphAttentionProcessor(1))), graph(),
                     TARGETS);
+            return results(Map.of("model", model(result.model()), "loss", result.loss(), "epochs", result.epochs()));
+        });
+        // E24.4
+        calls.put("com.merlab.signals.ml.GraphIsomorphismNetworkProcessor", () -> {
+            GraphIsomorphismNetworkProcessor model = new GraphIsomorphismNetworkProcessor(
+                    List.of(new GraphIsomorphismProcessor(0, new double[][] {{1, 0}, {0, 1}}, new double[] {0, 0},
+                    GraphIsomorphismProcessor.Activation.IDENTITY)));
+            List<Signal> before = model.encode(graph());
+            GraphIsomorphismNetworkTrainer.TrainingResult result = new GraphIsomorphismNetworkTrainer(200,
+                    0.05).train(model, graph(), TARGETS);
+            return results(before, Map.of("loss", result.loss(), "epochs", result.epochs()), result.model().encode(graph()));
+        });
+        calls.put("com.merlab.signals.ml.GraphIsomorphismNetworkTrainer", () -> {
+            GraphIsomorphismNetworkTrainer.TrainingResult result = new GraphIsomorphismNetworkTrainer(200,
+                    0.05).train(new GraphIsomorphismNetworkProcessor(List.of(new GraphIsomorphismProcessor(0,
+                    new double[][] {{1, 0}, {0, 1}}, new double[] {0, 0},
+                    GraphIsomorphismProcessor.Activation.IDENTITY))), graph(), TARGETS);
             return results(Map.of("model", model(result.model()), "loss", result.loss(), "epochs", result.epochs()));
         });
     }

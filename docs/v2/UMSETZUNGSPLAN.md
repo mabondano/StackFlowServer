@@ -4436,3 +4436,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E24.3] …`, con push de `v2`
 - **Siguiente:** E24.4
+
+### [E24.4] Red GIN · 12.12.2026
+- **Agente:** Claude.
+- Capas que suman cada nodo y sus vecinos y proyectan.
+- Los mismos números que Java directo.
+- **Commit:** `[E24.4] …`, con push de `v2`
+- **Siguiente:** E24.5
