@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E22.13** |
-| Último terminado     | E22.12     |
+| Siguiente micropaso  | **E23.1**  |
+| Último terminado     | E22.13     |
 | Última actualización | 12.12.2026 |
 
 ## Resumen por milestone
@@ -71,7 +71,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E19       | Imagen: segmentar, detectar y Vision Transformers    | 9/9   | Terminado  |
 | E     | E20       | Autoencoders                                         | 8/8   | Terminado  |
 | E     | E21       | GAN                                                  | 9/9   | Terminado  |
-| E     | E22       | Difusión y otros modelos generativos                 | 12/13 | En proceso |
+| E     | E22       | Difusión y otros modelos generativos                 | 13/13 | Terminado  |
 | E     | E23       | Grafos: capas y operaciones                          | 0/6   | Pendiente |
 | E     | E24       | Grafos: redes completas                              | 0/13  | Pendiente |
 | E     | E25       | Geometría y nubes de puntos                          | 0/7   | Pendiente |
@@ -752,7 +752,7 @@ Total: 70 milestones, 279 micropasos.
 | E22.10 | Puente de Schrödinger. |  | Terminado | 12.12.2026 | [E22.10] | Bridge |
 | E22.11 | Normalizing Flow y NADE. |  | Terminado | 12.12.2026 | [E22.11] | Flow and NADE |
 | E22.12 | PixelCNN. |  | Terminado | 12.12.2026 | [E22.12] | Pixels |
-| E22.13 | PixelRNN. |  | Pendiente |  |  |  |
+| E22.13 | PixelRNN. |  | Terminado | 12.12.2026 | [E22.13] | E22 tested |
 
 ### E23 · Grafos: capas y operaciones
 

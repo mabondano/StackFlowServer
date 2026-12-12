@@ -4364,3 +4364,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E22.12] …`, con push de `v2`
 - **Siguiente:** E22.13
+
+### [E22.13] PixelRNN · 12.12.2026
+- **Agente:** Claude.
+- Lo mismo con una memoria de todos los píxeles anteriores.
+- Ejemplo para el IDE: `DiffusionExample` (Run File). Las 15 demos de E22 funcionan.
+- **Pruebas:** 1330 en verde y 39 de integración contra el servidor empaquetado; log limpio. 275 ejemplos en Swagger.
+- **Commit:** `[E22.13] …`, con push de `v2`
+- **Siguiente:** E23.1

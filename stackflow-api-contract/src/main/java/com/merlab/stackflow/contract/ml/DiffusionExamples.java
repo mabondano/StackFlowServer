@@ -202,6 +202,30 @@ final class DiffusionExamples {
                          "epochs":300,"learningRate":0.5}},
                        {"name":"train","data":{"model":{"kernel":[0],"bias":0},"sequences":[[1,0,1,0,1,0],
                          [0,1,0,1,0,1]],"epochs":300,"learningRate":0.5}}],
+                     "mode":"sync"}"""),
+            // E22.13
+            new Example(ML + "PixelRNNProcessor",
+                    "the same with a memory of all the pixels before", """
+                    {"params":{"inputWeight":2,"recurrentWeight":0.5,"bias":-1},
+                     "actions":[
+                       {"name":"probabilities","data":{"pixels":[1,0,1,1]}},
+                       {"name":"logLikelihood","data":{"pixels":[1,0,1,1]}},
+                       {"name":"probabilitiesAll","data":{"sequences":[[1,0,1]]}},
+                       {"name":"logLikelihoods","data":{"sequences":[[1,0,1],[1,1,1]]}},
+                       {"name":"averageNegativeLogLikelihood","data":{"sequences":[[1,0,1]]}},
+                       {"name":"sample","data":{"length":4,"seed":7}},
+                       {"name":"updateParameters","data":{"inputWeight":-2,"recurrentWeight":0,"bias":1}},
+                       {"name":"probabilities","data":{"pixels":[1,0,1,1]}},
+                       {"name":"train","data":{"sequences":[[1,0,1,0,1,0],[0,1,0,1,0,1]],"epochs":300,"learningRate":0.5}},
+                       {"name":"probabilities","data":{"pixels":[1,0,1,1]}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "PixelRNNTrainer",
+                    "the same learning for the recurrent model", """
+                    {"params":{},
+                     "actions":[
+                       {"name":"train","data":{"sequences":[[1,0,1,0,1,0],[0,1,0,1,0,1]],"epochs":300,"learningRate":0.5}},
+                       {"name":"train","data":{"model":{"inputWeight":0,"recurrentWeight":0,"bias":0},
+                         "sequences":[[1,0,1,0,1,0],[0,1,0,1,0,1]],"epochs":300,"learningRate":0.5}}],
                      "mode":"sync"}""")
     );
 

@@ -64,7 +64,9 @@ final class DirectDiffusion {
             "com.merlab.signals.ml.NormalizingFlowProcessor",
             "com.merlab.signals.ml.NADEProcessor",
             "com.merlab.signals.ml.PixelCNNProcessor",
-            "com.merlab.signals.ml.PixelCNNTrainer");
+            "com.merlab.signals.ml.PixelCNNTrainer",
+            "com.merlab.signals.ml.PixelRNNProcessor",
+            "com.merlab.signals.ml.PixelRNNTrainer");
 
     private static final List<double[]> CLEAN = List.of(v(1, 1, 0, 0), v(0, 0, 1, 1));
     private static final List<double[]> PIXELS = List.of(v(1, 0, 1, 0, 1, 0), v(0, 1, 0, 1, 0, 1));
@@ -181,6 +183,25 @@ final class DirectDiffusion {
             PixelCNNTrainer trainer = new PixelCNNTrainer();
             return results(DirectRecurrent.state(trainer.train(PIXELS, 1, 300, 0.5)),
                     DirectRecurrent.state(trainer.train(new PixelCNNProcessor(v(0), 0), PIXELS, 300, 0.5)));
+        });
+        // E22.13
+        calls.put("com.merlab.signals.ml.PixelRNNProcessor", () -> {
+            PixelRNNProcessor model = new PixelRNNProcessor(2, 0.5, -1);
+            List<Object> results = new ArrayList<>(results(model.probabilities(v(1, 0, 1, 1)), model.logLikelihood(v(1,
+                    0, 1, 1)),
+                    model.probabilitiesAll(new double[][] {{1, 0, 1}}), model.logLikelihoods(new double[][] {{1, 0, 1},
+                            {1, 1, 1}}),
+                    model.averageNegativeLogLikelihood(new double[][] {{1, 0, 1}}), model.sample(4, 7), null));
+            model.updateParameters(-2, 0, 1);
+            results.add(model.probabilities(v(1, 0, 1, 1)));
+            results.add(null);
+            results.add(new PixelRNNTrainer().train(model, PIXELS, 300, 0.5).probabilities(v(1, 0, 1, 1)));
+            return results;
+        });
+        calls.put("com.merlab.signals.ml.PixelRNNTrainer", () -> {
+            PixelRNNTrainer trainer = new PixelRNNTrainer();
+            return results(DirectRecurrent.state(trainer.train(PIXELS, 300, 0.5)),
+                    DirectRecurrent.state(trainer.train(new PixelRNNProcessor(0, 0, 0), PIXELS, 300, 0.5)));
         });
     }
 
