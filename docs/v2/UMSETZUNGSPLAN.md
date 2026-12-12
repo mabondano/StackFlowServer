@@ -4294,3 +4294,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E22.2] …`, con push de `v2`
 - **Siguiente:** E22.3
+
+### [E22.3] DDIM · 12.12.2026
+- **Agente:** Claude.
+- El mismo calendario, pero puede saltarse pasos: aquí 5 en vez de 10.
+- Los mismos números que Java directo.
+- **Commit:** `[E22.3] …`, con push de `v2`
+- **Siguiente:** E22.4

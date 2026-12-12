@@ -51,7 +51,8 @@ final class DirectDiffusion {
             "com.merlab.signals.ml.DiffusionDenoisingProcessor",
             "com.merlab.signals.ml.DiffusionDenoiserModel",
             "com.merlab.signals.ml.DiffusionDenoiserTrainer",
-            "com.merlab.signals.nn.processor.DDPMProcessor");
+            "com.merlab.signals.nn.processor.DDPMProcessor",
+            "com.merlab.signals.nn.processor.DDIMProcessor");
 
     private static final List<double[]> CLEAN = List.of(v(1, 1, 0, 0), v(0, 0, 1, 1));
     private static final List<double[]> PIXELS = List.of(v(1, 0, 1, 0, 1, 0), v(0, 1, 0, 1, 0, 1));
@@ -84,6 +85,11 @@ final class DirectDiffusion {
             DDPMProcessor model = new DDPMProcessor(10, 0.01, 0.2, 0.5);
             return results(model.predict(signal(1, 2)), model.addNoise(v(1, 1), 5, v(0.5, -0.5)), model.sample(3, 7),
                     model.reverseStep(v(1, 1), 5), model.reverse(v(1, 1), 5));
+        });
+        // E22.3
+        calls.put("com.merlab.signals.nn.processor.DDIMProcessor", () -> {
+            DDIMProcessor model = new DDIMProcessor(10, 0.01, 0.2, 0.5);
+            return results(model.predict(signal(1, 2)), model.sample(3, 7, 5), model.reverseStep(v(1, 1), 5, 2));
         });
     }
 

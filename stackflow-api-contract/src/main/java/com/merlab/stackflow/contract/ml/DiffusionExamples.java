@@ -65,6 +65,15 @@ final class DiffusionExamples {
                        {"name":"sample","data":{"length":3,"seed":7}},
                        {"name":"reverseStep","data":{"noisy":[1,1],"timestep":5}},
                        {"name":"reverse","data":{"noisy":[1,1],"startTimestep":5}}],
+                     "mode":"sync"}"""),
+            // E22.3
+            new Example(NN + "DDIMProcessor",
+                    "the same schedule, but it may skip steps: here 5 instead of 10", """
+                    {"params":{"timesteps":10,"betaStart":0.01,"betaEnd":0.2,"denoiserScale":0.5},
+                     "actions":[
+                       {"name":"predict","data":{"features":[1,2]}},
+                       {"name":"sample","data":{"length":3,"seed":7,"steps":5}},
+                       {"name":"reverseStep","data":{"noisy":[1,1],"timestep":5,"previousTimestep":2}}],
                      "mode":"sync"}""")
     );
 
