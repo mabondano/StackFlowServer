@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E17.2**  |
-| Último terminado     | E17.1      |
+| Siguiente micropaso  | **E17.3**  |
+| Último terminado     | E17.2      |
 | Última actualización | 12.12.2026 |
 
 ## Resumen por milestone
@@ -66,7 +66,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E14       | Modelos de espacio de estados                        | 9/9   | Terminado  |
 | E     | E15       | Redes con memoria y redes de energía                 | 6/6   | Terminado  |
 | E     | E16       | Texto y modelos de lenguaje                          | 8/8   | Terminado  |
-| E     | E17       | Atención y Transformers                              | 1/13  | En proceso |
+| E     | E17       | Atención y Transformers                              | 2/13  | En proceso |
 | E     | E18       | Imagen: redes convolucionales                        | 0/12  | Pendiente |
 | E     | E19       | Imagen: segmentar, detectar y Vision Transformers    | 0/9   | Pendiente |
 | E     | E20       | Autoencoders                                         | 0/8   | Pendiente |
@@ -665,7 +665,7 @@ Total: 70 milestones, 279 micropasos.
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | E17.1 | Autoatención. |  | Terminado | 12.12.2026 | [E17.1] | Self-attention |
-| E17.2 | Red de atención. |  | Pendiente |  |  |  |
+| E17.2 | Red de atención. |  | Terminado | 12.12.2026 | [E17.2] | Attention heads |
 | E17.3 | Bloque Transformer. |  | Pendiente |  |  |  |
 | E17.4 | Transformer codificador. |  | Pendiente |  |  |  |
 | E17.5 | Transformer decodificador. |  | Pendiente |  |  |  |

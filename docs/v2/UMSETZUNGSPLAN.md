@@ -3925,3 +3925,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los pasos E17.1 a E17.13 se desarrollaron y probaron juntos. El cambio del motor de E17.12 (expertos como fórmula) entra en este commit.
 - **Commit:** `[E17.1] …`, con push de `v2`
 - **Siguiente:** E17.2
+
+### [E17.2] Red de atención · 12.12.2026
+- **Agente:** Claude.
+- Tres cabezas con temperaturas distintas; una alta mira a todo de forma más pareja.
+- Los mismos números que Java directo.
+- **Commit:** `[E17.2] …`, con push de `v2`
+- **Siguiente:** E17.3

@@ -32,6 +32,15 @@ final class AttentionExamples {
                        {"name":"apply","data":{"input":[1,2,3,10]}},
                        {"name":"apply","data":{"inputs":[[1,0,0],[0,5,0]]}},
                        {"name":"getTemperature"}],
+                     "mode":"sync"}"""),
+            // E17.2
+            new Example(ML + "AttentionNetworkProcessor",
+                    "three heads with different temperatures; a high one looks at everything more evenly", """
+                    {"params":{"temperatures":[0.5,1,4]},
+                     "actions":[
+                       {"name":"apply","data":{"input":[1,2,3,10]}},
+                       {"name":"apply","data":{"inputs":[[1,0,0],[0,5,0]]}},
+                       {"name":"headCount"}],
                      "mode":"sync"}""")
     );
 

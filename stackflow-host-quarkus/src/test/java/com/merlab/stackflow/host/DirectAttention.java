@@ -44,7 +44,8 @@ final class DirectAttention {
 
     /** Classes whose examples use every method that calculates. */
     static final List<String> COMPLETE = List.of(
-            "com.merlab.signals.ml.SelfAttentionProcessor");
+            "com.merlab.signals.ml.SelfAttentionProcessor",
+            "com.merlab.signals.ml.AttentionNetworkProcessor");
 
     private DirectAttention() {
     }
@@ -55,6 +56,12 @@ final class DirectAttention {
             SelfAttentionProcessor model = new SelfAttentionProcessor(1);
             return results(model.apply(signal(1, 2, 3, 10)), model.apply(List.of(signal(1, 0, 0), signal(0, 5, 0))),
                     model.getTemperature());
+        });
+        // E17.2
+        calls.put("com.merlab.signals.ml.AttentionNetworkProcessor", () -> {
+            AttentionNetworkProcessor model = new AttentionNetworkProcessor(new double[] {0.5, 1, 4});
+            return results(model.apply(signal(1, 2, 3, 10)), model.apply(List.of(signal(1, 0, 0), signal(0, 5, 0))),
+                    model.headCount());
         });
     }
 }
