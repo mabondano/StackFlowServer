@@ -46,6 +46,17 @@ final class AutoencoderExamples {
                        {"name":"corrupt","data":{"cleanInput":[1,1,0,0]}},
                        {"name":"reconstruct","data":{"cleanInput":[1,1,0,0]}},
                        {"name":"reconstructAll","data":{"cleanInputs":[[1,1,0,0],[0,0,1,1]]}}],
+                     "mode":"sync"}"""),
+            // E20.3
+            new Example(ML + "ContractiveAutoencoderProcessor",
+                    "the code may change only a little when the input changes a little", """
+                    {"create":"train",
+                     "params":{"samples":[[1,1,0,0],[0,0,1,1],[1,1,0,0],[0,0,1,1]],"codeSize":2,"epochs":500,
+                       "learningRate":0.1,"sparsityCoefficient":0.001,"contractiveCoefficient":0.01,"seed":42},
+                     "actions":[
+                       {"name":"reconstruct","data":{"input":[1,1,0,0]}},
+                       {"name":"reconstructAll","data":{"inputs":[[1,1,0,0],[0,0,1,1]]}},
+                       {"name":"contractivePenalty","data":{"code":[0.5,0.5]}}],
                      "mode":"sync"}""")
     );
 

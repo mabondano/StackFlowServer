@@ -4173,3 +4173,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E20.2] …`, con push de `v2`
 - **Siguiente:** E20.3
+
+### [E20.3] Autoencoder contractivo · 12.12.2026
+- **Agente:** Claude.
+- El código solo puede cambiar un poco cuando la entrada cambia un poco.
+- Los mismos números que Java directo.
+- **Commit:** `[E20.3] …`, con push de `v2`
+- **Siguiente:** E20.4
