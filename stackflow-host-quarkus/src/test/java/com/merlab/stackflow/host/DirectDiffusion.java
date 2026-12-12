@@ -60,7 +60,9 @@ final class DirectDiffusion {
             "com.merlab.signals.nn.processor.DiffusionTransformerProcessor",
             "com.merlab.signals.nn.processor.ConsistencyModelProcessor",
             "com.merlab.signals.nn.processor.RectifiedFlowProcessor",
-            "com.merlab.signals.nn.processor.SchrodingerBridgeProcessor");
+            "com.merlab.signals.nn.processor.SchrodingerBridgeProcessor",
+            "com.merlab.signals.ml.NormalizingFlowProcessor",
+            "com.merlab.signals.ml.NADEProcessor");
 
     private static final List<double[]> CLEAN = List.of(v(1, 1, 0, 0), v(0, 0, 1, 1));
     private static final List<double[]> PIXELS = List.of(v(1, 0, 1, 0, 1, 0), v(0, 1, 0, 1, 0, 1));
@@ -144,6 +146,20 @@ final class DirectDiffusion {
             SchrodingerBridgeProcessor model = new SchrodingerBridgeProcessor(10, 1, 0.1);
             return results(model.predict(signal(1, 2)), model.interpolate(signal(0, 0), signal(2, 4), 0.5),
                     model.sample(3, 0, 2, 7));
+        });
+        // E22.11
+        calls.put("com.merlab.signals.ml.NormalizingFlowProcessor", () -> {
+            NormalizingFlowProcessor model = NormalizingFlowProcessor.fitStandardizingFlow(new double[][] {{1, 10}, {3,
+                    20}, {5, 30}});
+            return results(model.forward(v(3, 20)), model.inverse(v(0, 0)), model.forwardAll(new double[][] {{1, 10},
+                    {5, 30}}),
+                    model.inverseAll(new double[][] {{1, 1}}), model.logProbability(v(3, 20)), model.logAbsDeterminant());
+        });
+        calls.put("com.merlab.signals.ml.NADEProcessor", () -> {
+            NADEProcessor model = NADEProcessor.train(new double[][] {{1, 1, 0}, {1, 1, 0}, {0, 0, 1}, {1, 1, 0}}, 300, 0.5);
+            return results(model.probabilities(v(1, 1, 0)), model.logLikelihood(v(1, 1, 0)),
+                    model.logLikelihoods(new double[][] {{1, 1, 0}, {1, 0, 1}}),
+                    model.averageNegativeLogLikelihood(new double[][] {{1, 1, 0}, {0, 0, 1}}), model.sample(7));
         });
     }
 

@@ -4350,3 +4350,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E22.10] …`, con push de `v2`
 - **Siguiente:** E22.11
+
+### [E22.11] Flujo normalizante y NADE · 12.12.2026
+- **Agente:** Claude.
+- El flujo es un cambio invertible que deja las muestras con media 0 y dispersión 1, y vuelta. NADE predice cada valor a partir de los anteriores: tras un 1 viene casi seguro otro 1.
+- Los mismos números que Java directo.
+- **Commit:** `[E22.11] …`, con push de `v2`
+- **Siguiente:** E22.12

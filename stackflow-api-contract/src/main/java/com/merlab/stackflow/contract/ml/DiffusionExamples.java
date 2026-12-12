@@ -153,6 +153,30 @@ final class DiffusionExamples {
                        {"name":"predict","data":{"features":[1,2]}},
                        {"name":"interpolate","data":{"source":[0,0],"target":[2,4],"time":0.5}},
                        {"name":"sample","data":{"length":3,"source":0,"target":2,"seed":7}}],
+                     "mode":"sync"}"""),
+            // E22.11
+            new Example(ML + "NormalizingFlowProcessor",
+                    "an invertible change that turns the samples into mean 0 and spread 1, and back", """
+                    {"create":"fitStandardizingFlow",
+                     "params":{"samples":[[1,10],[3,20],[5,30]]},
+                     "actions":[
+                       {"name":"forward","data":{"input":[3,20]}},
+                       {"name":"inverse","data":{"input":[0,0]}},
+                       {"name":"forwardAll","data":{"inputs":[[1,10],[5,30]]}},
+                       {"name":"inverseAll","data":{"inputs":[[1,1]]}},
+                       {"name":"logProbability","data":{"input":[3,20]}},
+                       {"name":"logAbsDeterminant"}],
+                     "mode":"sync"}"""),
+            new Example(ML + "NADEProcessor",
+                    "each value is predicted from the ones before it; after a 1 comes almost surely another 1", """
+                    {"create":"train",
+                     "params":{"samples":[[1,1,0],[1,1,0],[0,0,1],[1,1,0]],"epochs":300,"learningRate":0.5},
+                     "actions":[
+                       {"name":"probabilities","data":{"values":[1,1,0]}},
+                       {"name":"logLikelihood","data":{"values":[1,1,0]}},
+                       {"name":"logLikelihoods","data":{"values":[[1,1,0],[1,0,1]]}},
+                       {"name":"averageNegativeLogLikelihood","data":{"values":[[1,1,0],[0,0,1]]}},
+                       {"name":"sample","data":{"seed":7}}],
                      "mode":"sync"}""")
     );
 
