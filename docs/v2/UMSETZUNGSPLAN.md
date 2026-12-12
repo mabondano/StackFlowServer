@@ -4277,6 +4277,6 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Agente:** Claude.
 - Un generador para varias clases: el número de clase elige qué genera. Ejemplo nuevo `BigGANProcessor classes`; el de E4 sigue igual.
 - Ejemplo para el IDE: `GanExample` (Run File). Las 9 demos de E21 funcionan.
-- **Pruebas:** 1330 en verde y 39 de integración contra el servidor empaquetado; log limpio. 257 ejemplos en Swagger.
+- **Pruebas:** 1330 en verde y 39 de integración contra el servidor empaquetado; log limpio. 256 ejemplos en Swagger.
 - **Commit:** `[E21.9] …`, con push de `v2`
 - **Siguiente:** E22.1
