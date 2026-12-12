@@ -361,6 +361,17 @@ final class GraphNetworkExamples {
                          "targetTrajectory":[{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],"edges":[{"source":0,
                          "target":1},{"source":1,"target":2}]},{"nodeCount":3,"nodeFeatures":[[0.9,0.1],[0.1,0.9],
                          [0.9,0.9]],"edges":[{"source":0,"target":1},{"source":1,"target":2}]}]}]}}],
+                     "mode":"sync"}"""),
+            // E24.13
+            new Example(ML + "MultimodalGraphNeuralNetworkProcessor",
+                    "each node has a second kind of data; both are fused before passing messages", """
+                    {"params":{"fusion":{"firstScale":1,"secondScale":1,"fusionBias":0,"temperature":1},
+                      "messagePassing":{"selfWeight":1,"neighborWeight":0.5,"bias":0,"activation":"IDENTITY"},"rounds":1},
+                     "actions":[
+                       {"name":"encode","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"secondModality":[[1,1],[0,0],[1,0]]}},
+                       {"name":"embed","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"secondModality":[[1,1],[0,0],[1,0]]}}],
                      "mode":"sync"}""")
     );
 

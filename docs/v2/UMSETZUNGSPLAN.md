@@ -4499,3 +4499,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E24.12] …`, con push de `v2`
 - **Siguiente:** E24.13
+
+### [E24.13] Grafo multimodal · 12.12.2026
+- **Agente:** Claude.
+- Cada nodo tiene un segundo tipo de datos; se fusionan antes de pasar mensajes.
+- Ejemplo para el IDE: `GraphNetworkExample` (Run File). Las 14 demos de E24 funcionan.
+- **Pruebas:** 1330 en verde y 39 de integración contra el servidor empaquetado; log limpio. 314 ejemplos en Swagger.
+- **Commit:** `[E24.13] …`, con push de `v2`
+- **Siguiente:** E25.1

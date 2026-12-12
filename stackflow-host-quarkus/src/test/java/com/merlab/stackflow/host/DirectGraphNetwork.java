@@ -83,7 +83,8 @@ final class DirectGraphNetwork {
             "com.merlab.signals.ml.HeterogeneousGraphNeuralNetworkProcessor",
             "com.merlab.signals.ml.TemporalGraphNeuralNetworkProcessor",
             "com.merlab.signals.ml.GraphNeuralODEProcessor",
-            "com.merlab.signals.ml.GraphNeuralODETrainer");
+            "com.merlab.signals.ml.GraphNeuralODETrainer",
+            "com.merlab.signals.ml.MultimodalGraphNeuralNetworkProcessor");
 
     private static final List<Signal> TARGETS = List.of(signal(0.5, 0.5), signal(1, 1), signal(1.5, 1.5));
     private static final double[][] IDENTITY = {{1, 0}, {0, 1}};
@@ -300,6 +301,14 @@ final class DirectGraphNetwork {
             GraphNeuralODETrainer.TrainingResult result = new GraphNeuralODETrainer(50, 0.1).train(ode(), SAMPLES);
             return results(GraphNeuralODETrainer.meanSquaredError(ode(), SAMPLES),
                     Map.of("model", model(result.model()), "loss", result.loss(), "epochs", result.epochs()));
+        });
+        // E24.13
+        calls.put("com.merlab.signals.ml.MultimodalGraphNeuralNetworkProcessor", () -> {
+            MultimodalGraphNeuralNetworkProcessor model = new MultimodalGraphNeuralNetworkProcessor(
+                    new MultimodalProcessor(1, 1, 0, 1),
+                    new MessagePassingProcessor(1, 0.5, 0, MessagePassingProcessor.Activation.IDENTITY), 1);
+            List<Signal> second = List.of(signal(1, 1), signal(0, 0), signal(1, 0));
+            return results(model(model.encode(graph(), second)), model.embed(graph(), second));
         });
     }
 
