@@ -42,7 +42,8 @@ final class DirectPhysics {
     /** Classes whose examples use every method that calculates. */
     static final List<String> COMPLETE = List.of(
             "com.merlab.signals.ml.NeuralODEProcessor",
-            "com.merlab.signals.ml.NeuralODETrainer");
+            "com.merlab.signals.ml.NeuralODETrainer",
+            "com.merlab.signals.ml.NeuralCDEProcessor");
 
     private static final List<NeuralODETrainer.TrajectorySample> ODE_SAMPLES =
             List.of(new NeuralODETrainer.TrajectorySample(v(1), 0, new double[][] {{1}, {0.75}, {0.5625}}));
@@ -69,6 +70,12 @@ final class DirectPhysics {
                     "bias", result.bias(),
                     "loss", result.loss(), "epochs", result.epochs()),
                     NeuralODETrainer.meanSquaredError(new NeuralODEProcessor(1, 0.5, 2, dynamics()), ODE_SAMPLES));
+        });
+        // E26.2
+        calls.put("com.merlab.signals.ml.NeuralCDEProcessor", () -> {
+            NeuralCDEProcessor model = new NeuralCDEProcessor(1, 1, field(), NeuralCDEProcessor.IntegrationMethod.EULER);
+            double[][] control = {{0}, {1}, {3}};
+            return results(model.solve(v(1), v(0, 1, 2), control), model.finalState(v(1), v(0, 1, 2), control), null);
         });
     }
 

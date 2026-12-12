@@ -51,6 +51,17 @@ final class PhysicsExamples {
                          "dynamics":{"class":"NeuralODEProcessor.neuralDynamics","weights":[[-0.5]],"bias":[0],
                          "activation":"identity"}},"samples":[{"initialState":[1],"initialTime":0,"targetStates":[[1],
                          [0.75],[0.5625]]}]}}],
+                     "mode":"sync"}"""),
+            // E26.2
+            new Example(ML + "NeuralCDEProcessor",
+                    "an equation steered by a control path: the state grows with each change of the control", """
+                    {"params":{"hiddenDimension":1,"controlDimension":1,
+                      "vectorField":{"class":"NeuralCDEProcessor.neuralVectorField","weights":[[[0.5]]],"bias":[[0]],
+                      "activation":"identity"},"method":"EULER"},
+                     "actions":[
+                       {"name":"solve","data":{"initialState":[1],"times":[0,1,2],"controlPath":[[0],[1],[3]]}},
+                       {"name":"finalState","data":{"initialState":[1],"times":[0,1,2],"controlPath":[[0],[1],[3]]}},
+                       {"name":"neuralVectorField","data":{"weights":[[[0.5]]],"bias":[[0]],"activation":"identity"}}],
                      "mode":"sync"}""")
     );
 

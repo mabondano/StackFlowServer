@@ -4564,3 +4564,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los pasos E26.1 a E26.9 se desarrollaron y probaron juntos. Este commit lleva también el cambio del motor de E26.8 y E26.9 (fórmulas para PINN y operadores).
 - **Commit:** `[E26.1] …`, con push de `v2`
 - **Siguiente:** E26.2
+
+### [E26.2] CDE neuronal · 12.12.2026
+- **Agente:** Claude.
+- Una ecuación guiada por un camino de control: el estado crece con cada cambio del control.
+- Las fábricas que devuelven una función de Java (`neuralVectorField`, `quadraticHamiltonian`…) dan `null` por REST, como cualquier lambda; se usan dentro de `params` con `class`.
+- **Commit:** `[E26.2] …`, con push de `v2`
+- **Siguiente:** E26.3
