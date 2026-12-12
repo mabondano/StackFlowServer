@@ -4372,3 +4372,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** 1330 en verde y 39 de integración contra el servidor empaquetado; log limpio. 275 ejemplos en Swagger.
 - **Commit:** `[E22.13] …`, con push de `v2`
 - **Siguiente:** E23.1
+
+### [E23.1] Grafo · 12.12.2026
+- **Agente:** Claude.
+- `GraphDataSet` es un componente: es el grafo que va dentro de cada ejemplo (`nodeCount`, `nodeFeatures` y `edges` con `source` y `target`). Una arista va de `source` a `target`: los vecinos de un nodo son los nodos a los que apuntan sus aristas.
+- Sin ejemplo propio en Swagger; su demo `GRAPHDATASET` funciona. Los pasos E23.1 a E23.6 se desarrollaron y probaron juntos, sin cambiar el motor.
+- **Commit:** `[E23.1] …`, con push de `v2`
+- **Siguiente:** E23.2

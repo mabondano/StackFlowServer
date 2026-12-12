@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E23.1**  |
-| Último terminado     | E22.13     |
+| Siguiente micropaso  | **E23.2**  |
+| Último terminado     | E23.1      |
 | Última actualización | 12.12.2026 |
 
 ## Resumen por milestone
@@ -72,7 +72,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E20       | Autoencoders                                         | 8/8   | Terminado  |
 | E     | E21       | GAN                                                  | 9/9   | Terminado  |
 | E     | E22       | Difusión y otros modelos generativos                 | 13/13 | Terminado  |
-| E     | E23       | Grafos: capas y operaciones                          | 0/6   | Pendiente |
+| E     | E23       | Grafos: capas y operaciones                          | 1/6   | En proceso |
 | E     | E24       | Grafos: redes completas                              | 0/13  | Pendiente |
 | E     | E25       | Geometría y nubes de puntos                          | 0/7   | Pendiente |
 | E     | E26       | Ciencia y física                                     | 0/9   | Pendiente |
@@ -758,7 +758,7 @@ Total: 70 milestones, 279 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| E23.1 | Datos de grafo. |  | Pendiente |  |  |  |
+| E23.1 | Datos de grafo. |  | Terminado | 12.12.2026 | [E23.1] | Graph format |
 | E23.2 | Paso de mensajes y GNN básica. |  | Pendiente |  |  |  |
 | E23.3 | Capa de convolución y capa GraphSAGE. |  | Pendiente |  |  |  |
 | E23.4 | Capa de atención y capa de isomorfismo (GIN). |  | Pendiente |  |  |  |
