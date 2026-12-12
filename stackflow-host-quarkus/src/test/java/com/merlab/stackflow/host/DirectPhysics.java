@@ -47,7 +47,8 @@ final class DirectPhysics {
             "com.merlab.signals.ml.HamiltonianNeuralNetworkProcessor",
             "com.merlab.signals.ml.LagrangianNeuralNetworkProcessor",
             "com.merlab.signals.ml.SymplecticNeuralNetworkProcessor",
-            "com.merlab.signals.ml.DeepONetProcessor");
+            "com.merlab.signals.ml.DeepONetProcessor",
+            "com.merlab.signals.ml.FourierNeuralOperatorProcessor");
 
     private static final List<NeuralODETrainer.TrajectorySample> ODE_SAMPLES =
             List.of(new NeuralODETrainer.TrajectorySample(v(1), 0, new double[][] {{1}, {0.75}, {0.5625}}));
@@ -127,6 +128,19 @@ final class DirectPhysics {
         });
         calls.put("com.merlab.signals.ml.DeepONetProcessor random", () -> results(DeepONetProcessor.randomModel(2, 1, 3,
                 7, 0.5, FeatureActivation.RELU).predict(signal(1, 2), signal(0.5))));
+        // E26.7
+        calls.put("com.merlab.signals.ml.FourierNeuralOperatorProcessor", () -> {
+            FourierNeuralOperatorProcessor model = new FourierNeuralOperatorProcessor(v(1, 0.5), v(0, 0), 0.5, 0,
+                    FeatureActivation.IDENTITY);
+            List<FourierNeuralOperatorProcessor.OperatorPair> pairs = List.of(
+                    new FourierNeuralOperatorProcessor.OperatorPair(signal(1, 0, -1, 0), signal(2, 0, -2, 0)));
+            return results(model.forward(signal(1, 0, -1, 0)), model.forwardSteps(signal(1, 0, -1, 0), 2),
+                    model.meanSquaredError(pairs),
+                    null, model.fit(pairs, 200, 0.05).meanSquaredError(pairs));
+        });
+        calls.put("com.merlab.signals.ml.FourierNeuralOperatorProcessor random",
+                () -> results(FourierNeuralOperatorProcessor.randomModel(2, 7, 0.5, 0.5, 0,
+                FeatureActivation.IDENTITY).forward(signal(1, 0, -1, 0))));
     }
 
     private static NeuralODEProcessor.ParametricDynamics dynamics() {

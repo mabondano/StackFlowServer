@@ -142,6 +142,26 @@ final class PhysicsExamples {
                        "scale":0.5,"activation":"RELU"},
                      "actions":[
                        {"name":"predict","data":{"functionSamples":[1,2],"coordinate":[0.5]}}],
+                     "mode":"sync"}"""),
+            // E26.7
+            new Example(ML + "FourierNeuralOperatorProcessor",
+                    "it works on the frequencies of the signal; fit learns to double it", """
+                    {"params":{"realWeights":[1,0.5],"imaginaryWeights":[0,0],"skipWeight":0.5,"bias":0,
+                      "activation":"IDENTITY"},
+                     "actions":[
+                       {"name":"forward","data":{"input":[1,0,-1,0]}},
+                       {"name":"forwardSteps","data":{"input":[1,0,-1,0],"steps":2}},
+                       {"name":"meanSquaredError","data":{"pairs":[{"input":[1,0,-1,0],"target":[2,0,-2,0]}]}},
+                       {"name":"fit","data":{"pairs":[{"input":[1,0,-1,0],"target":[2,0,-2,0]}],"epochs":200,
+                         "learningRate":0.05}},
+                       {"name":"meanSquaredError","data":{"pairs":[{"input":[1,0,-1,0],"target":[2,0,-2,0]}]}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "FourierNeuralOperatorProcessor random",
+                    "the same with weights at random", """
+                    {"create":"randomModel",
+                     "params":{"modeCount":2,"seed":7,"scale":0.5,"skipWeight":0.5,"bias":0,"activation":"IDENTITY"},
+                     "actions":[
+                       {"name":"forward","data":{"input":[1,0,-1,0]}}],
                      "mode":"sync"}""")
     );
 

@@ -4599,3 +4599,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E26.6] …`, con push de `v2`
 - **Siguiente:** E26.7
+
+### [E26.7] FNO · 12.12.2026
+- **Agente:** Claude.
+- Trabaja sobre las frecuencias de la señal; `fit` aprende a duplicarla. También con pesos al azar.
+- Los mismos números que Java directo.
+- **Commit:** `[E26.7] …`, con push de `v2`
+- **Siguiente:** E26.8

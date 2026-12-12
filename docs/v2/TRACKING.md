@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E26.7**  |
-| Último terminado     | E26.6      |
+| Siguiente micropaso  | **E26.8**  |
+| Último terminado     | E26.7      |
 | Última actualización | 12.12.2026 |
 
 ## Resumen por milestone
@@ -75,7 +75,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E23       | Grafos: capas y operaciones                          | 6/6   | Terminado  |
 | E     | E24       | Grafos: redes completas                              | 13/13 | Terminado  |
 | E     | E25       | Geometría y nubes de puntos                          | 7/7   | Terminado  |
-| E     | E26       | Ciencia y física                                     | 6/9   | En proceso |
+| E     | E26       | Ciencia y física                                     | 7/9   | En proceso |
 | E     | E27       | Redes neuromórficas                                  | 0/6   | Pendiente |
 | E     | E28       | Comparar, componer y aprender a aprender             | 0/9   | Pendiente |
 | E     | E29       | Multimodal                                           | 0/12  | Pendiente |
@@ -805,7 +805,7 @@ Total: 70 milestones, 279 micropasos.
 | E26.4 | Red lagrangiana. |  | Terminado | 12.12.2026 | [E26.4] | Lagrangian |
 | E26.5 | Red simpléctica. |  | Terminado | 12.12.2026 | [E26.5] | Symplectic |
 | E26.6 | DeepONet. |  | Terminado | 12.12.2026 | [E26.6] | DeepONet |
-| E26.7 | Operador neuronal de Fourier (FNO). |  | Pendiente |  |  |  |
+| E26.7 | Operador neuronal de Fourier (FNO). |  | Terminado | 12.12.2026 | [E26.7] | FNO |
 | E26.8 | Redes informadas por la física (PINN). |  | Pendiente |  |  |  |
 | E26.9 | Operador por puntos y operador informado por la física. |  | Pendiente |  |  |  |
 
