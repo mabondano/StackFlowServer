@@ -50,7 +50,8 @@ final class DirectDiffusion {
     static final List<String> COMPLETE = List.of(
             "com.merlab.signals.ml.DiffusionDenoisingProcessor",
             "com.merlab.signals.ml.DiffusionDenoiserModel",
-            "com.merlab.signals.ml.DiffusionDenoiserTrainer");
+            "com.merlab.signals.ml.DiffusionDenoiserTrainer",
+            "com.merlab.signals.nn.processor.DDPMProcessor");
 
     private static final List<double[]> CLEAN = List.of(v(1, 1, 0, 0), v(0, 0, 1, 1));
     private static final List<double[]> PIXELS = List.of(v(1, 0, 1, 0, 1, 0), v(0, 1, 0, 1, 0, 1));
@@ -77,6 +78,12 @@ final class DirectDiffusion {
             return results(Map.of("model", DirectRecurrent.state(result.model()), "loss", result.loss(), "epochs",
                     result.epochs()),
                     DiffusionDenoiserTrainer.noiseLoss(diffusion(), zero(), CLEAN, 7));
+        });
+        // E22.2
+        calls.put("com.merlab.signals.nn.processor.DDPMProcessor", () -> {
+            DDPMProcessor model = new DDPMProcessor(10, 0.01, 0.2, 0.5);
+            return results(model.predict(signal(1, 2)), model.addNoise(v(1, 1), 5, v(0.5, -0.5)), model.sample(3, 7),
+                    model.reverseStep(v(1, 1), 5), model.reverse(v(1, 1), 5));
         });
     }
 

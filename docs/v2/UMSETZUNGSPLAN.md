@@ -4287,3 +4287,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los pasos E22.1 a E22.13 se desarrollaron y probaron juntos, sin cambiar el motor.
 - **Commit:** `[E22.1] …`, con push de `v2`
 - **Siguiente:** E22.2
+
+### [E22.2] DDPM · 12.12.2026
+- **Agente:** Claude.
+- Difusión clásica: el ruido se añade y se quita paso a paso; `sample` parte de ruido puro.
+- Los mismos números que Java directo.
+- **Commit:** `[E22.2] …`, con push de `v2`
+- **Siguiente:** E22.3

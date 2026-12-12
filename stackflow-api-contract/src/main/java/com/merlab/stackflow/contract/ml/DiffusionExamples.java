@@ -54,6 +54,17 @@ final class DiffusionExamples {
                        {"name":"noiseLoss","data":{"diffusion":{"steps":3,"betaStart":0.1,"betaEnd":0.3,"seed":7},
                          "model":{"weights":[[0,0,0,0],[0,0,0,0],[0,0,0,0]],"biases":[[0,0,0,0],[0,0,0,0],[0,0,0,0]]},
                          "cleanSignals":[[1,1,0,0],[0,0,1,1]],"seed":7}}],
+                     "mode":"sync"}"""),
+            // E22.2
+            new Example(NN + "DDPMProcessor",
+                    "classic diffusion: noise is added and removed again step by step; sample starts from pure noise", """
+                    {"params":{"timesteps":10,"betaStart":0.01,"betaEnd":0.2,"denoiserScale":0.5},
+                     "actions":[
+                       {"name":"predict","data":{"features":[1,2]}},
+                       {"name":"addNoise","data":{"clean":[1,1],"timestep":5,"noise":[0.5,-0.5]}},
+                       {"name":"sample","data":{"length":3,"seed":7}},
+                       {"name":"reverseStep","data":{"noisy":[1,1],"timestep":5}},
+                       {"name":"reverse","data":{"noisy":[1,1],"startTimestep":5}}],
                      "mode":"sync"}""")
     );
 

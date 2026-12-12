@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E22.2**  |
-| Último terminado     | E22.1      |
+| Siguiente micropaso  | **E22.3**  |
+| Último terminado     | E22.2      |
 | Última actualización | 12.12.2026 |
 
 ## Resumen por milestone
@@ -71,7 +71,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E19       | Imagen: segmentar, detectar y Vision Transformers    | 9/9   | Terminado  |
 | E     | E20       | Autoencoders                                         | 8/8   | Terminado  |
 | E     | E21       | GAN                                                  | 9/9   | Terminado  |
-| E     | E22       | Difusión y otros modelos generativos                 | 1/13  | En proceso |
+| E     | E22       | Difusión y otros modelos generativos                 | 2/13  | En proceso |
 | E     | E23       | Grafos: capas y operaciones                          | 0/6   | Pendiente |
 | E     | E24       | Grafos: redes completas                              | 0/13  | Pendiente |
 | E     | E25       | Geometría y nubes de puntos                          | 0/7   | Pendiente |
@@ -741,7 +741,7 @@ Total: 70 milestones, 279 micropasos.
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | E22.1 | Eliminación de ruido por difusión, con entrenamiento. |  | Terminado | 12.12.2026 | [E22.1] | Noise and denoiser |
-| E22.2 | DDPM. |  | Pendiente |  |  |  |
+| E22.2 | DDPM. |  | Terminado | 12.12.2026 | [E22.2] | Step by step |
 | E22.3 | DDIM. |  | Pendiente |  |  |  |
 | E22.4 | Modelos por puntuación (score) y SDE. |  | Pendiente |  |  |  |
 | E22.5 | Difusión latente. |  | Pendiente |  |  |  |
