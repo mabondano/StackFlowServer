@@ -159,6 +159,29 @@ final class GraphNetworkExamples {
                          "logVarianceProjection":[[0,0,0,0]],"logVarianceBias":[-4],"decoderProjection":[[1],[1]],
                          "decoderBias":[0,0]},"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
                          "edges":[{"source":0,"target":1},{"source":1,"target":2}]}}}],
+                     "mode":"sync"}"""),
+            // E24.7
+            new Example(ML + "GraphTransformerProcessor",
+                    "attention between neighbours with queries, keys and values; train learns the targets", """
+                    {"params":{"queryProjection":[[1,0],[0,1]],"keyProjection":[[1,0],[0,1]],"valueProjection":[[1,0],
+                      [0,1]],"temperature":1,"activation":"IDENTITY"},
+                     "actions":[
+                       {"name":"propagate","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]}}},
+                       {"name":"train","trainerParams":{"epochs":200,"learningRate":0.1},
+                         "data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],"edges":[{"source":0,
+                           "target":1},{"source":1,"target":2}]},"targets":[[0.5,0.5],[1,1],[1.5,1.5]]}},
+                       {"name":"propagate","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]}}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "GraphTransformerTrainer",
+                    "the trainer alone", """
+                    {"params":{"epochs":200,"learningRate":0.1},
+                     "actions":[
+                       {"name":"train","data":{"model":{"queryProjection":[[1,0],[0,1]],"keyProjection":[[1,0],[0,1]],
+                         "valueProjection":[[1,0],[0,1]],"temperature":1,"activation":"IDENTITY"},
+                         "graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],"edges":[{"source":0,"target":1},
+                         {"source":1,"target":2}]},"targets":[[0.5,0.5],[1,1],[1.5,1.5]]}}],
                      "mode":"sync"}""")
     );
 

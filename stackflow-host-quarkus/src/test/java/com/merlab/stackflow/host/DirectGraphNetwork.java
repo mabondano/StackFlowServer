@@ -73,7 +73,9 @@ final class DirectGraphNetwork {
             "com.merlab.signals.ml.GraphFeatureAutoencoderProcessor",
             "com.merlab.signals.ml.GraphFeatureAutoencoderTrainer",
             "com.merlab.signals.ml.GraphVariationalAutoencoderProcessor",
-            "com.merlab.signals.ml.GraphVariationalAutoencoderTrainer");
+            "com.merlab.signals.ml.GraphVariationalAutoencoderTrainer",
+            "com.merlab.signals.ml.GraphTransformerProcessor",
+            "com.merlab.signals.ml.GraphTransformerTrainer");
 
     private static final List<Signal> TARGETS = List.of(signal(0.5, 0.5), signal(1, 1), signal(1.5, 1.5));
     private static final double[][] IDENTITY = {{1, 0}, {0, 1}};
@@ -195,6 +197,22 @@ final class DirectGraphNetwork {
                             graph());
             return results(Map.of("model", model(result.model()), "reconstructionLoss", result.reconstructionLoss(),
                     "klLoss", result.klLoss(), "totalLoss", result.totalLoss(), "epochs", result.epochs()));
+        });
+        // E24.7
+        calls.put("com.merlab.signals.ml.GraphTransformerProcessor", () -> {
+            GraphTransformerProcessor model = new GraphTransformerProcessor(IDENTITY, IDENTITY, IDENTITY, 1,
+                    GraphTransformerProcessor.Activation.IDENTITY);
+            List<Signal> before = model.propagate(graph());
+            GraphTransformerTrainer.TrainingResult result = new GraphTransformerTrainer(200, 0.1).train(model, graph(),
+                    TARGETS);
+            return results(before, Map.of("loss", result.loss(), "epochs", result.epochs()),
+                    result.model().propagate(graph()));
+        });
+        calls.put("com.merlab.signals.ml.GraphTransformerTrainer", () -> {
+            GraphTransformerTrainer.TrainingResult result = new GraphTransformerTrainer(200,
+                    0.1).train(new GraphTransformerProcessor(IDENTITY, IDENTITY, IDENTITY, 1,
+                    GraphTransformerProcessor.Activation.IDENTITY), graph(), TARGETS);
+            return results(Map.of("model", model(result.model()), "loss", result.loss(), "epochs", result.epochs()));
         });
     }
 

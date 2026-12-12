@@ -4457,3 +4457,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E24.6] …`, con push de `v2`
 - **Siguiente:** E24.7
+
+### [E24.7] Transformer de grafos · 12.12.2026
+- **Agente:** Claude.
+- Atención entre vecinos con consultas, claves y valores; aprende los objetivos.
+- Los mismos números que Java directo.
+- **Commit:** `[E24.7] …`, con push de `v2`
+- **Siguiente:** E24.8
