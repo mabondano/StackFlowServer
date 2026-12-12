@@ -1,0 +1,95 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.host;
+
+import static com.merlab.stackflow.host.DirectAlgorithms.results;
+import static com.merlab.stackflow.host.DirectAlgorithms.signal;
+
+import com.merlab.signals.ml.DiffusionDenoiserModel;
+import com.merlab.signals.ml.DiffusionDenoiserTrainer;
+import com.merlab.signals.ml.DiffusionDenoisingProcessor;
+import com.merlab.signals.ml.NADEProcessor;
+import com.merlab.signals.ml.NormalizingFlowProcessor;
+import com.merlab.signals.ml.PixelCNNProcessor;
+import com.merlab.signals.ml.PixelCNNTrainer;
+import com.merlab.signals.ml.PixelRNNProcessor;
+import com.merlab.signals.ml.PixelRNNTrainer;
+import com.merlab.signals.ml.TransformerProcessor;
+import com.merlab.signals.nn.processor.ConditionalDiffusionProcessor;
+import com.merlab.signals.nn.processor.ConsistencyModelProcessor;
+import com.merlab.signals.nn.processor.DDIMProcessor;
+import com.merlab.signals.nn.processor.DDPMProcessor;
+import com.merlab.signals.nn.processor.DiffusionTransformerProcessor;
+import com.merlab.signals.nn.processor.LatentDiffusionProcessor;
+import com.merlab.signals.nn.processor.RectifiedFlowProcessor;
+import com.merlab.signals.nn.processor.SchrodingerBridgeProcessor;
+import com.merlab.signals.nn.processor.ScoreBasedModelProcessor;
+import com.merlab.signals.nn.processor.ScoreBasedSDEProcessor;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+
+/** The part of {@link DirectAlgorithms} with diffusion and other generative models (E22). */
+final class DirectDiffusion {
+
+    /** Classes whose examples use every method that calculates. */
+    static final List<String> COMPLETE = List.of(
+            "com.merlab.signals.ml.DiffusionDenoisingProcessor",
+            "com.merlab.signals.ml.DiffusionDenoiserModel",
+            "com.merlab.signals.ml.DiffusionDenoiserTrainer");
+
+    private static final List<double[]> CLEAN = List.of(v(1, 1, 0, 0), v(0, 0, 1, 1));
+    private static final List<double[]> PIXELS = List.of(v(1, 0, 1, 0, 1, 0), v(0, 1, 0, 1, 0, 1));
+
+    private DirectDiffusion() {
+    }
+
+    static void addTo(Map<String, Supplier<List<Object>>> calls) {
+        // E22.1
+        calls.put("com.merlab.signals.ml.DiffusionDenoisingProcessor", () -> {
+            DiffusionDenoisingProcessor model = diffusion();
+            DiffusionDenoiserTrainer.TrainingResult result = new DiffusionDenoiserTrainer(200, 0.05, 7).train(model, CLEAN);
+            return results(Map.of("model", DirectRecurrent.state(result.model()), "loss", result.loss(), "epochs",
+                    result.epochs()),
+                    model.beta(1), model.alphaBar(2), model.addNoise(v(1, 1, 0, 0), 2),
+                    model.denoiseStep(v(1, 1, 0, 0), 2, v(0, 0, 0, 0)), model.reconstruct(v(1, 1, 0, 0), zero()));
+        });
+        calls.put("com.merlab.signals.ml.DiffusionDenoiserModel",
+                () -> results(new DiffusionDenoiserModel(new double[][] {{0.5, 0.5}, {0.5, 0.5}, {0.5, 0.5}},
+                new double[][] {{0, 0}, {0, 0}, {0, 0}}).predict(v(1, 2), 1)));
+        calls.put("com.merlab.signals.ml.DiffusionDenoiserTrainer", () -> {
+            DiffusionDenoiserTrainer.TrainingResult result = new DiffusionDenoiserTrainer(200, 0.05,
+                    7).train(diffusion(), CLEAN);
+            return results(Map.of("model", DirectRecurrent.state(result.model()), "loss", result.loss(), "epochs",
+                    result.epochs()),
+                    DiffusionDenoiserTrainer.noiseLoss(diffusion(), zero(), CLEAN, 7));
+        });
+    }
+
+    private static DiffusionDenoisingProcessor diffusion() {
+        return new DiffusionDenoisingProcessor(3, 0.1, 0.3, 7);
+    }
+
+    /** A denoiser that always predicts no noise. */
+    private static DiffusionDenoiserModel zero() {
+        return new DiffusionDenoiserModel(new double[3][4], new double[3][4]);
+    }
+
+    private static double[] v(double... values) {
+        return values;
+    }
+}

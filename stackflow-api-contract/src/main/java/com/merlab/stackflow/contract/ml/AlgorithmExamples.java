@@ -153,7 +153,8 @@ public final class AlgorithmExamples {
             ImageExamples.ALL,
             VisionExamples.ALL,
             AutoencoderExamples.ALL,
-            GanExamples.ALL).flatMap(List::stream).toList();
+            GanExamples.ALL,
+            DiffusionExamples.ALL).flatMap(List::stream).toList();
 
     private AlgorithmExamples() {
     }

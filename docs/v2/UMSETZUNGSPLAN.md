@@ -4280,3 +4280,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** 1330 en verde y 39 de integración contra el servidor empaquetado; log limpio. 256 ejemplos en Swagger.
 - **Commit:** `[E21.9] …`, con push de `v2`
 - **Siguiente:** E22.1
+
+### [E22.1] Difusión básica · 12.12.2026
+- **Agente:** Claude.
+- Se añade ruido en 3 pasos; `train` enseña a un modelo a predecir el ruido que hay que quitar. Incluye el modelo (`DiffusionDenoiserModel`) y su entrenador, con `noiseLoss` para un modelo sin entrenar.
+- Los pasos E22.1 a E22.13 se desarrollaron y probaron juntos, sin cambiar el motor.
+- **Commit:** `[E22.1] …`, con push de `v2`
+- **Siguiente:** E22.2
