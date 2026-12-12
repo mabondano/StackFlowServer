@@ -39,7 +39,8 @@ final class DirectText {
 
     /** Classes whose examples use every method. */
     static final List<String> COMPLETE = List.of(
-            "com.merlab.signals.ml.BagOfWordsProcessor");
+            "com.merlab.signals.ml.BagOfWordsProcessor",
+            "com.merlab.signals.ml.Word2VecProcessor");
 
     private DirectText() {
     }
@@ -50,6 +51,16 @@ final class DirectText {
             BagOfWordsProcessor model = new BagOfWordsProcessor().fit(List.of("the cat eats fish", "the dog eats meat",
                     "the cat and the dog"));
             return results(null, model.vectorize("a cat and a fish"));
+        });
+        // E16.2
+        calls.put("com.merlab.signals.ml.Word2VecProcessor", () -> {
+            Word2VecProcessor model = new Word2VecProcessor(4, 1, 50, 0.05, 42).fit(List.of("cat drinks milk",
+                    "dog drinks milk", "cat eats fish",
+                    "dog eats meat", "car needs fuel", "bus needs fuel"));
+            return results(null, model.similarity("cat", "dog"), model.similarity("cat", "car"),
+                    model.nearestNeighbors("cat", 2).stream()
+                            .map(near -> Map.of("token", near.token(), "similarity", near.similarity())).toList(),
+                    model.vector("cat"));
         });
     }
 

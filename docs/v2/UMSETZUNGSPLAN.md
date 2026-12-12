@@ -3857,3 +3857,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los pasos E16.1 a E16.6 se desarrollaron y probaron juntos, sin cambiar el motor.
 - **Commit:** `[E16.1] …`, con push de `v2`
 - **Siguiente:** E16.2
+
+### [E16.2] Word2Vec · 12.12.2026
+- **Agente:** Claude.
+- Las palabras que aparecen en los mismos sitios reciben vectores parecidos: «cat» queda cerca de «dog» (0,999) y lejos de «car» (−0,33). El error del entrenamiento está en `state`.
+- Los mismos números que Java directo.
+- **Commit:** `[E16.2] …`, con push de `v2`
+- **Siguiente:** E16.3

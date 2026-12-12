@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E16.2**  |
-| Último terminado     | E16.1      |
+| Siguiente micropaso  | **E16.3**  |
+| Último terminado     | E16.2      |
 | Última actualización | 12.12.2026 |
 
 ## Resumen por milestone
@@ -65,7 +65,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E13       | Redes recurrentes                                    | 8/8   | Terminado  |
 | E     | E14       | Modelos de espacio de estados                        | 9/9   | Terminado  |
 | E     | E15       | Redes con memoria y redes de energía                 | 6/6   | Terminado  |
-| E     | E16       | Texto y modelos de lenguaje                          | 1/8   | En proceso |
+| E     | E16       | Texto y modelos de lenguaje                          | 2/8   | En proceso |
 | E     | E17       | Atención y Transformers                              | 0/13  | Pendiente |
 | E     | E18       | Imagen: redes convolucionales                        | 0/12  | Pendiente |
 | E     | E19       | Imagen: segmentar, detectar y Vision Transformers    | 0/9   | Pendiente |
@@ -652,7 +652,7 @@ Total: 70 milestones, 279 micropasos.
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | E16.1 | Vocabulario y bolsa de palabras. |  | Terminado | 12.12.2026 | [E16.1] | Counts words |
-| E16.2 | Word2Vec. |  | Pendiente |  |  |  |
+| E16.2 | Word2Vec. |  | Terminado | 12.12.2026 | [E16.2] | cat near dog |
 | E16.3 | MiniGPT. |  | Pendiente |  |  |  |
 | E16.4 | GPT-2 (arquitectura). |  | Pendiente |  |  |  |
 | E16.5 | BERT. |  | Pendiente |  |  |  |
