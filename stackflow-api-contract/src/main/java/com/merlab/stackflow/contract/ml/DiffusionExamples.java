@@ -104,6 +104,17 @@ final class DiffusionExamples {
                        {"name":"decode","data":{"latent":[1,2]}},
                        {"name":"addNoise","data":{"latent":[1,1],"timestep":5,"noise":[0.5,-0.5]}},
                        {"name":"sample","data":{"length":3,"seed":7}}],
+                     "mode":"sync"}"""),
+            // E22.6
+            new Example(NN + "ConditionalDiffusionProcessor",
+                    "the condition steers the samples: 1 gives values near -3.3, -1 values near 4", """
+                    {"params":{"timesteps":10,"betaStart":0.01,"betaEnd":0.2,"conditionScale":1,"denoiserScale":0.5},
+                     "actions":[
+                       {"name":"predict","data":{"conditions":[1,-1]}},
+                       {"name":"addNoise","data":{"clean":[1,1],"timestep":5,"noise":[0.5,-0.5],"condition":1}},
+                       {"name":"reverseStep","data":{"noisy":[1,1],"timestep":5,"condition":1}},
+                       {"name":"sample","data":{"length":3,"condition":1,"seed":7}},
+                       {"name":"sample","data":{"length":3,"condition":-1,"seed":7}}],
                      "mode":"sync"}""")
     );
 

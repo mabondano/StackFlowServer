@@ -4315,3 +4315,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E22.5] …`, con push de `v2`
 - **Siguiente:** E22.6
+
+### [E22.6] Difusión condicional · 12.12.2026
+- **Agente:** Claude.
+- La condición dirige las muestras: 1 da valores cerca de -3,3 y -1 valores cerca de 4.
+- Los mismos números que Java directo.
+- **Commit:** `[E22.6] …`, con push de `v2`
+- **Siguiente:** E22.7
