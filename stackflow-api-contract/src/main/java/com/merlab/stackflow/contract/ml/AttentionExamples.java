@@ -69,6 +69,16 @@ final class AttentionExamples {
                      "actions":[
                        {"name":"apply","data":{"input":[1,2,3,10]}},
                        {"name":"apply","data":{"inputs":[[1,0,0],[0,5,0]]}}],
+                     "mode":"sync"}"""),
+            // E17.6
+            new Example(ML + "EncoderDecoderTransformerProcessor",
+                    "the encoder reads the source; the decoder continues from the beginning of the answer", """
+                    {"params":{"encoder":{"layers":[{"temperature":1,"feedForwardScale":0.5,"feedForwardBias":0}]},
+                       "decoder":{"temperature":1,"feedForwardScale":0.5,"feedForwardBias":0}},
+                     "actions":[
+                       {"name":"decode","data":{"source":[1,2,3,10],"targetPrefix":[1,2]}},
+                       {"name":"decode","data":{"source":[[1,2],[0,5]],"targetPrefix":[[1],[2]]}},
+                       {"name":"encoderDepth"}],
                      "mode":"sync"}""")
     );
 
