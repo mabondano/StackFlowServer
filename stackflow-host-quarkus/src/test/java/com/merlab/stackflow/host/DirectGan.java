@@ -38,6 +38,7 @@ final class DirectGan {
 
     /** Classes whose examples use every method that calculates. */
     static final List<String> COMPLETE = List.of(
+            "com.merlab.signals.ml.ConditionalGANTrainer",
             "com.merlab.signals.ml.LinearGANDiscriminator",
             "com.merlab.signals.ml.LinearGANGenerator",
             "com.merlab.signals.ml.VectorGANTrainer");
@@ -59,6 +60,17 @@ final class DirectGan {
                 () -> results(new VectorGANTrainer(new LinearGANGenerator(new double[][] {{0.1}, {0.1}}, v(0, 0)),
                 new LinearGANDiscriminator(v(0.1, 0.1), 0), 0.05).train(List.of(v(2, 2), v(2.1, 1.9), v(1.9, 2.1), v(2,
                         2.2)), 500, 7)));
+        // E21.2
+        calls.put("com.merlab.signals.ml.ConditionalGANTrainer", () -> {
+            ConditionalGANTrainer model = new ConditionalGANTrainer(new LinearGANGenerator(new double[][] {{0.1, 0.1},
+                    {0.1, 0.1}},
+                    v(0, 0)), new LinearGANDiscriminator(v(0.1, 0.1, 0.1), 0), 1, 0.05);
+            return results(model.train(List.of(v(1, 1), v(3, 3), v(1, 1), v(3, 3)), List.of(v(0), v(1), v(0), v(1)),
+                    500, 7), model.generate(v(0.5), v(1)),
+                    model.generateAll(List.of(v(0.5), v(0.5)), List.of(v(0), v(1))),
+                            model.generateForConditions(List.of(v(0), v(1)), 7),
+                    model.conditionalProbability(v(3, 3), v(1)));
+        });
     }
 
     private static double[] v(double... values) {

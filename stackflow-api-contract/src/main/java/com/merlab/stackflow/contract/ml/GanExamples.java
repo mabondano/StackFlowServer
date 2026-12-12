@@ -46,6 +46,19 @@ final class GanExamples {
                        "discriminator":{"weights":[0.1,0.1],"bias":0},"learningRate":0.05},
                      "actions":[
                        {"name":"train","data":{"realSamples":[[2,2],[2.1,1.9],[1.9,2.1],[2,2.2]],"epochs":500,"seed":7}}],
+                     "mode":"sync"}"""),
+            // E21.2
+            new Example(ML + "ConditionalGANTrainer",
+                    "a condition says what to make: 0 for samples near 1 1, 1 for samples near 3 3", """
+                    {"params":{"generator":{"weights":[[0.1,0.1],[0.1,0.1]],"bias":[0,0]},
+                       "discriminator":{"weights":[0.1,0.1,0.1],"bias":0},"conditionSize":1,"learningRate":0.05},
+                     "actions":[
+                       {"name":"train","data":{"realSamples":[[1,1],[3,3],[1,1],[3,3]],"conditions":[[0],[1],[0],[1]],
+                         "epochs":500,"seed":7}},
+                       {"name":"generate","data":{"noise":[0.5],"condition":[1]}},
+                       {"name":"generateAll","data":{"noises":[[0.5],[0.5]],"conditions":[[0],[1]]}},
+                       {"name":"generateForConditions","data":{"conditions":[[0],[1]],"seed":7}},
+                       {"name":"conditionalProbability","data":{"sample":[3,3],"condition":[1]}}],
                      "mode":"sync"}""")
     );
 

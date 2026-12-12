@@ -4223,3 +4223,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - `GANGenerator` y `GANDiscriminator` son interfaces: se usan con sus clases lineales. Los pasos E21.1 a E21.9 se desarrollaron y probaron juntos, sin cambiar el motor.
 - **Commit:** `[E21.1] …`, con push de `v2`
 - **Siguiente:** E21.2
+
+### [E21.2] GAN condicional · 12.12.2026
+- **Agente:** Claude.
+- Una condición dice qué hacer: 0 para muestras cerca de 1 1, 1 para muestras cerca de 3 3.
+- Los mismos números que Java directo.
+- **Commit:** `[E21.2] …`, con push de `v2`
+- **Siguiente:** E21.3

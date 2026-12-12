@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E21.2**  |
-| Último terminado     | E21.1      |
+| Siguiente micropaso  | **E21.3**  |
+| Último terminado     | E21.2      |
 | Última actualización | 12.12.2026 |
 
 ## Resumen por milestone
@@ -70,7 +70,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E18       | Imagen: redes convolucionales                        | 12/12 | Terminado  |
 | E     | E19       | Imagen: segmentar, detectar y Vision Transformers    | 9/9   | Terminado  |
 | E     | E20       | Autoencoders                                         | 8/8   | Terminado  |
-| E     | E21       | GAN                                                  | 1/9   | En proceso |
+| E     | E21       | GAN                                                  | 2/9   | En proceso |
 | E     | E22       | Difusión y otros modelos generativos                 | 0/13  | Pendiente |
 | E     | E23       | Grafos: capas y operaciones                          | 0/6   | Pendiente |
 | E     | E24       | Grafos: redes completas                              | 0/13  | Pendiente |
@@ -727,7 +727,7 @@ Total: 70 milestones, 279 micropasos.
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | E21.1 | Generador y discriminador base, con entrenamiento. |  | Terminado | 12.12.2026 | [E21.1] | Generator and discriminator |
-| E21.2 | GAN condicional. |  | Pendiente |  |  |  |
+| E21.2 | GAN condicional. |  | Terminado | 12.12.2026 | [E21.2] | Condition |
 | E21.3 | DCGAN. |  | Pendiente |  |  |  |
 | E21.4 | WGAN. |  | Pendiente |  |  |  |
 | E21.5 | Pix2Pix. |  | Pendiente |  |  |  |
