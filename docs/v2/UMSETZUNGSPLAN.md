@@ -4485,3 +4485,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E24.10] …`, con push de `v2`
 - **Siguiente:** E24.11
+
+### [E24.11] Grafo en el tiempo · 12.12.2026
+- **Agente:** Claude.
+- El mismo grafo en dos momentos: cada nodo mezcla lo que era con lo que es.
+- Los mismos números que Java directo.
+- **Commit:** `[E24.11] …`, con push de `v2`
+- **Siguiente:** E24.12

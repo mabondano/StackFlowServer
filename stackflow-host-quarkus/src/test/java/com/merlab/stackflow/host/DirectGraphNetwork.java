@@ -80,7 +80,8 @@ final class DirectGraphNetwork {
             "com.merlab.signals.ml.GraphFoundationTrainer",
             "com.merlab.signals.ml.GatedGraphNeuralNetworkProcessor",
             "com.merlab.signals.ml.RelationalGraphConvolutionProcessor",
-            "com.merlab.signals.ml.HeterogeneousGraphNeuralNetworkProcessor");
+            "com.merlab.signals.ml.HeterogeneousGraphNeuralNetworkProcessor",
+            "com.merlab.signals.ml.TemporalGraphNeuralNetworkProcessor");
 
     private static final List<Signal> TARGETS = List.of(signal(0.5, 0.5), signal(1, 1), signal(1.5, 1.5));
     private static final double[][] IDENTITY = {{1, 0}, {0, 1}};
@@ -271,6 +272,18 @@ final class DirectGraphNetwork {
                 () -> results(HeterogeneousGraphNeuralNetworkProcessor.randomModel(List.of("user", "item"),
                 List.of("buys"), 7, 0.5)
                 .graphEmbedding(graph(), TYPES, BUYS)));
+        // E24.11
+        calls.put("com.merlab.signals.ml.TemporalGraphNeuralNetworkProcessor", () -> {
+            TemporalGraphNeuralNetworkProcessor model = new TemporalGraphNeuralNetworkProcessor(
+                    new MessagePassingProcessor(1, 0.5, 0, MessagePassingProcessor.Activation.IDENTITY), 0.5, 0.5, 0,
+                    TemporalGraphNeuralNetworkProcessor.Activation.IDENTITY);
+            List<GraphDataSet> snapshots = List.of(graph(), graph2());
+            return results(model.encodeLast(snapshots), model.encodeTrajectory(snapshots), model.graphEmbedding(snapshots),
+                    model.timeSteps(snapshots));
+        });
+        calls.put("com.merlab.signals.ml.TemporalGraphNeuralNetworkProcessor random",
+                () -> results(TemporalGraphNeuralNetworkProcessor.randomModel(7, 0.5).graphEmbedding(List.of(graph(),
+                graph2()))));
     }
 
     /** 3 nodes with 2 values each; edges from 0 to 1 and from 1 to 2. */

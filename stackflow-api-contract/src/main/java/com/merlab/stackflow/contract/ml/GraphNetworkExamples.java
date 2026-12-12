@@ -283,6 +283,39 @@ final class GraphNetworkExamples {
                        {"name":"graphEmbedding","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
                          "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"nodeTypes":["user","item","item"],
                          "typedEdges":[{"source":0,"target":1,"relation":"buys"}]}}],
+                     "mode":"sync"}"""),
+            // E24.11
+            new Example(ML + "TemporalGraphNeuralNetworkProcessor",
+                    "the same graph at two moments; each node mixes what it was with what it is now", """
+                    {"params":{"spatialLayer":{"selfWeight":1,"neighborWeight":0.5,"bias":0,"activation":"IDENTITY"},
+                      "previousStateWeight":0.5,"currentStateWeight":0.5,"bias":0,"activation":"IDENTITY"},
+                     "actions":[
+                       {"name":"encodeLast","data":{"snapshots":[{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]},{"nodeCount":3,
+                         "nodeFeatures":[[0.9,0.1],[0.1,0.9],[0.9,0.9]],"edges":[{"source":0,"target":1},{"source":1,
+                         "target":2}]}]}},
+                       {"name":"encodeTrajectory","data":{"snapshots":[{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],
+                         [1,1]],"edges":[{"source":0,"target":1},{"source":1,"target":2}]},{"nodeCount":3,
+                         "nodeFeatures":[[0.9,0.1],[0.1,0.9],[0.9,0.9]],"edges":[{"source":0,"target":1},{"source":1,
+                         "target":2}]}]}},
+                       {"name":"graphEmbedding","data":{"snapshots":[{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]},{"nodeCount":3,
+                         "nodeFeatures":[[0.9,0.1],[0.1,0.9],[0.9,0.9]],"edges":[{"source":0,"target":1},{"source":1,
+                         "target":2}]}]}},
+                       {"name":"timeSteps","data":{"snapshots":[{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]},{"nodeCount":3,
+                         "nodeFeatures":[[0.9,0.1],[0.1,0.9],[0.9,0.9]],"edges":[{"source":0,"target":1},{"source":1,
+                         "target":2}]}]}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "TemporalGraphNeuralNetworkProcessor random",
+                    "the same with weights at random", """
+                    {"create":"randomModel",
+                     "params":{"seed":7,"scale":0.5},
+                     "actions":[
+                       {"name":"graphEmbedding","data":{"snapshots":[{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]},{"nodeCount":3,
+                         "nodeFeatures":[[0.9,0.1],[0.1,0.9],[0.9,0.9]],"edges":[{"source":0,"target":1},{"source":1,
+                         "target":2}]}]}}],
                      "mode":"sync"}""")
     );
 
