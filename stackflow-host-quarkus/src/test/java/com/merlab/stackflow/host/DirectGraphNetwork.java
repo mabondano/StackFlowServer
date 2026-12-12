@@ -71,7 +71,9 @@ final class DirectGraphNetwork {
             "com.merlab.signals.ml.GraphIsomorphismNetworkProcessor",
             "com.merlab.signals.ml.GraphIsomorphismNetworkTrainer",
             "com.merlab.signals.ml.GraphFeatureAutoencoderProcessor",
-            "com.merlab.signals.ml.GraphFeatureAutoencoderTrainer");
+            "com.merlab.signals.ml.GraphFeatureAutoencoderTrainer",
+            "com.merlab.signals.ml.GraphVariationalAutoencoderProcessor",
+            "com.merlab.signals.ml.GraphVariationalAutoencoderTrainer");
 
     private static final List<Signal> TARGETS = List.of(signal(0.5, 0.5), signal(1, 1), signal(1.5, 1.5));
     private static final double[][] IDENTITY = {{1, 0}, {0, 1}};
@@ -170,6 +172,29 @@ final class DirectGraphNetwork {
                     new double[][] {{1}, {1}}, new double[] {0, 0},
                             GraphFeatureAutoencoderProcessor.Activation.IDENTITY), graph());
             return results(Map.of("model", model(result.model()), "loss", result.loss(), "epochs", result.epochs()));
+        });
+        // E24.6
+        calls.put("com.merlab.signals.ml.GraphVariationalAutoencoderProcessor", () -> {
+            GraphVariationalAutoencoderProcessor model = new GraphVariationalAutoencoderProcessor(new double[][] {{0.25,
+                    0.25, 0.25, 0.25}}, new double[] {0},
+                    new double[][] {{0, 0, 0, 0}}, new double[] {-4}, new double[][] {{1}, {1}}, new double[] {0, 0});
+            GraphVariationalAutoencoderTrainer.TrainingResult result = new GraphVariationalAutoencoderTrainer(300, 0.05,
+                    0.1, 7)
+                    .train(model, graph());
+            return results(model.reconstruct(graph(), NO_NOISE), model.evaluate(graph(), NO_NOISE, 1),
+                    Map.of("reconstructionLoss", result.reconstructionLoss(), "klLoss", result.klLoss(), "totalLoss",
+                            result.totalLoss(), "epochs", result.epochs()),
+                    result.model().evaluate(graph(), NO_NOISE, 1));
+        });
+        calls.put("com.merlab.signals.ml.GraphVariationalAutoencoderTrainer", () -> {
+            GraphVariationalAutoencoderTrainer.TrainingResult result = new GraphVariationalAutoencoderTrainer(300, 0.05,
+                    0.1, 7)
+                    .train(new GraphVariationalAutoencoderProcessor(new double[][] {{0.25, 0.25, 0.25, 0.25}},
+                            new double[] {0},
+                    new double[][] {{0, 0, 0, 0}}, new double[] {-4}, new double[][] {{1}, {1}}, new double[] {0, 0}),
+                            graph());
+            return results(Map.of("model", model(result.model()), "reconstructionLoss", result.reconstructionLoss(),
+                    "klLoss", result.klLoss(), "totalLoss", result.totalLoss(), "epochs", result.epochs()));
         });
     }
 

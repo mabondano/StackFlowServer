@@ -4450,3 +4450,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E24.5] …`, con push de `v2`
 - **Siguiente:** E24.6
+
+### [E24.6] VAE de grafos · 12.12.2026
+- **Agente:** Claude.
+- Lo mismo con un código al azar; con ruido 0 el resultado se repite. `beta` pesa lo ordenado que debe estar el código.
+- Los mismos números que Java directo.
+- **Commit:** `[E24.6] …`, con push de `v2`
+- **Siguiente:** E24.7

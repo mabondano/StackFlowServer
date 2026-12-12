@@ -133,6 +133,32 @@ final class GraphNetworkExamples {
                          "decoderProjection":[[1],[1]],"decoderBias":[0,0],"encoderActivation":"IDENTITY"},
                          "graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],"edges":[{"source":0,"target":1},
                          {"source":1,"target":2}]}}}],
+                     "mode":"sync"}"""),
+            // E24.6
+            new Example(ML + "GraphVariationalAutoencoderProcessor",
+                    "the same with a random code; with noise 0 the result is repeatable", """
+                    {"params":{"meanProjection":[[0.25,0.25,0.25,0.25]],"meanBias":[0],
+                      "logVarianceProjection":[[0,0,0,0]],"logVarianceBias":[-4],"decoderProjection":[[1],[1]],
+                      "decoderBias":[0,0]},
+                     "actions":[
+                       {"name":"reconstruct","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"noise":[[0],[0],[0]]}},
+                       {"name":"evaluate","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"noise":[[0],[0],[0]],"beta":1}},
+                       {"name":"train","trainerParams":{"epochs":300,"learningRate":0.05,"beta":0.1,"seed":7},
+                         "data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],"edges":[{"source":0,
+                           "target":1},{"source":1,"target":2}]}}},
+                       {"name":"evaluate","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"noise":[[0],[0],[0]],"beta":1}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "GraphVariationalAutoencoderTrainer",
+                    "the trainer alone; beta weighs how tidy the code must be", """
+                    {"params":{"epochs":300,"learningRate":0.05,"beta":0.1,"seed":7},
+                     "actions":[
+                       {"name":"train","data":{"model":{"meanProjection":[[0.25,0.25,0.25,0.25]],"meanBias":[0],
+                         "logVarianceProjection":[[0,0,0,0]],"logVarianceBias":[-4],"decoderProjection":[[1],[1]],
+                         "decoderBias":[0,0]},"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]}}}],
                      "mode":"sync"}""")
     );
 
