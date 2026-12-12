@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E24.2**  |
-| Último terminado     | E24.1      |
+| Siguiente micropaso  | **E24.3**  |
+| Último terminado     | E24.2      |
 | Última actualización | 12.12.2026 |
 
 ## Resumen por milestone
@@ -73,7 +73,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E21       | GAN                                                  | 9/9   | Terminado  |
 | E     | E22       | Difusión y otros modelos generativos                 | 13/13 | Terminado  |
 | E     | E23       | Grafos: capas y operaciones                          | 6/6   | Terminado  |
-| E     | E24       | Grafos: redes completas                              | 1/13  | En proceso |
+| E     | E24       | Grafos: redes completas                              | 2/13  | En proceso |
 | E     | E25       | Geometría y nubes de puntos                          | 0/7   | Pendiente |
 | E     | E26       | Ciencia y física                                     | 0/9   | Pendiente |
 | E     | E27       | Redes neuromórficas                                  | 0/6   | Pendiente |
@@ -770,7 +770,7 @@ Total: 70 milestones, 279 micropasos.
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | E24.1 | GCN. |  | Terminado | 12.12.2026 | [E24.1] | GCN |
-| E24.2 | Red GraphSAGE. |  | Pendiente |  |  |  |
+| E24.2 | Red GraphSAGE. |  | Terminado | 12.12.2026 | [E24.2] | GraphSAGE |
 | E24.3 | Red de atención (GAT). |  | Pendiente |  |  |  |
 | E24.4 | Red de isomorfismo (GIN). |  | Pendiente |  |  |  |
 | E24.5 | Autoencoder de grafos. |  | Pendiente |  |  |  |

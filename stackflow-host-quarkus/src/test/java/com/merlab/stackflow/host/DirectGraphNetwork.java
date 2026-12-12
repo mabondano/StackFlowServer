@@ -63,7 +63,9 @@ final class DirectGraphNetwork {
     /** Classes whose examples use every method that calculates. */
     static final List<String> COMPLETE = List.of(
             "com.merlab.signals.ml.GraphConvolutionalNetworkProcessor",
-            "com.merlab.signals.ml.GraphConvolutionalNetworkTrainer");
+            "com.merlab.signals.ml.GraphConvolutionalNetworkTrainer",
+            "com.merlab.signals.ml.GraphSAGENetworkProcessor",
+            "com.merlab.signals.ml.GraphSAGENetworkTrainer");
 
     private static final List<Signal> TARGETS = List.of(signal(0.5, 0.5), signal(1, 1), signal(1.5, 1.5));
     private static final double[][] IDENTITY = {{1, 0}, {0, 1}};
@@ -93,6 +95,23 @@ final class DirectGraphNetwork {
             GraphConvolutionalNetworkTrainer.TrainingResult result = new GraphConvolutionalNetworkTrainer(200,
                     0.1).train(new GraphConvolutionalNetworkProcessor(List.of(new GraphConvolutionProcessor(1, 0,
                     GraphConvolutionProcessor.Activation.IDENTITY))), graph(), TARGETS);
+            return results(Map.of("model", model(result.model()), "loss", result.loss(), "epochs", result.epochs()));
+        });
+        // E24.2
+        calls.put("com.merlab.signals.ml.GraphSAGENetworkProcessor classes", () -> {
+            GraphSAGENetworkProcessor model = new GraphSAGENetworkProcessor(
+                    List.of(new GraphSAGEProcessor(new double[][] {{1, 0, 0.5, 0}, {0, 1, 0, 0.5}}, new double[] {0, 0},
+                    GraphSAGEProcessor.Activation.IDENTITY)));
+            List<Signal> before = model.encode(graph());
+            GraphSAGENetworkTrainer.TrainingResult result = new GraphSAGENetworkTrainer(200, 0.1).train(model, graph(),
+                    TARGETS);
+            return results(before, Map.of("loss", result.loss(), "epochs", result.epochs()), result.model().encode(graph()));
+        });
+        calls.put("com.merlab.signals.ml.GraphSAGENetworkTrainer", () -> {
+            GraphSAGENetworkTrainer.TrainingResult result = new GraphSAGENetworkTrainer(200,
+                    0.1).train(new GraphSAGENetworkProcessor(List.of(new GraphSAGEProcessor(new double[][] {{1, 0, 0.5,
+                    0}, {0, 1, 0, 0.5}}, new double[] {0, 0},
+                    GraphSAGEProcessor.Activation.IDENTITY))), graph(), TARGETS);
             return results(Map.of("model", model(result.model()), "loss", result.loss(), "epochs", result.epochs()));
         });
     }

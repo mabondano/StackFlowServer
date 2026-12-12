@@ -4422,3 +4422,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los pasos E24.1 a E24.13 se desarrollaron y probaron juntos, sin cambiar el motor.
 - **Commit:** `[E24.1] …`, con push de `v2`
 - **Siguiente:** E24.2
+
+### [E24.2] Red GraphSAGE · 12.12.2026
+- **Agente:** Claude.
+- Los valores de cada nodo junto a los de sus vecinos; aprende los objetivos casi sin error. Ya había un ejemplo de E4 con esta clase: el nuevo se llama `GraphSAGENetworkProcessor classes`.
+- Los mismos números que Java directo.
+- **Commit:** `[E24.2] …`, con push de `v2`
+- **Siguiente:** E24.3
