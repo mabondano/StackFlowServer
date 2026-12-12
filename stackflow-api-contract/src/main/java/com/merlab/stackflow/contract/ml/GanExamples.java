@@ -140,6 +140,18 @@ final class GanExamples {
                        {"name":"mixStyles","data":{"firstStyle":[1],"secondStyle":[-1],"alpha":0.5}},
                        {"name":"sample","data":{"seed":3,"style":[1]}},
                        {"name":"sampleAll","data":{"seed":3,"styles":[[1],[-1]]}}],
+                     "mode":"sync"}"""),
+            // E21.9
+            new Example(ML + "BigGANProcessor classes",
+                    "one generator for several classes: the class number chooses what it makes", """
+                    {"create":"randomModel",
+                     "params":{"noiseSize":2,"classCount":2,"embeddingSize":1,"outputSize":3,"truncation":1,"seed":7,
+                       "scale":0.5},
+                     "actions":[
+                       {"name":"generate","data":{"noise":[1,0],"classIndex":1}},
+                       {"name":"generateAll","data":{"noises":[[1,0],[1,0]],"classIndexes":[0,1]}},
+                       {"name":"sample","data":{"seed":3,"classIndex":0}},
+                       {"name":"sampleAll","data":{"seed":3,"classIndexes":[0,1]}}],
                      "mode":"sync"}""")
     );
 

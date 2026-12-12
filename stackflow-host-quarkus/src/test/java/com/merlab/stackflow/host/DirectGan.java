@@ -38,6 +38,7 @@ final class DirectGan {
 
     /** Classes whose examples use every method that calculates. */
     static final List<String> COMPLETE = List.of(
+            "com.merlab.signals.ml.BigGANProcessor",
             "com.merlab.signals.ml.ConditionalGANTrainer",
             "com.merlab.signals.ml.CycleGANProcessor",
             "com.merlab.signals.ml.DeepConvolutionalGANProcessor",
@@ -125,6 +126,12 @@ final class DirectGan {
             return results(model.synthesize(v(1, 0), v(1)), model.synthesizeWithStyleMix(v(1, 0), v(1), v(-1), 1),
                     model.synthesizeAll(new double[][] {{1, 0}}, new double[][] {{1}}), model.mixStyles(v(1), v(-1), 0.5),
                     model.sample(3, v(1)), model.sampleAll(3, new double[][] {{1}, {-1}}));
+        });
+        // E21.9
+        calls.put("com.merlab.signals.ml.BigGANProcessor classes", () -> {
+            BigGANProcessor model = BigGANProcessor.randomModel(2, 2, 1, 3, 1, 7, 0.5);
+            return results(model.generate(v(1, 0), 1), model.generateAll(new double[][] {{1, 0}, {1, 0}}, new int[] {0, 1}),
+                    model.sample(3, 0), model.sampleAll(3, new int[] {0, 1}));
         });
     }
 
