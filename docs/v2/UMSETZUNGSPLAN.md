@@ -4322,3 +4322,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E22.6] …`, con push de `v2`
 - **Siguiente:** E22.7
+
+### [E22.7] Transformer de difusión · 12.12.2026
+- **Agente:** Claude.
+- Un bloque Transformer predice el ruido.
+- Los mismos números que Java directo.
+- **Commit:** `[E22.7] …`, con push de `v2`
+- **Siguiente:** E22.8

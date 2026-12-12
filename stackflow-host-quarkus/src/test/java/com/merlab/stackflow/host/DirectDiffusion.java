@@ -56,7 +56,8 @@ final class DirectDiffusion {
             "com.merlab.signals.nn.processor.ScoreBasedModelProcessor",
             "com.merlab.signals.nn.processor.ScoreBasedSDEProcessor",
             "com.merlab.signals.nn.processor.LatentDiffusionProcessor",
-            "com.merlab.signals.nn.processor.ConditionalDiffusionProcessor");
+            "com.merlab.signals.nn.processor.ConditionalDiffusionProcessor",
+            "com.merlab.signals.nn.processor.DiffusionTransformerProcessor");
 
     private static final List<double[]> CLEAN = List.of(v(1, 1, 0, 0), v(0, 0, 1, 1));
     private static final List<double[]> PIXELS = List.of(v(1, 0, 1, 0, 1, 0), v(0, 1, 0, 1, 0, 1));
@@ -117,6 +118,12 @@ final class DirectDiffusion {
             return results(model.predict(signal(1, -1)), model.addNoise(v(1, 1), 5, v(0.5, -0.5), 1),
                     model.reverseStep(v(1, 1), 5, 1),
                     model.sample(3, 1, 7), model.sample(3, -1, 7));
+        });
+        // E22.7
+        calls.put("com.merlab.signals.nn.processor.DiffusionTransformerProcessor", () -> {
+            DiffusionTransformerProcessor model = new DiffusionTransformerProcessor(10, 0.01, 0.2, 0.1, 1,
+                    new TransformerProcessor(1, 0.5, 0));
+            return results(model.predict(signal(1, 2)), model.denoise(signal(1, 1), 5, 1), model.sample(3, 1, 7));
         });
     }
 

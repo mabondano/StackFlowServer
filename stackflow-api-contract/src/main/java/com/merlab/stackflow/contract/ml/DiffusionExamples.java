@@ -115,6 +115,16 @@ final class DiffusionExamples {
                        {"name":"reverseStep","data":{"noisy":[1,1],"timestep":5,"condition":1}},
                        {"name":"sample","data":{"length":3,"condition":1,"seed":7}},
                        {"name":"sample","data":{"length":3,"condition":-1,"seed":7}}],
+                     "mode":"sync"}"""),
+            // E22.7
+            new Example(NN + "DiffusionTransformerProcessor",
+                    "a Transformer block predicts the noise", """
+                    {"params":{"timesteps":10,"betaStart":0.01,"betaEnd":0.2,"timestepScale":0.1,"conditionScale":1,
+                       "transformer":{"temperature":1,"feedForwardScale":0.5,"feedForwardBias":0}},
+                     "actions":[
+                       {"name":"predict","data":{"features":[1,2]}},
+                       {"name":"denoise","data":{"noisy":[1,1],"timestep":5,"condition":1}},
+                       {"name":"sample","data":{"length":3,"condition":1,"seed":7}}],
                      "mode":"sync"}""")
     );
 
