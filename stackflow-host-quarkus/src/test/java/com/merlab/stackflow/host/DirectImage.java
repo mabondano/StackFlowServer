@@ -46,7 +46,8 @@ final class DirectImage {
             "com.merlab.signals.ml.InceptionProcessor",
             "com.merlab.signals.ml.LeNetProcessor",
             "com.merlab.signals.ml.ResNetProcessor",
-            "com.merlab.signals.ml.VGGProcessor");
+            "com.merlab.signals.ml.VGGProcessor",
+            "com.merlab.signals.ml.XceptionProcessor");
 
     private static final double[][] HEAD = {{1, 0}, {0, 1}};
 
@@ -111,6 +112,12 @@ final class DirectImage {
                             new double[][][] {{{1}, {-1}}}, new double[] {0}, 1, RELU)))), HEAD, new double[] {0, 0});
             return results(model.predict(signal(0, 0, 1, 1, 0, 0)), model.predict(signal(0, 0, -1, -1, 0, 0)),
                     model.blockCount());
+        });
+        // E18.8
+        calls.put("com.merlab.signals.ml.XceptionProcessor", () -> {
+            XceptionProcessor model = block();
+            return results(model.apply(List.of(signal(1, 2, 3), signal(3, 2, 1))), model.inputChannels(),
+                    model.outputChannels());
         });
     }
 

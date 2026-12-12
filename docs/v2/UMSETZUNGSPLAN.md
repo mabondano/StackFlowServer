@@ -4059,3 +4059,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Para varios canales, un bloque se escribe con `layers`. Los mismos números que Java directo.
 - **Commit:** `[E18.7] …`, con push de `v2`
 - **Siguiente:** E18.8
+
+### [E18.8] Xception · 12.12.2026
+- **Agente:** Claude.
+- Cada canal tiene su filtro (2 y 0,5); después los canales se mezclan: suma y diferencia.
+- Los mismos números que Java directo.
+- **Commit:** `[E18.8] …`, con push de `v2`
+- **Siguiente:** E18.9

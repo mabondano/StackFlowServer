@@ -108,6 +108,16 @@ final class ImageExamples {
                        {"name":"predict","data":{"input":[0,0,1,1,0,0]}},
                        {"name":"predict","data":{"input":[0,0,-1,-1,0,0]}},
                        {"name":"blockCount"}],
+                     "mode":"sync"}"""),
+            // E18.8
+            new Example(ML + "XceptionProcessor",
+                    "each channel gets its own filter (2 and 0.5); then the channels are mixed: sum and difference", """
+                    {"params":{"depthwiseKernels":[[2],[0.5]],"pointwiseWeights":[[1,1],[1,-1]],"biases":[0,0],
+                      "stride":1,"activation":"RELU"},
+                     "actions":[
+                       {"name":"apply","data":{"inputs":[[1,2,3],[3,2,1]]}},
+                       {"name":"inputChannels"},
+                       {"name":"outputChannels"}],
                      "mode":"sync"}""")
     );
 

@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E18.8**  |
-| Último terminado     | E18.7      |
+| Siguiente micropaso  | **E18.9**  |
+| Último terminado     | E18.8      |
 | Última actualización | 12.12.2026 |
 
 ## Resumen por milestone
@@ -67,7 +67,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E15       | Redes con memoria y redes de energía                 | 6/6   | Terminado  |
 | E     | E16       | Texto y modelos de lenguaje                          | 8/8   | Terminado  |
 | E     | E17       | Atención y Transformers                              | 13/13 | Terminado  |
-| E     | E18       | Imagen: redes convolucionales                        | 7/12  | En proceso |
+| E     | E18       | Imagen: redes convolucionales                        | 8/12  | En proceso |
 | E     | E19       | Imagen: segmentar, detectar y Vision Transformers    | 0/9   | Pendiente |
 | E     | E20       | Autoencoders                                         | 0/8   | Pendiente |
 | E     | E21       | GAN                                                  | 0/9   | Pendiente |
@@ -689,7 +689,7 @@ Total: 70 milestones, 279 micropasos.
 | E18.5 | Inception. |  | Terminado | 12.12.2026 | [E18.5] | Branches |
 | E18.6 | ResNet. |  | Terminado | 12.12.2026 | [E18.6] | Skip connection |
 | E18.7 | DenseNet. |  | Terminado | 12.12.2026 | [E18.7] | Dense blocks |
-| E18.8 | Xception. |  | Pendiente |  |  |  |
+| E18.8 | Xception. |  | Terminado | 12.12.2026 | [E18.8] | Separable |
 | E18.9 | MobileNet. |  | Pendiente |  |  |  |
 | E18.10 | ShuffleNet. |  | Pendiente |  |  |  |
 | E18.11 | EfficientNet. |  | Pendiente |  |  |  |
