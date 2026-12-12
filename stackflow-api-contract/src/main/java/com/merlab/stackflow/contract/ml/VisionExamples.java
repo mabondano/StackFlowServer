@@ -115,6 +115,29 @@ final class VisionExamples {
                        {"name":"apply","data":{"input":[1,2,3,10]}},
                        {"name":"apply","data":{"inputs":[[1,2,3,10]]}},
                        {"name":"shiftSize"}],
+                     "mode":"sync"}"""),
+            // E19.9
+            new Example(ML + "DeiTProcessor",
+                    "a student ViT learns from a teacher; without a teacher model, a scale and a bias stand for it", """
+                    {"params":{"student":{"patchSize":2,"encoder":{"layers":[{"temperature":1,"feedForwardScale":0.5,
+                      "feedForwardBias":0}]}},
+                       "teacherScale":1,"teacherBias":0,"distillationWeight":0.5},
+                     "actions":[
+                       {"name":"studentEncoding","data":{"input":[1,2,3,4]}},
+                       {"name":"teacherSignal","data":{"input":[1,2,3,4]}},
+                       {"name":"distilledRepresentation","data":{"input":[1,2,3,4]}},
+                       {"name":"hasTeacherModel"}],
+                     "mode":"sync"}"""),
+            new Example(ML + "DeiTProcessor teacher",
+                    "the same with a teacher ViT that reads patches of 1", """
+                    {"params":{"student":{"patchSize":2,"encoder":{"layers":[{"temperature":1,"feedForwardScale":0.5,
+                      "feedForwardBias":0}]}},
+                       "teacher":{"patchSize":1,"encoder":{"layers":[{"temperature":1,"feedForwardScale":0.5,
+                         "feedForwardBias":0}]}},
+                       "teacherScale":1,"teacherBias":0,"distillationWeight":0.5},
+                     "actions":[
+                       {"name":"teacherSignal","data":{"input":[1,2,3,4]}},
+                       {"name":"distilledRepresentation","data":{"input":[1,2,3,4]}}],
                      "mode":"sync"}""")
     );
 

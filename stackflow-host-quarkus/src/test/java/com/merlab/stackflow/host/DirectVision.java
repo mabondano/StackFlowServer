@@ -43,6 +43,7 @@ final class DirectVision {
 
     /** Classes whose examples use every method that calculates. */
     static final List<String> COMPLETE = List.of(
+            "com.merlab.signals.ml.DeiTProcessor",
             "com.merlab.signals.ml.FastRCNNProcessor",
             "com.merlab.signals.ml.FasterRCNNProcessor",
             "com.merlab.signals.ml.FullyConvolutionalNetworkProcessor",
@@ -114,6 +115,17 @@ final class DirectVision {
         calls.put("com.merlab.signals.ml.SwinTransformerProcessor", () -> {
             SwinTransformerProcessor model = new SwinTransformerProcessor(2, 1, 1);
             return results(model.apply(signal(1, 2, 3, 10)), model.apply(List.of(signal(1, 2, 3, 10))), model.shiftSize());
+        });
+        // E19.9
+        calls.put("com.merlab.signals.ml.DeiTProcessor", () -> {
+            DeiTProcessor model = new DeiTProcessor(new VisionTransformerProcessor(2, encoder()), 1, 0, 0.5);
+            return results(model.studentEncoding(signal(1, 2, 3, 4)), model.teacherSignal(signal(1, 2, 3, 4)),
+                    model.distilledRepresentation(signal(1, 2, 3, 4)), model.hasTeacherModel());
+        });
+        calls.put("com.merlab.signals.ml.DeiTProcessor teacher", () -> {
+            DeiTProcessor model = new DeiTProcessor(new VisionTransformerProcessor(2, encoder()),
+                    new VisionTransformerProcessor(1, encoder()), 1, 0, 0.5);
+            return results(model.teacherSignal(signal(1, 2, 3, 4)), model.distilledRepresentation(signal(1, 2, 3, 4)));
         });
     }
 

@@ -4151,3 +4151,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E19.8] …`, con push de `v2`
 - **Siguiente:** E19.9
+
+### [E19.9] DeiT · 12.12.2026
+- **Agente:** Claude.
+- Un ViT alumno aprende de un maestro; sin modelo maestro, una escala y un sesgo hacen de maestro. Un segundo ejemplo usa un ViT maestro.
+- Ejemplo para el IDE: `VisionExample` (Run File). Las 9 demos de E19 funcionan.
+- **Pruebas:** 1330 en verde y 39 de integración contra el servidor empaquetado; log limpio. 237 ejemplos en Swagger.
+- **Commit:** `[E19.9] …`, con push de `v2`
+- **Siguiente:** E20.1
