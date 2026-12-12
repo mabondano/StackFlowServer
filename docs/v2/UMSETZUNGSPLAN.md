@@ -3981,3 +3981,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E17.9] …`, con push de `v2`
 - **Siguiente:** E17.10
+
+### [E17.10] Perceiver · 12.12.2026
+- **Agente:** Claude.
+- Una entrada larga se resume en pocos números (latentes).
+- Los mismos números que Java directo.
+- **Commit:** `[E17.10] …`, con push de `v2`
+- **Siguiente:** E17.11

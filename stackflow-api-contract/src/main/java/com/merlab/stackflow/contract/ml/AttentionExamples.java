@@ -104,6 +104,14 @@ final class AttentionExamples {
                      "actions":[
                        {"name":"apply","data":{"input":[1,2,3,10]}},
                        {"name":"featureDimension"}],
+                     "mode":"sync"}"""),
+            // E17.10
+            new Example(ML + "PerceiverProcessor",
+                    "a long input is summarized into a few numbers (latents)", """
+                    {"params":{"latentCount":2,"latentScale":1},
+                     "actions":[
+                       {"name":"encode","data":{"input":[1,2,3,10,4,5]}},
+                       {"name":"latentCount"}],
                      "mode":"sync"}""")
     );
 
