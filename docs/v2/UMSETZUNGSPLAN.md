@@ -4571,3 +4571,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Las fábricas que devuelven una función de Java (`neuralVectorField`, `quadraticHamiltonian`…) dan `null` por REST, como cualquier lambda; se usan dentro de `params` con `class`.
 - **Commit:** `[E26.2] …`, con push de `v2`
 - **Siguiente:** E26.3
+
+### [E26.3] Red hamiltoniana · 12.12.2026
+- **Agente:** Claude.
+- Un muelle: la energía casi no cambia mientras oscila. También con la energía dada por una red pequeña.
+- Los mismos números que Java directo.
+- **Commit:** `[E26.3] …`, con push de `v2`
+- **Siguiente:** E26.4

@@ -43,7 +43,8 @@ final class DirectPhysics {
     static final List<String> COMPLETE = List.of(
             "com.merlab.signals.ml.NeuralODEProcessor",
             "com.merlab.signals.ml.NeuralODETrainer",
-            "com.merlab.signals.ml.NeuralCDEProcessor");
+            "com.merlab.signals.ml.NeuralCDEProcessor",
+            "com.merlab.signals.ml.HamiltonianNeuralNetworkProcessor");
 
     private static final List<NeuralODETrainer.TrajectorySample> ODE_SAMPLES =
             List.of(new NeuralODETrainer.TrajectorySample(v(1), 0, new double[][] {{1}, {0.75}, {0.5625}}));
@@ -77,6 +78,20 @@ final class DirectPhysics {
             double[][] control = {{0}, {1}, {3}};
             return results(model.solve(v(1), v(0, 1, 2), control), model.finalState(v(1), v(0, 1, 2), control), null);
         });
+        // E26.3
+        calls.put("com.merlab.signals.ml.HamiltonianNeuralNetworkProcessor", () -> {
+            HamiltonianNeuralNetworkProcessor model = new HamiltonianNeuralNetworkProcessor(1, 0.1, 5, 0.0001,
+                    HamiltonianNeuralNetworkProcessor.quadraticHamiltonian(1, 1));
+            return results(model.energy(v(1), v(0)), model.derivative(v(1), v(0)), model.integrate(v(1), v(0)),
+                    model.maximumEnergyDrift(new HamiltonianNeuralNetworkProcessor.PhaseTrajectory(new double[][] {{1},
+                            {0.9}},
+                            new double[][] {{0}, {-0.1}}, v(0.5, 0.41), 0.1)), null, null);
+        });
+        calls.put("com.merlab.signals.ml.HamiltonianNeuralNetworkProcessor neural",
+                () -> results(new HamiltonianNeuralNetworkProcessor(1, 0.1, 5, 0.0001,
+                HamiltonianNeuralNetworkProcessor.neuralHamiltonian(
+                new double[][] {{1, 0}, {0, 1}}, v(0, 0), v(0.5, 0.5), 0, ActivationFunctions.TANH::apply)).energy(v(1),
+                        v(0))));
     }
 
     private static NeuralODEProcessor.ParametricDynamics dynamics() {

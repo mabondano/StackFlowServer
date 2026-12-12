@@ -62,6 +62,30 @@ final class PhysicsExamples {
                        {"name":"solve","data":{"initialState":[1],"times":[0,1,2],"controlPath":[[0],[1],[3]]}},
                        {"name":"finalState","data":{"initialState":[1],"times":[0,1,2],"controlPath":[[0],[1],[3]]}},
                        {"name":"neuralVectorField","data":{"weights":[[[0.5]]],"bias":[[0]],"activation":"identity"}}],
+                     "mode":"sync"}"""),
+            // E26.3
+            new Example(ML + "HamiltonianNeuralNetworkProcessor",
+                    "a spring: the energy stays almost the same while it swings", """
+                    {"params":{"degreesOfFreedom":1,"timeStep":0.1,"steps":5,"gradientStep":0.0001,
+                      "hamiltonian":{"class":"HamiltonianNeuralNetworkProcessor.quadraticHamiltonian","mass":1,
+                      "springConstant":1}},
+                     "actions":[
+                       {"name":"energy","data":{"position":[1],"momentum":[0]}},
+                       {"name":"derivative","data":{"position":[1],"momentum":[0]}},
+                       {"name":"integrate","data":{"initialPosition":[1],"initialMomentum":[0]}},
+                       {"name":"maximumEnergyDrift","data":{"trajectory":{"positions":[[1],[0.9]],"momenta":[[0],
+                         [-0.1]],"energies":[0.5,0.41],"timeStep":0.1}}},
+                       {"name":"quadraticHamiltonian","data":{"mass":1,"springConstant":1}},
+                       {"name":"neuralHamiltonian","data":{"weights":[[1,0],[0,1]],"bias":[0,0],
+                         "outputWeights":[0.5,0.5],"outputBias":0,"activation":"tanh"}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "HamiltonianNeuralNetworkProcessor neural",
+                    "the energy given by a small network", """
+                    {"params":{"degreesOfFreedom":1,"timeStep":0.1,"steps":5,"gradientStep":0.0001,
+                      "hamiltonian":{"class":"HamiltonianNeuralNetworkProcessor.neuralHamiltonian","weights":[[1,0],
+                      [0,1]],"bias":[0,0],"outputWeights":[0.5,0.5],"outputBias":0,"activation":"tanh"}},
+                     "actions":[
+                       {"name":"energy","data":{"position":[1],"momentum":[0]}}],
                      "mode":"sync"}""")
     );
 
