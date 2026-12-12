@@ -53,7 +53,8 @@ final class DirectAttention {
             "com.merlab.signals.ml.LongformerProcessor",
             "com.merlab.signals.ml.ReformerProcessor",
             "com.merlab.signals.ml.PerformerProcessor",
-            "com.merlab.signals.ml.PerceiverProcessor");
+            "com.merlab.signals.ml.PerceiverProcessor",
+            "com.merlab.signals.ml.PerceiverIOProcessor");
 
     private DirectAttention() {
     }
@@ -118,6 +119,11 @@ final class DirectAttention {
         calls.put("com.merlab.signals.ml.PerceiverProcessor", () -> {
             PerceiverProcessor model = new PerceiverProcessor(2, 1);
             return results(model.encode(signal(1, 2, 3, 10, 4, 5)), model.latentCount());
+        });
+        // E17.11
+        calls.put("com.merlab.signals.ml.PerceiverIOProcessor", () -> {
+            PerceiverIOProcessor model = new PerceiverIOProcessor(new PerceiverProcessor(2, 1), 3, 1);
+            return results(model.decode(signal(1, 2, 3, 10, 4, 5)), model.queryCount());
         });
     }
 }

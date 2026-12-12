@@ -3988,3 +3988,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E17.10] …`, con push de `v2`
 - **Siguiente:** E17.11
+
+### [E17.11] Perceiver IO · 12.12.2026
+- **Agente:** Claude.
+- El resumen del Perceiver responde a cualquier número de preguntas (queries).
+- Los mismos números que Java directo.
+- **Commit:** `[E17.11] …`, con push de `v2`
+- **Siguiente:** E17.12

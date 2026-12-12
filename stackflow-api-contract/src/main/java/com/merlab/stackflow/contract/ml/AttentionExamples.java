@@ -112,6 +112,14 @@ final class AttentionExamples {
                      "actions":[
                        {"name":"encode","data":{"input":[1,2,3,10,4,5]}},
                        {"name":"latentCount"}],
+                     "mode":"sync"}"""),
+            // E17.11
+            new Example(ML + "PerceiverIOProcessor",
+                    "the summary of the Perceiver answers any number of questions (queries)", """
+                    {"params":{"perceiver":{"latentCount":2,"latentScale":1},"queryCount":3,"queryScale":1},
+                     "actions":[
+                       {"name":"decode","data":{"input":[1,2,3,10,4,5]}},
+                       {"name":"queryCount"}],
                      "mode":"sync"}""")
     );
 
