@@ -177,6 +177,39 @@ final class PhysicsExamples {
                        {"name":"train","data":{"solution":"x1 x2 x0 * + x3 x0 * x0 * +","initialParameters":[0,0,0],
                          "collocationTimes":[0,0.25,0.5,0.75,1],"boundaries":[{"time":0,"value":1,"weight":1}],
                          "epochs":500,"learningRate":0.1,"derivativeStep":0.001,"parameterStep":0.001}}],
+                     "mode":"sync"}"""),
+            // E26.9
+            new Example(ML + "PointwiseFunctionOperatorProcessor",
+                    "a weight and a bias for each point: 2 x and 2 x + 1; fit learns new ones", """
+                    {"params":{"weights":[2,2],"biases":[0,1]},
+                     "actions":[
+                       {"name":"apply","data":{"input":[1,2]}},
+                       {"name":"applySteps","data":{"input":[1,2],"steps":2}},
+                       {"name":"meanSquaredError","data":{"pairs":[{"input":[1,2],"target":[3,5]},{"input":[0,1],
+                         "target":[1,3]}]}},
+                       {"name":"fit","data":{"pairs":[{"input":[1,2],"target":[3,5]},{"input":[0,1],"target":[1,3]}],
+                         "epochs":200,"learningRate":0.05}},
+                       {"name":"apply","data":{"input":[1,2]}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "PointwiseFunctionOperatorProcessor kernel",
+                    "with a kernel that mixes the points, and RELU", """
+                    {"params":{"kernel":[[1,0],[0,1]],"biases":[0,0],"activation":"RELU"},
+                     "actions":[
+                       {"name":"apply","data":{"input":[1,-2]}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "PointwiseFunctionOperatorProcessor random",
+                    "the same with weights at random", """
+                    {"create":"randomModel",
+                     "params":{"inputWidth":2,"outputWidth":2,"seed":7,"scale":0.5,"activation":"RELU"},
+                     "actions":[
+                       {"name":"apply","data":{"input":[1,2]}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "PhysicsInformedOperatorProcessor",
+                    "the operator is a formula (double each value), checked against dy/dt = -y", """
+                    {"params":{"operator":"x 2 *","residualProcessor":{"dynamics":"x1 -1 *"}},
+                     "actions":[
+                       {"name":"predict","data":{"input":[1,0.5]}},
+                       {"name":"evaluate","data":{"times":[0,1],"input":[1,0.5]}}],
                      "mode":"sync"}""")
     );
 

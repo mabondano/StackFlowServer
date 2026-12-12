@@ -49,7 +49,9 @@ final class DirectPhysics {
             "com.merlab.signals.ml.SymplecticNeuralNetworkProcessor",
             "com.merlab.signals.ml.DeepONetProcessor",
             "com.merlab.signals.ml.FourierNeuralOperatorProcessor",
-            "com.merlab.signals.ml.PhysicsResidualProcessor");
+            "com.merlab.signals.ml.PhysicsResidualProcessor",
+            "com.merlab.signals.ml.PointwiseFunctionOperatorProcessor",
+            "com.merlab.signals.ml.PhysicsInformedOperatorProcessor");
 
     private static final List<NeuralODETrainer.TrajectorySample> ODE_SAMPLES =
             List.of(new NeuralODETrainer.TrajectorySample(v(1), 0, new double[][] {{1}, {0.75}, {0.5625}}));
@@ -150,6 +152,27 @@ final class DirectPhysics {
             return results(model.residuals(v(0, 1), v(1, 0.5)), model.predict(POLYNOMIAL, v(1, -1, 0.5), v(0, 0.5, 1)),
                     model.physicsLoss(POLYNOMIAL, v(1, -1, 0.5), v(0, 0.5, 1), start, 0.001),
                     model.train(POLYNOMIAL, v(0, 0, 0), v(0, 0.25, 0.5, 0.75, 1), start, 500, 0.1, 0.001, 0.001));
+        });
+        // E26.9
+        calls.put("com.merlab.signals.ml.PointwiseFunctionOperatorProcessor", () -> {
+            PointwiseFunctionOperatorProcessor model = new PointwiseFunctionOperatorProcessor(v(2, 2), v(0, 1));
+            List<PointwiseFunctionOperatorProcessor.OperatorPair> pairs = List.of(
+                    new PointwiseFunctionOperatorProcessor.OperatorPair(signal(1, 2), signal(3, 5)),
+                    new PointwiseFunctionOperatorProcessor.OperatorPair(signal(0, 1), signal(1, 3)));
+            return results(model.apply(signal(1, 2)), model.applySteps(signal(1, 2), 2), model.meanSquaredError(pairs), null,
+                    model.fit(pairs, 200, 0.05).apply(signal(1, 2)));
+        });
+        calls.put("com.merlab.signals.ml.PointwiseFunctionOperatorProcessor kernel",
+                () -> results(new PointwiseFunctionOperatorProcessor(new double[][] {{1, 0}, {0, 1}}, v(0, 0),
+                FeatureActivation.RELU).apply(signal(1, -2))));
+        calls.put("com.merlab.signals.ml.PointwiseFunctionOperatorProcessor random",
+                () -> results(PointwiseFunctionOperatorProcessor.randomModel(2, 2, 7, 0.5,
+                FeatureActivation.RELU).apply(signal(1, 2))));
+        calls.put("com.merlab.signals.ml.PhysicsInformedOperatorProcessor", () -> {
+            PhysicsInformedOperatorProcessor model = new PhysicsInformedOperatorProcessor(
+                    input -> new Signal(input.getValues().stream().map(value -> value * 2).toList()),
+                    new PhysicsResidualProcessor((time, state) -> state * -1));
+            return results(model.predict(signal(1, 0.5)), model.evaluate(v(0, 1), signal(1, 0.5)));
         });
     }
 

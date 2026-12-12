@@ -4613,3 +4613,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - El motor (`JsonToJava`, `TypeText`) acepta ahora esas fórmulas; `PhysicsResidualProcessor` ya se puede ejecutar. Solo `DeepEquilibriumProcessor` sigue esperando su fórmula (E31.13); el ejemplo del error 409 lo usa a él.
 - **Commit:** `[E26.8] …`, con push de `v2`
 - **Siguiente:** E26.9
+
+### [E26.9] Operadores · 12.12.2026
+- **Agente:** Claude.
+- Operador por puntos (un peso y un sesgo por punto, con núcleo o al azar). Operador informado por la física: el operador es una fórmula RPN sobre la lista (`x 2 *`), comprobada contra dy/dt = −y.
+- Ejemplo para el IDE: `PhysicsExample` (Run File). Las 10 demos de E26 funcionan.
+- **Pruebas:** 1331 en verde y 39 de integración contra el servidor empaquetado; log limpio. 346 ejemplos en Swagger.
+- **Commit:** `[E26.9] …`, con push de `v2`
+- **Siguiente:** E27.1
