@@ -4542,3 +4542,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E25.5] …`, con push de `v2`
 - **Siguiente:** E25.6
+
+### [E25.6] Tensor Field Network · 12.12.2026
+- **Agente:** Claude.
+- Cada nodo recibe una flecha en el espacio; `tensorNorms` da la longitud de cada una.
+- Los mismos números que Java directo.
+- **Commit:** `[E25.6] …`, con push de `v2`
+- **Siguiente:** E25.7

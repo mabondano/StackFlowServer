@@ -45,7 +45,8 @@ final class DirectGeometry {
             "com.merlab.signals.ml.GeometricDeepLearningProcessor",
             "com.merlab.signals.ml.EquivariantNeuralNetworkProcessor",
             "com.merlab.signals.ml.EGNNProcessor",
-            "com.merlab.signals.ml.SE3TransformerProcessor");
+            "com.merlab.signals.ml.SE3TransformerProcessor",
+            "com.merlab.signals.ml.TensorFieldNetworkProcessor");
 
     /** Two point clouds: one spread along x (class 0), one along y (class 1). */
     private static final List<Signal> A = List.of(signal(0, 0), signal(1, 0), signal(0, 0.2));
@@ -118,6 +119,16 @@ final class DirectGeometry {
         });
         calls.put("com.merlab.signals.ml.SE3TransformerProcessor random",
                 () -> results(SE3TransformerProcessor.randomModel(7, 0.5).graphEmbedding(graph(), XYZ)));
+        // E25.6
+        calls.put("com.merlab.signals.ml.TensorFieldNetworkProcessor", () -> {
+            TensorFieldNetworkProcessor model = new TensorFieldNetworkProcessor(1, 0.5, 0.5, 1, 0);
+            return results(field(model.forward(graph(), XYZ)), model.forwardSteps(graph(), XYZ,
+                    2).stream().map(DirectGeometry::field).toList(),
+                    edges(model.radialEdgeWeights(graph(), XYZ)), model.tensorNorms(graph(), XYZ),
+                            model.graphEmbedding(graph(), XYZ));
+        });
+        calls.put("com.merlab.signals.ml.TensorFieldNetworkProcessor random",
+                () -> results(TensorFieldNetworkProcessor.randomModel(7, 0.5, 1).graphEmbedding(graph(), XYZ)));
     }
 
     /** The graph of E23: 3 nodes with 2 values each; edges from 0 to 1 and from 1 to 2. */
