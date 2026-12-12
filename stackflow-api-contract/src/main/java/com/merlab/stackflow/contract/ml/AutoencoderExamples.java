@@ -106,6 +106,17 @@ final class AutoencoderExamples {
                        {"name":"decode","data":{"quantized":[1,0]}},
                        {"name":"reconstruct","data":{"input":[1,1,0,0]}},
                        {"name":"reconstructAll","data":{"inputs":[[1,1,0,0],[0,0,1,1]]}}],
+                     "mode":"sync"}"""),
+            // E20.8
+            new Example(ML + "MaskedAutoencoderProcessor",
+                    "half of the values are hidden (mask true); it fills them in from what it learned", """
+                    {"create":"train",
+                     "params":{"cleanSamples":[[1,1,0,0],[0,0,1,1],[1,1,0,0],[0,0,1,1]],"codeSize":2,"epochs":500,
+                       "learningRate":0.1,"sparsityCoefficient":0.001,"maskRate":0.5,"seed":1},
+                     "actions":[
+                       {"name":"mask","data":{"cleanInput":[1,1,0,0]}},
+                       {"name":"reconstruct","data":{"cleanInput":[1,1,0,0]}},
+                       {"name":"reconstructAll","data":{"cleanInputs":[[1,1,0,0],[0,0,1,1]]}}],
                      "mode":"sync"}""")
     );
 

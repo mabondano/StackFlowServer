@@ -42,6 +42,7 @@ final class DirectAutoencoder {
             "com.merlab.signals.ml.ContractiveAutoencoderProcessor",
             "com.merlab.signals.ml.ConvolutionalAutoencoderProcessor",
             "com.merlab.signals.ml.DenoisingAutoencoderProcessor",
+            "com.merlab.signals.ml.MaskedAutoencoderProcessor",
             "com.merlab.signals.ml.SparseAutoencoderProcessor",
             "com.merlab.signals.ml.VariationalAutoencoderProcessor",
             "com.merlab.signals.ml.VectorQuantizedVAEProcessor");
@@ -99,6 +100,11 @@ final class DirectAutoencoder {
             VectorQuantizedVAEProcessor model = VectorQuantizedVAEProcessor.train(SAMPLES, 2, 2, 1000, 0.1, 0.25, 1);
             return results(model.encode(signal(1, 1, 0, 0)), model.quantize(signal(1, 0)), model.decode(signal(1, 0)),
                     model.reconstruct(signal(1, 1, 0, 0)), model.reconstructAll(TWO));
+        });
+        // E20.8
+        calls.put("com.merlab.signals.ml.MaskedAutoencoderProcessor", () -> {
+            MaskedAutoencoderProcessor model = MaskedAutoencoderProcessor.train(SAMPLES, 2, 500, 0.1, 0.001, 0.5, 1);
+            return results(model.mask(signal(1, 1, 0, 0)), model.reconstruct(signal(1, 1, 0, 0)), model.reconstructAll(TWO));
         });
     }
 

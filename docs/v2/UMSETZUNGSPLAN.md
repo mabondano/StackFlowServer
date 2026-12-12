@@ -4208,3 +4208,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E20.7] …`, con push de `v2`
 - **Siguiente:** E20.8
+
+### [E20.8] Autoencoder enmascarado · 12.12.2026
+- **Agente:** Claude.
+- La mitad de los valores se ocultan (`mask` true) y los rellena con lo que aprendió.
+- Ejemplo para el IDE: `AutoencoderExample` (Run File). Las 8 demos de E20 funcionan.
+- **Pruebas:** 1330 en verde y 39 de integración contra el servidor empaquetado; log limpio. 245 ejemplos en Swagger.
+- **Commit:** `[E20.8] …`, con push de `v2`
+- **Siguiente:** E21.1
