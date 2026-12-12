@@ -42,6 +42,18 @@ final class ImageExamples {
                        {"name":"apply","data":{"input":[0,0,1,1,0,0]}},
                        {"name":"layerCount"},
                        {"name":"outputChannelCount"}],
+                     "mode":"sync"}"""),
+            // E18.2
+            new Example(ML + "LeNetProcessor",
+                    "filters, an average per channel, one layer: the first number says that there is a step", """
+                    {"params":{"convolutionLayers":[{"kernels":[[[-1,1]],[[0.5,0.5]]],"biases":[0,0],"stride":1,
+                      "activation":"RELU"}],
+                       "outputWeights":[[1,0],[0,1]],"outputBiases":[0,0]},
+                     "actions":[
+                       {"name":"predict","data":{"input":[0,0,1,1,0,0]}},
+                       {"name":"predict","data":{"input":[1,1,1,1,1,1]}},
+                       {"name":"convolutionLayerCount"},
+                       {"name":"outputWidth"}],
                      "mode":"sync"}""")
     );
 

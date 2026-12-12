@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E18.2**  |
-| Último terminado     | E18.1      |
+| Siguiente micropaso  | **E18.3**  |
+| Último terminado     | E18.2      |
 | Última actualización | 12.12.2026 |
 
 ## Resumen por milestone
@@ -67,7 +67,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E15       | Redes con memoria y redes de energía                 | 6/6   | Terminado  |
 | E     | E16       | Texto y modelos de lenguaje                          | 8/8   | Terminado  |
 | E     | E17       | Atención y Transformers                              | 13/13 | Terminado  |
-| E     | E18       | Imagen: redes convolucionales                        | 1/12  | En proceso |
+| E     | E18       | Imagen: redes convolucionales                        | 2/12  | En proceso |
 | E     | E19       | Imagen: segmentar, detectar y Vision Transformers    | 0/9   | Pendiente |
 | E     | E20       | Autoencoders                                         | 0/8   | Pendiente |
 | E     | E21       | GAN                                                  | 0/9   | Pendiente |
@@ -683,7 +683,7 @@ Total: 70 milestones, 279 micropasos.
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | E18.1 | Red convolucional base. |  | Terminado | 12.12.2026 | [E18.1] | Filters |
-| E18.2 | LeNet. |  | Pendiente |  |  |  |
+| E18.2 | LeNet. |  | Terminado | 12.12.2026 | [E18.2] | Average per channel |
 | E18.3 | AlexNet. |  | Pendiente |  |  |  |
 | E18.4 | VGG. |  | Pendiente |  |  |  |
 | E18.5 | Inception. |  | Pendiente |  |  |  |

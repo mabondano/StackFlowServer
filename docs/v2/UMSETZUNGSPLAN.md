@@ -4017,3 +4017,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los pasos E18.1 a E18.12 se desarrollaron y probaron juntos, sin cambiar el motor. Una señal hace de fila de píxeles.
 - **Commit:** `[E18.1] …`, con push de `v2`
 - **Siguiente:** E18.2
+
+### [E18.2] LeNet · 12.12.2026
+- **Agente:** Claude.
+- Los filtros, una media por canal y una capa: el primer número dice que la señal tiene un escalón; con una señal plana da 0.
+- Los mismos números que Java directo.
+- **Commit:** `[E18.2] …`, con push de `v2`
+- **Siguiente:** E18.3
