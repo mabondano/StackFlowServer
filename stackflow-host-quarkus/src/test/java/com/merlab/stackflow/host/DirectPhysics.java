@@ -1,0 +1,87 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.host;
+
+import static com.merlab.stackflow.host.DirectAlgorithms.results;
+import static com.merlab.stackflow.host.DirectAlgorithms.signal;
+
+import com.merlab.signals.core.Signal;
+import com.merlab.signals.ml.DeepONetProcessor;
+import com.merlab.signals.ml.FourierNeuralOperatorProcessor;
+import com.merlab.signals.ml.HamiltonianNeuralNetworkProcessor;
+import com.merlab.signals.ml.LagrangianNeuralNetworkProcessor;
+import com.merlab.signals.ml.NeuralCDEProcessor;
+import com.merlab.signals.ml.NeuralODEProcessor;
+import com.merlab.signals.ml.NeuralODETrainer;
+import com.merlab.signals.ml.PhysicsInformedOperatorProcessor;
+import com.merlab.signals.ml.PhysicsResidualProcessor;
+import com.merlab.signals.ml.PointNetProcessor.FeatureActivation;
+import com.merlab.signals.ml.PointwiseFunctionOperatorProcessor;
+import com.merlab.signals.ml.SymplecticNeuralNetworkProcessor;
+import com.merlab.signals.nn.processor.ActivationFunctions;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+
+/** The part of {@link DirectAlgorithms} with science and physics (E26). */
+final class DirectPhysics {
+
+    /** Classes whose examples use every method that calculates. */
+    static final List<String> COMPLETE = List.of(
+            "com.merlab.signals.ml.NeuralODEProcessor",
+            "com.merlab.signals.ml.NeuralODETrainer");
+
+    private static final List<NeuralODETrainer.TrajectorySample> ODE_SAMPLES =
+            List.of(new NeuralODETrainer.TrajectorySample(v(1), 0, new double[][] {{1}, {0.75}, {0.5625}}));
+
+    /** The formula x1 x2 x0 * + x3 x0 * x0 * +: p0 + p1 t + p2 t t. */
+    private static final PhysicsResidualProcessor.ParametricSolution POLYNOMIAL =
+            (time, parameters) -> parameters[0] + parameters[1] * time + parameters[2] * time * time;
+
+    private DirectPhysics() {
+    }
+
+    static void addTo(Map<String, Supplier<List<Object>>> calls) {
+        // E26.1
+        calls.put("com.merlab.signals.ml.NeuralODEProcessor classes", () -> {
+            NeuralODEProcessor model = new NeuralODEProcessor(1, 0.5, 4, dynamics());
+            return results(model.integrate(v(1)), model.integrate(v(1), 0), model.finalState(v(1), 0), model.solve(v(1), 0),
+                    DirectGraphNetwork.model(dynamics()));
+        });
+        calls.put("com.merlab.signals.ml.NeuralODETrainer", () -> {
+            NeuralODETrainer.TrainingResult result = new NeuralODETrainer(100, 0.1, 0.0001).train(0.5, 2,
+                    NeuralODEProcessor.IntegrationMethod.EULER, ActivationFunctions.IDENTITY::apply,
+                            new double[][] {{0}}, v(0), ODE_SAMPLES);
+            return results(Map.of("model", DirectGraphNetwork.model(result.model()), "weights", result.weights(),
+                    "bias", result.bias(),
+                    "loss", result.loss(), "epochs", result.epochs()),
+                    NeuralODETrainer.meanSquaredError(new NeuralODEProcessor(1, 0.5, 2, dynamics()), ODE_SAMPLES));
+        });
+    }
+
+    private static NeuralODEProcessor.ParametricDynamics dynamics() {
+        return NeuralODEProcessor.neuralDynamics(new double[][] {{-0.5}}, v(0), ActivationFunctions.IDENTITY::apply);
+    }
+
+    private static NeuralCDEProcessor.VectorField field() {
+        return NeuralCDEProcessor.neuralVectorField(new double[][][] {{{0.5}}}, new double[][] {{0}},
+                ActivationFunctions.IDENTITY::apply);
+    }
+
+    private static double[] v(double... values) {
+        return values;
+    }
+}

@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E26.1**  |
-| Último terminado     | E25.7      |
+| Siguiente micropaso  | **E26.2**  |
+| Último terminado     | E26.1      |
 | Última actualización | 12.12.2026 |
 
 ## Resumen por milestone
@@ -75,7 +75,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E23       | Grafos: capas y operaciones                          | 6/6   | Terminado  |
 | E     | E24       | Grafos: redes completas                              | 13/13 | Terminado  |
 | E     | E25       | Geometría y nubes de puntos                          | 7/7   | Terminado  |
-| E     | E26       | Ciencia y física                                     | 0/9   | Pendiente |
+| E     | E26       | Ciencia y física                                     | 1/9   | En proceso |
 | E     | E27       | Redes neuromórficas                                  | 0/6   | Pendiente |
 | E     | E28       | Comparar, componer y aprender a aprender             | 0/9   | Pendiente |
 | E     | E29       | Multimodal                                           | 0/12  | Pendiente |
@@ -799,7 +799,7 @@ Total: 70 milestones, 279 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| E26.1 | EDO neuronal. |  | Pendiente |  |  |  |
+| E26.1 | EDO neuronal. |  | Terminado | 12.12.2026 | [E26.1] | Neural ODE |
 | E26.2 | CDE neuronal. |  | Pendiente |  |  |  |
 | E26.3 | Red hamiltoniana. |  | Pendiente |  |  |  |
 | E26.4 | Red lagrangiana. |  | Pendiente |  |  |  |

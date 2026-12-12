@@ -24,6 +24,7 @@ import com.merlab.signals.llm.loader.LLMModelLoader;
 import com.merlab.signals.llm.loader.LlamaCppLoader;
 import com.merlab.signals.llm.manager.LLMManager;
 import com.merlab.signals.ml.MixtureOfExpertsProcessor;
+import com.merlab.signals.ml.PhysicsResidualProcessor;
 import com.merlab.signals.nn.processor.ActivationFunctions;
 import com.merlab.signals.nn.processor.Layer;
 import com.merlab.signals.nn.trainer.ModelTrainer;
@@ -57,6 +58,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleUnaryOperator;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.function.ToDoubleFunction;
 import java.util.function.UnaryOperator;
@@ -317,6 +319,24 @@ final class JsonToJava {
         if (raw == MixtureOfExpertsProcessor.Expert.class) { // E17.12: an expert is a formula that gives a list
             Formula formula = new Formula(formulas, is(value, String.class, "a formula in RPN", at), at);
             return (MixtureOfExpertsProcessor.Expert) formula::list;
+        }
+        if (raw == PhysicsResidualProcessor.Dynamics.class) { // E26.8: x0 is the time, x1 the state
+            Formula formula = new Formula(formulas, is(value, String.class, "a formula in RPN", at), at);
+            return (PhysicsResidualProcessor.Dynamics) (time, state) -> formula.number(new double[] {time, state});
+        }
+        if (raw == PhysicsResidualProcessor.ParametricSolution.class) { // E26.8: x0 is the time, x1, x2, ... the parameters
+            Formula formula = new Formula(formulas, is(value, String.class, "a formula in RPN", at), at);
+            return (PhysicsResidualProcessor.ParametricSolution) (time, parameters) -> {
+                double[] x = new double[parameters.length + 1];
+                x[0] = time;
+                System.arraycopy(parameters, 0, x, 1, parameters.length);
+                return formula.number(x);
+            };
+        }
+        if (raw == Function.class && argument(type, 0) == Signal.class && argument(type, 1) == Signal.class) { // E26.9
+            Formula formula = new Formula(formulas, is(value, String.class, "a formula in RPN", at), at);
+            return (Function<Signal, Signal>) input -> new Signal(Arrays.stream(formula.list(
+                    input.getValues().stream().mapToDouble(Double::doubleValue).toArray())).boxed().toList());
         }
         if (raw.isEnum()) {
             return constant(Arrays.stream(raw.getEnumConstants()).<Enum<?>>map(one -> (Enum<?>) one).toList(), value, at);

@@ -4557,3 +4557,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** 1331 en verde y 39 de integración contra el servidor empaquetado; log limpio. 330 ejemplos en Swagger.
 - **Commit:** `[E25.7] …`, con push de `v2`
 - **Siguiente:** E26.1
+
+### [E26.1] EDO neuronal · 12.12.2026
+- **Agente:** Claude.
+- dy/dt = -0,5 y en 4 pasos de 0,5: y baja de 1 a unos 0,32. Ya había un ejemplo de E4 con esta clase: el nuevo se llama `NeuralODEProcessor classes`. El entrenador aprende la ecuación a partir de un camino.
+- Los pasos E26.1 a E26.9 se desarrollaron y probaron juntos. Este commit lleva también el cambio del motor de E26.8 y E26.9 (fórmulas para PINN y operadores).
+- **Commit:** `[E26.1] …`, con push de `v2`
+- **Siguiente:** E26.2

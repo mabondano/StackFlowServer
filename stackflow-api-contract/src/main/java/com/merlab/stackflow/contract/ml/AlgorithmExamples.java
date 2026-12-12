@@ -157,7 +157,8 @@ public final class AlgorithmExamples {
             DiffusionExamples.ALL,
             GraphExamples.ALL,
             GraphNetworkExamples.ALL,
-            GeometryExamples.ALL).flatMap(List::stream).toList();
+            GeometryExamples.ALL,
+            PhysicsExamples.ALL).flatMap(List::stream).toList();
 
     private AlgorithmExamples() {
     }

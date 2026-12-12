@@ -607,7 +607,7 @@ class AlgorithmDataTest {
                 .map(CatalogEntry::name).toList());
         formulas.remove("LlamaCppLoader"); // its NativeBindings exist only in Java; it is also created by a library name
         assertEquals(notExecutable, formulas);
-        assertEquals(3, formulas.size());
+        assertEquals(1, formulas.size());
     }
 
     /** A map without an order of its own comes out sorted by key: the same in every start of Java (E25). */

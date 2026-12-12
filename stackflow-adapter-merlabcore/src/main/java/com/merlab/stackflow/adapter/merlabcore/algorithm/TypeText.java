@@ -18,6 +18,7 @@ package com.merlab.stackflow.adapter.merlabcore.algorithm;
 import com.merlab.signals.core.Signal;
 import com.merlab.signals.core.SignalStack;
 import com.merlab.signals.ml.MixtureOfExpertsProcessor;
+import com.merlab.signals.ml.PhysicsResidualProcessor;
 import com.merlab.signals.reporter.ModelInfo;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.GenericArrayType;
@@ -32,6 +33,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.DoubleUnaryOperator;
+import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
 import java.util.function.UnaryOperator;
 import java.util.stream.IntStream;
@@ -76,6 +78,15 @@ final class TypeText {
         }
         if (raw == UnaryOperator.class && JsonToJava.argument(type, 0) == double[].class
                 || raw == MixtureOfExpertsProcessor.Expert.class) {
+            return Formula.LIST;
+        }
+        if (raw == PhysicsResidualProcessor.Dynamics.class) {
+            return "formula in RPN that gives a number, with x0 (the time) and x1 (the state)";
+        }
+        if (raw == PhysicsResidualProcessor.ParametricSolution.class) {
+            return "formula in RPN that gives a number, with x0 (the time) and x1, x2, ... (the parameters)";
+        }
+        if (raw == Function.class && JsonToJava.argument(type, 0) == Signal.class) {
             return Formula.LIST;
         }
         if (raw.isEnum()) {

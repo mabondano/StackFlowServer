@@ -1,0 +1,59 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.contract.ml;
+
+import com.merlab.stackflow.contract.ml.AlgorithmExamples.Example;
+import java.util.List;
+
+/**
+ * The requests of {@link AlgorithmExamples} for science and physics (E26). An equation written as a formula in RPN (DA-012):
+ * for {@code dynamics} x0 is the time and x1 the state; for {@code solution} x0 is the time and x1, x2, ... the parameters.
+ */
+final class PhysicsExamples {
+
+    private static final String ML = "com.merlab.signals.ml.";
+
+    static final List<Example> ALL = List.of(
+            // E26.1
+            new Example(ML + "NeuralODEProcessor classes",
+                    "dy/dt = -0.5 y, in 4 steps of 0.5: y falls from 1 to about 0.32", """
+                    {"params":{"dimension":1,"stepSize":0.5,"steps":4,
+                      "dynamics":{"class":"NeuralODEProcessor.neuralDynamics","weights":[[-0.5]],"bias":[0],
+                      "activation":"identity"}},
+                     "actions":[
+                       {"name":"integrate","data":{"initialState":[1]}},
+                       {"name":"integrate","data":{"initialState":[1],"initialTime":0}},
+                       {"name":"finalState","data":{"initialState":[1],"initialTime":0}},
+                       {"name":"solve","data":{"initialState":[1],"initialTime":0}},
+                       {"name":"neuralDynamics","data":{"weights":[[-0.5]],"bias":[0],"activation":"identity"}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "NeuralODETrainer",
+                    "it learns the equation from the path 1, 0.75, 0.5625; meanSquaredError measures a model", """
+                    {"params":{"epochs":100,"learningRate":0.1,"gradientStep":0.0001},
+                     "actions":[
+                       {"name":"train","data":{"stepSize":0.5,"steps":2,"method":"EULER","activation":"identity",
+                         "initialWeights":[[0]],"initialBias":[0],"samples":[{"initialState":[1],"initialTime":0,
+                         "targetStates":[[1],[0.75],[0.5625]]}]}},
+                       {"name":"meanSquaredError","data":{"model":{"dimension":1,"stepSize":0.5,"steps":2,
+                         "dynamics":{"class":"NeuralODEProcessor.neuralDynamics","weights":[[-0.5]],"bias":[0],
+                         "activation":"identity"}},"samples":[{"initialState":[1],"initialTime":0,"targetStates":[[1],
+                         [0.75],[0.5625]]}]}}],
+                     "mode":"sync"}""")
+    );
+
+    private PhysicsExamples() {
+    }
+}
