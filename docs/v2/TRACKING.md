@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E24.8**  |
-| Último terminado     | E24.7      |
+| Siguiente micropaso  | **E24.9**  |
+| Último terminado     | E24.8      |
 | Última actualización | 12.12.2026 |
 
 ## Resumen por milestone
@@ -73,7 +73,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E21       | GAN                                                  | 9/9   | Terminado  |
 | E     | E22       | Difusión y otros modelos generativos                 | 13/13 | Terminado  |
 | E     | E23       | Grafos: capas y operaciones                          | 6/6   | Terminado  |
-| E     | E24       | Grafos: redes completas                              | 7/13  | En proceso |
+| E     | E24       | Grafos: redes completas                              | 8/13  | En proceso |
 | E     | E25       | Geometría y nubes de puntos                          | 0/7   | Pendiente |
 | E     | E26       | Ciencia y física                                     | 0/9   | Pendiente |
 | E     | E27       | Redes neuromórficas                                  | 0/6   | Pendiente |
@@ -776,7 +776,7 @@ Total: 70 milestones, 279 micropasos.
 | E24.5 | Autoencoder de grafos. |  | Terminado | 12.12.2026 | [E24.5] | Autoencoder |
 | E24.6 | Autoencoder variacional de grafos. |  | Terminado | 12.12.2026 | [E24.6] | VAE |
 | E24.7 | Transformer de grafos. |  | Terminado | 12.12.2026 | [E24.7] | Transformer |
-| E24.8 | Modelo fundacional de grafos. |  | Pendiente |  |  |  |
+| E24.8 | Modelo fundacional de grafos. |  | Terminado | 12.12.2026 | [E24.8] | Foundation |
 | E24.9 | GNN con puertas (GGNN). |  | Pendiente |  |  |  |
 | E24.10 | Grafos con tipos: RGCN y heterogénea. |  | Pendiente |  |  |  |
 | E24.11 | Grafos en el tiempo. |  | Pendiente |  |  |  |

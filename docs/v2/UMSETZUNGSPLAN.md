@@ -4464,3 +4464,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E24.7] …`, con push de `v2`
 - **Siguiente:** E24.8
+
+### [E24.8] Modelo base de grafos · 12.12.2026
+- **Agente:** Claude.
+- Una señal por grafo: aprende a dar 1 1 a un grafo y 0 0 a otro.
+- Los mismos números que Java directo.
+- **Commit:** `[E24.8] …`, con push de `v2`
+- **Siguiente:** E24.9

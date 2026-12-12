@@ -182,6 +182,34 @@ final class GraphNetworkExamples {
                          "valueProjection":[[1,0],[0,1]],"temperature":1,"activation":"IDENTITY"},
                          "graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],"edges":[{"source":0,"target":1},
                          {"source":1,"target":2}]},"targets":[[0.5,0.5],[1,1],[1.5,1.5]]}}],
+                     "mode":"sync"}"""),
+            // E24.8
+            new Example(ML + "GraphFoundationProcessor",
+                    "one signal per graph; it learns to give 1 1 to one graph and 0 0 to the other", """
+                    {"params":{"layers":[{"queryProjection":[[1,0],[0,1]],"keyProjection":[[1,0],[0,1]],
+                      "valueProjection":[[1,0],[0,1]],"temperature":1,"activation":"IDENTITY"}]},
+                     "actions":[
+                       {"name":"encode","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]}}},
+                       {"name":"train","trainerParams":{"epochs":200,"learningRate":0.1},
+                         "data":{"graphs":[{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],"edges":[{"source":0,
+                           "target":1},{"source":1,"target":2}]},{"nodeCount":3,"nodeFeatures":[[0.9,0.1],[0.1,0.9],
+                           [0.9,0.9]],"edges":[{"source":0,"target":1},{"source":1,"target":2}]}],"targets":[[1,1],[0,0]]}},
+                       {"name":"encode","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]}}},
+                       {"name":"encode","data":{"graph":{"nodeCount":3,"nodeFeatures":[[0.9,0.1],[0.1,0.9],[0.9,0.9]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]}}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "GraphFoundationTrainer",
+                    "the trainer alone", """
+                    {"params":{"epochs":200,"learningRate":0.1},
+                     "actions":[
+                       {"name":"train","data":{"model":{"layers":[{"queryProjection":[[1,0],[0,1]],
+                         "keyProjection":[[1,0],[0,1]],"valueProjection":[[1,0],[0,1]],"temperature":1,
+                         "activation":"IDENTITY"}]},"graphs":[{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]},{"nodeCount":3,
+                         "nodeFeatures":[[0.9,0.1],[0.1,0.9],[0.9,0.9]],"edges":[{"source":0,"target":1},{"source":1,
+                         "target":2}]}],"targets":[[1,1],[0,0]]}}],
                      "mode":"sync"}""")
     );
 

@@ -75,7 +75,9 @@ final class DirectGraphNetwork {
             "com.merlab.signals.ml.GraphVariationalAutoencoderProcessor",
             "com.merlab.signals.ml.GraphVariationalAutoencoderTrainer",
             "com.merlab.signals.ml.GraphTransformerProcessor",
-            "com.merlab.signals.ml.GraphTransformerTrainer");
+            "com.merlab.signals.ml.GraphTransformerTrainer",
+            "com.merlab.signals.ml.GraphFoundationProcessor",
+            "com.merlab.signals.ml.GraphFoundationTrainer");
 
     private static final List<Signal> TARGETS = List.of(signal(0.5, 0.5), signal(1, 1), signal(1.5, 1.5));
     private static final double[][] IDENTITY = {{1, 0}, {0, 1}};
@@ -212,6 +214,24 @@ final class DirectGraphNetwork {
             GraphTransformerTrainer.TrainingResult result = new GraphTransformerTrainer(200,
                     0.1).train(new GraphTransformerProcessor(IDENTITY, IDENTITY, IDENTITY, 1,
                     GraphTransformerProcessor.Activation.IDENTITY), graph(), TARGETS);
+            return results(Map.of("model", model(result.model()), "loss", result.loss(), "epochs", result.epochs()));
+        });
+        // E24.8
+        calls.put("com.merlab.signals.ml.GraphFoundationProcessor", () -> {
+            GraphFoundationProcessor model = new GraphFoundationProcessor(List.of(new GraphTransformerProcessor(IDENTITY,
+                    IDENTITY, IDENTITY, 1, GraphTransformerProcessor.Activation.IDENTITY)));
+            Signal before = model.encode(graph());
+            GraphFoundationTrainer.TrainingResult result = new GraphFoundationTrainer(200, 0.1).train(model,
+                    List.of(graph(), graph2()),
+                    List.of(signal(1, 1), signal(0, 0)));
+            return results(before, Map.of("loss", result.loss(), "epochs", result.epochs()), result.model().encode(graph()),
+                    result.model().encode(graph2()));
+        });
+        calls.put("com.merlab.signals.ml.GraphFoundationTrainer", () -> {
+            GraphFoundationTrainer.TrainingResult result = new GraphFoundationTrainer(200, 0.1).train(
+                    new GraphFoundationProcessor(List.of(new GraphTransformerProcessor(IDENTITY, IDENTITY, IDENTITY, 1,
+                            GraphTransformerProcessor.Activation.IDENTITY))), List.of(graph(), graph2()),
+                            List.of(signal(1, 1), signal(0, 0)));
             return results(Map.of("model", model(result.model()), "loss", result.loss(), "epochs", result.epochs()));
         });
     }
