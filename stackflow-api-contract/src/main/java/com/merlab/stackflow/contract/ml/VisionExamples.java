@@ -86,6 +86,26 @@ final class VisionExamples {
                      "actions":[
                        {"name":"detect","data":{"input":[0,0,1,1,0,0,2,2]}},
                        {"name":"maskThreshold"}],
+                     "mode":"sync"}"""),
+            // E19.7
+            new Example(ML + "VisionTransformerProcessor",
+                    "the input is cut into patches of 2; a Transformer reads the patches", """
+                    {"params":{"patchSize":2,"encoder":{"layers":[{"temperature":1,"feedForwardScale":0.5,
+                      "feedForwardBias":0}]}},
+                     "actions":[
+                       {"name":"encode","data":{"signal":[1,2,3,4,5,6]}},
+                       {"name":"encode","data":{"image":[[1,2,3,4],[5,6,7,8]]}},
+                       {"name":"encode","data":{"inputs":[[1,2,3,4]]}},
+                       {"name":"patchSize"}],
+                     "mode":"sync"}"""),
+            new Example(ML + "VisionTransformerProcessor patches",
+                    "an image of 2 rows, cut into patches 1 high and 2 wide", """
+                    {"params":{"patchHeight":1,"patchWidth":2,"encoder":{"layers":[{"temperature":1,
+                      "feedForwardScale":0.5,"feedForwardBias":0}]}},
+                     "actions":[
+                       {"name":"encode","data":{"image":[[1,2,3,4],[5,6,7,8]]}},
+                       {"name":"patchHeight"},
+                       {"name":"patchWidth"}],
                      "mode":"sync"}""")
     );
 

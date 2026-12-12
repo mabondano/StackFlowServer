@@ -48,7 +48,8 @@ final class DirectVision {
             "com.merlab.signals.ml.FullyConvolutionalNetworkProcessor",
             "com.merlab.signals.ml.MaskRCNNProcessor",
             "com.merlab.signals.ml.RCNNProcessor",
-            "com.merlab.signals.ml.UNetProcessor");
+            "com.merlab.signals.ml.UNetProcessor",
+            "com.merlab.signals.ml.VisionTransformerProcessor");
 
     private DirectVision() {
     }
@@ -96,6 +97,17 @@ final class DirectVision {
             return results(model.detect(signal(0, 0, 1, 1, 0, 0, 2, 2)).stream().map(found -> Map.of("start",
                     found.start(), "end", found.end(),
                     "score", found.score(), "mask", found.mask())).toList(), model.maskThreshold());
+        });
+        // E19.7
+        calls.put("com.merlab.signals.ml.VisionTransformerProcessor", () -> {
+            VisionTransformerProcessor model = new VisionTransformerProcessor(2, encoder());
+            return results(model.encode(signal(1, 2, 3, 4, 5, 6)), model.encode(new double[][] {{1, 2, 3, 4}, {5, 6, 7, 8}}),
+                    model.encode(List.of(signal(1, 2, 3, 4))), model.patchSize());
+        });
+        calls.put("com.merlab.signals.ml.VisionTransformerProcessor patches", () -> {
+            VisionTransformerProcessor model = new VisionTransformerProcessor(1, 2, encoder());
+            return results(model.encode(new double[][] {{1, 2, 3, 4}, {5, 6, 7, 8}}), model.patchHeight(),
+                    model.patchWidth());
         });
     }
 

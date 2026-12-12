@@ -4137,3 +4137,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E19.6] …`, con push de `v2`
 - **Siguiente:** E19.7
+
+### [E19.7] Vision Transformer · 12.12.2026
+- **Agente:** Claude.
+- La entrada se corta en parches de 2 y un Transformer los lee; también una imagen de 2 filas, con parches de 1×2.
+- Los mismos números que Java directo.
+- **Commit:** `[E19.7] …`, con push de `v2`
+- **Siguiente:** E19.8
