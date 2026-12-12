@@ -3918,3 +3918,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas de E16:** 1329 en verde y 39 de integración contra el servidor empaquetado; log limpio. 198 ejemplos en Swagger.
 - **Commit:** `[E16.8] …`, con push de `v2`
 - **Siguiente:** E17.1
+
+### [E17.1] Autoatención · 12.12.2026
+- **Agente:** Claude.
+- Cada valor mira a todos los demás y toma sobre todo el mayor; una lista de señales va una a una.
+- Los pasos E17.1 a E17.13 se desarrollaron y probaron juntos. El cambio del motor de E17.12 (expertos como fórmula) entra en este commit.
+- **Commit:** `[E17.1] …`, con push de `v2`
+- **Siguiente:** E17.2

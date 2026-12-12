@@ -23,6 +23,7 @@ import com.merlab.signals.data.DataSet;
 import com.merlab.signals.llm.loader.LLMModelLoader;
 import com.merlab.signals.llm.loader.LlamaCppLoader;
 import com.merlab.signals.llm.manager.LLMManager;
+import com.merlab.signals.ml.MixtureOfExpertsProcessor;
 import com.merlab.signals.nn.processor.ActivationFunctions;
 import com.merlab.signals.nn.processor.Layer;
 import com.merlab.signals.nn.trainer.ModelTrainer;
@@ -312,6 +313,10 @@ final class JsonToJava {
         if (raw == UnaryOperator.class && argument(type, 0) == double[].class) {
             Formula formula = new Formula(formulas, is(value, String.class, "a formula in RPN", at), at);
             return (UnaryOperator<double[]>) formula::list;
+        }
+        if (raw == MixtureOfExpertsProcessor.Expert.class) { // E17.12: an expert is a formula that gives a list
+            Formula formula = new Formula(formulas, is(value, String.class, "a formula in RPN", at), at);
+            return (MixtureOfExpertsProcessor.Expert) formula::list;
         }
         if (raw.isEnum()) {
             return constant(Arrays.stream(raw.getEnumConstants()).<Enum<?>>map(one -> (Enum<?>) one).toList(), value, at);

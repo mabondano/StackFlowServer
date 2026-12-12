@@ -17,6 +17,7 @@ package com.merlab.stackflow.adapter.merlabcore.algorithm;
 
 import com.merlab.signals.core.Signal;
 import com.merlab.signals.core.SignalStack;
+import com.merlab.signals.ml.MixtureOfExpertsProcessor;
 import com.merlab.signals.reporter.ModelInfo;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.GenericArrayType;
@@ -73,7 +74,8 @@ final class TypeText {
         if (raw == ToDoubleFunction.class && JsonToJava.argument(type, 0) == double[].class) {
             return Formula.NUMBER;
         }
-        if (raw == UnaryOperator.class && JsonToJava.argument(type, 0) == double[].class) {
+        if (raw == UnaryOperator.class && JsonToJava.argument(type, 0) == double[].class
+                || raw == MixtureOfExpertsProcessor.Expert.class) {
             return Formula.LIST;
         }
         if (raw.isEnum()) {

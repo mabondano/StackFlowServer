@@ -148,7 +148,8 @@ public final class AlgorithmExamples {
     public static final List<Example> ALL = Stream.of(WAYS, SignalExamples.ALL, DataExamples.ALL, NetworkExamples.ALL,
             ClassifierExamples.ALL, GroupExamples.ALL, SearchExamples.ALL,
             SeriesExamples.ALL, RecurrentExamples.ALL, StateSpaceExamples.ALL, MemoryExamples.ALL,
-            TextExamples.ALL).flatMap(List::stream).toList();
+            TextExamples.ALL,
+            AttentionExamples.ALL).flatMap(List::stream).toList();
 
     private AlgorithmExamples() {
     }

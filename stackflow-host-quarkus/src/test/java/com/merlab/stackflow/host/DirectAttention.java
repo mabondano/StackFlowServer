@@ -1,0 +1,60 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.host;
+
+import static com.merlab.stackflow.host.DirectAlgorithms.results;
+import static com.merlab.stackflow.host.DirectAlgorithms.signal;
+
+import com.merlab.signals.ml.AttentionNetworkProcessor;
+import com.merlab.signals.ml.DecoderTransformerProcessor;
+import com.merlab.signals.ml.EncoderDecoderTransformerProcessor;
+import com.merlab.signals.ml.EncoderTransformerProcessor;
+import com.merlab.signals.ml.LongformerProcessor;
+import com.merlab.signals.ml.MixtureOfExpertsProcessor;
+import com.merlab.signals.ml.MoETransformerProcessor;
+import com.merlab.signals.ml.PerceiverIOProcessor;
+import com.merlab.signals.ml.PerceiverProcessor;
+import com.merlab.signals.ml.PerformerProcessor;
+import com.merlab.signals.ml.ReformerProcessor;
+import com.merlab.signals.ml.SelfAttentionProcessor;
+import com.merlab.signals.ml.TrainableMixtureOfExpertsProcessor;
+import com.merlab.signals.ml.TrainableMixtureOfExpertsTrainer;
+import com.merlab.signals.ml.TransformerProcessor;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Supplier;
+
+/** The part of {@link DirectAlgorithms} with attention and Transformers (E17). */
+final class DirectAttention {
+
+    /** Classes whose examples use every method that calculates. */
+    static final List<String> COMPLETE = List.of(
+            "com.merlab.signals.ml.SelfAttentionProcessor");
+
+    private DirectAttention() {
+    }
+
+    static void addTo(Map<String, Supplier<List<Object>>> calls) {
+        // E17.1
+        calls.put("com.merlab.signals.ml.SelfAttentionProcessor", () -> {
+            SelfAttentionProcessor model = new SelfAttentionProcessor(1);
+            return results(model.apply(signal(1, 2, 3, 10)), model.apply(List.of(signal(1, 0, 0), signal(0, 5, 0))),
+                    model.getTemperature());
+        });
+    }
+}

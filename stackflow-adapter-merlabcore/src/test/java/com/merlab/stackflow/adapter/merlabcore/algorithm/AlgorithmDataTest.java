@@ -478,6 +478,20 @@ class AlgorithmDataTest {
                 ValidationFailedException.class, () -> allowed.runAlgorithm(outside)).details().get(0).message());
     }
 
+    /** The experts of a mixture are formulas in RPN that give a list (E17.12). */
+    @Test
+    void expertsAreFormulas() {
+        String experts = "{'inputDimension':2,'outputDimension':1,'experts':['x0 x1 +','%s'],'routingWeights':[[1,0],[0,1]]}";
+        assertEquals(List.of(-4.0), first(run(ML + "MixtureOfExpertsProcessor", null, experts.formatted("x0 x1 -"),
+                action("predict", "{'input':[1,5]}"))));
+        assertEquals("params.experts[1]: Token 2, -: needs 2 elements, the stack has 1", assertThrows(
+                UnprocessableResultException.class, () -> run(ML + "MixtureOfExpertsProcessor", null,
+                        experts.formatted("x0 -"), action("predict", "{'input':[1,5]}"))).getMessage());
+        assertEquals("actions[0]: expert output must have dimension 1", assertThrows(UnprocessableResultException.class,
+                () -> run(ML + "MixtureOfExpertsProcessor", null, experts.formatted("x0 x1"),
+                        action("predict", "{'input':[1,5]}"))).getMessage());
+    }
+
     /** Two methods with the same names: the data decides. */
     @Test
     void sameNames() {
@@ -590,9 +604,8 @@ class AlgorithmDataTest {
         TreeSet<String> notExecutable = new TreeSet<>(merLabCore.catalog().stream()
                 .filter(entry -> entry.kind() == CatalogEntry.Kind.ALGORITHM && !entry.executable())
                 .map(CatalogEntry::name).toList());
-        notExecutable.remove("MoETransformerProcessor"); // takes a MixtureOfExpertsProcessor, which needs one
         formulas.remove("LlamaCppLoader"); // its NativeBindings exist only in Java; it is also created by a library name
         assertEquals(notExecutable, formulas);
-        assertEquals(4, formulas.size());
+        assertEquals(3, formulas.size());
     }
 }
