@@ -4080,3 +4080,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E18.10] …`, con push de `v2`
 - **Siguiente:** E18.11
+
+### [E18.11] EfficientNet · 12.12.2026
+- **Agente:** Claude.
+- `depthScale` 2 repite cada etapa dos veces.
+- Los mismos números que Java directo.
+- **Commit:** `[E18.11] …`, con push de `v2`
+- **Siguiente:** E18.12

@@ -43,6 +43,7 @@ final class DirectImage {
             "com.merlab.signals.ml.AlexNetProcessor",
             "com.merlab.signals.ml.ConvolutionalNeuralNetworkProcessor",
             "com.merlab.signals.ml.DenseNetProcessor",
+            "com.merlab.signals.ml.EfficientNetProcessor",
             "com.merlab.signals.ml.InceptionProcessor",
             "com.merlab.signals.ml.LeNetProcessor",
             "com.merlab.signals.ml.MobileNetProcessor",
@@ -130,6 +131,11 @@ final class DirectImage {
         calls.put("com.merlab.signals.ml.ShuffleNetProcessor", () -> {
             ShuffleNetProcessor model = new ShuffleNetProcessor(block(), 2);
             return results(model.apply(List.of(signal(1, 2, 3), signal(3, 2, 1))), model.groups());
+        });
+        // E18.11
+        calls.put("com.merlab.signals.ml.EfficientNetProcessor", () -> {
+            EfficientNetProcessor model = new EfficientNetProcessor(List.of(new MobileNetProcessor(block(), true)), 2, 1);
+            return results(model.apply(List.of(signal(1, 2, 3), signal(3, 2, 1))), model.depthRepeats(), model.stageCount());
         });
     }
 

@@ -138,6 +138,17 @@ final class ImageExamples {
                      "actions":[
                        {"name":"apply","data":{"inputs":[[1,2,3],[3,2,1]]}},
                        {"name":"groups"}],
+                     "mode":"sync"}"""),
+            // E18.11
+            new Example(ML + "EfficientNetProcessor",
+                    "depthScale 2 repeats each stage twice", """
+                    {"params":{"stages":[{"separableBlock":{"depthwiseKernels":[[2],[0.5]],"pointwiseWeights":[[1,1],
+                      [1,-1]],"biases":[0,0],"stride":1,"activation":"RELU"},"residual":true}],
+                       "depthScale":2,"widthScale":1},
+                     "actions":[
+                       {"name":"apply","data":{"inputs":[[1,2,3],[3,2,1]]}},
+                       {"name":"depthRepeats"},
+                       {"name":"stageCount"}],
                      "mode":"sync"}""")
     );
 
