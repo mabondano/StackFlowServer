@@ -42,6 +42,7 @@ final class DirectImage {
     static final List<String> COMPLETE = List.of(
             "com.merlab.signals.ml.AlexNetProcessor",
             "com.merlab.signals.ml.ConvolutionalNeuralNetworkProcessor",
+            "com.merlab.signals.ml.InceptionProcessor",
             "com.merlab.signals.ml.LeNetProcessor",
             "com.merlab.signals.ml.VGGProcessor");
 
@@ -85,6 +86,14 @@ final class DirectImage {
             return results(model.predict(signal(0, 0, 1, 1, 0, 0)), model.predict(signal(1, 1, 1, 1, 1, 1)),
                     model.convolutionLayerCount(),
                     model.outputWidth());
+        });
+        // E18.5
+        calls.put("com.merlab.signals.ml.InceptionProcessor", () -> {
+            InceptionProcessor model = new InceptionProcessor(List.of(
+                    new ConvolutionalNeuralNetworkProcessor(new double[][] {{-1, 1}}, new double[] {0}, 1, RELU),
+                    new ConvolutionalNeuralNetworkProcessor(new double[][] {{0.5, 0.5}}, new double[] {0}, 1, RELU)),
+                            HEAD, new double[] {0, 0});
+            return results(model.predict(signal(0, 0, 1, 1, 0, 0)), model.branchCount());
         });
     }
 

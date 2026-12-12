@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E18.5**  |
-| Último terminado     | E18.4      |
+| Siguiente micropaso  | **E18.6**  |
+| Último terminado     | E18.5      |
 | Última actualización | 12.12.2026 |
 
 ## Resumen por milestone
@@ -67,7 +67,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E15       | Redes con memoria y redes de energía                 | 6/6   | Terminado  |
 | E     | E16       | Texto y modelos de lenguaje                          | 8/8   | Terminado  |
 | E     | E17       | Atención y Transformers                              | 13/13 | Terminado  |
-| E     | E18       | Imagen: redes convolucionales                        | 4/12  | En proceso |
+| E     | E18       | Imagen: redes convolucionales                        | 5/12  | En proceso |
 | E     | E19       | Imagen: segmentar, detectar y Vision Transformers    | 0/9   | Pendiente |
 | E     | E20       | Autoencoders                                         | 0/8   | Pendiente |
 | E     | E21       | GAN                                                  | 0/9   | Pendiente |
@@ -686,7 +686,7 @@ Total: 70 milestones, 279 micropasos.
 | E18.2 | LeNet. |  | Terminado | 12.12.2026 | [E18.2] | Average per channel |
 | E18.3 | AlexNet. |  | Terminado | 12.12.2026 | [E18.3] | Maximum per channel |
 | E18.4 | VGG. |  | Terminado | 12.12.2026 | [E18.4] | Small kernels |
-| E18.5 | Inception. |  | Pendiente |  |  |  |
+| E18.5 | Inception. |  | Terminado | 12.12.2026 | [E18.5] | Branches |
 | E18.6 | ResNet. |  | Pendiente |  |  |  |
 | E18.7 | DenseNet. |  | Pendiente |  |  |  |
 | E18.8 | Xception. |  | Pendiente |  |  |  |

@@ -78,6 +78,16 @@ final class ImageExamples {
                        {"name":"predict","data":{"input":[1,1,1,1,1,1]}},
                        {"name":"convolutionLayerCount"},
                        {"name":"outputWidth"}],
+                     "mode":"sync"}"""),
+            // E18.5
+            new Example(ML + "InceptionProcessor",
+                    "two branches look at the same signal in parallel; their channels are joined", """
+                    {"params":{"branches":[{"kernels":[[-1,1]],"biases":[0],"stride":1,"activation":"RELU"},
+                       {"kernels":[[0.5,0.5]],"biases":[0],"stride":1,"activation":"RELU"}],
+                       "outputWeights":[[1,0],[0,1]],"outputBiases":[0,0]},
+                     "actions":[
+                       {"name":"predict","data":{"input":[0,0,1,1,0,0]}},
+                       {"name":"branchCount"}],
                      "mode":"sync"}""")
     );
 
