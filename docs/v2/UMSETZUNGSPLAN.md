@@ -4187,3 +4187,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E20.4] …`, con push de `v2`
 - **Siguiente:** E20.5
+
+### [E20.5] VAE · 12.12.2026
+- **Agente:** Claude.
+- Un código con media y dispersión; tras 3000 épocas reconstruye bien los dos patrones (pérdida 0,018).
+- `train` cambia el modelo y da las pérdidas; después `reconstruct` usa el modelo entrenado. Los mismos números que Java directo.
+- **Commit:** `[E20.5] …`, con push de `v2`
+- **Siguiente:** E20.6

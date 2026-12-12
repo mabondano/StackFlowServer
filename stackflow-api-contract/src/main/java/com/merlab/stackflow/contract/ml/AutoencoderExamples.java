@@ -67,6 +67,19 @@ final class AutoencoderExamples {
                        {"name":"reconstruct","data":{"input":[1,1,0,0]}},
                        {"name":"reconstructAll","data":{"inputs":[[1,1,0,0]]}},
                        {"name":"primaryReconstruction","data":{"input":[1,1,0,0]}}],
+                     "mode":"sync"}"""),
+            // E20.5
+            new Example(ML + "VariationalAutoencoderProcessor",
+                    "a code with a mean and a spread; after training it rebuilds both patterns", """
+                    {"params":{"meanProjection":[[0.5,0.5,-0.5,-0.5]],"meanBias":[0],
+                       "logVarianceProjection":[[0,0,0,0]],"logVarianceBias":[-4],
+                       "decoderProjection":[[0.1],[0.1],[-0.1],[-0.1]],"decoderBias":[0.5,0.5,0.5,0.5]},
+                     "actions":[
+                       {"name":"reconstruct","data":{"samples":[[1,1,0,0],[0,0,1,1]],"seed":7}},
+                       {"name":"train","data":{"samples":[[1,1,0,0],[0,0,1,1],[1,1,0,0],[0,0,1,1]],"epochs":3000,
+                         "learningRate":0.2,"beta":0.1,"seed":7}},
+                       {"name":"reconstruct","data":{"samples":[[1,1,0,0],[0,0,1,1]],"seed":7}},
+                       {"name":"reconstruct","data":{"samples":[[1,1,0,0],[0,0,1,1]]}}],
                      "mode":"sync"}""")
     );
 

@@ -41,7 +41,8 @@ final class DirectAutoencoder {
             "com.merlab.signals.ml.ContractiveAutoencoderProcessor",
             "com.merlab.signals.ml.ConvolutionalAutoencoderProcessor",
             "com.merlab.signals.ml.DenoisingAutoencoderProcessor",
-            "com.merlab.signals.ml.SparseAutoencoderProcessor");
+            "com.merlab.signals.ml.SparseAutoencoderProcessor",
+            "com.merlab.signals.ml.VariationalAutoencoderProcessor");
 
     private static final Signal[] SAMPLES = {signal(1, 1, 0, 0), signal(0, 0, 1, 1), signal(1, 1, 0, 0), signal(0, 0, 1, 1)};
     private static final Signal[] TWO = {signal(1, 1, 0, 0), signal(0, 0, 1, 1)};
@@ -77,6 +78,14 @@ final class DirectAutoencoder {
                     new ConvolutionalNeuralNetworkProcessor(new double[][] {{2}}, new double[] {0}, 1, IDENTITY));
             return results(model.reconstruct(signal(1, 1, 0, 0)), model.reconstructAll(new Signal[] {signal(1, 1, 0, 0)}),
                     model.primaryReconstruction(signal(1, 1, 0, 0)));
+        });
+        // E20.5
+        calls.put("com.merlab.signals.ml.VariationalAutoencoderProcessor", () -> {
+            VariationalAutoencoderProcessor model = vae();
+            List<Signal> two = List.of(TWO);
+            return results(model.reconstruct(two, 7), model.train(List.of(SAMPLES), 3000, 0.2, 0.1, 7),
+                    model.reconstruct(two, 7),
+                    model.reconstruct(two));
         });
     }
 
