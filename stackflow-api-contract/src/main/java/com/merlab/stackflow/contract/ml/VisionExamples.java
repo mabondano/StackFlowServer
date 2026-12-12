@@ -55,6 +55,15 @@ final class VisionExamples {
                      "actions":[
                        {"name":"detect","data":{"input":[0,0,1,1,0,0,2,2]}},
                        {"name":"windowLength"}],
+                     "mode":"sync"}"""),
+            // E19.4
+            new Example(ML + "FastRCNNProcessor",
+                    "the regions are given; it says which ones contain an object (region 1 and 3)", """
+                    {"params":{"classifier":{"kernels":[[1,1]],"biases":[-1],"stride":1,"activation":"RELU"},
+                      "threshold":0.5},
+                     "actions":[
+                       {"name":"classify","data":{"regions":[[0,0],[1,1],[0,1],[2,2]]}},
+                       {"name":"threshold"}],
                      "mode":"sync"}""")
     );
 

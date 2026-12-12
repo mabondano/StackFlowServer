@@ -4116,3 +4116,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E19.3] …`, con push de `v2`
 - **Siguiente:** E19.4
+
+### [E19.4] Fast R-CNN · 12.12.2026
+- **Agente:** Claude.
+- Las regiones se dan hechas; dice cuáles contienen un objeto (las regiones 1 y 3).
+- Los mismos números que Java directo.
+- **Commit:** `[E19.4] …`, con push de `v2`
+- **Siguiente:** E19.5

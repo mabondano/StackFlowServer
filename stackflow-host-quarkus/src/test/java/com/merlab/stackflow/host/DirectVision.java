@@ -43,6 +43,7 @@ final class DirectVision {
 
     /** Classes whose examples use every method that calculates. */
     static final List<String> COMPLETE = List.of(
+            "com.merlab.signals.ml.FastRCNNProcessor",
             "com.merlab.signals.ml.FullyConvolutionalNetworkProcessor",
             "com.merlab.signals.ml.RCNNProcessor",
             "com.merlab.signals.ml.UNetProcessor");
@@ -75,6 +76,13 @@ final class DirectVision {
             return results(model.detect(signal(0, 0, 1, 1, 0, 0, 2, 2)).stream().map(found -> Map.of("start",
                     found.start(), "end", found.end(),
                     "score", found.score())).toList(), model.windowLength());
+        });
+        // E19.4
+        calls.put("com.merlab.signals.ml.FastRCNNProcessor", () -> {
+            FastRCNNProcessor model = classifier();
+            return results(model.classify(List.of(signal(0, 0), signal(1, 1), signal(0, 1), signal(2, 2))).stream()
+                    .map(found -> Map.of("regionIndex", found.regionIndex(), "score", found.score())).toList(),
+                    model.threshold());
         });
     }
 
