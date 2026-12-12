@@ -3885,3 +3885,13 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E16.5] …`, con push de `v2`
 - **Siguiente:** E16.6
+
+### [E16.6] T5 · 12.12.2026
+- **Agente:** Claude.
+- Un codificador lee el origen y un decodificador escribe la respuesta a partir de su comienzo.
+- Los mismos números que Java directo.
+- Ejemplo para el IDE: `TextExample` (Run File). Las 6 demos de E16.1–E16.6 funcionan.
+- **Pruebas:** 1327 en verde y 39 de integración contra el servidor empaquetado, con todas las demos; log limpio. 195 ejemplos en Swagger.
+- **E16.7 espera al usuario:** las clases de LLM son hoy componentes que no se ejecutan, y `MiniLLMLoader.loadModel` lee cualquier ruta (DA-013 solo permite `stackflow.ml.filesDir`). E16.8 también: dónde corre `LlamaCppLoader`.
+- **Commit:** `[E16.6] …`, con push de `v2`
+- **Siguiente:** E16.7

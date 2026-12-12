@@ -43,7 +43,8 @@ final class DirectText {
             "com.merlab.signals.ml.Word2VecProcessor",
             "com.merlab.signals.ml.MiniGPTProcessor",
             "com.merlab.signals.ml.GPT2Processor",
-            "com.merlab.signals.ml.BERTProcessor");
+            "com.merlab.signals.ml.BERTProcessor",
+            "com.merlab.signals.ml.T5Processor");
 
     private DirectText() {
     }
@@ -88,6 +89,13 @@ final class DirectText {
             return results(model.encode(signal(1, 2, 0.5)), model.encode(both), model.encodeMasked(signal(1, 2, 0.5), mask),
                     model.pooledRepresentation(signal(1, 2, 0.5)), model.pooledRepresentation(both),
                     model.pooledRepresentation(signal(1, 2, 0.5), mask));
+        });
+        // E16.6
+        calls.put("com.merlab.signals.ml.T5Processor", () -> {
+            T5Processor model = new T5Processor(new EncoderDecoderTransformerProcessor(encoder(),
+                    new DecoderTransformerProcessor(1, 0.5, 0)), 1, 0);
+            return results(model.transform(signal(1, 2), signal(0.5, 1)),
+                    model.transform(List.of(signal(1, 2), signal(0, 1)), List.of(signal(0.5, 1), signal(1, 0))));
         });
     }
 

@@ -79,6 +79,17 @@ final class TextExamples {
                        {"name":"pooledRepresentation","data":{"input":[1,2,0.5]}},
                        {"name":"pooledRepresentation","data":{"inputs":[[1,2,0.5],[0,1,0]]}},
                        {"name":"pooledRepresentation","data":{"input":[1,2,0.5],"masked":[false,true,false]}}],
+                     "mode":"sync"}"""),
+            // E16.6
+            new Example(ML + "T5Processor",
+                    "an encoder reads the source and a decoder writes the answer from its beginning", """
+                    {"params":{"transformer":{"encoder":{"layers":[{"temperature":1,"feedForwardScale":0.5,
+                      "feedForwardBias":0}]},
+                       "decoder":{"temperature":1,"feedForwardScale":0.5,"feedForwardBias":0}},"outputScale":1,
+                         "outputBias":0},
+                     "actions":[
+                       {"name":"transform","data":{"source":[1,2],"targetPrefix":[0.5,1]}},
+                       {"name":"transform","data":{"source":[[1,2],[0,1]],"targetPrefix":[[0.5,1],[1,0]]}}],
                      "mode":"sync"}""")
     );
 
