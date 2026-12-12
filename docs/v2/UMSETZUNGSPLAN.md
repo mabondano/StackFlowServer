@@ -4301,3 +4301,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E22.3] …`, con push de `v2`
 - **Siguiente:** E22.4
+
+### [E22.4] Modelos por score · 12.12.2026
+- **Agente:** Claude.
+- El score apunta hacia los valores más probables y el muestreo de Langevin lo sigue; la versión SDE añade un término de difusión.
+- Los mismos números que Java directo.
+- **Commit:** `[E22.4] …`, con push de `v2`
+- **Siguiente:** E22.5

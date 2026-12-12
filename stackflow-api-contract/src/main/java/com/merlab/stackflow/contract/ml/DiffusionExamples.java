@@ -74,6 +74,24 @@ final class DiffusionExamples {
                        {"name":"predict","data":{"features":[1,2]}},
                        {"name":"sample","data":{"length":3,"seed":7,"steps":5}},
                        {"name":"reverseStep","data":{"noisy":[1,1],"timestep":5,"previousTimestep":2}}],
+                     "mode":"sync"}"""),
+            // E22.4
+            new Example(NN + "ScoreBasedModelProcessor",
+                    "the score points towards more likely values; Langevin sampling follows it", """
+                    {"params":{"sigmaMin":0.1,"sigmaMax":1,"scoreScale":1},
+                     "actions":[
+                       {"name":"predict","data":{"features":[1,2]}},
+                       {"name":"score","data":{"value":1,"sigma":0.5}},
+                       {"name":"langevinSample","data":{"length":3,"stepsPerLevel":5,"seed":7}}],
+                     "mode":"sync"}"""),
+            new Example(NN + "ScoreBasedSDEProcessor",
+                    "the same as a continuous process, with a diffusion term", """
+                    {"params":{"sigmaMin":0.1,"sigmaMax":1,"scoreScale":1,"diffusionScale":1},
+                     "actions":[
+                       {"name":"predict","data":{"features":[1,2]}},
+                       {"name":"score","data":{"value":1,"sigma":0.5}},
+                       {"name":"diffusion","data":{"sigma":0.5}},
+                       {"name":"reverseSample","data":{"length":3,"steps":5,"seed":7}}],
                      "mode":"sync"}""")
     );
 
