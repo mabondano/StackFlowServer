@@ -39,6 +39,7 @@ final class DirectAutoencoder {
     /** Classes whose examples use every method that calculates. */
     static final List<String> COMPLETE = List.of(
             "com.merlab.signals.ml.ContractiveAutoencoderProcessor",
+            "com.merlab.signals.ml.ConvolutionalAutoencoderProcessor",
             "com.merlab.signals.ml.DenoisingAutoencoderProcessor",
             "com.merlab.signals.ml.SparseAutoencoderProcessor");
 
@@ -68,6 +69,14 @@ final class DirectAutoencoder {
                     0.01, 42);
             return results(model.reconstruct(signal(1, 1, 0, 0)), model.reconstructAll(TWO),
                     model.contractivePenalty(signal(0.5, 0.5)));
+        });
+        // E20.4
+        calls.put("com.merlab.signals.ml.ConvolutionalAutoencoderProcessor", () -> {
+            ConvolutionalAutoencoderProcessor model = new ConvolutionalAutoencoderProcessor(
+                    new ConvolutionalNeuralNetworkProcessor(new double[][] {{0.5}}, new double[] {0}, 1, IDENTITY),
+                    new ConvolutionalNeuralNetworkProcessor(new double[][] {{2}}, new double[] {0}, 1, IDENTITY));
+            return results(model.reconstruct(signal(1, 1, 0, 0)), model.reconstructAll(new Signal[] {signal(1, 1, 0, 0)}),
+                    model.primaryReconstruction(signal(1, 1, 0, 0)));
         });
     }
 

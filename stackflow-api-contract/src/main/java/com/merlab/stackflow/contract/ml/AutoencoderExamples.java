@@ -57,6 +57,16 @@ final class AutoencoderExamples {
                        {"name":"reconstruct","data":{"input":[1,1,0,0]}},
                        {"name":"reconstructAll","data":{"inputs":[[1,1,0,0],[0,0,1,1]]}},
                        {"name":"contractivePenalty","data":{"code":[0.5,0.5]}}],
+                     "mode":"sync"}"""),
+            // E20.4
+            new Example(ML + "ConvolutionalAutoencoderProcessor",
+                    "the encoder filter halves the values and the decoder doubles them: the signal comes back", """
+                    {"params":{"encoder":{"kernels":[[0.5]],"biases":[0],"stride":1,"activation":"IDENTITY"},
+                       "decoder":{"kernels":[[2]],"biases":[0],"stride":1,"activation":"IDENTITY"}},
+                     "actions":[
+                       {"name":"reconstruct","data":{"input":[1,1,0,0]}},
+                       {"name":"reconstructAll","data":{"inputs":[[1,1,0,0]]}},
+                       {"name":"primaryReconstruction","data":{"input":[1,1,0,0]}}],
                      "mode":"sync"}""")
     );
 

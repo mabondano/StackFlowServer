@@ -4180,3 +4180,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E20.3] …`, con push de `v2`
 - **Siguiente:** E20.4
+
+### [E20.4] Autoencoder convolucional · 12.12.2026
+- **Agente:** Claude.
+- El filtro del codificador divide los valores entre 2 y el del decodificador los multiplica por 2: la señal vuelve igual.
+- Los mismos números que Java directo.
+- **Commit:** `[E20.4] …`, con push de `v2`
+- **Siguiente:** E20.5
