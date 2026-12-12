@@ -4578,3 +4578,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E26.3] …`, con push de `v2`
 - **Siguiente:** E26.4
+
+### [E26.4] Red lagrangiana · 12.12.2026
+- **Agente:** Claude.
+- El mismo muelle, desde su posición y su velocidad.
+- Los mismos números que Java directo.
+- **Commit:** `[E26.4] …`, con push de `v2`
+- **Siguiente:** E26.5

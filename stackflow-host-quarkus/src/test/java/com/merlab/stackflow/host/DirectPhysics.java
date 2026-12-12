@@ -44,7 +44,8 @@ final class DirectPhysics {
             "com.merlab.signals.ml.NeuralODEProcessor",
             "com.merlab.signals.ml.NeuralODETrainer",
             "com.merlab.signals.ml.NeuralCDEProcessor",
-            "com.merlab.signals.ml.HamiltonianNeuralNetworkProcessor");
+            "com.merlab.signals.ml.HamiltonianNeuralNetworkProcessor",
+            "com.merlab.signals.ml.LagrangianNeuralNetworkProcessor");
 
     private static final List<NeuralODETrainer.TrajectorySample> ODE_SAMPLES =
             List.of(new NeuralODETrainer.TrajectorySample(v(1), 0, new double[][] {{1}, {0.75}, {0.5625}}));
@@ -92,6 +93,16 @@ final class DirectPhysics {
                 HamiltonianNeuralNetworkProcessor.neuralHamiltonian(
                 new double[][] {{1, 0}, {0, 1}}, v(0, 0), v(0.5, 0.5), 0, ActivationFunctions.TANH::apply)).energy(v(1),
                         v(0))));
+        // E26.4
+        calls.put("com.merlab.signals.ml.LagrangianNeuralNetworkProcessor", () -> {
+            LagrangianNeuralNetworkProcessor model = new LagrangianNeuralNetworkProcessor(1, 0.1, 5, 0.0001,
+                    LagrangianNeuralNetworkProcessor.mechanicalLagrangian(1, 1));
+            return results(model.lagrangianValue(v(1), v(0)), model.mechanicalEnergy(v(1), v(0)),
+                    model.acceleration(v(1), v(0)),
+                    model.integrate(v(1), v(0)),
+                            model.maximumEnergyDrift(new LagrangianNeuralNetworkProcessor.LagrangianTrajectory(
+                            new double[][] {{1}, {0.9}}, new double[][] {{0}, {-0.1}}, v(0.5, 0.41), 0.1)), null, null);
+        });
     }
 
     private static NeuralODEProcessor.ParametricDynamics dynamics() {

@@ -86,6 +86,23 @@ final class PhysicsExamples {
                       [0,1]],"bias":[0,0],"outputWeights":[0.5,0.5],"outputBias":0,"activation":"tanh"}},
                      "actions":[
                        {"name":"energy","data":{"position":[1],"momentum":[0]}}],
+                     "mode":"sync"}"""),
+            // E26.4
+            new Example(ML + "LagrangianNeuralNetworkProcessor",
+                    "the same spring, from its position and velocity", """
+                    {"params":{"degreesOfFreedom":1,"timeStep":0.1,"steps":5,"derivativeStep":0.0001,
+                      "lagrangian":{"class":"LagrangianNeuralNetworkProcessor.mechanicalLagrangian","mass":1,
+                      "springConstant":1}},
+                     "actions":[
+                       {"name":"lagrangianValue","data":{"position":[1],"velocity":[0]}},
+                       {"name":"mechanicalEnergy","data":{"position":[1],"velocity":[0]}},
+                       {"name":"acceleration","data":{"position":[1],"velocity":[0]}},
+                       {"name":"integrate","data":{"initialPosition":[1],"initialVelocity":[0]}},
+                       {"name":"maximumEnergyDrift","data":{"trajectory":{"positions":[[1],[0.9]],"velocities":[[0],
+                         [-0.1]],"energies":[0.5,0.41],"timeStep":0.1}}},
+                       {"name":"mechanicalLagrangian","data":{"mass":1,"springConstant":1}},
+                       {"name":"neuralLagrangian","data":{"weights":[[1,0],[0,1]],"bias":[0,0],
+                         "outputWeights":[0.5,-0.5],"outputBias":0,"activation":"identity"}}],
                      "mode":"sync"}""")
     );
 
