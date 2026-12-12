@@ -128,6 +128,16 @@ final class ImageExamples {
                      "actions":[
                        {"name":"apply","data":{"inputs":[[1,2,3],[3,2,1]]}},
                        {"name":"usesResidual"}],
+                     "mode":"sync"}"""),
+            // E18.10
+            new Example(ML + "ShuffleNetProcessor",
+                    "the block in two groups, whose channels are shuffled afterwards", """
+                    {"params":{"block":{"depthwiseKernels":[[2],[0.5]],"pointwiseWeights":[[1,1],[1,-1]],"biases":[0,0],
+                      "stride":1,"activation":"RELU"},
+                       "groups":2},
+                     "actions":[
+                       {"name":"apply","data":{"inputs":[[1,2,3],[3,2,1]]}},
+                       {"name":"groups"}],
                      "mode":"sync"}""")
     );
 

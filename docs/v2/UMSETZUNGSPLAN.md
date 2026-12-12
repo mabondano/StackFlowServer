@@ -4073,3 +4073,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E18.9] …`, con push de `v2`
 - **Siguiente:** E18.10
+
+### [E18.10] ShuffleNet · 12.12.2026
+- **Agente:** Claude.
+- El bloque en dos grupos, cuyos canales se barajan después.
+- Los mismos números que Java directo.
+- **Commit:** `[E18.10] …`, con push de `v2`
+- **Siguiente:** E18.11
