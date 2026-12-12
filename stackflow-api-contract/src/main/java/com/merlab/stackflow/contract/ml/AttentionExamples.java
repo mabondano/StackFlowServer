@@ -41,6 +41,16 @@ final class AttentionExamples {
                        {"name":"apply","data":{"input":[1,2,3,10]}},
                        {"name":"apply","data":{"inputs":[[1,0,0],[0,5,0]]}},
                        {"name":"headCount"}],
+                     "mode":"sync"}"""),
+            // E17.3
+            new Example(ML + "TransformerProcessor",
+                    "one block: attention, then a small layer that squeezes the values between -1 and 1", """
+                    {"params":{"temperature":1,"feedForwardScale":0.5,"feedForwardBias":0},
+                     "actions":[
+                       {"name":"apply","data":{"input":[1,2,3,10]}},
+                       {"name":"apply","data":{"inputs":[[1,0,0],[0,5,0]]}},
+                       {"name":"temperature"},
+                       {"name":"feedForwardScale"}],
                      "mode":"sync"}""")
     );
 
