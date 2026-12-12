@@ -42,7 +42,8 @@ final class DirectText {
             "com.merlab.signals.ml.BagOfWordsProcessor",
             "com.merlab.signals.ml.Word2VecProcessor",
             "com.merlab.signals.ml.MiniGPTProcessor",
-            "com.merlab.signals.ml.GPT2Processor");
+            "com.merlab.signals.ml.GPT2Processor",
+            "com.merlab.signals.ml.BERTProcessor");
 
     private DirectText() {
     }
@@ -78,6 +79,15 @@ final class DirectText {
             return results(Map.of("hiddenStates", output.hiddenStates(), "logits", output.logits()),
                     model.nextTokenProbabilities(new int[] {1, 4, 2}), model.predictNextToken(new int[] {1, 4, 2}),
                     model.generate(new int[] {1, 4, 2}, 3));
+        });
+        // E16.5
+        calls.put("com.merlab.signals.ml.BERTProcessor", () -> {
+            BERTProcessor model = new BERTProcessor(encoder(), 1, 0);
+            boolean[] mask = {false, true, false};
+            List<Signal> both = List.of(signal(1, 2, 0.5), signal(0, 1, 0));
+            return results(model.encode(signal(1, 2, 0.5)), model.encode(both), model.encodeMasked(signal(1, 2, 0.5), mask),
+                    model.pooledRepresentation(signal(1, 2, 0.5)), model.pooledRepresentation(both),
+                    model.pooledRepresentation(signal(1, 2, 0.5), mask));
         });
     }
 

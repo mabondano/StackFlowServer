@@ -3878,3 +3878,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E16.4] …`, con push de `v2`
 - **Siguiente:** E16.5
+
+### [E16.5] BERT · 12.12.2026
+- **Agente:** Claude.
+- Lee toda la secuencia a la vez; una máscara oculta un valor, y `pooledRepresentation` lo resume en un número.
+- Los mismos números que Java directo.
+- **Commit:** `[E16.5] …`, con push de `v2`
+- **Siguiente:** E16.6

@@ -66,6 +66,19 @@ final class TextExamples {
                        {"name":"nextTokenProbabilities","data":{"history":[1,4,2]}},
                        {"name":"predictNextToken","data":{"history":[1,4,2]}},
                        {"name":"generate","data":{"prompt":[1,4,2],"maxNewTokens":3}}],
+                     "mode":"sync"}"""),
+            // E16.5
+            new Example(ML + "BERTProcessor",
+                    "it reads everything at once; a mask hides a value; the pool gives one number", """
+                    {"params":{"encoder":{"layers":[{"temperature":1,"feedForwardScale":0.5,"feedForwardBias":0}]},
+                      "poolScale":1,"poolBias":0},
+                     "actions":[
+                       {"name":"encode","data":{"input":[1,2,0.5]}},
+                       {"name":"encode","data":{"inputs":[[1,2,0.5],[0,1,0]]}},
+                       {"name":"encodeMasked","data":{"input":[1,2,0.5],"masked":[false,true,false]}},
+                       {"name":"pooledRepresentation","data":{"input":[1,2,0.5]}},
+                       {"name":"pooledRepresentation","data":{"inputs":[[1,2,0.5],[0,1,0]]}},
+                       {"name":"pooledRepresentation","data":{"input":[1,2,0.5],"masked":[false,true,false]}}],
                      "mode":"sync"}""")
     );
 
