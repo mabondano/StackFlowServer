@@ -154,6 +154,34 @@ final class GeometryExamples {
                        {"name":"graphEmbedding","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
                          "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"coordinates":[[0,0,0],[1,0,0],
                          [0,1,0]]}}],
+                     "mode":"sync"}"""),
+            // E25.5
+            new Example(ML + "SE3TransformerProcessor",
+                    "attention between neighbours that respects turns in space", """
+                    {"params":{"queryWeight":1,"keyWeight":1,"valueWeight":1,"coordinateWeight":0.1,
+                      "distanceBiasWeight":0.5,"bias":0},
+                     "actions":[
+                       {"name":"forward","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"coordinates":[[0,0,0],[1,0,0],
+                         [0,1,0]]}},
+                       {"name":"forwardSteps","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"coordinates":[[0,0,0],[1,0,0],
+                         [0,1,0]],"steps":2}},
+                       {"name":"attentionWeights","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"coordinates":[[0,0,0],[1,0,0],
+                         [0,1,0]],"node":1}},
+                       {"name":"graphEmbedding","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"coordinates":[[0,0,0],[1,0,0],
+                         [0,1,0]]}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "SE3TransformerProcessor random",
+                    "the same with weights at random", """
+                    {"create":"randomModel",
+                     "params":{"seed":7,"scale":0.5},
+                     "actions":[
+                       {"name":"graphEmbedding","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"coordinates":[[0,0,0],[1,0,0],
+                         [0,1,0]]}}],
                      "mode":"sync"}""")
     );
 

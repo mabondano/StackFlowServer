@@ -4535,3 +4535,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E25.4] …`, con push de `v2`
 - **Siguiente:** E25.5
+
+### [E25.5] SE(3)-Transformer · 12.12.2026
+- **Agente:** Claude.
+- Atención entre vecinos que respeta los giros en el espacio.
+- Los mismos números que Java directo.
+- **Commit:** `[E25.5] …`, con push de `v2`
+- **Siguiente:** E25.6
