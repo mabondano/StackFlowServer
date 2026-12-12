@@ -4102,3 +4102,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los pasos E19.1 a E19.9 se desarrollaron y probaron juntos, sin cambiar el motor.
 - **Commit:** `[E19.1] …`, con push de `v2`
 - **Siguiente:** E19.2
+
+### [E19.2] Red totalmente convolucional · 12.12.2026
+- **Agente:** Claude.
+- Solo filtros, sin capa densa: un valor por posición, así que cada punto recibe su respuesta.
+- Los mismos números que Java directo.
+- **Commit:** `[E19.2] …`, con push de `v2`
+- **Siguiente:** E19.3

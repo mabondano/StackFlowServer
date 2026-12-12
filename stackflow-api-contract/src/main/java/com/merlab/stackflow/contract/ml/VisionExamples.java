@@ -36,6 +36,16 @@ final class VisionExamples {
                        {"name":"apply","data":{"inputs":[[1,2,3],[3,2,1]]}},
                        {"name":"encoderChannels"},
                        {"name":"decoderChannels"}],
+                     "mode":"sync"}"""),
+            // E19.2
+            new Example(ML + "FullyConvolutionalNetworkProcessor",
+                    "only filters, no dense layer: one value per position, so every point gets its answer", """
+                    {"params":{"layers":[{"kernels":[[-1,1],[0.5,0.5]],"biases":[0,0],"stride":1,"activation":"RELU"},
+                       {"layers":[{"kernels":[[[1],[1]]],"biases":[0],"stride":1,"activation":"IDENTITY"}]}]},
+                     "actions":[
+                       {"name":"apply","data":{"input":[0,0,1,1,0,0]}},
+                       {"name":"applyChannels","data":{"inputs":[[0,0,1,1,0,0]]}},
+                       {"name":"layerCount"}],
                      "mode":"sync"}""")
     );
 

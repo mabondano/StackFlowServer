@@ -43,6 +43,7 @@ final class DirectVision {
 
     /** Classes whose examples use every method that calculates. */
     static final List<String> COMPLETE = List.of(
+            "com.merlab.signals.ml.FullyConvolutionalNetworkProcessor",
             "com.merlab.signals.ml.UNetProcessor");
 
     private DirectVision() {
@@ -56,6 +57,16 @@ final class DirectVision {
                     0.5);
             return results(model.apply(List.of(signal(1, 2, 3), signal(3, 2, 1))), model.encoderChannels(),
                     model.decoderChannels());
+        });
+        // E19.2
+        calls.put("com.merlab.signals.ml.FullyConvolutionalNetworkProcessor", () -> {
+            FullyConvolutionalNetworkProcessor model = new FullyConvolutionalNetworkProcessor(List.of(
+                    new ConvolutionalNeuralNetworkProcessor(new double[][] {{-1, 1}, {0.5, 0.5}}, new double[] {0, 0},
+                            1, RELU),
+                    new ConvolutionalNeuralNetworkProcessor(List.of(new ConvolutionalNeuralNetworkProcessor.LayerConfig(
+                            new double[][][] {{{1}, {1}}}, new double[] {0}, 1, IDENTITY)))));
+            return results(model.apply(signal(0, 0, 1, 1, 0, 0)), model.applyChannels(List.of(signal(0, 0, 1, 1, 0, 0))),
+                    model.layerCount());
         });
     }
 
