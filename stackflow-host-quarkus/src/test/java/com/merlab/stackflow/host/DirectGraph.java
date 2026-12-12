@@ -39,7 +39,9 @@ final class DirectGraph {
     /** Classes whose examples use every method that calculates. */
     static final List<String> COMPLETE = List.of(
             "com.merlab.signals.ml.MessagePassingProcessor",
-            "com.merlab.signals.ml.GraphNeuralNetworkProcessor");
+            "com.merlab.signals.ml.GraphNeuralNetworkProcessor",
+            "com.merlab.signals.ml.GraphConvolutionProcessor",
+            "com.merlab.signals.ml.GraphSAGEProcessor");
 
     private DirectGraph() {
     }
@@ -53,6 +55,12 @@ final class DirectGraph {
                 () -> results(new GraphNeuralNetworkProcessor(List.of(new MessagePassingProcessor(1, 0.5, 0,
                 MessagePassingProcessor.Activation.IDENTITY), new MessagePassingProcessor(1, 0.5, 0,
                 MessagePassingProcessor.Activation.RELU))).encode(graph())));
+        // E23.3
+        calls.put("com.merlab.signals.ml.GraphConvolutionProcessor", () -> results(new GraphConvolutionProcessor(1, 0,
+                GraphConvolutionProcessor.Activation.IDENTITY).propagate(graph())));
+        calls.put("com.merlab.signals.ml.GraphSAGEProcessor", () -> results(new GraphSAGEProcessor(new double[][] {{1,
+                0, 0.5, 0}, {0, 1, 0, 0.5}}, new double[] {0, 0},
+                GraphSAGEProcessor.Activation.IDENTITY).propagate(graph())));
     }
 
     /** 3 nodes with 2 values each; edges from 0 to 1 and from 1 to 2. */

@@ -4386,3 +4386,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E23.2] …`, con push de `v2`
 - **Siguiente:** E23.3
+
+### [E23.3] GCN y GraphSAGE · 12.12.2026
+- **Agente:** Claude.
+- GCN: cada nodo pasa a ser la media de sí mismo y sus vecinos. GraphSAGE: sus valores y los de los vecinos juntos, y una proyección.
+- Los mismos números que Java directo.
+- **Commit:** `[E23.3] …`, con push de `v2`
+- **Siguiente:** E23.4

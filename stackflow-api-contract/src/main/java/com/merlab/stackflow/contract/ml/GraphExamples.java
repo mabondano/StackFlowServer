@@ -43,6 +43,21 @@ final class GraphExamples {
                      "actions":[
                        {"name":"encode","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
                          "edges":[{"source":0,"target":1},{"source":1,"target":2}]}}}],
+                     "mode":"sync"}"""),
+            // E23.3
+            new Example(ML + "GraphConvolutionProcessor",
+                    "each node becomes the average of itself and its neighbours", """
+                    {"params":{"weight":1,"bias":0,"activation":"IDENTITY"},
+                     "actions":[
+                       {"name":"propagate","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]}}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "GraphSAGEProcessor",
+                    "its own values and those of the neighbours side by side, then one projection", """
+                    {"params":{"projection":[[1,0,0.5,0],[0,1,0,0.5]],"bias":[0,0],"activation":"IDENTITY"},
+                     "actions":[
+                       {"name":"propagate","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]}}}],
                      "mode":"sync"}""")
     );
 
