@@ -46,6 +46,15 @@ final class VisionExamples {
                        {"name":"apply","data":{"input":[0,0,1,1,0,0]}},
                        {"name":"applyChannels","data":{"inputs":[[0,0,1,1,0,0]]}},
                        {"name":"layerCount"}],
+                     "mode":"sync"}"""),
+            // E19.3
+            new Example(ML + "RCNNProcessor",
+                    "a window of 2 slides over the signal; a window whose sum is above 1.5 is an object", """
+                    {"params":{"classifier":{"kernels":[[1,1]],"biases":[-1],"stride":1,"activation":"RELU"},
+                      "windowLength":2,"stride":1,"threshold":0.5},
+                     "actions":[
+                       {"name":"detect","data":{"input":[0,0,1,1,0,0,2,2]}},
+                       {"name":"windowLength"}],
                      "mode":"sync"}""")
     );
 

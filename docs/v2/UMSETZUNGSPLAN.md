@@ -4109,3 +4109,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E19.2] …`, con push de `v2`
 - **Siguiente:** E19.3
+
+### [E19.3] R-CNN · 12.12.2026
+- **Agente:** Claude.
+- Una ventana de 2 recorre la señal; una ventana cuya suma pasa de 1,5 es un objeto. Cada detección da `start`, `end` y `score`.
+- Los mismos números que Java directo.
+- **Commit:** `[E19.3] …`, con push de `v2`
+- **Siguiente:** E19.4
