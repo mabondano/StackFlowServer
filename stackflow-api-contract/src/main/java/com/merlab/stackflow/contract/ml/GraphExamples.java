@@ -90,6 +90,21 @@ final class GraphExamples {
                          "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"mode":"SUM"}},
                        {"name":"pool","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
                          "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"mode":"MAX"}}],
+                     "mode":"sync"}"""),
+            // E23.6
+            new Example(ML + "GraphEdgeScoreProcessor",
+                    "how likely an edge is between each two nodes, from their values", """
+                    {"params":{},
+                     "actions":[
+                       {"name":"score","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"embeddings":[[1,0],[0,1],[1,1]]}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "GraphEdgeThresholdProcessor",
+                    "edges for the scores above 0.5: node 2 joins 0 and 1", """
+                    {"params":{},
+                     "actions":[
+                       {"name":"generate","data":{"nodeCount":3,"scores":[[0,0.2,0.9],[0.2,0,0.6],[0.9,0.6,0]],
+                         "threshold":0.5}}],
                      "mode":"sync"}""")
     );
 

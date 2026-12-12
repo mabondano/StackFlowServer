@@ -4407,3 +4407,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E23.5] …`, con push de `v2`
 - **Siguiente:** E23.6
+
+### [E23.6] Aristas · 12.12.2026
+- **Agente:** Claude.
+- La probabilidad de una arista entre cada par de nodos; y las aristas de las puntuaciones mayores que 0,5.
+- Ejemplo para el IDE: `GraphExample` (Run File). Las 11 demos de E23 funcionan.
+- **Pruebas:** 1330 en verde y 39 de integración contra el servidor empaquetado; log limpio. 285 ejemplos en Swagger.
+- **Commit:** `[E23.6] …`, con push de `v2`
+- **Siguiente:** E24.1

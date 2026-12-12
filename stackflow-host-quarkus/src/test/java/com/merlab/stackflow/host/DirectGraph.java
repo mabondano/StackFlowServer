@@ -45,7 +45,9 @@ final class DirectGraph {
             "com.merlab.signals.ml.GraphAttentionProcessor",
             "com.merlab.signals.ml.GraphIsomorphismProcessor",
             "com.merlab.signals.ml.GraphMeanPoolingProcessor",
-            "com.merlab.signals.ml.GraphPoolingProcessor");
+            "com.merlab.signals.ml.GraphPoolingProcessor",
+            "com.merlab.signals.ml.GraphEdgeScoreProcessor",
+            "com.merlab.signals.ml.GraphEdgeThresholdProcessor");
 
     private DirectGraph() {
     }
@@ -77,6 +79,13 @@ final class DirectGraph {
         calls.put("com.merlab.signals.ml.GraphPoolingProcessor", () -> results(new GraphPoolingProcessor().pool(graph(),
                 GraphPoolingProcessor.Mode.SUM),
                 new GraphPoolingProcessor().pool(graph(), GraphPoolingProcessor.Mode.MAX)));
+        // E23.6
+        calls.put("com.merlab.signals.ml.GraphEdgeScoreProcessor",
+                () -> results((Object) new GraphEdgeScoreProcessor().score(graph(),
+                List.of(signal(1, 0), signal(0, 1), signal(1, 1)))));
+        calls.put("com.merlab.signals.ml.GraphEdgeThresholdProcessor",
+                () -> results(new GraphEdgeThresholdProcessor().generate(3, new double[][] {{0, 0.2, 0.9}, {0.2, 0,
+                0.6}, {0.9, 0.6, 0}}, 0.5)));
     }
 
     /** 3 nodes with 2 values each; edges from 0 to 1 and from 1 to 2. */
