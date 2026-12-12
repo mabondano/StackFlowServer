@@ -316,6 +316,51 @@ final class GraphNetworkExamples {
                          "edges":[{"source":0,"target":1},{"source":1,"target":2}]},{"nodeCount":3,
                          "nodeFeatures":[[0.9,0.1],[0.1,0.9],[0.9,0.9]],"edges":[{"source":0,"target":1},{"source":1,
                          "target":2}]}]}}],
+                     "mode":"sync"}"""),
+            // E24.12
+            new Example(ML + "GraphNeuralODEProcessor",
+                    "the values of the nodes change in time like an equation; it learns to reach 0.9 and 0.1", """
+                    {"params":{"stepSize":0.1,"steps":1,"selfDynamicsWeight":-1,"neighborDynamicsWeight":0.5,"bias":0},
+                     "actions":[
+                       {"name":"integrate","data":{"initialGraph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]}}},
+                       {"name":"finalGraph","data":{"initialGraph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]}}},
+                       {"name":"graphEmbedding","data":{"initialGraph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],
+                         [1,1]],"edges":[{"source":0,"target":1},{"source":1,"target":2}]}}},
+                       {"name":"train","trainerParams":{"epochs":50,"learningRate":0.1},
+                         "data":{"samples":[{"initialGraph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                           "edges":[{"source":0,"target":1},{"source":1,"target":2}]},
+                           "targetTrajectory":[{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],"edges":[{"source":0,
+                           "target":1},{"source":1,"target":2}]},{"nodeCount":3,"nodeFeatures":[[0.9,0.1],[0.1,0.9],
+                           [0.9,0.9]],"edges":[{"source":0,"target":1},{"source":1,"target":2}]}]}]}},
+                       {"name":"finalGraph","data":{"initialGraph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]}}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "GraphNeuralODEProcessor random",
+                    "the same with weights at random", """
+                    {"create":"randomModel",
+                     "params":{"stepSize":0.1,"steps":1,"seed":7,"scale":0.5},
+                     "actions":[
+                       {"name":"graphEmbedding","data":{"initialGraph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],
+                         [1,1]],"edges":[{"source":0,"target":1},{"source":1,"target":2}]}}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "GraphNeuralODETrainer",
+                    "meanSquaredError measures a model; train improves it", """
+                    {"params":{"epochs":50,"learningRate":0.1},
+                     "actions":[
+                       {"name":"meanSquaredError","data":{"model":{"stepSize":0.1,"steps":1,"selfDynamicsWeight":-1,
+                         "neighborDynamicsWeight":0.5,"bias":0},"samples":[{"initialGraph":{"nodeCount":3,
+                         "nodeFeatures":[[1,0],[0,1],[1,1]],"edges":[{"source":0,"target":1},{"source":1,"target":2}]},
+                         "targetTrajectory":[{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],"edges":[{"source":0,
+                         "target":1},{"source":1,"target":2}]},{"nodeCount":3,"nodeFeatures":[[0.9,0.1],[0.1,0.9],
+                         [0.9,0.9]],"edges":[{"source":0,"target":1},{"source":1,"target":2}]}]}]}},
+                       {"name":"train","data":{"initial":{"stepSize":0.1,"steps":1,"selfDynamicsWeight":-1,
+                         "neighborDynamicsWeight":0.5,"bias":0},"samples":[{"initialGraph":{"nodeCount":3,
+                         "nodeFeatures":[[1,0],[0,1],[1,1]],"edges":[{"source":0,"target":1},{"source":1,"target":2}]},
+                         "targetTrajectory":[{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],"edges":[{"source":0,
+                         "target":1},{"source":1,"target":2}]},{"nodeCount":3,"nodeFeatures":[[0.9,0.1],[0.1,0.9],
+                         [0.9,0.9]],"edges":[{"source":0,"target":1},{"source":1,"target":2}]}]}]}}],
                      "mode":"sync"}""")
     );
 

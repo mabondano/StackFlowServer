@@ -4492,3 +4492,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E24.11] …`, con push de `v2`
 - **Siguiente:** E24.12
+
+### [E24.12] ODE de grafos · 12.12.2026
+- **Agente:** Claude.
+- Los valores de los nodos cambian con el tiempo como una ecuación; aprende a llegar a 0,9 y 0,1. El entrenador también mide un modelo con `meanSquaredError`.
+- Los mismos números que Java directo.
+- **Commit:** `[E24.12] …`, con push de `v2`
+- **Siguiente:** E24.13
