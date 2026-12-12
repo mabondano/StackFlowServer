@@ -127,6 +127,33 @@ final class GeometryExamples {
                        {"name":"graphEmbedding","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
                          "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"coordinates":[[0,0,0],[1,0,0],
                          [0,1,0]]}}],
+                     "mode":"sync"}"""),
+            // E25.4
+            new Example(ML + "EGNNProcessor",
+                    "the same, and a gate says how much each edge counts", """
+                    {"params":{"selfWeight":1,"neighborWeight":0.5,"featureDeltaWeight":0.5,"coordinateWeight":0.1,
+                      "distanceScale":1,"bias":0},
+                     "actions":[
+                       {"name":"forward","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"coordinates":[[0,0,0],[1,0,0],
+                         [0,1,0]]}},
+                       {"name":"forwardSteps","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"coordinates":[[0,0,0],[1,0,0],
+                         [0,1,0]],"steps":2}},
+                       {"name":"graphEmbedding","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"coordinates":[[0,0,0],[1,0,0],
+                         [0,1,0]]}},
+                       {"name":"edgeGate","data":{"sourceFeature":[1,0],"targetFeature":[0,1],
+                         "sourceCoordinate":[0,0,0],"targetCoordinate":[1,0,0]}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "EGNNProcessor random",
+                    "the same with weights at random", """
+                    {"create":"randomModel",
+                     "params":{"seed":7,"scale":0.5,"distanceScale":1},
+                     "actions":[
+                       {"name":"graphEmbedding","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"coordinates":[[0,0,0],[1,0,0],
+                         [0,1,0]]}}],
                      "mode":"sync"}""")
     );
 

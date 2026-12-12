@@ -4528,3 +4528,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo, también contra el servidor empaquetado.
 - **Commit:** `[E25.3] …`, con push de `v2`
 - **Siguiente:** E25.4
+
+### [E25.4] EGNN · 12.12.2026
+- **Agente:** Claude.
+- Lo mismo, y una puerta dice cuánto cuenta cada arista.
+- Los mismos números que Java directo.
+- **Commit:** `[E25.4] …`, con push de `v2`
+- **Siguiente:** E25.5

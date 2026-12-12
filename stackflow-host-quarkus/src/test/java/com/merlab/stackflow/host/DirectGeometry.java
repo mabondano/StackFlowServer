@@ -43,7 +43,8 @@ final class DirectGeometry {
             "com.merlab.signals.ml.PointNetProcessor",
             "com.merlab.signals.ml.PointNetPlusPlusProcessor",
             "com.merlab.signals.ml.GeometricDeepLearningProcessor",
-            "com.merlab.signals.ml.EquivariantNeuralNetworkProcessor");
+            "com.merlab.signals.ml.EquivariantNeuralNetworkProcessor",
+            "com.merlab.signals.ml.EGNNProcessor");
 
     /** Two point clouds: one spread along x (class 0), one along y (class 1). */
     private static final List<Signal> A = List.of(signal(0, 0), signal(1, 0), signal(0, 0.2));
@@ -97,6 +98,16 @@ final class DirectGeometry {
         });
         calls.put("com.merlab.signals.ml.EquivariantNeuralNetworkProcessor random",
                 () -> results(EquivariantNeuralNetworkProcessor.randomModel(7, 0.5, 1).graphEmbedding(graph(), XYZ)));
+        // E25.4
+        calls.put("com.merlab.signals.ml.EGNNProcessor", () -> {
+            EGNNProcessor model = new EGNNProcessor(1, 0.5, 0.5, 0.1, 1, 0);
+            return results(moved(model.forward(graph(), XYZ)), model.forwardSteps(graph(), XYZ,
+                    2).stream().map(DirectGeometry::moved).toList(),
+                    model.graphEmbedding(graph(), XYZ), model.edgeGate(signal(1, 0), signal(0, 1), signal(0, 0, 0),
+                            signal(1, 0, 0)));
+        });
+        calls.put("com.merlab.signals.ml.EGNNProcessor random", () -> results(EGNNProcessor.randomModel(7, 0.5,
+                1).graphEmbedding(graph(), XYZ)));
     }
 
     /** The graph of E23: 3 nodes with 2 values each; edges from 0 to 1 and from 1 to 2. */
