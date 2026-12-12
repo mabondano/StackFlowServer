@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E18.12** |
-| Último terminado     | E18.11     |
+| Siguiente micropaso  | **E19.1**  |
+| Último terminado     | E18.12     |
 | Última actualización | 12.12.2026 |
 
 ## Resumen por milestone
@@ -67,7 +67,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E15       | Redes con memoria y redes de energía                 | 6/6   | Terminado  |
 | E     | E16       | Texto y modelos de lenguaje                          | 8/8   | Terminado  |
 | E     | E17       | Atención y Transformers                              | 13/13 | Terminado  |
-| E     | E18       | Imagen: redes convolucionales                        | 11/12 | En proceso |
+| E     | E18       | Imagen: redes convolucionales                        | 12/12 | Terminado  |
 | E     | E19       | Imagen: segmentar, detectar y Vision Transformers    | 0/9   | Pendiente |
 | E     | E20       | Autoencoders                                         | 0/8   | Pendiente |
 | E     | E21       | GAN                                                  | 0/9   | Pendiente |
@@ -693,7 +693,7 @@ Total: 70 milestones, 279 micropasos.
 | E18.9 | MobileNet. |  | Terminado | 12.12.2026 | [E18.9] | Residual block |
 | E18.10 | ShuffleNet. |  | Terminado | 12.12.2026 | [E18.10] | Groups |
 | E18.11 | EfficientNet. |  | Terminado | 12.12.2026 | [E18.11] | Depth |
-| E18.12 | ConvNeXt. |  | Pendiente |  |  |  |
+| E18.12 | ConvNeXt. |  | Terminado | 12.12.2026 | [E18.12] | E18 tested |
 
 ### E19 · Imagen: segmentar, detectar y Vision Transformers
 

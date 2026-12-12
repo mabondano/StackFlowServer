@@ -149,6 +149,16 @@ final class ImageExamples {
                        {"name":"apply","data":{"inputs":[[1,2,3],[3,2,1]]}},
                        {"name":"depthRepeats"},
                        {"name":"stageCount"}],
+                     "mode":"sync"}"""),
+            // E18.12
+            new Example(ML + "ConvNeXtProcessor",
+                    "the block scaled by 0.5 and added to the input", """
+                    {"params":{"block":{"separableBlock":{"depthwiseKernels":[[2],[0.5]],"pointwiseWeights":[[1,1],
+                      [1,-1]],"biases":[0,0],"stride":1,"activation":"RELU"},"residual":false},
+                       "layerScale":0.5,"residual":true},
+                     "actions":[
+                       {"name":"apply","data":{"inputs":[[1,2,3],[3,2,1]]}},
+                       {"name":"layerScale"}],
                      "mode":"sync"}""")
     );
 

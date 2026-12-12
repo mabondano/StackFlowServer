@@ -4087,3 +4087,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E18.11] …`, con push de `v2`
 - **Siguiente:** E18.12
+
+### [E18.12] ConvNeXt · 12.12.2026
+- **Agente:** Claude.
+- El bloque escalado por 0,5 y sumado a la entrada.
+- Ejemplo para el IDE: `ImageExample` (Run File). Las 12 demos de E18 funcionan.
+- **Pruebas:** 1330 en verde y 39 de integración contra el servidor empaquetado; log limpio. 226 ejemplos en Swagger.
+- **Commit:** `[E18.12] …`, con push de `v2`
+- **Siguiente:** E19.1
