@@ -126,6 +126,20 @@ final class GanExamples {
                        {"name":"generateWithTransitionBlend","data":{"initialNoise":[1,0],"transitionBlend":0.5}},
                        {"name":"generateStages","data":{"initialNoise":[1,0]}},
                        {"name":"generateAll","data":{"initialNoiseBatch":[[1,0],[0,1]]}}],
+                     "mode":"sync"}"""),
+            // E21.8
+            new Example(ML + "StyleGANProcessor",
+                    "the same noise with another style gives another sample; styles can be mixed", """
+                    {"create":"randomModel",
+                     "params":{"noiseSize":2,"styleSize":1,"outputSize":3,"seed":7,"scale":0.5},
+                     "actions":[
+                       {"name":"synthesize","data":{"noise":[1,0],"style":[1]}},
+                       {"name":"synthesizeWithStyleMix","data":{"noise":[1,0],"firstStyle":[1],"secondStyle":[-1],
+                         "cutoff":1}},
+                       {"name":"synthesizeAll","data":{"noises":[[1,0]],"styles":[[1]]}},
+                       {"name":"mixStyles","data":{"firstStyle":[1],"secondStyle":[-1],"alpha":0.5}},
+                       {"name":"sample","data":{"seed":3,"style":[1]}},
+                       {"name":"sampleAll","data":{"seed":3,"styles":[[1],[-1]]}}],
                      "mode":"sync"}""")
     );
 

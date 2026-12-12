@@ -4265,3 +4265,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E21.7] …`, con push de `v2`
 - **Siguiente:** E21.8
+
+### [E21.8] StyleGAN · 12.12.2026
+- **Agente:** Claude.
+- El mismo ruido con otro estilo da otra muestra; los estilos se pueden mezclar.
+- Los mismos números que Java directo.
+- **Commit:** `[E21.8] …`, con push de `v2`
+- **Siguiente:** E21.9

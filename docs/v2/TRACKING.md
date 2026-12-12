@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E21.8**  |
-| Último terminado     | E21.7      |
+| Siguiente micropaso  | **E21.9**  |
+| Último terminado     | E21.8      |
 | Última actualización | 12.12.2026 |
 
 ## Resumen por milestone
@@ -70,7 +70,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E18       | Imagen: redes convolucionales                        | 12/12 | Terminado  |
 | E     | E19       | Imagen: segmentar, detectar y Vision Transformers    | 9/9   | Terminado  |
 | E     | E20       | Autoencoders                                         | 8/8   | Terminado  |
-| E     | E21       | GAN                                                  | 7/9   | En proceso |
+| E     | E21       | GAN                                                  | 8/9   | En proceso |
 | E     | E22       | Difusión y otros modelos generativos                 | 0/13  | Pendiente |
 | E     | E23       | Grafos: capas y operaciones                          | 0/6   | Pendiente |
 | E     | E24       | Grafos: redes completas                              | 0/13  | Pendiente |
@@ -733,7 +733,7 @@ Total: 70 milestones, 279 micropasos.
 | E21.5 | Pix2Pix. |  | Terminado | 12.12.2026 | [E21.5] | Pairs |
 | E21.6 | CycleGAN. |  | Terminado | 12.12.2026 | [E21.6] | There and back |
 | E21.7 | GAN progresiva. |  | Terminado | 12.12.2026 | [E21.7] | Stages |
-| E21.8 | StyleGAN. |  | Pendiente |  |  |  |
+| E21.8 | StyleGAN. |  | Terminado | 12.12.2026 | [E21.8] | Styles |
 | E21.9 | BigGAN. |  | Pendiente |  |  |  |
 
 ### E22 · Difusión y otros modelos generativos
