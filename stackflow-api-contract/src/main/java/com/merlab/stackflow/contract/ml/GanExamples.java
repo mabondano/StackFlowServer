@@ -59,6 +59,20 @@ final class GanExamples {
                        {"name":"generateAll","data":{"noises":[[0.5],[0.5]],"conditions":[[0],[1]]}},
                        {"name":"generateForConditions","data":{"conditions":[[0],[1]],"seed":7}},
                        {"name":"conditionalProbability","data":{"sample":[3,3],"condition":[1]}}],
+                     "mode":"sync"}"""),
+            // E21.3
+            new Example(ML + "DeepConvolutionalGANProcessor",
+                    "random weights; the discriminator is a convolutional network", """
+                    {"create":"randomModel",
+                     "params":{"noiseSize":2,"outputSize":4,"discriminatorKernelSize":2,"discriminatorFilters":1,
+                       "seed":7,"scale":0.5},
+                     "actions":[
+                       {"name":"generate","data":{"noise":[1,0]}},
+                       {"name":"generateAll","data":{"noiseBatch":[[1,0],[0,1]]}},
+                       {"name":"sample","data":{"seed":3}},
+                       {"name":"sampleAll","data":{"count":2,"seed":3}},
+                       {"name":"realProbability","data":{"sample":[1,1,0,0]}},
+                       {"name":"realProbabilities","data":{"samples":[[1,1,0,0]]}}],
                      "mode":"sync"}""")
     );
 

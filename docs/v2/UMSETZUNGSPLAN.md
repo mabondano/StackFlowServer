@@ -4230,3 +4230,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E21.2] …`, con push de `v2`
 - **Siguiente:** E21.3
+
+### [E21.3] DCGAN · 12.12.2026
+- **Agente:** Claude.
+- Pesos al azar (`create: randomModel`); el discriminador es una red convolucional.
+- Los mismos números que Java directo.
+- **Commit:** `[E21.3] …`, con push de `v2`
+- **Siguiente:** E21.4
