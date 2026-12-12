@@ -4415,3 +4415,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** 1330 en verde y 39 de integración contra el servidor empaquetado; log limpio. 285 ejemplos en Swagger.
 - **Commit:** `[E23.6] …`, con push de `v2`
 - **Siguiente:** E24.1
+
+### [E24.1] GCN completa · 12.12.2026
+- **Agente:** Claude.
+- Capas de medias sobre los vecinos; `train` aprende los objetivos 0,5, 1 y 1,5. El entrenador también se usa solo: devuelve la red entrenada, su error y sus épocas.
+- Los pasos E24.1 a E24.13 se desarrollaron y probaron juntos, sin cambiar el motor.
+- **Commit:** `[E24.1] …`, con push de `v2`
+- **Siguiente:** E24.2

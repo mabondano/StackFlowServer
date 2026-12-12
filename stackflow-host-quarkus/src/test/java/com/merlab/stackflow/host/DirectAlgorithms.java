@@ -62,7 +62,7 @@ final class DirectAlgorithms {
             DirectNetworks.COMPLETE, DirectClassifiers.COMPLETE, DirectGroups.COMPLETE,
             DirectSearches.COMPLETE, DirectSeries.COMPLETE, DirectRecurrent.COMPLETE,
             DirectStateSpace.COMPLETE, DirectMemory.COMPLETE,
-            DirectText.COMPLETE, DirectAttention.COMPLETE, DirectImage.COMPLETE, DirectVision.COMPLETE, DirectAutoencoder.COMPLETE, DirectGan.COMPLETE, DirectDiffusion.COMPLETE, DirectGraph.COMPLETE).flatMap(List::stream).toList(),
+            DirectText.COMPLETE, DirectAttention.COMPLETE, DirectImage.COMPLETE, DirectVision.COMPLETE, DirectAutoencoder.COMPLETE, DirectGan.COMPLETE, DirectDiffusion.COMPLETE, DirectGraph.COMPLETE, DirectGraphNetwork.COMPLETE).flatMap(List::stream).toList(),
             "com.merlab.signals.core.SignalGenerator",
             "com.merlab.signals.core.CustomSignalGenerator",
             "com.merlab.signals.core.DistributionGenerator",
@@ -328,6 +328,7 @@ final class DirectAlgorithms {
         DirectGan.addTo(CALLS);
         DirectDiffusion.addTo(CALLS);
         DirectGraph.addTo(CALLS);
+        DirectGraphNetwork.addTo(CALLS);
     }
 
     private DirectAlgorithms() {

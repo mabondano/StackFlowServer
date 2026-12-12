@@ -1,0 +1,55 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.contract.ml;
+
+import com.merlab.stackflow.contract.ml.AlgorithmExamples.Example;
+import java.util.List;
+
+/**
+ * The requests of {@link AlgorithmExamples} for complete graph networks (E24). The graph of E23 in every example:
+ * 3 nodes with 2 values each, and edges from 0 to 1 and from 1 to 2; the targets of training are 0.5, 1 and 1.5.
+ */
+final class GraphNetworkExamples {
+
+    private static final String ML = "com.merlab.signals.ml.";
+
+    static final List<Example> ALL = List.of(
+            // E24.1
+            new Example(ML + "GraphConvolutionalNetworkProcessor",
+                    "layers of averages over the neighbours; train learns the targets 0.5, 1 and 1.5", """
+                    {"params":{"layers":[{"weight":1,"bias":0,"activation":"IDENTITY"}]},
+                     "actions":[
+                       {"name":"encode","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]}}},
+                       {"name":"train","trainerParams":{"epochs":200,"learningRate":0.1},
+                         "data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],"edges":[{"source":0,
+                           "target":1},{"source":1,"target":2}]},"targets":[[0.5,0.5],[1,1],[1.5,1.5]]}},
+                       {"name":"encode","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]}}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "GraphConvolutionalNetworkTrainer",
+                    "the trainer alone: it returns the trained network, its loss and its epochs", """
+                    {"params":{"epochs":200,"learningRate":0.1},
+                     "actions":[
+                       {"name":"train","data":{"model":{"layers":[{"weight":1,"bias":0,"activation":"IDENTITY"}]},
+                         "graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],"edges":[{"source":0,"target":1},
+                         {"source":1,"target":2}]},"targets":[[0.5,0.5],[1,1],[1.5,1.5]]}}],
+                     "mode":"sync"}""")
+    );
+
+    private GraphNetworkExamples() {
+    }
+}

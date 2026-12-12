@@ -1,0 +1,149 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.host;
+
+import static com.merlab.stackflow.host.DirectAlgorithms.results;
+import static com.merlab.stackflow.host.DirectAlgorithms.signal;
+
+import com.merlab.signals.core.Signal;
+import com.merlab.signals.ml.GatedGraphNeuralNetworkProcessor;
+import com.merlab.signals.ml.GraphAttentionNetworkProcessor;
+import com.merlab.signals.ml.GraphAttentionNetworkTrainer;
+import com.merlab.signals.ml.GraphAttentionProcessor;
+import com.merlab.signals.ml.GraphConvolutionProcessor;
+import com.merlab.signals.ml.GraphConvolutionalNetworkProcessor;
+import com.merlab.signals.ml.GraphConvolutionalNetworkTrainer;
+import com.merlab.signals.ml.GraphDataSet;
+import com.merlab.signals.ml.GraphFeatureAutoencoderProcessor;
+import com.merlab.signals.ml.GraphFeatureAutoencoderTrainer;
+import com.merlab.signals.ml.GraphFoundationProcessor;
+import com.merlab.signals.ml.GraphFoundationTrainer;
+import com.merlab.signals.ml.GraphIsomorphismNetworkProcessor;
+import com.merlab.signals.ml.GraphIsomorphismNetworkTrainer;
+import com.merlab.signals.ml.GraphIsomorphismProcessor;
+import com.merlab.signals.ml.GraphNeuralODEProcessor;
+import com.merlab.signals.ml.GraphNeuralODETrainer;
+import com.merlab.signals.ml.GraphSAGENetworkProcessor;
+import com.merlab.signals.ml.GraphSAGENetworkTrainer;
+import com.merlab.signals.ml.GraphSAGEProcessor;
+import com.merlab.signals.ml.GraphTransformerProcessor;
+import com.merlab.signals.ml.GraphTransformerTrainer;
+import com.merlab.signals.ml.GraphVariationalAutoencoderProcessor;
+import com.merlab.signals.ml.GraphVariationalAutoencoderTrainer;
+import com.merlab.signals.ml.HeterogeneousGraphNeuralNetworkProcessor;
+import com.merlab.signals.ml.MessagePassingProcessor;
+import com.merlab.signals.ml.MultimodalGraphNeuralNetworkProcessor;
+import com.merlab.signals.ml.RelationalGraphConvolutionProcessor;
+import com.merlab.signals.ml.TemporalGraphNeuralNetworkProcessor;
+import com.merlab.signals.nn.processor.ActivationFunctions;
+import com.merlab.signals.nn.processor.MultimodalProcessor;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+
+/** The part of {@link DirectAlgorithms} with complete graph networks (E24). */
+final class DirectGraphNetwork {
+
+    /** Classes whose examples use every method that calculates. */
+    static final List<String> COMPLETE = List.of(
+            "com.merlab.signals.ml.GraphConvolutionalNetworkProcessor",
+            "com.merlab.signals.ml.GraphConvolutionalNetworkTrainer");
+
+    private static final List<Signal> TARGETS = List.of(signal(0.5, 0.5), signal(1, 1), signal(1.5, 1.5));
+    private static final double[][] IDENTITY = {{1, 0}, {0, 1}};
+    private static final double[][] NO_NOISE = {{0}, {0}, {0}};
+    private static final Map<String, Double> TYPE_WEIGHTS = Map.of("user", 1.0, "item", 0.5);
+    private static final Map<String, Double> BUYS_WEIGHT = Map.of("buys", 1.0);
+    private static final List<String> TYPES = List.of("user", "item", "item");
+    private static final List<HeterogeneousGraphNeuralNetworkProcessor.TypedEdge> BUYS =
+            List.of(new HeterogeneousGraphNeuralNetworkProcessor.TypedEdge(0, 1, "buys"));
+    private static final List<GraphNeuralODETrainer.TrajectorySample> SAMPLES =
+            List.of(new GraphNeuralODETrainer.TrajectorySample(graph(), List.of(graph(), graph2())));
+
+    private DirectGraphNetwork() {
+    }
+
+    static void addTo(Map<String, Supplier<List<Object>>> calls) {
+        // E24.1
+        calls.put("com.merlab.signals.ml.GraphConvolutionalNetworkProcessor", () -> {
+            GraphConvolutionalNetworkProcessor model = new GraphConvolutionalNetworkProcessor(
+                    List.of(new GraphConvolutionProcessor(1, 0, GraphConvolutionProcessor.Activation.IDENTITY)));
+            List<Signal> before = model.encode(graph());
+            GraphConvolutionalNetworkTrainer.TrainingResult result = new GraphConvolutionalNetworkTrainer(200,
+                    0.1).train(model, graph(), TARGETS);
+            return results(before, Map.of("loss", result.loss(), "epochs", result.epochs()), result.model().encode(graph()));
+        });
+        calls.put("com.merlab.signals.ml.GraphConvolutionalNetworkTrainer", () -> {
+            GraphConvolutionalNetworkTrainer.TrainingResult result = new GraphConvolutionalNetworkTrainer(200,
+                    0.1).train(new GraphConvolutionalNetworkProcessor(List.of(new GraphConvolutionProcessor(1, 0,
+                    GraphConvolutionProcessor.Activation.IDENTITY))), graph(), TARGETS);
+            return results(Map.of("model", model(result.model()), "loss", result.loss(), "epochs", result.epochs()));
+        });
+    }
+
+    /** 3 nodes with 2 values each; edges from 0 to 1 and from 1 to 2. */
+    private static GraphDataSet graph() {
+        return withFeatures(signal(1, 0), signal(0, 1), signal(1, 1));
+    }
+
+    /** The same graph a moment later. */
+    private static GraphDataSet graph2() {
+        return withFeatures(signal(0.9, 0.1), signal(0.1, 0.9), signal(0.9, 0.9));
+    }
+
+    private static GraphDataSet withFeatures(Signal... features) {
+        return new GraphDataSet(3, List.of(features), List.of(new GraphDataSet.Edge(0, 1), new GraphDataSet.Edge(1, 2)));
+    }
+
+    private static RelationalGraphConvolutionProcessor.RelationalEdge edge(int source, int target, String relation) {
+        return new RelationalGraphConvolutionProcessor.RelationalEdge(source, target, relation);
+    }
+
+    /** What the REST writes for a model: its state, with the models and constants inside it written the same way. */
+    static Object model(Object value) {
+        if (value instanceof Enum<?> constant) {
+            return constant.name();
+        }
+        if (value instanceof List<?> list) {
+            return list.stream().map(DirectGraphNetwork::model).toList();
+        }
+        if (value == null || value instanceof Signal || value.getClass().isRecord()
+                || !value.getClass().getName().startsWith("com.merlab.")) {
+            return value;
+        }
+        Map<String, Object> state = new HashMap<>();
+        for (Method method : value.getClass().getDeclaredMethods()) {
+            if (Modifier.isPublic(method.getModifiers()) && method.getParameterCount() == 0
+                    && method.getReturnType() != void.class) {
+                String name = method.getName().startsWith("get")
+                        ? method.getName().substring(3, 4).toLowerCase() + method.getName().substring(4) : method.getName();
+                try {
+                    state.put(name, model(method.invoke(value)));
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+            }
+        }
+        return state;
+    }
+
+    private static GraphNeuralODEProcessor ode() {
+        return new GraphNeuralODEProcessor(0.1, 1, -1, 0.5, 0);
+    }
+}
