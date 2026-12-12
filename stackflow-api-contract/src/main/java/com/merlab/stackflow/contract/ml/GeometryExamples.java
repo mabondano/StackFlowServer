@@ -212,6 +212,44 @@ final class GeometryExamples {
                        {"name":"graphEmbedding","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
                          "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"coordinates":[[0,0,0],[1,0,0],
                          [0,1,0]]}}],
+                     "mode":"sync"}"""),
+            // E25.7
+            new Example(ML + "MeshNeuralNetworkProcessor",
+                    "4 corners, 2 triangles; each corner mixes its value with its neighbours and its normal", """
+                    {"params":{"selfWeight":1,"neighborWeight":0.5,"normalWeight":0.5,"bias":0,"activation":"RELU",
+                      "classifierWeights":[[1],[-1]],"classifierBias":[0,0]},
+                     "actions":[
+                       {"name":"propagate","data":{"mesh":{"vertices":[[0,0,0],[1,0,0],[0,1,0],[0,0,1]],
+                         "vertexFeatures":[[1],[0],[0],[1]],"faces":[{"a":0,"b":1,"c":2},{"a":0,"b":1,"c":3}]}}},
+                       {"name":"propagateSteps","data":{"mesh":{"vertices":[[0,0,0],[1,0,0],[0,1,0],[0,0,1]],
+                         "vertexFeatures":[[1],[0],[0],[1]],"faces":[{"a":0,"b":1,"c":2},{"a":0,"b":1,"c":3}]},"steps":2}},
+                       {"name":"vertexNormals","data":{"mesh":{"vertices":[[0,0,0],[1,0,0],[0,1,0],[0,0,1]],
+                         "vertexFeatures":[[1],[0],[0],[1]],"faces":[{"a":0,"b":1,"c":2},{"a":0,"b":1,"c":3}]}}},
+                       {"name":"meshEmbedding","data":{"mesh":{"vertices":[[0,0,0],[1,0,0],[0,1,0],[0,0,1]],
+                         "vertexFeatures":[[1],[0],[0],[1]],"faces":[{"a":0,"b":1,"c":2},{"a":0,"b":1,"c":3}]}}},
+                       {"name":"logits","data":{"mesh":{"vertices":[[0,0,0],[1,0,0],[0,1,0],[0,0,1]],
+                         "vertexFeatures":[[1],[0],[0],[1]],"faces":[{"a":0,"b":1,"c":2},{"a":0,"b":1,"c":3}]}}},
+                       {"name":"probabilities","data":{"mesh":{"vertices":[[0,0,0],[1,0,0],[0,1,0],[0,0,1]],
+                         "vertexFeatures":[[1],[0],[0],[1]],"faces":[{"a":0,"b":1,"c":2},{"a":0,"b":1,"c":3}]}}},
+                       {"name":"predict","data":{"mesh":{"vertices":[[0,0,0],[1,0,0],[0,1,0],[0,0,1]],
+                         "vertexFeatures":[[1],[0],[0],[1]],"faces":[{"a":0,"b":1,"c":2},{"a":0,"b":1,"c":3}]}}},
+                       {"name":"accuracy","data":{"meshes":[{"vertices":[[0,0,0],[1,0,0],[0,1,0],[0,0,1]],
+                         "vertexFeatures":[[1],[0],[0],[1]],"faces":[{"a":0,"b":1,"c":2},{"a":0,"b":1,"c":3}]}],
+                         "labels":[0]}},
+                       {"name":"fit","data":{"meshes":[{"vertices":[[0,0,0],[1,0,0],[0,1,0],[0,0,1]],
+                         "vertexFeatures":[[1],[0],[0],[1]],"faces":[{"a":0,"b":1,"c":2},{"a":0,"b":1,"c":3}]}],
+                         "labels":[1],"epochs":50,"learningRate":0.1}},
+                       {"name":"predict","data":{"mesh":{"vertices":[[0,0,0],[1,0,0],[0,1,0],[0,0,1]],
+                         "vertexFeatures":[[1],[0],[0],[1]],"faces":[{"a":0,"b":1,"c":2},{"a":0,"b":1,"c":3}]}}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "MeshNeuralNetworkProcessor random",
+                    "the same with weights at random", """
+                    {"create":"randomModel",
+                     "params":{"featureWidth":1,"classCount":2,"seed":7,"scale":0.5,"selfWeight":1,"neighborWeight":0.5,
+                       "normalWeight":0.5,"bias":0,"activation":"RELU"},
+                     "actions":[
+                       {"name":"predict","data":{"mesh":{"vertices":[[0,0,0],[1,0,0],[0,1,0],[0,0,1]],
+                         "vertexFeatures":[[1],[0],[0],[1]],"faces":[{"a":0,"b":1,"c":2},{"a":0,"b":1,"c":3}]}}}],
                      "mode":"sync"}""")
     );
 

@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E25.7**  |
-| Último terminado     | E25.6      |
+| Siguiente micropaso  | **E26.1**  |
+| Último terminado     | E25.7      |
 | Última actualización | 12.12.2026 |
 
 ## Resumen por milestone
@@ -74,7 +74,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E22       | Difusión y otros modelos generativos                 | 13/13 | Terminado  |
 | E     | E23       | Grafos: capas y operaciones                          | 6/6   | Terminado  |
 | E     | E24       | Grafos: redes completas                              | 13/13 | Terminado  |
-| E     | E25       | Geometría y nubes de puntos                          | 6/7   | En proceso |
+| E     | E25       | Geometría y nubes de puntos                          | 7/7   | Terminado  |
 | E     | E26       | Ciencia y física                                     | 0/9   | Pendiente |
 | E     | E27       | Redes neuromórficas                                  | 0/6   | Pendiente |
 | E     | E28       | Comparar, componer y aprender a aprender             | 0/9   | Pendiente |
@@ -793,7 +793,7 @@ Total: 70 milestones, 279 micropasos.
 | E25.4 | EGNN. |  | Terminado | 12.12.2026 | [E25.4] | EGNN |
 | E25.5 | Transformer SE(3). |  | Terminado | 12.12.2026 | [E25.5] | SE3 |
 | E25.6 | Tensor Field Network. |  | Terminado | 12.12.2026 | [E25.6] | Tensor field |
-| E25.7 | Redes sobre mallas. |  | Pendiente |  |  |  |
+| E25.7 | Redes sobre mallas. |  | Terminado | 12.12.2026 | [E25.7] | E25 tested |
 
 ### E26 · Ciencia y física
 

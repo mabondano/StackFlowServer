@@ -46,7 +46,8 @@ final class DirectGeometry {
             "com.merlab.signals.ml.EquivariantNeuralNetworkProcessor",
             "com.merlab.signals.ml.EGNNProcessor",
             "com.merlab.signals.ml.SE3TransformerProcessor",
-            "com.merlab.signals.ml.TensorFieldNetworkProcessor");
+            "com.merlab.signals.ml.TensorFieldNetworkProcessor",
+            "com.merlab.signals.ml.MeshNeuralNetworkProcessor");
 
     /** Two point clouds: one spread along x (class 0), one along y (class 1). */
     private static final List<Signal> A = List.of(signal(0, 0), signal(1, 0), signal(0, 0.2));
@@ -129,6 +130,20 @@ final class DirectGeometry {
         });
         calls.put("com.merlab.signals.ml.TensorFieldNetworkProcessor random",
                 () -> results(TensorFieldNetworkProcessor.randomModel(7, 0.5, 1).graphEmbedding(graph(), XYZ)));
+        // E25.7
+        calls.put("com.merlab.signals.ml.MeshNeuralNetworkProcessor", () -> {
+            MeshNeuralNetworkProcessor model = new MeshNeuralNetworkProcessor(1, 0.5, 0.5, 0, FeatureActivation.RELU,
+                    new double[][] {{1}, {-1}}, new double[] {0, 0});
+            return results(DirectGraphNetwork.model(model.propagate(mesh())),
+                    DirectGraphNetwork.model(model.propagateSteps(mesh(), 2)),
+                    model.vertexNormals(mesh()), model.meshEmbedding(mesh()), model.logits(mesh()),
+                            model.probabilities(mesh()),
+                    model.predict(mesh()), model.accuracy(List.of(mesh()), new int[] {0}), null,
+                    model.fit(List.of(mesh()), new int[] {1}, 50, 0.1).predict(mesh()));
+        });
+        calls.put("com.merlab.signals.ml.MeshNeuralNetworkProcessor random",
+                () -> results(MeshNeuralNetworkProcessor.randomModel(1, 2, 7, 0.5, 1, 0.5, 0.5, 0,
+                FeatureActivation.RELU).predict(mesh())));
     }
 
     /** The graph of E23: 3 nodes with 2 values each; edges from 0 to 1 and from 1 to 2. */

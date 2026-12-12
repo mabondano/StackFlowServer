@@ -4549,3 +4549,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E25.6] …`, con push de `v2`
 - **Siguiente:** E25.7
+
+### [E25.7] Mallas · 12.12.2026
+- **Agente:** Claude.
+- `MeshDataSet` es un componente, como `GraphDataSet`: va dentro de las peticiones (`vertices`, `vertexFeatures` y `faces` con `a`, `b` y `c`). La red de mallas mezcla el valor de cada esquina con sus vecinas y su normal, y aprende la clase.
+- Ejemplo para el IDE: `GeometryExample` (Run File). Las 8 demos de E25 funcionan.
+- **Pruebas:** 1331 en verde y 39 de integración contra el servidor empaquetado; log limpio. 330 ejemplos en Swagger.
+- **Commit:** `[E25.7] …`, con push de `v2`
+- **Siguiente:** E26.1
