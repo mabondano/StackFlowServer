@@ -46,6 +46,7 @@ final class DirectVision {
             "com.merlab.signals.ml.FastRCNNProcessor",
             "com.merlab.signals.ml.FasterRCNNProcessor",
             "com.merlab.signals.ml.FullyConvolutionalNetworkProcessor",
+            "com.merlab.signals.ml.MaskRCNNProcessor",
             "com.merlab.signals.ml.RCNNProcessor",
             "com.merlab.signals.ml.UNetProcessor");
 
@@ -89,6 +90,13 @@ final class DirectVision {
         calls.put("com.merlab.signals.ml.FasterRCNNProcessor", () -> results(new FasterRCNNProcessor(proposer(),
                 classifier()).detect(signal(0, 0, 1, 1, 0, 0, 2, 2)).stream()
                 .map(found -> Map.of("start", found.start(), "end", found.end(), "score", found.score())).toList()));
+        // E19.6
+        calls.put("com.merlab.signals.ml.MaskRCNNProcessor", () -> {
+            MaskRCNNProcessor model = new MaskRCNNProcessor(new FasterRCNNProcessor(proposer(), classifier()), 0.5);
+            return results(model.detect(signal(0, 0, 1, 1, 0, 0, 2, 2)).stream().map(found -> Map.of("start",
+                    found.start(), "end", found.end(),
+                    "score", found.score(), "mask", found.mask())).toList(), model.maskThreshold());
+        });
     }
 
     /** The sum of a window minus 1, never below 0. */

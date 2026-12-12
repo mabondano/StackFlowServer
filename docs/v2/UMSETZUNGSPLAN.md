@@ -4130,3 +4130,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E19.5] …`, con push de `v2`
 - **Siguiente:** E19.6
+
+### [E19.6] Mask R-CNN · 12.12.2026
+- **Agente:** Claude.
+- Lo mismo, y una máscara dice qué puntos de cada ventana son del objeto.
+- Los mismos números que Java directo.
+- **Commit:** `[E19.6] …`, con push de `v2`
+- **Siguiente:** E19.7
