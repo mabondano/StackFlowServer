@@ -4443,3 +4443,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E24.4] …`, con push de `v2`
 - **Siguiente:** E24.5
+
+### [E24.5] Autoencoder de grafos · 12.12.2026
+- **Agente:** Claude.
+- Cada nodo y sus vecinos se comprimen en 1 número y se reconstruyen; `train` lo mejora.
+- Los mismos números que Java directo.
+- **Commit:** `[E24.5] …`, con push de `v2`
+- **Siguiente:** E24.6

@@ -69,7 +69,9 @@ final class DirectGraphNetwork {
             "com.merlab.signals.ml.GraphAttentionNetworkProcessor",
             "com.merlab.signals.ml.GraphAttentionNetworkTrainer",
             "com.merlab.signals.ml.GraphIsomorphismNetworkProcessor",
-            "com.merlab.signals.ml.GraphIsomorphismNetworkTrainer");
+            "com.merlab.signals.ml.GraphIsomorphismNetworkTrainer",
+            "com.merlab.signals.ml.GraphFeatureAutoencoderProcessor",
+            "com.merlab.signals.ml.GraphFeatureAutoencoderTrainer");
 
     private static final List<Signal> TARGETS = List.of(signal(0.5, 0.5), signal(1, 1), signal(1.5, 1.5));
     private static final double[][] IDENTITY = {{1, 0}, {0, 1}};
@@ -148,6 +150,25 @@ final class DirectGraphNetwork {
                     0.05).train(new GraphIsomorphismNetworkProcessor(List.of(new GraphIsomorphismProcessor(0,
                     new double[][] {{1, 0}, {0, 1}}, new double[] {0, 0},
                     GraphIsomorphismProcessor.Activation.IDENTITY))), graph(), TARGETS);
+            return results(Map.of("model", model(result.model()), "loss", result.loss(), "epochs", result.epochs()));
+        });
+        // E24.5
+        calls.put("com.merlab.signals.ml.GraphFeatureAutoencoderProcessor", () -> {
+            GraphFeatureAutoencoderProcessor model = new GraphFeatureAutoencoderProcessor(new double[][] {{0.25, 0.25,
+                    0.25, 0.25}}, new double[] {0},
+                    new double[][] {{1}, {1}}, new double[] {0, 0}, GraphFeatureAutoencoderProcessor.Activation.IDENTITY);
+            List<Signal> before = model.reconstruct(graph());
+            GraphFeatureAutoencoderTrainer.TrainingResult result = new GraphFeatureAutoencoderTrainer(300,
+                    0.1).train(model, graph());
+            return results(before, Map.of("loss", result.loss(), "epochs", result.epochs()),
+                    result.model().reconstruct(graph()));
+        });
+        calls.put("com.merlab.signals.ml.GraphFeatureAutoencoderTrainer", () -> {
+            GraphFeatureAutoencoderTrainer.TrainingResult result = new GraphFeatureAutoencoderTrainer(300,
+                    0.1).train(new GraphFeatureAutoencoderProcessor(new double[][] {{0.25, 0.25, 0.25, 0.25}},
+                    new double[] {0},
+                    new double[][] {{1}, {1}}, new double[] {0, 0},
+                            GraphFeatureAutoencoderProcessor.Activation.IDENTITY), graph());
             return results(Map.of("model", model(result.model()), "loss", result.loss(), "epochs", result.epochs()));
         });
     }

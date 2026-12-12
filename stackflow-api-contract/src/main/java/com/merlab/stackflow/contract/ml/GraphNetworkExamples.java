@@ -110,6 +110,29 @@ final class GraphNetworkExamples {
                        {"name":"train","data":{"model":{"layers":[{"epsilon":0,"projection":[[1,0],[0,1]],"bias":[0,0],
                          "activation":"IDENTITY"}]},"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
                          "edges":[{"source":0,"target":1},{"source":1,"target":2}]},"targets":[[0.5,0.5],[1,1],[1.5,1.5]]}}],
+                     "mode":"sync"}"""),
+            // E24.5
+            new Example(ML + "GraphFeatureAutoencoderProcessor",
+                    "each node and its neighbours squeezed into 1 number and back; train improves it", """
+                    {"params":{"encoderProjection":[[0.25,0.25,0.25,0.25]],"encoderBias":[0],"decoderProjection":[[1],
+                      [1]],"decoderBias":[0,0],"encoderActivation":"IDENTITY"},
+                     "actions":[
+                       {"name":"reconstruct","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]}}},
+                       {"name":"train","trainerParams":{"epochs":300,"learningRate":0.1},
+                         "data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],"edges":[{"source":0,
+                           "target":1},{"source":1,"target":2}]}}},
+                       {"name":"reconstruct","data":{"graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],
+                         "edges":[{"source":0,"target":1},{"source":1,"target":2}]}}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "GraphFeatureAutoencoderTrainer",
+                    "the trainer alone", """
+                    {"params":{"epochs":300,"learningRate":0.1},
+                     "actions":[
+                       {"name":"train","data":{"model":{"encoderProjection":[[0.25,0.25,0.25,0.25]],"encoderBias":[0],
+                         "decoderProjection":[[1],[1]],"decoderBias":[0,0],"encoderActivation":"IDENTITY"},
+                         "graph":{"nodeCount":3,"nodeFeatures":[[1,0],[0,1],[1,1]],"edges":[{"source":0,"target":1},
+                         {"source":1,"target":2}]}}}],
                      "mode":"sync"}""")
     );
 
