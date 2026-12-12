@@ -45,6 +45,7 @@ final class DirectImage {
             "com.merlab.signals.ml.DenseNetProcessor",
             "com.merlab.signals.ml.InceptionProcessor",
             "com.merlab.signals.ml.LeNetProcessor",
+            "com.merlab.signals.ml.MobileNetProcessor",
             "com.merlab.signals.ml.ResNetProcessor",
             "com.merlab.signals.ml.VGGProcessor",
             "com.merlab.signals.ml.XceptionProcessor");
@@ -118,6 +119,11 @@ final class DirectImage {
             XceptionProcessor model = block();
             return results(model.apply(List.of(signal(1, 2, 3), signal(3, 2, 1))), model.inputChannels(),
                     model.outputChannels());
+        });
+        // E18.9
+        calls.put("com.merlab.signals.ml.MobileNetProcessor", () -> {
+            MobileNetProcessor model = new MobileNetProcessor(block(), true);
+            return results(model.apply(List.of(signal(1, 2, 3), signal(3, 2, 1))), model.usesResidual());
         });
     }
 

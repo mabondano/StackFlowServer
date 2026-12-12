@@ -4066,3 +4066,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E18.8] …`, con push de `v2`
 - **Siguiente:** E18.9
+
+### [E18.9] MobileNet · 12.12.2026
+- **Agente:** Claude.
+- El mismo bloque que Xception, con la entrada sumada al final. Para eso los filtros tienen tamaño 1: la señal no puede acortarse.
+- Los mismos números que Java directo.
+- **Commit:** `[E18.9] …`, con push de `v2`
+- **Siguiente:** E18.10

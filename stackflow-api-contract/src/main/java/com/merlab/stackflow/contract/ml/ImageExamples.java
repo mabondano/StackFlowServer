@@ -118,6 +118,16 @@ final class ImageExamples {
                        {"name":"apply","data":{"inputs":[[1,2,3],[3,2,1]]}},
                        {"name":"inputChannels"},
                        {"name":"outputChannels"}],
+                     "mode":"sync"}"""),
+            // E18.9
+            new Example(ML + "MobileNetProcessor",
+                    "the same block as Xception, with the input added at the end", """
+                    {"params":{"separableBlock":{"depthwiseKernels":[[2],[0.5]],"pointwiseWeights":[[1,1],[1,-1]],
+                      "biases":[0,0],"stride":1,"activation":"RELU"},
+                       "residual":true},
+                     "actions":[
+                       {"name":"apply","data":{"inputs":[[1,2,3],[3,2,1]]}},
+                       {"name":"usesResidual"}],
                      "mode":"sync"}""")
     );
 
