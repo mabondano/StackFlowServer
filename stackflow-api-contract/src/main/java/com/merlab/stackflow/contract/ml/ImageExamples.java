@@ -97,6 +97,17 @@ final class ImageExamples {
                      "actions":[
                        {"name":"predict","data":{"input":[0,-1,1,2]}},
                        {"name":"skipScale"}],
+                     "mode":"sync"}"""),
+            // E18.7
+            new Example(ML + "DenseNetProcessor",
+                    "each block also receives the channels of the blocks before it; a falling step gives 0", """
+                    {"params":{"featureBlocks":[{"kernels":[[2]],"biases":[0],"stride":1,"activation":"RELU"},
+                       {"layers":[{"kernels":[[[1],[-1]]],"biases":[0],"stride":1,"activation":"RELU"}]}],
+                       "outputWeights":[[1,0],[0,1]],"outputBiases":[0,0]},
+                     "actions":[
+                       {"name":"predict","data":{"input":[0,0,1,1,0,0]}},
+                       {"name":"predict","data":{"input":[0,0,-1,-1,0,0]}},
+                       {"name":"blockCount"}],
                      "mode":"sync"}""")
     );
 

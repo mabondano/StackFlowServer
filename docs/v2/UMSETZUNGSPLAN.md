@@ -4052,3 +4052,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E18.6] …`, con push de `v2`
 - **Siguiente:** E18.7
+
+### [E18.7] DenseNet · 12.12.2026
+- **Agente:** Claude.
+- Cada bloque recibe también los canales de los bloques anteriores; un escalón que baja da 0.
+- Para varios canales, un bloque se escribe con `layers`. Los mismos números que Java directo.
+- **Commit:** `[E18.7] …`, con push de `v2`
+- **Siguiente:** E18.8

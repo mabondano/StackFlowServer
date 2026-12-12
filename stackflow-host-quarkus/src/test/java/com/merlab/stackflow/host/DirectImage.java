@@ -42,6 +42,7 @@ final class DirectImage {
     static final List<String> COMPLETE = List.of(
             "com.merlab.signals.ml.AlexNetProcessor",
             "com.merlab.signals.ml.ConvolutionalNeuralNetworkProcessor",
+            "com.merlab.signals.ml.DenseNetProcessor",
             "com.merlab.signals.ml.InceptionProcessor",
             "com.merlab.signals.ml.LeNetProcessor",
             "com.merlab.signals.ml.ResNetProcessor",
@@ -101,6 +102,15 @@ final class DirectImage {
             ResNetProcessor model = new ResNetProcessor(List.of(new ConvolutionalNeuralNetworkProcessor.LayerConfig(
                     new double[][][] {{{1}}}, new double[] {0}, 1, RELU)), 1, 0, ResNetProcessor.Activation.RELU);
             return results(model.predict(signal(0, -1, 1, 2)), model.skipScale());
+        });
+        // E18.7
+        calls.put("com.merlab.signals.ml.DenseNetProcessor", () -> {
+            DenseNetProcessor model = new DenseNetProcessor(List.of(
+                    new ConvolutionalNeuralNetworkProcessor(new double[][] {{2}}, new double[] {0}, 1, RELU),
+                    new ConvolutionalNeuralNetworkProcessor(List.of(new ConvolutionalNeuralNetworkProcessor.LayerConfig(
+                            new double[][][] {{{1}, {-1}}}, new double[] {0}, 1, RELU)))), HEAD, new double[] {0, 0});
+            return results(model.predict(signal(0, 0, 1, 1, 0, 0)), model.predict(signal(0, 0, -1, -1, 0, 0)),
+                    model.blockCount());
         });
     }
 
