@@ -81,6 +81,18 @@ final class SpikingExamples {
                       "initialPotential":-70,"initialRecovery":-14},
                      "actions":[
                        {"name":"initialState"}],
+                     "mode":"sync"}"""),
+            // E27.4
+            new Example(ML + "STDPProcessor",
+                    "a spike before the answer strengthens the link; one after it weakens the link", """
+                    {"params":{"potentiationRate":0.1,"depressionRate":0.12,"potentiationTau":20,"depressionTau":20,
+                      "minimumWeight":0,"maximumWeight":1},
+                     "actions":[
+                       {"name":"weightChange","data":{"initialWeight":0.5,"preSpikeTimes":[10],"postSpikeTimes":[15]}},
+                       {"name":"updateWeight","data":{"initialWeight":0.5,"preSpikeTimes":[10],"postSpikeTimes":[15]}},
+                       {"name":"updateWeight","data":{"initialWeight":0.5,"preSpikeTimes":[15],"postSpikeTimes":[10]}},
+                       {"name":"updateWeights","data":{"initialWeights":[[0.5]],"preSpikeTrain":[[1],[0],[0]],
+                         "postSpikeTrain":[[0],[1],[0]],"timeStep":1}}],
                      "mode":"sync"}""")
     );
 

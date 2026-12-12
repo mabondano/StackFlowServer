@@ -4642,3 +4642,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E27.3] …`, con push de `v2`
 - **Siguiente:** E27.4
+
+### [E27.4] STDP · 12.12.2026
+- **Agente:** Claude.
+- Un impulso antes de la respuesta refuerza la conexión; uno después la debilita.
+- Los mismos números que Java directo.
+- **Commit:** `[E27.4] …`, con push de `v2`
+- **Siguiente:** E27.5
