@@ -4159,3 +4159,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** 1330 en verde y 39 de integración contra el servidor empaquetado; log limpio. 237 ejemplos en Swagger.
 - **Commit:** `[E19.9] …`, con push de `v2`
 - **Siguiente:** E20.1
+
+### [E20.1] Autoencoder disperso · 12.12.2026
+- **Agente:** Claude.
+- 4 números se comprimen en un código de 2 y se reconstruyen; `create: train` aprende de dos patrones, 1 1 0 0 y 0 0 1 1.
+- Los pasos E20.1 a E20.8 se desarrollaron y probaron juntos, sin cambiar el motor. La comparación con Java directo ahora entiende los `record` de MerLabCore (la REST los escribe como objetos).
+- **Commit:** `[E20.1] …`, con push de `v2`
+- **Siguiente:** E20.2

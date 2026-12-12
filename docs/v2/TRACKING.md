@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E20.1**  |
-| Último terminado     | E19.9      |
+| Siguiente micropaso  | **E20.2**  |
+| Último terminado     | E20.1      |
 | Última actualización | 12.12.2026 |
 
 ## Resumen por milestone
@@ -69,7 +69,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E17       | Atención y Transformers                              | 13/13 | Terminado  |
 | E     | E18       | Imagen: redes convolucionales                        | 12/12 | Terminado  |
 | E     | E19       | Imagen: segmentar, detectar y Vision Transformers    | 9/9   | Terminado  |
-| E     | E20       | Autoencoders                                         | 0/8   | Pendiente |
+| E     | E20       | Autoencoders                                         | 1/8   | En proceso |
 | E     | E21       | GAN                                                  | 0/9   | Pendiente |
 | E     | E22       | Difusión y otros modelos generativos                 | 0/13  | Pendiente |
 | E     | E23       | Grafos: capas y operaciones                          | 0/6   | Pendiente |
@@ -713,7 +713,7 @@ Total: 70 milestones, 279 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| E20.1 | Autoencoder disperso. |  | Pendiente |  |  |  |
+| E20.1 | Autoencoder disperso. |  | Terminado | 12.12.2026 | [E20.1] | Code of 2 |
 | E20.2 | Autoencoder que quita ruido. |  | Pendiente |  |  |  |
 | E20.3 | Autoencoder contractivo. |  | Pendiente |  |  |  |
 | E20.4 | Autoencoder convolucional. |  | Pendiente |  |  |  |

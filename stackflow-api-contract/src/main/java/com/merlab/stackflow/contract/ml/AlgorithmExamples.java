@@ -151,7 +151,8 @@ public final class AlgorithmExamples {
             TextExamples.ALL,
             AttentionExamples.ALL,
             ImageExamples.ALL,
-            VisionExamples.ALL).flatMap(List::stream).toList();
+            VisionExamples.ALL,
+            AutoencoderExamples.ALL).flatMap(List::stream).toList();
 
     private AlgorithmExamples() {
     }

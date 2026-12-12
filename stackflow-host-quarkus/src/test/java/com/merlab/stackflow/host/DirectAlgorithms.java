@@ -39,6 +39,7 @@ import com.merlab.signals.ml.KNearestProcessor2;
 import com.merlab.signals.nn.distance.DistanceMetrics;
 import com.merlab.signals.preprocessing.StandardScaler;
 import com.merlab.stackflow.contract.ml.AlgorithmExamples;
+import java.lang.reflect.RecordComponent;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -61,7 +62,7 @@ final class DirectAlgorithms {
             DirectNetworks.COMPLETE, DirectClassifiers.COMPLETE, DirectGroups.COMPLETE,
             DirectSearches.COMPLETE, DirectSeries.COMPLETE, DirectRecurrent.COMPLETE,
             DirectStateSpace.COMPLETE, DirectMemory.COMPLETE,
-            DirectText.COMPLETE, DirectAttention.COMPLETE, DirectImage.COMPLETE, DirectVision.COMPLETE).flatMap(List::stream).toList(),
+            DirectText.COMPLETE, DirectAttention.COMPLETE, DirectImage.COMPLETE, DirectVision.COMPLETE, DirectAutoencoder.COMPLETE).flatMap(List::stream).toList(),
             "com.merlab.signals.core.SignalGenerator",
             "com.merlab.signals.core.CustomSignalGenerator",
             "com.merlab.signals.core.DistributionGenerator",
@@ -323,6 +324,7 @@ final class DirectAlgorithms {
         DirectAttention.addTo(CALLS);
         DirectImage.addTo(CALLS);
         DirectVision.addTo(CALLS);
+        DirectAutoencoder.addTo(CALLS);
     }
 
     private DirectAlgorithms() {
@@ -440,6 +442,17 @@ final class DirectAlgorithms {
         }
         if (value instanceof Object[] array) {
             return plain(Arrays.asList(array));
+        }
+        if (value instanceof Record record) { // a result of MerLabCore, which the REST writes as an object (E20)
+            Map<Object, Object> parts = new HashMap<>();
+            for (RecordComponent part : record.getClass().getRecordComponents()) {
+                try {
+                    parts.put(part.getName(), plain(part.getAccessor().invoke(record)));
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+            }
+            return parts;
         }
         if (value instanceof int[] array) {
             return plain(Arrays.stream(array).asDoubleStream().toArray());

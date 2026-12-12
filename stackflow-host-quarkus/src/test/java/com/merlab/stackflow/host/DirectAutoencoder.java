@@ -1,0 +1,64 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.host;
+
+import static com.merlab.signals.ml.ConvolutionalNeuralNetworkProcessor.Activation.IDENTITY;
+import static com.merlab.stackflow.host.DirectAlgorithms.results;
+import static com.merlab.stackflow.host.DirectAlgorithms.signal;
+
+import com.merlab.signals.core.Signal;
+import com.merlab.signals.ml.BetaVariationalAutoencoderProcessor;
+import com.merlab.signals.ml.ContractiveAutoencoderProcessor;
+import com.merlab.signals.ml.ConvolutionalAutoencoderProcessor;
+import com.merlab.signals.ml.ConvolutionalNeuralNetworkProcessor;
+import com.merlab.signals.ml.DenoisingAutoencoderProcessor;
+import com.merlab.signals.ml.MaskedAutoencoderProcessor;
+import com.merlab.signals.ml.SparseAutoencoderProcessor;
+import com.merlab.signals.ml.VariationalAutoencoderProcessor;
+import com.merlab.signals.ml.VectorQuantizedVAEProcessor;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+
+/** The part of {@link DirectAlgorithms} with autoencoders (E20). */
+final class DirectAutoencoder {
+
+    /** Classes whose examples use every method that calculates. */
+    static final List<String> COMPLETE = List.of(
+            "com.merlab.signals.ml.SparseAutoencoderProcessor");
+
+    private static final Signal[] SAMPLES = {signal(1, 1, 0, 0), signal(0, 0, 1, 1), signal(1, 1, 0, 0), signal(0, 0, 1, 1)};
+    private static final Signal[] TWO = {signal(1, 1, 0, 0), signal(0, 0, 1, 1)};
+
+    private DirectAutoencoder() {
+    }
+
+    static void addTo(Map<String, Supplier<List<Object>>> calls) {
+        // E20.1
+        calls.put("com.merlab.signals.ml.SparseAutoencoderProcessor", () -> {
+            SparseAutoencoderProcessor model = SparseAutoencoderProcessor.train(SAMPLES, 2, 500, 0.1, 0.001, 42);
+            return results(model.encode(signal(1, 1, 0, 0)), model.decode(signal(1, 0)), model.reconstruct(signal(1, 1,
+                    0, 0)),
+                    model.reconstructAll(TWO));
+        });
+    }
+
+    private static VariationalAutoencoderProcessor vae() {
+        return new VariationalAutoencoderProcessor(new double[][] {{0.5, 0.5, -0.5, -0.5}}, new double[] {0},
+                new double[][] {{0, 0, 0, 0}}, new double[] {-4}, new double[][] {{0.1}, {0.1}, {-0.1}, {-0.1}},
+                new double[] {0.5, 0.5, 0.5, 0.5});
+    }
+}
