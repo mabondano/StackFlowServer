@@ -4251,3 +4251,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E21.5] …`, con push de `v2`
 - **Siguiente:** E21.6
+
+### [E21.6] CycleGAN · 12.12.2026
+- **Agente:** Claude.
+- Dos traductores, de A a B y de vuelta; ir y volver da otra vez el punto de partida.
+- Los mismos números que Java directo.
+- **Commit:** `[E21.6] …`, con push de `v2`
+- **Siguiente:** E21.7

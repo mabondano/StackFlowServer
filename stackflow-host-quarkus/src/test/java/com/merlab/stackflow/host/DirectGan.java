@@ -39,6 +39,7 @@ final class DirectGan {
     /** Classes whose examples use every method that calculates. */
     static final List<String> COMPLETE = List.of(
             "com.merlab.signals.ml.ConditionalGANTrainer",
+            "com.merlab.signals.ml.CycleGANProcessor",
             "com.merlab.signals.ml.DeepConvolutionalGANProcessor",
             "com.merlab.signals.ml.LinearGANDiscriminator",
             "com.merlab.signals.ml.LinearGANGenerator",
@@ -100,6 +101,15 @@ final class DirectGan {
                     model.pairedMseLoss(one, two), model.realPairProbability(v(1, 0), v(2, 0)),
                     model.generatedPairProbability(v(1, 0)), model.realPairProbabilities(one, two),
                     model.generatedPairProbabilities(one));
+        });
+        // E21.6
+        calls.put("com.merlab.signals.ml.CycleGANProcessor", () -> {
+            CycleGANProcessor model = CycleGANProcessor.fitPairedLinear(List.of(v(1, 0), v(0, 1), v(1, 1)), List.of(v(2,
+                    0), v(0, 2), v(2, 2)));
+            return results(model.translateAtoB(v(3, 1)), model.translateBtoA(v(6, 2)),
+                    model.translateAllAtoB(List.of(v(1, 0))),
+                    model.translateAllBtoA(List.of(v(2, 0))), model.cycleAtoA(v(3, 1)), model.cycleBtoB(v(6, 2)),
+                    model.cycleConsistencyLoss(List.of(v(3, 1)), List.of(v(6, 2))));
         });
     }
 

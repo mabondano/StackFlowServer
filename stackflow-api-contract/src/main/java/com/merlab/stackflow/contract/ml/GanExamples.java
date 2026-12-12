@@ -101,6 +101,20 @@ final class GanExamples {
                        {"name":"generatedPairProbability","data":{"source":[1,0]}},
                        {"name":"realPairProbabilities","data":{"sources":[[1,0]],"targets":[[2,0]]}},
                        {"name":"generatedPairProbabilities","data":{"sources":[[1,0]]}}],
+                     "mode":"sync"}"""),
+            // E21.6
+            new Example(ML + "CycleGANProcessor",
+                    "two translators, A to B and back; going there and back gives the start again", """
+                    {"create":"fitPairedLinear",
+                     "params":{"domainA":[[1,0],[0,1],[1,1]],"domainB":[[2,0],[0,2],[2,2]]},
+                     "actions":[
+                       {"name":"translateAtoB","data":{"domainA":[3,1]}},
+                       {"name":"translateBtoA","data":{"domainB":[6,2]}},
+                       {"name":"translateAllAtoB","data":{"domainA":[[1,0]]}},
+                       {"name":"translateAllBtoA","data":{"domainB":[[2,0]]}},
+                       {"name":"cycleAtoA","data":{"domainA":[3,1]}},
+                       {"name":"cycleBtoB","data":{"domainB":[6,2]}},
+                       {"name":"cycleConsistencyLoss","data":{"domainASamples":[[3,1]],"domainBSamples":[[6,2]]}}],
                      "mode":"sync"}""")
     );
 
