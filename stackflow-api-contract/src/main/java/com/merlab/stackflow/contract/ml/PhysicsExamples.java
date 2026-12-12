@@ -119,6 +119,29 @@ final class PhysicsExamples {
                        {"name":"quadraticPotential","data":{"coefficient":0.5}},
                        {"name":"neuralPotential","data":{"weights":[[1]],"bias":[0],"outputWeights":[0.5],
                          "outputBias":0,"activation":"tanh"}}],
+                     "mode":"sync"}"""),
+            // E26.6
+            new Example(ML + "DeepONetProcessor",
+                    "an operator: from samples of a function and a point it gives a value; fit learns from examples", """
+                    {"params":{"branchWeights":[[1,0],[0,1]],"branchBias":[0,0],"trunkWeights":[[1],[1]],
+                      "trunkBias":[0,0],"outputBias":0,"activation":"IDENTITY"},
+                     "actions":[
+                       {"name":"predict","data":{"functionSamples":[1,2],"coordinate":[0.5]}},
+                       {"name":"predict","data":{"functionSamples":[1,2],"coordinates":[[0],[0.5],[1]]}},
+                       {"name":"meanSquaredError","data":{"samples":[{"functionSamples":[1,2],"coordinate":[1],
+                         "target":4},{"functionSamples":[2,0],"coordinate":[1],"target":2}]}},
+                       {"name":"fit","data":{"samples":[{"functionSamples":[1,2],"coordinate":[1],"target":4},
+                         {"functionSamples":[2,0],"coordinate":[1],"target":2}],"epochs":200,"learningRate":0.05}},
+                       {"name":"meanSquaredError","data":{"samples":[{"functionSamples":[1,2],"coordinate":[1],
+                         "target":4},{"functionSamples":[2,0],"coordinate":[1],"target":2}]}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "DeepONetProcessor random",
+                    "the same with weights at random", """
+                    {"create":"randomModel",
+                     "params":{"branchInputDimension":2,"trunkInputDimension":1,"latentDimension":3,"seed":7,
+                       "scale":0.5,"activation":"RELU"},
+                     "actions":[
+                       {"name":"predict","data":{"functionSamples":[1,2],"coordinate":[0.5]}}],
                      "mode":"sync"}""")
     );
 

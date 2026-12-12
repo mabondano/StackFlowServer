@@ -46,7 +46,8 @@ final class DirectPhysics {
             "com.merlab.signals.ml.NeuralCDEProcessor",
             "com.merlab.signals.ml.HamiltonianNeuralNetworkProcessor",
             "com.merlab.signals.ml.LagrangianNeuralNetworkProcessor",
-            "com.merlab.signals.ml.SymplecticNeuralNetworkProcessor");
+            "com.merlab.signals.ml.SymplecticNeuralNetworkProcessor",
+            "com.merlab.signals.ml.DeepONetProcessor");
 
     private static final List<NeuralODETrainer.TrajectorySample> ODE_SAMPLES =
             List.of(new NeuralODETrainer.TrajectorySample(v(1), 0, new double[][] {{1}, {0.75}, {0.5625}}));
@@ -112,6 +113,20 @@ final class DirectPhysics {
             return results(model.forward(v(1), v(0)), model.energy(v(1), v(0)), model.symplecticError(v(1), v(0)),
                     model.rollout(v(1), v(0), 3), null, null);
         });
+        // E26.6
+        calls.put("com.merlab.signals.ml.DeepONetProcessor", () -> {
+            DeepONetProcessor model = new DeepONetProcessor(new double[][] {{1, 0}, {0, 1}}, v(0, 0),
+                    new double[][] {{1}, {1}}, v(0, 0), 0,
+                    FeatureActivation.IDENTITY);
+            List<DeepONetProcessor.OperatorSample> samples = List.of(new DeepONetProcessor.OperatorSample(signal(1, 2),
+                    signal(1), 4),
+                    new DeepONetProcessor.OperatorSample(signal(2, 0), signal(1), 2));
+            return results(model.predict(signal(1, 2), signal(0.5)), model.predict(signal(1, 2), List.of(signal(0),
+                    signal(0.5), signal(1))),
+                    model.meanSquaredError(samples), null, model.fit(samples, 200, 0.05).meanSquaredError(samples));
+        });
+        calls.put("com.merlab.signals.ml.DeepONetProcessor random", () -> results(DeepONetProcessor.randomModel(2, 1, 3,
+                7, 0.5, FeatureActivation.RELU).predict(signal(1, 2), signal(0.5))));
     }
 
     private static NeuralODEProcessor.ParametricDynamics dynamics() {

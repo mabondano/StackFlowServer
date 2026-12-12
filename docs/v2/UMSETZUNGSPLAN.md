@@ -4592,3 +4592,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E26.5] …`, con push de `v2`
 - **Siguiente:** E26.6
+
+### [E26.6] DeepONet · 12.12.2026
+- **Agente:** Claude.
+- Un operador: con muestras de una función y un punto da un valor; `fit` aprende de ejemplos. También con pesos al azar.
+- Los mismos números que Java directo.
+- **Commit:** `[E26.6] …`, con push de `v2`
+- **Siguiente:** E26.7
