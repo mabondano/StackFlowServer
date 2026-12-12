@@ -4357,3 +4357,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E22.11] …`, con push de `v2`
 - **Siguiente:** E22.12
+
+### [E22.12] PixelCNN · 12.12.2026
+- **Agente:** Claude.
+- La probabilidad de cada píxel a partir del anterior; `updateParameters` le da la vuelta y `train` aprende que tras 1 viene 0. El entrenador también aprende desde un modelo dado.
+- Los mismos números que Java directo.
+- **Commit:** `[E22.12] …`, con push de `v2`
+- **Siguiente:** E22.13

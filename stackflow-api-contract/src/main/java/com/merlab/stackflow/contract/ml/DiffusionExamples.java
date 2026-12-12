@@ -177,6 +177,31 @@ final class DiffusionExamples {
                        {"name":"logLikelihoods","data":{"values":[[1,1,0],[1,0,1]]}},
                        {"name":"averageNegativeLogLikelihood","data":{"values":[[1,1,0],[0,0,1]]}},
                        {"name":"sample","data":{"seed":7}}],
+                     "mode":"sync"}"""),
+            // E22.12
+            new Example(ML + "PixelCNNProcessor",
+                    "the chance of each pixel from the one before; updateParameters turns it the other way", """
+                    {"params":{"kernel":[2],"bias":-1},
+                     "actions":[
+                       {"name":"probabilities","data":{"pixels":[1,0,1,1]}},
+                       {"name":"logLikelihood","data":{"pixels":[1,0,1,1]}},
+                       {"name":"probabilitiesAll","data":{"sequences":[[1,0,1]]}},
+                       {"name":"logLikelihoods","data":{"sequences":[[1,0,1],[1,1,1]]}},
+                       {"name":"averageNegativeLogLikelihood","data":{"sequences":[[1,0,1]]}},
+                       {"name":"sample","data":{"length":4,"seed":7}},
+                       {"name":"updateParameters","data":{"kernel":[-2],"bias":1}},
+                       {"name":"probabilities","data":{"pixels":[1,0,1,1]}},
+                       {"name":"train","data":{"sequences":[[1,0,1,0,1,0],[0,1,0,1,0,1]],"epochs":300,"learningRate":0.5}},
+                       {"name":"probabilities","data":{"pixels":[1,0,1,1]}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "PixelCNNTrainer",
+                    "it learns from 1 0 1 0 … that the next pixel is the opposite one; also from a given model", """
+                    {"params":{},
+                     "actions":[
+                       {"name":"train","data":{"sequences":[[1,0,1,0,1,0],[0,1,0,1,0,1]],"receptiveField":1,
+                         "epochs":300,"learningRate":0.5}},
+                       {"name":"train","data":{"model":{"kernel":[0],"bias":0},"sequences":[[1,0,1,0,1,0],
+                         [0,1,0,1,0,1]],"epochs":300,"learningRate":0.5}}],
                      "mode":"sync"}""")
     );
 
