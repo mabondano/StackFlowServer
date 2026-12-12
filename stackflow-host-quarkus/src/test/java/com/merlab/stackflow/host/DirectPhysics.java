@@ -45,7 +45,8 @@ final class DirectPhysics {
             "com.merlab.signals.ml.NeuralODETrainer",
             "com.merlab.signals.ml.NeuralCDEProcessor",
             "com.merlab.signals.ml.HamiltonianNeuralNetworkProcessor",
-            "com.merlab.signals.ml.LagrangianNeuralNetworkProcessor");
+            "com.merlab.signals.ml.LagrangianNeuralNetworkProcessor",
+            "com.merlab.signals.ml.SymplecticNeuralNetworkProcessor");
 
     private static final List<NeuralODETrainer.TrajectorySample> ODE_SAMPLES =
             List.of(new NeuralODETrainer.TrajectorySample(v(1), 0, new double[][] {{1}, {0.75}, {0.5625}}));
@@ -102,6 +103,14 @@ final class DirectPhysics {
                     model.integrate(v(1), v(0)),
                             model.maximumEnergyDrift(new LagrangianNeuralNetworkProcessor.LagrangianTrajectory(
                             new double[][] {{1}, {0.9}}, new double[][] {{0}, {-0.1}}, v(0.5, 0.41), 0.1)), null, null);
+        });
+        // E26.5
+        calls.put("com.merlab.signals.ml.SymplecticNeuralNetworkProcessor", () -> {
+            SymplecticNeuralNetworkProcessor model = new SymplecticNeuralNetworkProcessor(1, 2, 0.1, 0.0001,
+                    SymplecticNeuralNetworkProcessor.quadraticPotential(0.5),
+                            SymplecticNeuralNetworkProcessor.quadraticPotential(0.5));
+            return results(model.forward(v(1), v(0)), model.energy(v(1), v(0)), model.symplecticError(v(1), v(0)),
+                    model.rollout(v(1), v(0), 3), null, null);
         });
     }
 

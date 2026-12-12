@@ -103,6 +103,22 @@ final class PhysicsExamples {
                        {"name":"mechanicalLagrangian","data":{"mass":1,"springConstant":1}},
                        {"name":"neuralLagrangian","data":{"weights":[[1,0],[0,1]],"bias":[0,0],
                          "outputWeights":[0.5,-0.5],"outputBias":0,"activation":"identity"}}],
+                     "mode":"sync"}"""),
+            // E26.5
+            new Example(ML + "SymplecticNeuralNetworkProcessor",
+                    "steps that keep the area in phase space: symplecticError is almost 0", """
+                    {"params":{"degreesOfFreedom":1,"layerCount":2,"timeStep":0.1,"gradientStep":0.0001,
+                      "kineticPotential":{"class":"SymplecticNeuralNetworkProcessor.quadraticPotential",
+                      "coefficient":0.5},
+                      "positionPotential":{"class":"SymplecticNeuralNetworkProcessor.quadraticPotential","coefficient":0.5}},
+                     "actions":[
+                       {"name":"forward","data":{"position":[1],"momentum":[0]}},
+                       {"name":"energy","data":{"position":[1],"momentum":[0]}},
+                       {"name":"symplecticError","data":{"position":[1],"momentum":[0]}},
+                       {"name":"rollout","data":{"initialPosition":[1],"initialMomentum":[0],"steps":3}},
+                       {"name":"quadraticPotential","data":{"coefficient":0.5}},
+                       {"name":"neuralPotential","data":{"weights":[[1]],"bias":[0],"outputWeights":[0.5],
+                         "outputBias":0,"activation":"tanh"}}],
                      "mode":"sync"}""")
     );
 

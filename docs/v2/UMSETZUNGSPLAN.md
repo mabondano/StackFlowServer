@@ -4585,3 +4585,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E26.4] …`, con push de `v2`
 - **Siguiente:** E26.5
+
+### [E26.5] Red simpléctica · 12.12.2026
+- **Agente:** Claude.
+- Pasos que conservan el área en el espacio de fases: `symplecticError` es casi 0.
+- Los mismos números que Java directo.
+- **Commit:** `[E26.5] …`, con push de `v2`
+- **Siguiente:** E26.6
