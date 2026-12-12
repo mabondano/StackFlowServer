@@ -54,6 +54,18 @@ final class ImageExamples {
                        {"name":"predict","data":{"input":[1,1,1,1,1,1]}},
                        {"name":"convolutionLayerCount"},
                        {"name":"outputWidth"}],
+                     "mode":"sync"}"""),
+            // E18.3
+            new Example(ML + "AlexNetProcessor",
+                    "the same filters, but it keeps the largest value of each channel", """
+                    {"params":{"convolutionLayers":[{"kernels":[[[-1,1]],[[0.5,0.5]]],"biases":[0,0],"stride":1,
+                      "activation":"RELU"}],
+                       "outputWeights":[[1,0],[0,1]],"outputBiases":[0,0]},
+                     "actions":[
+                       {"name":"predict","data":{"input":[0,0,1,1,0,0]}},
+                       {"name":"predict","data":{"input":[1,1,1,1,1,1]}},
+                       {"name":"convolutionLayerCount"},
+                       {"name":"outputWidth"}],
                      "mode":"sync"}""")
     );
 

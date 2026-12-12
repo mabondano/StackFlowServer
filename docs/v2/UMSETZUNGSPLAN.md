@@ -4024,3 +4024,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E18.2] …`, con push de `v2`
 - **Siguiente:** E18.3
+
+### [E18.3] AlexNet · 12.12.2026
+- **Agente:** Claude.
+- Los mismos filtros, pero se queda con el mayor valor de cada canal.
+- Los mismos números que Java directo.
+- **Commit:** `[E18.3] …`, con push de `v2`
+- **Siguiente:** E18.4

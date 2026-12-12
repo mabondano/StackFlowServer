@@ -40,6 +40,7 @@ final class DirectImage {
 
     /** Classes whose examples use every method that calculates. */
     static final List<String> COMPLETE = List.of(
+            "com.merlab.signals.ml.AlexNetProcessor",
             "com.merlab.signals.ml.ConvolutionalNeuralNetworkProcessor",
             "com.merlab.signals.ml.LeNetProcessor");
 
@@ -66,6 +67,13 @@ final class DirectImage {
         // E18.2
         calls.put("com.merlab.signals.ml.LeNetProcessor", () -> {
             LeNetProcessor model = new LeNetProcessor(List.of(twoFilters()), HEAD, new double[] {0, 0});
+            return results(model.predict(signal(0, 0, 1, 1, 0, 0)), model.predict(signal(1, 1, 1, 1, 1, 1)),
+                    model.convolutionLayerCount(),
+                    model.outputWidth());
+        });
+        // E18.3
+        calls.put("com.merlab.signals.ml.AlexNetProcessor", () -> {
+            AlexNetProcessor model = new AlexNetProcessor(List.of(twoFilters()), HEAD, new double[] {0, 0});
             return results(model.predict(signal(0, 0, 1, 1, 0, 0)), model.predict(signal(1, 1, 1, 1, 1, 1)),
                     model.convolutionLayerCount(),
                     model.outputWidth());
