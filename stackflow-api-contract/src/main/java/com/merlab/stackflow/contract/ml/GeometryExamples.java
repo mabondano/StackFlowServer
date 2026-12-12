@@ -48,6 +48,33 @@ final class GeometryExamples {
                        "activation":"RELU"},
                      "actions":[
                        {"name":"predict","data":{"pointCloud":[[0,0],[1,0],[0,0.2]]}}],
+                     "mode":"sync"}"""),
+            // E25.2
+            new Example(ML + "PointNetPlusPlusProcessor",
+                    "PointNet on small regions around 2 centre points; each region adds its size as a value", """
+                    {"params":{"pointDimension":2,"centroidCount":2,"neighborCount":2,
+                      "regionClassifier":{"featureWeights":[[1,0,0],[0,1,0]],"featureBias":[0,0],
+                      "classifierWeights":[[1,-1],[-1,1]],"classifierBias":[0,0],"activation":"RELU"}},
+                     "actions":[
+                       {"name":"localRegions","data":{"pointCloud":[[0,0],[1,0],[0,0.2]]}},
+                       {"name":"abstractPointCloud","data":{"pointCloud":[[0,0],[1,0],[0,0.2]]}},
+                       {"name":"globalFeatures","data":{"pointCloud":[[0,0],[1,0],[0,0.2]]}},
+                       {"name":"probabilities","data":{"pointCloud":[[0,0],[1,0],[0,0.2]]}},
+                       {"name":"predict","data":{"pointCloud":[[0,0],[1,0],[0,0.2]]}},
+                       {"name":"accuracy","data":{"pointClouds":[[[0,0],[1,0],[0,0.2]],[[0,0],[0,1],[0.2,0]]],
+                         "labels":[0,1]}},
+                       {"name":"fit","data":{"pointClouds":[[[0,0],[1,0],[0,0.2]],[[0,0],[0,1],[0.2,0]]],"labels":[0,1],
+                         "epochs":100,"learningRate":0.1}},
+                       {"name":"accuracy","data":{"pointClouds":[[[0,0],[1,0],[0,0.2]],[[0,0],[0,1],[0.2,0]]],
+                         "labels":[0,1]}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "PointNetPlusPlusProcessor random",
+                    "the same with weights at random", """
+                    {"create":"randomModel",
+                     "params":{"pointDimension":2,"centroidCount":2,"neighborCount":2,"featureDimension":3,
+                       "classCount":2,"seed":7,"scale":0.5,"activation":"RELU"},
+                     "actions":[
+                       {"name":"predict","data":{"pointCloud":[[0,0],[1,0],[0,0.2]]}}],
                      "mode":"sync"}""")
     );
 

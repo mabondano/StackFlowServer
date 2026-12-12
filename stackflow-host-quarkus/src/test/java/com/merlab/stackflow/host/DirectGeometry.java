@@ -40,7 +40,8 @@ final class DirectGeometry {
 
     /** Classes whose examples use every method that calculates. */
     static final List<String> COMPLETE = List.of(
-            "com.merlab.signals.ml.PointNetProcessor");
+            "com.merlab.signals.ml.PointNetProcessor",
+            "com.merlab.signals.ml.PointNetPlusPlusProcessor");
 
     /** Two point clouds: one spread along x (class 0), one along y (class 1). */
     private static final List<Signal> A = List.of(signal(0, 0), signal(1, 0), signal(0, 0.2));
@@ -63,6 +64,19 @@ final class DirectGeometry {
         });
         calls.put("com.merlab.signals.ml.PointNetProcessor random", () -> results(PointNetProcessor.randomModel(2, 3, 2,
                 7, 0.5, FeatureActivation.RELU).predict(A)));
+        // E25.2
+        calls.put("com.merlab.signals.ml.PointNetPlusPlusProcessor", () -> {
+            PointNetPlusPlusProcessor model = new PointNetPlusPlusProcessor(2, 2, 2,
+                    new PointNetProcessor(new double[][] {{1, 0, 0}, {0, 1, 0}},
+                    new double[] {0, 0}, new double[][] {{1, -1}, {-1, 1}}, new double[] {0, 0}, FeatureActivation.RELU));
+            return results(model.localRegions(A), model.abstractPointCloud(A), model.globalFeatures(A),
+                    model.probabilities(A),
+                    model.predict(A), model.accuracy(List.of(A, B), LABELS), null,
+                    model.fit(List.of(A, B), LABELS, 100, 0.1).accuracy(List.of(A, B), LABELS));
+        });
+        calls.put("com.merlab.signals.ml.PointNetPlusPlusProcessor random",
+                () -> results(PointNetPlusPlusProcessor.randomModel(2, 2, 2, 3, 2, 7, 0.5,
+                FeatureActivation.RELU).predict(A)));
     }
 
     /** The graph of E23: 3 nodes with 2 values each; edges from 0 to 1 and from 1 to 2. */

@@ -4514,3 +4514,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los pasos E25.1 a E25.7 se desarrollaron y probaron juntos. Este commit lleva también el cambio del motor de E25.3 (`JavaToJson.inOrder`) y su prueba.
 - **Commit:** `[E25.1] …`, con push de `v2`
 - **Siguiente:** E25.2
+
+### [E25.2] PointNet++ · 12.12.2026
+- **Agente:** Claude.
+- PointNet sobre regiones pequeñas alrededor de 2 puntos centrales; cada región añade su tamaño como un valor más, así que el clasificador recibe la dimensión del punto + 1.
+- Los mismos números que Java directo.
+- **Commit:** `[E25.2] …`, con push de `v2`
+- **Siguiente:** E25.3
