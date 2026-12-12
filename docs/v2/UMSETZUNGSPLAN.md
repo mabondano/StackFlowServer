@@ -3871,3 +3871,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E16.3] …`, con push de `v2`
 - **Siguiente:** E16.4
+
+### [E16.4] GPT-2 (arquitectura) · 12.12.2026
+- **Agente:** Claude.
+- La arquitectura de GPT-2 en pequeño: 6 palabras, una capa, 242 números. `forward` da los estados ocultos y los `logits`. Sin entrenar.
+- Los mismos números que Java directo.
+- **Commit:** `[E16.4] …`, con push de `v2`
+- **Siguiente:** E16.5

@@ -55,6 +55,17 @@ final class TextExamples {
                        {"name":"predictNextToken","data":{"history":[1,2]}},
                        {"name":"generate","data":{"prompt":"ab","maxNewTokens":4}},
                        {"name":"generate","data":{"prompt":[1,2],"maxNewTokens":4}}],
+                     "mode":"sync"}"""),
+            // E16.4
+            new Example(ML + "GPT2Processor",
+                    "the GPT-2 architecture in small: 6 words, one layer; not trained", """
+                    {"params":{"config":{"vocabularySize":6,"contextLength":8,"embeddingSize":4,"headCount":2,"layerCount":1,
+                       "feedForwardSize":8,"seed":42}},
+                     "actions":[
+                       {"name":"forward","data":{"tokenIds":[1,4,2]}},
+                       {"name":"nextTokenProbabilities","data":{"history":[1,4,2]}},
+                       {"name":"predictNextToken","data":{"history":[1,4,2]}},
+                       {"name":"generate","data":{"prompt":[1,4,2],"maxNewTokens":3}}],
                      "mode":"sync"}""")
     );
 

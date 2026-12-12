@@ -41,7 +41,8 @@ final class DirectText {
     static final List<String> COMPLETE = List.of(
             "com.merlab.signals.ml.BagOfWordsProcessor",
             "com.merlab.signals.ml.Word2VecProcessor",
-            "com.merlab.signals.ml.MiniGPTProcessor");
+            "com.merlab.signals.ml.MiniGPTProcessor",
+            "com.merlab.signals.ml.GPT2Processor");
 
     private DirectText() {
     }
@@ -69,6 +70,14 @@ final class DirectText {
             return results(model.encode("ab a"), model.decode(List.of(1, 2, 3, 1)),
                     model.nextTokenProbabilities(List.of(1, 2)), model.predictNextToken(List.of(1, 2)),
                     model.generate("ab", 4), model.generate(List.of(1, 2), 4));
+        });
+        // E16.4
+        calls.put("com.merlab.signals.ml.GPT2Processor", () -> {
+            GPT2Processor model = new GPT2Processor(new GPT2Processor.Config(6, 8, 4, 2, 1, 8, 42));
+            GPT2Processor.Output output = model.forward(new int[] {1, 4, 2});
+            return results(Map.of("hiddenStates", output.hiddenStates(), "logits", output.logits()),
+                    model.nextTokenProbabilities(new int[] {1, 4, 2}), model.predictNextToken(new int[] {1, 4, 2}),
+                    model.generate(new int[] {1, 4, 2}, 3));
         });
     }
 

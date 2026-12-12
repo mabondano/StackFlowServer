@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E16.4**  |
-| Último terminado     | E16.3      |
+| Siguiente micropaso  | **E16.5**  |
+| Último terminado     | E16.4      |
 | Última actualización | 12.12.2026 |
 
 ## Resumen por milestone
@@ -65,7 +65,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E13       | Redes recurrentes                                    | 8/8   | Terminado  |
 | E     | E14       | Modelos de espacio de estados                        | 9/9   | Terminado  |
 | E     | E15       | Redes con memoria y redes de energía                 | 6/6   | Terminado  |
-| E     | E16       | Texto y modelos de lenguaje                          | 3/8   | En proceso |
+| E     | E16       | Texto y modelos de lenguaje                          | 4/8   | En proceso |
 | E     | E17       | Atención y Transformers                              | 0/13  | Pendiente |
 | E     | E18       | Imagen: redes convolucionales                        | 0/12  | Pendiente |
 | E     | E19       | Imagen: segmentar, detectar y Vision Transformers    | 0/9   | Pendiente |
@@ -654,7 +654,7 @@ Total: 70 milestones, 279 micropasos.
 | E16.1 | Vocabulario y bolsa de palabras. |  | Terminado | 12.12.2026 | [E16.1] | Counts words |
 | E16.2 | Word2Vec. |  | Terminado | 12.12.2026 | [E16.2] | cat near dog |
 | E16.3 | MiniGPT. |  | Terminado | 12.12.2026 | [E16.3] | Text to numbers and back |
-| E16.4 | GPT-2 (arquitectura). |  | Pendiente |  |  |  |
+| E16.4 | GPT-2 (arquitectura). |  | Terminado | 12.12.2026 | [E16.4] | Small GPT-2 |
 | E16.5 | BERT. |  | Pendiente |  |  |  |
 | E16.6 | T5. |  | Pendiente |  |  |  |
 | E16.7 | Gestor de LLM y MiniLLM: peticiones y respuestas. |  | Pendiente |  |  |  |
