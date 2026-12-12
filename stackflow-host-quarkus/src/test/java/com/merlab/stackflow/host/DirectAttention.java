@@ -57,7 +57,8 @@ final class DirectAttention {
             "com.merlab.signals.ml.PerceiverIOProcessor",
             "com.merlab.signals.ml.MixtureOfExpertsProcessor",
             "com.merlab.signals.ml.TrainableMixtureOfExpertsProcessor",
-            "com.merlab.signals.ml.TrainableMixtureOfExpertsTrainer");
+            "com.merlab.signals.ml.TrainableMixtureOfExpertsTrainer",
+            "com.merlab.signals.ml.MoETransformerProcessor");
 
     private DirectAttention() {
     }
@@ -155,6 +156,13 @@ final class DirectAttention {
                     "epochs", result.epochs()), TrainableMixtureOfExpertsTrainer.meanSquaredError(initial,
                             List.of(new double[] {-2}, new double[] {-1}, new double[] {1}, new double[] {2}),
                             List.of(new double[] {2}, new double[] {1}, new double[] {1}, new double[] {2})));
+        });
+        // E17.13
+        calls.put("com.merlab.signals.ml.MoETransformerProcessor", () -> {
+            MoETransformerProcessor model = new MoETransformerProcessor(new TransformerProcessor(1, 0.5, 0),
+                    new MixtureOfExpertsProcessor(3, 3, List.<MixtureOfExpertsProcessor.Expert>of(x -> x,
+                            x -> Arrays.stream(x).map(v -> v * 2).toArray()), new double[][] {{1, 0, 0}, {0, 0, 1}}));
+            return results(model.apply(signal(1, 2, 3)), model.expertCount());
         });
     }
 }

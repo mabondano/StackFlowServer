@@ -157,6 +157,16 @@ final class AttentionExamples {
                          "expertCount":2,"topK":1,"seed":1,"scale":0.5,
                          "class":"TrainableMixtureOfExpertsProcessor.random"},"inputs":[[-2],[-1],[1],[2]],
                          "targets":[[2],[1],[1],[2]]}}],
+                     "mode":"sync"}"""),
+            // E17.13
+            new Example(ML + "MoETransformerProcessor",
+                    "a Transformer block followed by two experts: the second doubles the values", """
+                    {"params":{"transformer":{"temperature":1,"feedForwardScale":0.5,"feedForwardBias":0},
+                       "experts":{"inputDimension":3,"outputDimension":3,"experts":["x","x 2 *"],
+                         "routingWeights":[[1,0,0],[0,0,1]]}},
+                     "actions":[
+                       {"name":"apply","data":{"input":[1,2,3]}},
+                       {"name":"expertCount"}],
                      "mode":"sync"}""")
     );
 

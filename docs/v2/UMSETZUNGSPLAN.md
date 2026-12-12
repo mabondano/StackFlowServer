@@ -4002,3 +4002,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - La versión entrenable aprende |x| con dos expertos (pérdida 1e-22, semilla 1). Los mismos números que Java directo.
 - **Commit:** `[E17.12] …`, con push de `v2`
 - **Siguiente:** E17.13
+
+### [E17.13] Transformer MoE · 12.12.2026
+- **Agente:** Claude.
+- Un bloque Transformer seguido de dos expertos: el segundo duplica los valores.
+- Ejemplo para el IDE: `AttentionExample` (Run File). Las 13 demos de E17 funcionan.
+- **Pruebas:** 1330 en verde y 39 de integración contra el servidor empaquetado; log limpio. 213 ejemplos en Swagger.
+- **Commit:** `[E17.13] …`, con push de `v2`
+- **Siguiente:** E18.1
