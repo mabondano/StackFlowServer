@@ -41,6 +41,10 @@ stackflow.jwt.secret=CHANGE_ME
 # while the server runs, with PUT /admin/config.
 #stackflow.ml.httpHosts=localhost:8090,data.example.org
 
+# LlamaCppLoader runs a language model (.gguf, in stackflow.ml.filesDir) inside this server (E16.8). Off by default: the
+# language models run on a Mac mini or a Linux computer. Its native libraries of MerLabCore exist only for Windows.
+#stackflow.ml.nativeModels=false
+
 # Account of the black-box tests (C3.3, mvn -Pit verify): a normal user with role ADMIN, created once via
 # POST /users. The ITs log in with it, because every API call except health and login needs a token.
 #stackflow.it.username=it-runner

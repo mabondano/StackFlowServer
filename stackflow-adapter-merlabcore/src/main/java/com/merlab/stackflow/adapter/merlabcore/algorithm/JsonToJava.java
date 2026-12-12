@@ -29,6 +29,7 @@ import com.merlab.signals.nn.trainer.ModelTrainer;
 import com.merlab.signals.persistence.DatabaseManager;
 import com.merlab.signals.persistence.SignalDatabaseLoader;
 import com.merlab.signals.reporter.ModelInfo;
+import com.merlab.stackflow.domain.config.ConfigKeys;
 import com.merlab.stackflow.ports.MerLabCorePort;
 import java.lang.reflect.Array;
 import java.lang.reflect.Constructor;
@@ -53,6 +54,7 @@ import java.util.Random;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.BooleanSupplier;
 import java.util.function.DoubleUnaryOperator;
 import java.util.function.Supplier;
 import java.util.function.ToDoubleFunction;
@@ -95,9 +97,11 @@ final class JsonToJava {
     private final AllowedHosts hosts;
     private final Supplier<AlgorithmDatabase> database;
     private final RpnFormulas formulas;
+    private final BooleanSupplier nativeModels;
 
     JsonToJava(Library library, ParameterNames names, FileFolder files, AllowedHosts hosts,
-            Supplier<AlgorithmDatabase> database, RpnFormulas formulas) {
+            Supplier<AlgorithmDatabase> database, BooleanSupplier nativeModels, RpnFormulas formulas) {
+        this.nativeModels = nativeModels;
         this.library = library;
         this.names = names;
         this.files = files;
@@ -207,9 +211,11 @@ final class JsonToJava {
             arguments[i] = parameter(name, left ? List.of() : value, typeOf(owner, call, i),
                     call instanceof Constructor<?>, at + "." + name); // SignalGenerator needs a file only for FROM_FILE
             if (arguments[i] instanceof LlamaCppLoader) {
-                throw new InputProblem(at + "." + name, "cannot be a LlamaCppLoader yet: where its model runs is decided "
-                        + "in E16.8, because this computer does not run language models");
+                checkNativeModels(at + "." + name);
             }
+        }
+        if (call.getDeclaringClass() == LlamaCppLoader.class) {
+            checkNativeModels(at);
         }
         if (call.getDeclaringClass() == SignalDatabaseLoader.class && !database.get().own()) {
             throw new InputProblem(at, "are not possible: SignalDatabaseLoader reads the table signals of MerLabCore, and "
@@ -233,9 +239,17 @@ final class JsonToJava {
         return arguments;
     }
 
+    /** A language model of llama.cpp runs only where the configuration allows it (E16.8, DA-013). */
+    private void checkNativeModels(String at) {
+        if (!nativeModels.getAsBoolean()) {
+            throw new InputProblem(at, "is switched off: LlamaCppLoader runs a language model inside this server, and "
+                    + ConfigKeys.ML_NATIVE_MODELS + " is false");
+        }
+    }
+
     /** Where a language model reads its text: MerLabCore would read any file (E16.7, DA-013). */
     private static boolean modelSource(Executable call) {
-        return call.getName().equals("loadModel") && (LLMModelLoader.class.isAssignableFrom(call.getDeclaringClass())
+        return Set.of("loadModel", "initModel").contains(call.getName()) && (LLMModelLoader.class.isAssignableFrom(call.getDeclaringClass())
                 || call.getDeclaringClass() == LLMManager.class);
     }
 

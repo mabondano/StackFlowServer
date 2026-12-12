@@ -57,6 +57,12 @@ public final class ConfigKeys {
     public static final String ML_HTTP_HOSTS = "stackflow.ml.httpHosts";
 
     /**
+     * Whether {@code LlamaCppLoader} may run a language model inside this server (E16.8, DA-013). Default: {@code false},
+     * because this computer does not run language models; they run on a Mac mini or a Linux computer.
+     */
+    public static final String ML_NATIVE_MODELS = "stackflow.ml.nativeModels";
+
+    /**
      * Another database for the tables of the algorithms (E7.8, DA-013), such as {@code jdbc:mariadb://localhost:3307/ml}.
      * Without it they use the one of the server, but only its tables {@code ml_…}. The password belongs to
      * {@link #ML_DB_PASSWORD}, only in {@code config/stackflow.local.properties} or the environment.
@@ -82,7 +88,8 @@ public final class ConfigKeys {
             STACK_SESSIONS_PER_USER, "10",
             STACK_MAX_DEPTH, "256",
             ML_FILES_DIR, "data/ml-files",
-            ML_HTTP_HOSTS, "localhost:8090");
+            ML_HTTP_HOSTS, "localhost:8090",
+            ML_NATIVE_MODELS, "false");
 
     private ConfigKeys() {
     }

@@ -33,7 +33,8 @@ public class MerLabCoreProducer {
     @ApplicationScoped
     MerLabCorePort merLabCore(ConfigProvider config) {
         return new MerLabCoreAdapter(new ServerAccess(() -> Path.of(config.get(ConfigKeys.ML_FILES_DIR)),
-                () -> config.get(ConfigKeys.ML_HTTP_HOSTS), () -> database(config)));
+                () -> config.get(ConfigKeys.ML_HTTP_HOSTS), () -> database(config),
+                () -> Boolean.parseBoolean(config.get(ConfigKeys.ML_NATIVE_MODELS))));
     }
 
     private static AlgorithmDatabase database(ConfigProvider config) {

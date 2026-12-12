@@ -453,10 +453,29 @@ class AlgorithmDataTest {
             assertEquals("must be a file inside the folder of stackflow.ml.filesDir", assertThrows(
                     ValidationFailedException.class, () -> merLabCore.runAlgorithm(run), outside).details().get(0).message());
         }
-        AlgorithmRun llama = new AlgorithmRun(LLM + "manager.LLMManager", null, json("{}"),
+    }
+
+    /** llama.cpp runs a language model inside the server only where the configuration allows it (E16.8). */
+    @Test
+    void nativeModelsAreSwitchedOff(@TempDir Path folder) {
+        String off = "is switched off: LlamaCppLoader runs a language model inside this server, and "
+                + "stackflow.ml.nativeModels is false";
+        MerLabCoreAdapter merLabCore = new MerLabCoreAdapter(new ServerAccess(() -> folder, () -> "", NO_DATABASE));
+        AlgorithmRun managed = new AlgorithmRun(LLM + "manager.LLMManager", null, json("{}"),
                 List.of(action("setLoader", "{'loader':{'class':'LlamaCppLoader'}}")));
-        assertTrue(assertThrows(ValidationFailedException.class, () -> merLabCore.runAlgorithm(llama)).details().get(0)
-                .message().startsWith("cannot be a LlamaCppLoader yet"));
+        AlgorithmRun alone = new AlgorithmRun(LLM + "loader.LlamaCppLoader", null, json("{}"),
+                List.of(action("loadModel", "{'path':'model.gguf'}")));
+        for (AlgorithmRun run : List.of(managed, alone)) {
+            assertEquals(off, assertThrows(ValidationFailedException.class, () -> merLabCore.runAlgorithm(run))
+                    .details().get(0).message());
+        }
+        MerLabCoreAdapter allowed = new MerLabCoreAdapter(new ServerAccess(() -> folder, () -> "", NO_DATABASE, () -> true));
+        assertTrue(assertThrows(UnprocessableResultException.class, () -> allowed.runAlgorithm(alone)).getMessage()
+                .contains("model file does not exist"), "it may try, but only with a file of the folder");
+        AlgorithmRun outside = new AlgorithmRun(LLM + "loader.LlamaCppLoader", null, json("{}"),
+                List.of(action("initModel", "{'arg1':'../model.gguf'}")));
+        assertEquals("must be a file inside the folder of stackflow.ml.filesDir", assertThrows(
+                ValidationFailedException.class, () -> allowed.runAlgorithm(outside)).details().get(0).message());
     }
 
     /** Two methods with the same names: the data decides. */
@@ -572,6 +591,7 @@ class AlgorithmDataTest {
                 .filter(entry -> entry.kind() == CatalogEntry.Kind.ALGORITHM && !entry.executable())
                 .map(CatalogEntry::name).toList());
         notExecutable.remove("MoETransformerProcessor"); // takes a MixtureOfExpertsProcessor, which needs one
+        formulas.remove("LlamaCppLoader"); // its NativeBindings exist only in Java; it is also created by a library name
         assertEquals(notExecutable, formulas);
         assertEquals(4, formulas.size());
     }

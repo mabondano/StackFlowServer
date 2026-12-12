@@ -61,7 +61,7 @@ final class LibraryClasses {
             case "core" -> CORE.contains(name);
             case "data", "synthetic", "persistence" -> TABLES.contains(name);
             case "manager" -> name.equals("NeuralNetworkManager") || name.equals("LLMManager");
-            case "loader" -> name.equals("MiniLLMLoader"); // LlamaCppLoader comes with E16.8
+            case "loader" -> name.equals("MiniLLMLoader") || name.equals("LlamaCppLoader");
             case "reporter" -> name.equals("ModelReporter");
             default -> CALCULATE.contains(category) && !HELPERS.contains(name);
         };

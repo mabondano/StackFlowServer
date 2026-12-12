@@ -266,4 +266,7 @@ La usuaria eligió **B**. Con B, las razones a favor de EJB y WildFly (login pro
 4. **Señales:** `saveSignal` guarda en la base de StackFlow, a nombre de quien lanza el trabajo, igual que en E6.7.
 5. **Modelos de lenguaje** (E16.7, 12.12.2026, aprobado por el usuario: «ROGER propuesta»): `loadModel` de `MiniLLMLoader` y de `LLMManager` aprende de un texto escrito en la petición, que empieza por `memory:`, o de un archivo de `stackflow.ml.filesDir`; cualquier otra ruta da error. `LlamaCppLoader` se rechaza hasta E16.8, donde se decide en qué máquina corre su modelo, porque el PC no ejecuta LLM.
 
-**Pasos.** E7.5–E7.8; el punto 5, E16.7.
+6. **llama.cpp en el servidor** (E16.8, 12.12.2026, decidido por el usuario: «apagado»): `LlamaCppLoader` se conecta, pero solo funciona con `stackflow.ml.nativeModels=true`; de fábrica es `false`. Su modelo `.gguf` también tiene que estar en `stackflow.ml.filesDir`. Sus librerías nativas de MerLabCore existen solo para Windows, y en Windows no se ejecutan modelos. Para el usuario fue un primer ejemplo, anterior al RAG y al ajuste fino.
+7. **Idea del usuario para más adelante** (12.12.2026, sin pasos todavía): los modelos se ejecutan en un Mac mini o en un PC Linux con NVIDIA. Si la REST corre en un Mac, puede tener modelos; si corre en Windows, se conecta a un Mac mini donde corren. ModelForge no ha empezado y su papel está por decidir.
+
+**Pasos.** E7.5–E7.8; el punto 5, E16.7; el punto 6, E16.8.

@@ -16,6 +16,7 @@
 package com.merlab.stackflow.adapter.merlabcore.algorithm;
 
 import java.nio.file.Path;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 /**
@@ -25,7 +26,13 @@ import java.util.function.Supplier;
  * @param files     the only folder that they may read and write
  * @param httpHosts the only servers that they may read from, separated by commas
  * @param database  where they find and store their tables
+ * @param nativeModels whether {@code LlamaCppLoader} may run a language model here (E16.8)
  */
 public record ServerAccess(Supplier<Path> files, Supplier<String> httpHosts,
-        Supplier<AlgorithmDatabase> database) {
+        Supplier<AlgorithmDatabase> database, BooleanSupplier nativeModels) {
+
+    /** Without language models in this server. */
+    public ServerAccess(Supplier<Path> files, Supplier<String> httpHosts, Supplier<AlgorithmDatabase> database) {
+        this(files, httpHosts, database, () -> false);
+    }
 }

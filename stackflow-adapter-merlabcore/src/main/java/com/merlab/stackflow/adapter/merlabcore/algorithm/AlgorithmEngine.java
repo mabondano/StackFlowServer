@@ -63,7 +63,7 @@ public final class AlgorithmEngine {
         library = new Library(Stream.concat(algorithms.stream(), components.stream()).toList());
         folder = new FileFolder(access.files());
         values = new JsonToJava(library, names, folder, new AllowedHosts(access.httpHosts()),
-                access.database(), formulas);
+                access.database(), access.nativeModels(), formulas);
         trainers = new Trainers(algorithms.stream().map(library::algorithm).toList());
         types = new TypeText(library, names);
     }

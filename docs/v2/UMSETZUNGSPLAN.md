@@ -3906,3 +3906,15 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** 1328 en verde y 39 de integración contra el servidor empaquetado; log limpio. 198 ejemplos en Swagger.
 - **Commit:** `[E16.7] …`, con push de `v2`
 - **Siguiente:** E16.8
+
+### [E16.8] LlamaCppLoader · 12.12.2026
+- **Agente:** Claude.
+- Decisión del usuario (DA-013, punto 6): `LlamaCppLoader` se puede usar como algoritmo o dentro de `LLMManager`, pero está **apagado de fábrica** con el ajuste nuevo `stackflow.ml.nativeModels=false`; apagado responde 400 y dice por qué. Encendido, `loadModel` e `initModel` solo leen modelos de `stackflow.ml.filesDir`.
+- Cambio en el motor: `ConfigKeys.ML_NATIVE_MODELS`, `ServerAccess.nativeModels` (el constructor de antes sigue, apagado), `MerLabCoreProducer` y `JsonToJava`. Ejemplo comentado en `config/stackflow.local.properties.example`.
+- Prueba nueva `AlgorithmDataTest.nativeModelsAreSwitchedOff`: apagado se rechaza de las dos formas; encendido lo intenta, pero solo con un archivo de la carpeta. No se ha probado con un modelo real: el PC no ejecuta LLM.
+- El constructor con `NativeBindings` no se puede usar por JSON, porque es una interfaz de Java; los otros dos sí.
+- La demo `TestDLL` solo carga `LlamaCppLoader.dll`; sigue fallando mientras esa DLL no esté en `java.library.path` (lista de E32.3). `LLMExampleDemo3` necesita un modelo `.gguf`.
+- Sin ejemplo en Swagger: apagado daría siempre 400. Idea del usuario anotada (DA-013, punto 7): los modelos corren en un Mac mini o un PC Linux.
+- **Pruebas de E16:** 1329 en verde y 39 de integración contra el servidor empaquetado; log limpio. 198 ejemplos en Swagger.
+- **Commit:** `[E16.8] …`, con push de `v2`
+- **Siguiente:** E17.1
