@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E22.5**  |
-| Último terminado     | E22.4      |
+| Siguiente micropaso  | **E22.6**  |
+| Último terminado     | E22.5      |
 | Última actualización | 12.12.2026 |
 
 ## Resumen por milestone
@@ -71,7 +71,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E19       | Imagen: segmentar, detectar y Vision Transformers    | 9/9   | Terminado  |
 | E     | E20       | Autoencoders                                         | 8/8   | Terminado  |
 | E     | E21       | GAN                                                  | 9/9   | Terminado  |
-| E     | E22       | Difusión y otros modelos generativos                 | 4/13  | En proceso |
+| E     | E22       | Difusión y otros modelos generativos                 | 5/13  | En proceso |
 | E     | E23       | Grafos: capas y operaciones                          | 0/6   | Pendiente |
 | E     | E24       | Grafos: redes completas                              | 0/13  | Pendiente |
 | E     | E25       | Geometría y nubes de puntos                          | 0/7   | Pendiente |
@@ -744,7 +744,7 @@ Total: 70 milestones, 279 micropasos.
 | E22.2 | DDPM. |  | Terminado | 12.12.2026 | [E22.2] | Step by step |
 | E22.3 | DDIM. |  | Terminado | 12.12.2026 | [E22.3] | Fewer steps |
 | E22.4 | Modelos por puntuación (score) y SDE. |  | Terminado | 12.12.2026 | [E22.4] | Score |
-| E22.5 | Difusión latente. |  | Pendiente |  |  |  |
+| E22.5 | Difusión latente. |  | Terminado | 12.12.2026 | [E22.5] | Latent space |
 | E22.6 | Difusión condicional. |  | Pendiente |  |  |  |
 | E22.7 | Transformer de difusión. |  | Pendiente |  |  |  |
 | E22.8 | Modelo de consistencia. |  | Pendiente |  |  |  |

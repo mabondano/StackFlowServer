@@ -4308,3 +4308,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E22.4] …`, con push de `v2`
 - **Siguiente:** E22.5
+
+### [E22.5] Difusión latente · 12.12.2026
+- **Agente:** Claude.
+- Difusión en un espacio más pequeño: `encode` reduce 2 4 a 1 2 y `decode` lo devuelve.
+- Los mismos números que Java directo.
+- **Commit:** `[E22.5] …`, con push de `v2`
+- **Siguiente:** E22.6

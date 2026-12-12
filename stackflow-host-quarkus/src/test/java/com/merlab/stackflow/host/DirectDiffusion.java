@@ -54,7 +54,8 @@ final class DirectDiffusion {
             "com.merlab.signals.nn.processor.DDPMProcessor",
             "com.merlab.signals.nn.processor.DDIMProcessor",
             "com.merlab.signals.nn.processor.ScoreBasedModelProcessor",
-            "com.merlab.signals.nn.processor.ScoreBasedSDEProcessor");
+            "com.merlab.signals.nn.processor.ScoreBasedSDEProcessor",
+            "com.merlab.signals.nn.processor.LatentDiffusionProcessor");
 
     private static final List<double[]> CLEAN = List.of(v(1, 1, 0, 0), v(0, 0, 1, 1));
     private static final List<double[]> PIXELS = List.of(v(1, 0, 1, 0, 1, 0), v(0, 1, 0, 1, 0, 1));
@@ -102,6 +103,12 @@ final class DirectDiffusion {
             ScoreBasedSDEProcessor model = new ScoreBasedSDEProcessor(0.1, 1, 1, 1);
             return results(model.predict(signal(1, 2)), model.score(1, 0.5), model.diffusion(0.5),
                     model.reverseSample(3, 5, 7));
+        });
+        // E22.5
+        calls.put("com.merlab.signals.nn.processor.LatentDiffusionProcessor", () -> {
+            LatentDiffusionProcessor model = new LatentDiffusionProcessor(10, 0.01, 0.2, 0.5, 0, 0.5);
+            return results(model.predict(signal(1, 2)), model.encode(signal(2, 4)), model.decode(signal(1, 2)),
+                    model.addNoise(v(1, 1), 5, v(0.5, -0.5)), model.sample(3, 7));
         });
     }
 

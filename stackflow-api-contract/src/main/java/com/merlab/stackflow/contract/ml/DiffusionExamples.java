@@ -92,6 +92,18 @@ final class DiffusionExamples {
                        {"name":"score","data":{"value":1,"sigma":0.5}},
                        {"name":"diffusion","data":{"sigma":0.5}},
                        {"name":"reverseSample","data":{"length":3,"steps":5,"seed":7}}],
+                     "mode":"sync"}"""),
+            // E22.5
+            new Example(NN + "LatentDiffusionProcessor",
+                    "diffusion in a smaller space: encode halves 2 4 to 1 2, decode doubles it back", """
+                    {"params":{"timesteps":10,"betaStart":0.01,"betaEnd":0.2,"latentScale":0.5,"latentBias":0,
+                      "denoiserScale":0.5},
+                     "actions":[
+                       {"name":"predict","data":{"features":[1,2]}},
+                       {"name":"encode","data":{"input":[2,4]}},
+                       {"name":"decode","data":{"latent":[1,2]}},
+                       {"name":"addNoise","data":{"latent":[1,1],"timestep":5,"noise":[0.5,-0.5]}},
+                       {"name":"sample","data":{"length":3,"seed":7}}],
                      "mode":"sync"}""")
     );
 
