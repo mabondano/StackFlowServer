@@ -60,6 +60,12 @@ public final class ConfigKeys {
     public static final String STORAGE_MAX_BYTES = "stackflow.storage.maxBytes";
 
     /**
+     * Most bytes of stored data the server holds in memory to load it whole, for example a signal for the stack
+     * (F2.3, ResourceManagerBean): for one load and for all loads at the same time. Default: 268435456 (256 MiB).
+     */
+    public static final String DATA_MAX_LOAD_BYTES = "stackflow.data.maxLoadBytes";
+
+    /**
      * The only servers from which the algorithms of MerLabCore may read a table over HTTP (E7.6), separated by commas:
      * {@code data.example.org} for any port, {@code localhost:8090} for one. Default: this server, for its samples.
      */
@@ -90,17 +96,18 @@ public final class ConfigKeys {
     private static final Pattern SECRET = Pattern.compile("(^|[._-])"
             + "(password|passwd|pwd|secret|token|credentials?|(api|private)[._-]?key)([._-]|$)", Pattern.CASE_INSENSITIVE);
 
-    private static final Map<String, String> DEFAULTS = Map.of(
-            CORS_ORIGINS, "http://localhost:5173",
-            JOBS_TEST_ECHO, "false",
-            STACK_SESSION_TTL, "PT30M",
-            STACK_SESSIONS_PER_USER, "10",
-            STACK_MAX_DEPTH, "256",
-            ML_FILES_DIR, "data/ml-files",
-            STORAGE_DIR, "data/files",
-            STORAGE_MAX_BYTES, "104857600",
-            ML_HTTP_HOSTS, "localhost:8090",
-            ML_NATIVE_MODELS, "false");
+    private static final Map<String, String> DEFAULTS = Map.ofEntries(
+            Map.entry(CORS_ORIGINS, "http://localhost:5173"),
+            Map.entry(JOBS_TEST_ECHO, "false"),
+            Map.entry(STACK_SESSION_TTL, "PT30M"),
+            Map.entry(STACK_SESSIONS_PER_USER, "10"),
+            Map.entry(STACK_MAX_DEPTH, "256"),
+            Map.entry(ML_FILES_DIR, "data/ml-files"),
+            Map.entry(STORAGE_DIR, "data/files"),
+            Map.entry(STORAGE_MAX_BYTES, "104857600"),
+            Map.entry(ML_HTTP_HOSTS, "localhost:8090"),
+            Map.entry(ML_NATIVE_MODELS, "false"),
+            Map.entry(DATA_MAX_LOAD_BYTES, "268435456"));
 
     private ConfigKeys() {
     }

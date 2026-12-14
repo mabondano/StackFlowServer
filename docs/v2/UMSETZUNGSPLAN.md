@@ -5036,3 +5036,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `DatasetDaoTest` (2, contra MariaDB; una página cruza dos bloques) y `UserServiceBeanTest`; 1353 en verde.
 - **Commit:** `[F2.2] …`, con push de `v2`
 - **Siguiente:** F2.3
+
+### [F2.3] DataManager y ResourceManager · 14.12.2026
+- **Agente:** Claude.
+- `DataManagerService`/`DataManagerServiceBean` (`storage/data`): `load` de `signal:<id>` (SIGNAL), `dataset:<id>` (DATASET: las columnas marcadas como objetivo, o la última, van a `targets`) y `file:<id>` (TEXT para texto, IMAGE como data URL; otro tipo pide importarlo antes), solo para el dueño o un ADMIN; `save` de SIGNAL/VECTOR como señal y DATASET como dataset (`x0…`, `y0…`). `ResourceManagerBean` (`runtime`, puerto `MemoryBudget`): `stackflow.data.maxLoadBytes` (256 MiB) para una carga y para todas a la vez; lo más grande se lee por páginas. `ConfigKeys` pasa a `Map.ofEntries` (11 valores).
+- **Pruebas:** `ResourceManagerBeanTest` (2) y `DataManagerTest` (2, contra MariaDB); 1357 en verde.
+- **Commit:** `[F2.3] …`, con push de `v2`
+- **Siguiente:** F2.4

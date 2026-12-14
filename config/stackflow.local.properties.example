@@ -41,6 +41,10 @@ stackflow.jwt.secret=CHANGE_ME
 #stackflow.storage.dir=C:/merLab/data/files
 #stackflow.storage.maxBytes=104857600
 
+# Most bytes of stored data loaded whole into memory, for one load and for all at the same time (F2.3). A larger signal
+# or dataset is read page by page. Default: 268435456 (256 MiB).
+#stackflow.data.maxLoadBytes=268435456
+
 # The only servers from which the algorithms may read a table over HTTP (E7.6), separated by commas: data.example.org for
 # any port, localhost:8090 for one. Default: this server, for the samples in /stackflow/samples. They can also be set
 # while the server runs, with PUT /admin/config.
