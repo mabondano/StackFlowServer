@@ -54,7 +54,8 @@ final class DirectMultimodal {
             "com.merlab.signals.nn.processor.AudioLanguageProcessor",
             "com.merlab.signals.nn.processor.SpeechLanguageProcessor",
             "com.merlab.signals.nn.processor.VideoLanguageProcessor",
-            "com.merlab.signals.nn.processor.MultimodalLLMBoundaryProcessor");
+            "com.merlab.signals.nn.processor.MultimodalLLMBoundaryProcessor",
+            "com.merlab.signals.ml.MultimodalMixtureOfExpertsProcessor");
 
     private static final List<Signal> VISIONS = List.of(signal(1, 0), signal(0, 1));
     private static final List<Signal> TEXTS = List.of(signal(1, 0.1), signal(0.1, 1));
@@ -139,6 +140,13 @@ final class DirectMultimodal {
         });
         calls.put("com.merlab.signals.nn.processor.MultimodalLLMBoundaryProcessor defaults",
                 () -> results(MultimodalLLMBoundaryProcessor.defaults("llama3").predict(signal(1, 0, 0, 1))));
+        // E29.12
+        calls.put("com.merlab.signals.ml.MultimodalMixtureOfExpertsProcessor", () -> {
+            MultimodalMixtureOfExpertsProcessor model = new MultimodalMixtureOfExpertsProcessor(List.of(expert(),
+                    expert()), v(1, 0.5), 1, 1);
+            List<double[]> modalities = List.of(v(1, 0), v(0, 1));
+            return results(model.predict(modalities), model.selectedModalities(modalities));
+        });
     }
 
     private static MultimodalProcessor fusion() {

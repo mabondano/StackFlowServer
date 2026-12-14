@@ -151,6 +151,19 @@ final class MultimodalExamples {
                      "params":{"modelIdentifier":"llama3"},
                      "actions":[
                        {"name":"predict","data":{"features":[1,0,0,1]}}],
+                     "mode":"sync"}"""),
+            // E29.12
+            new Example(ML + "MultimodalMixtureOfExpertsProcessor",
+                    "one mixture of experts per kind of data; only the strongest kind answers", """
+                    {"params":{"modalityExperts":[
+                       {"class":"TrainableMixtureOfExpertsProcessor.random","inputDimension":2,"outputDimension":1,
+                         "expertCount":2,"topK":1,"seed":1,"scale":0.5},
+                       {"class":"TrainableMixtureOfExpertsProcessor.random","inputDimension":2,"outputDimension":1,
+                         "expertCount":2,"topK":1,"seed":1,"scale":0.5}],
+                       "modalityScales":[1,0.5],"topK":1,"temperature":1},
+                     "actions":[
+                       {"name":"predict","data":{"modalities":[[1,0],[0,1]]}},
+                       {"name":"selectedModalities","data":{"modalities":[[1,0],[0,1]]}}],
                      "mode":"sync"}""")
     );
 

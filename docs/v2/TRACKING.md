@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E29.12** |
-| Último terminado     | E29.11     |
+| Siguiente micropaso  | **E30.1**  |
+| Último terminado     | E29.12     |
 | Última actualización | 14.12.2026 |
 
 ## Resumen por milestone
@@ -78,7 +78,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E26       | Ciencia y física                                     | 9/9   | Terminado  |
 | E     | E27       | Redes neuromórficas                                  | 6/6   | Terminado  |
 | E     | E28       | Comparar, componer y aprender a aprender             | 9/9   | Terminado  |
-| E     | E29       | Multimodal                                           | 11/12 | En proceso |
+| E     | E29       | Multimodal                                           | 12/12 | Terminado  |
 | E     | E30       | Modelos fundacionales y modelos del mundo            | 0/8   | Pendiente |
 | E     | E31       | Frontera                                             | 0/13  | Pendiente |
 | E     | E32       | Demos completas y cierre                             | 0/6   | Pendiente |
@@ -849,7 +849,7 @@ Total: 70 milestones, 279 micropasos.
 | E29.9 | Voz y lenguaje. |  | Terminado | 14.12.2026 | [E29.9] | Speech |
 | E29.10 | Vídeo y lenguaje. |  | Terminado | 14.12.2026 | [E29.10] | Video |
 | E29.11 | Frontera de LLM multimodal. |  | Terminado | 14.12.2026 | [E29.11] | LLM boundary |
-| E29.12 | MoE multimodal. |  | Pendiente |  |  |  |
+| E29.12 | MoE multimodal. |  | Terminado | 14.12.2026 | [E29.12] | E29 tested |
 
 ### E30 · Modelos fundacionales y modelos del mundo
 

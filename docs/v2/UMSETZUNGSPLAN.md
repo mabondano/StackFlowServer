@@ -4805,3 +4805,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E29.11] …`, con push de `v2`
 - **Siguiente:** E29.12
+
+### [E29.12] Mezcla de expertos multimodal · 14.12.2026
+- **Agente:** Claude.
+- Una mezcla de expertos por tipo de datos; solo responde el tipo más fuerte.
+- Ejemplo para el IDE: `MultimodalExample` (Run File). Las 12 demos de E29 funcionan.
+- **Pruebas:** 1331 en verde y 39 de integración contra el servidor empaquetado; log limpio. 379 ejemplos en Swagger.
+- **Commit:** `[E29.12] …`, con push de `v2`
+- **Siguiente:** E30.1
