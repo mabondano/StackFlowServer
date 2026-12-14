@@ -130,4 +130,15 @@ public interface MerLabCorePort {
 
     /** Whether MerLabCore works: it calculates something small and checks the result. */
     EngineHealth health();
+
+    /**
+     * Reads an HDF5 file with {@code HDF5DataLoader} of MerLabCore (F3.5, DA-014): two tables of doubles become a
+     * {@code DATASET} with {@code inputs} and {@code targets}.
+     *
+     * @param inputs path of the input table inside the file, such as {@code /inputs}
+     * @param targets path of the target table inside the file
+     */
+    default StackElement loadHdf5(java.nio.file.Path file, String inputs, String targets) {
+        throw new CapabilityNotSupportedException("This engine cannot read HDF5 files");
+    }
 }

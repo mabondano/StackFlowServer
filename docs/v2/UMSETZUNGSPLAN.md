@@ -5078,3 +5078,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Decisión:** «ROGER propuesta».
 - **Commit:** `[F3.4] …`, con push de `v2`
 - **Siguiente:** F3.5
+
+### [F3.5] Hdf5Importer e ImageImporter · 14.12.2026
+- **Agente:** Claude.
+- `MerLabCorePort.loadHdf5(file, inputs, targets)` (método por defecto: «no se puede» en otros motores); `MerLabCoreAdapter` lo hace con `HDF5DataLoader`, y un fallo da 422. `Hdf5Importer` copia el archivo a un temporal (el loader lee una ruta) y lo borra; opciones `inputs`, `targets`, `column`. `ImageImporter` (`javax.imageio`): señal de 0 a 1 fila a fila, `width`/`height` en meta, `channel` gray/red/green/blue.
+- **Pruebas:** `Hdf5ImageImporterTest` (2) y `LoadHdf5Test` (el `house_prices.h5` de muestra: 10 filas).
+- **Commit:** `[F3.5] …`, con push de `v2`
+- **Siguiente:** F3.6

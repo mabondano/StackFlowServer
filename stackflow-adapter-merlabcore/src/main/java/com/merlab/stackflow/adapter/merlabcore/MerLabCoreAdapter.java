@@ -223,6 +223,21 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
     }
 
     @Override
+    public StackElement loadHdf5(Path file, String inputs, String targets) {
+        com.merlab.signals.data.DataSet data;
+        try {
+            data = new com.merlab.signals.data.HDF5DataLoader(file, inputs, targets).load();
+        } catch (java.io.IOException | RuntimeException ex) {
+            throw new UnprocessableResultException("MerLabCore could not read the HDF5 file (tables " + inputs + " and "
+                    + targets + " of doubles): " + ex.getClass().getSimpleName() + " " + ex.getMessage(), null);
+        }
+        List<List<Double>> in = data.getInputs().stream().map(s -> List.copyOf(s.getValues())).toList();
+        List<List<Double>> out = data.getTargets().stream().map(s -> List.copyOf(s.getValues())).toList();
+        return new StackElement(com.merlab.stackflow.domain.stack.ElementType.DATASET, null,
+                Map.of("inputs", in, "targets", out), Map.of());
+    }
+
+    @Override
     public EngineHealth health() {
         return EngineHealth.of(ENGINE, works() ? HealthState.UP : HealthState.DOWN);
     }
