@@ -4884,3 +4884,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E31.2] …`, con push de `v2`
 - **Siguiente:** E31.3
+
+### [E31.3] NeRF · 14.12.2026
+- **Agente:** Claude.
+- Cada punto del espacio tiene una densidad y un color; un rayo los suma. Los puntos son de 3 dimensiones.
+- Los mismos números que Java directo.
+- **Commit:** `[E31.3] …`, con push de `v2`
+- **Siguiente:** E31.4

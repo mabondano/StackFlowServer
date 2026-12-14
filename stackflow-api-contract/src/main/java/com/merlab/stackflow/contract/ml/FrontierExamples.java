@@ -39,6 +39,15 @@ final class FrontierExamples {
                      "actions":[
                        {"name":"evaluate","data":{"coordinate":0.5}},
                        {"name":"evaluate","data":{"coordinates":[0,0.5,1]}}],
+                     "mode":"sync"}"""),
+            // E31.3
+            new Example(ML + "NeuralRadianceFieldProcessor",
+                    "NeRF: each point in space has a density and a colour; a ray adds them up", """
+                    {"params":{"hiddenWeights":[[1,0,0],[0,1,0]],"hiddenBiases":[0,0],"densityWeights":[1,1],"densityBias":0,
+                       "colorWeights":[[1,0],[0,1],[0.5,0.5]],"colorBiases":[0,0,0],"stepSize":0.5},
+                     "actions":[
+                       {"name":"sample","data":{"point":[1,0,0]}},
+                       {"name":"renderRay","data":{"points":[[0,0,0],[1,0,0],[1,1,0]]}}],
                      "mode":"sync"}""")
     );
 
