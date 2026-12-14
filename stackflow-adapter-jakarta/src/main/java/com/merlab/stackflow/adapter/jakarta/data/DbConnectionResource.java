@@ -51,6 +51,7 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import com.merlab.stackflow.application.data.DbConnectionService;
 import com.merlab.stackflow.application.data.DbConnectionService.Settings;
 import com.merlab.stackflow.contract.data.DbConnectionDTO;
+import com.merlab.stackflow.contract.data.DbConnectionTestDTO;
 import com.merlab.stackflow.storage.entity.DbConnections;
 
 /**
@@ -188,6 +189,33 @@ public class DbConnectionResource {
             @Context SecurityContext security) {
         connections.delete(name(security), admin(security), id);
         return Response.noContent().build();
+    }
+
+    @POST
+    @Path(ApiPaths.DbConnections.TEST)
+    @Operation(summary = "Test a database connection", description = "Opens it once, read-only, and closes it. A "
+            + "database that says no is still 200, with success false and its message (never the password). It waits "
+            + "at most 5 seconds.")
+    @APIResponse(responseCode = "200", description = "What the test found",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = DbConnectionTestDTO.class), examples = {
+                        @ExampleObject(name = "connected", summary = "It works", value = DataExamples.CONNECTION_OK),
+                        @ExampleObject(name = "refused", summary = "Wrong password",
+                                value = DataExamples.CONNECTION_FAILED)}))
+    @APIResponse(responseCode = "404", description = "No such connection, or not yours",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "notFound", summary = "Unknown id",
+                            value = DataExamples.ERROR_CONNECTION_NOT_FOUND)))
+    @APIResponse(responseCode = "409", description = "The server has no key for the passwords",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "noSecret", summary = "stackflow.dbconnections.secret is missing",
+                            value = DataExamples.ERROR_NO_SECRET)))
+    public DbConnectionTestDTO test(@Parameter(description = ID) @PathParam(ApiPaths.Params.ID) long id,
+            @Context SecurityContext security) {
+        DbConnectionService.TestResult result = connections.test(name(security), admin(security), id);
+        return new DbConnectionTestDTO(result.success(), result.message(), result.latencyMs(), result.serverVersion());
     }
 
     private static Settings settings(DbConnectionDTO body) {

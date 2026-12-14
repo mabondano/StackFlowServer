@@ -5106,3 +5106,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `DbConnectionResourceTest` (2, con la MariaDB de las pruebas como conexión externa); 1381 en verde.
 - **Commit:** `[F4.2] …`, con push de `v2`
 - **Siguiente:** F4.3
+
+### [F4.3] Probar una conexión · 14.12.2026
+- **Agente:** Claude.
+- `POST /db-connections/{id}/test`: abre la conexión una vez (solo lectura, 5 s como máximo, el driver se carga por nombre: MariaDB o PostgreSQL) y responde 200 con `success`, `message`, `latencyMs` y `serverVersion`. Un fallo también es 200, con el mensaje de la base sin la contraseña (se sustituye por `***` si el driver la repitiera).
+- **Pruebas:** `DbConnectionResourceTest.aTestSaysWhetherTheDatabaseAnswers` (MariaDB de las pruebas: conecta; contraseña mala: «Access denied» sin la contraseña; PostgreSQL en el puerto 1: rechazada).
+- **Commit:** `[F4.3] …`, con push de `v2`
+- **Siguiente:** F4.4

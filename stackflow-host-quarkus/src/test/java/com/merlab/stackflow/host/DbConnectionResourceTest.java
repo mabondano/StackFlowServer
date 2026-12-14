@@ -21,6 +21,7 @@ import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.nullValue;
+import static org.hamcrest.Matchers.startsWith;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -112,6 +113,29 @@ class DbConnectionResourceTest {
                 .then().statusCode(400);
         as(owner).when().delete(CONNECTIONS + "/" + id).then().statusCode(204);
         as(owner).when().get(CONNECTIONS + "/" + id).then().statusCode(404);
+    }
+
+    @Test
+    void aTestSaysWhetherTheDatabaseAnswers() {
+        String secret = config("quarkus.datasource.password");
+        int good = as(owner).body(testDatabase("tests", secret)).when().post(CONNECTIONS).then().statusCode(201)
+                .extract().path("id");
+        as(owner).when().post(CONNECTIONS + "/" + good + "/test").then().statusCode(200)
+                .body("success", equalTo(true)).body("message", equalTo("connected"))
+                .body("serverVersion", startsWith("MariaDB")).body("latencyMs", not(nullValue()));
+        String wrong = "not-" + secret + "-wrong";
+        int bad = as(owner).body(testDatabase("wrong password", wrong)).when().post(CONNECTIONS).then().statusCode(201)
+                .extract().path("id");
+        String message = as(owner).when().post(CONNECTIONS + "/" + bad + "/test").then().statusCode(200)
+                .body("success", equalTo(false)).body("latencyMs", nullValue()).extract().path("message");
+        assertTrue(message.contains("Access denied"), message);
+        assertFalse(message.contains(wrong), "never the password");
+        int nobody = as(owner).body("{\"name\":\"nobody\",\"type\":\"POSTGRESQL\",\"host\":\"127.0.0.1\","
+                + "\"port\":1,\"database\":\"ticks\",\"user\":\"reader\"}").when().post(CONNECTIONS).then()
+                .statusCode(201).extract().path("id");
+        as(owner).when().post(CONNECTIONS + "/" + nobody + "/test").then().statusCode(200)
+                .body("success", equalTo(false)).body("message", containsString("onnection"));
+        as(stranger).when().post(CONNECTIONS + "/" + good + "/test").then().statusCode(404);
     }
 
     @Test
