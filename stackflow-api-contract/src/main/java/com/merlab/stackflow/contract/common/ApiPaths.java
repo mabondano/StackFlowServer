@@ -244,6 +244,7 @@ public final class ApiPaths {
         public static final String BY_ID = "/{id}";
         public static final String IMPORT = "/import";
         public static final String EXPORT = "/{id}/export";
+        public static final String DATA = "/{id}/data";
 
         private Datasets() {
         }

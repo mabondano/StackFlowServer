@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **F2.4**   |
-| Último terminado     | F2.3       |
+| Siguiente micropaso  | **F3.1**   |
+| Último terminado     | F2.4       |
 | Última actualización | 14.12.2026 |
 
 ## Resumen por milestone
@@ -83,7 +83,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E31       | Frontera                                             | 13/13 | Terminado  |
 | E     | E32       | Demos completas y cierre                             | 6/6   | Terminado  |
 | F     | F1        | Archivos                                             | 3/3   | Terminado  |
-| F     | F2        | Señales y datasets                                   | 3/4   | En proceso |
+| F     | F2        | Señales y datasets                                   | 4/4   | Terminado  |
 | F     | F3        | Importadores                                         | 0/6   | Pendiente |
 | F     | F4        | BD externas (DBAdapter v1)                           | 0/4   | Pendiente |
 | G     | G1        | Pipelines                                            | 0/4   | Pendiente |
@@ -910,7 +910,7 @@ Total: 70 milestones, 279 micropasos.
 | F2.1 | Entidades y DAOs de señales y datos de señal. |  | Terminado | 14.12.2026 | [F2.1] | Señales y sus datos |
 | F2.2 | Entidades y DAOs de grupos y datasets. |  | Terminado | 14.12.2026 | [F2.2] | Grupos y datasets |
 | F2.3 | DataManagerServiceBean.load/save (refs signal:, dataset:, file:) con lectura por chunks (keyset) y Resource… |  | Terminado | 14.12.2026 | [F2.3] | Cargar y guardar datos |
-| F2.4 | SignalResource, SignalGroupResource, DatasetResource (CRUD + datos paginados). |  | Pendiente |  |  |  |
+| F2.4 | SignalResource, SignalGroupResource, DatasetResource (CRUD + datos paginados). |  | Terminado | 14.12.2026 | [F2.4] | Recursos de datos |
 
 ### F3 · Importadores
 

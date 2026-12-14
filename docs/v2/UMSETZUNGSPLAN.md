@@ -5043,3 +5043,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `ResourceManagerBeanTest` (2) y `DataManagerTest` (2, contra MariaDB); 1357 en verde.
 - **Commit:** `[F2.3] …`, con push de `v2`
 - **Siguiente:** F2.4
+
+### [F2.4] Recursos de señales, grupos y datasets · 14.12.2026
+- **Agente:** Claude.
+- `DataService`/`DataServiceBean` (`application/data`): el dueño o un ADMIN ven y cambian; para otro usuario no existen (404). `SignalResource` (CRUD sin valores; `unit` y `sampleRate` en meta; `GET /signals/{id}/data` por páginas), `SignalGroupResource` (CRUD; `PUT`/`DELETE /signal-groups/{id}/signals/{signalId}`) y `DatasetResource` (listar, ver, renombrar, borrar; `GET /datasets/{id}/data` por páginas, nuevo `DatasetRowsPageDTO` y `ApiPaths.Datasets.DATA`). No hay `POST /datasets`: llegan por importación, BD externa o job. Ejemplos en `DataExamples`.
+- **Pruebas:** `DataResourceTest` (3, contra MariaDB); 1360 en verde y 41 de integración; log limpio. **F2 terminado.**
+- **Commit:** `[F2.4] …`, con push de `v2`
+- **Siguiente:** F3.1

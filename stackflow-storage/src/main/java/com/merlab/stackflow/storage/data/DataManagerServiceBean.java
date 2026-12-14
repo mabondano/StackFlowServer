@@ -233,7 +233,8 @@ public class DataManagerServiceBean implements DataManagerService {
         }
     }
 
-    static String write(Object value) {
+    /** The value as JSON text. */
+    public static String write(Object value) {
         try {
             return JSON.writeValueAsString(value);
         } catch (JsonProcessingException ex) {
