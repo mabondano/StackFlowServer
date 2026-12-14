@@ -114,6 +114,23 @@ final class CompareExamples {
                      "actions":[
                        {"name":"search","data":{"inputs":[[0],[1],[2],[3]],"targets":[0,1,4,9]}},
                        {"name":"predict","data":{"features":[2]}}],
+                     "mode":"sync"}"""),
+            // E28.9
+            new Example(ML + "KANFunctionLayerProcessor",
+                    "a sum of curves, one per input: here 2 + 3² = 11", """
+                    {"params":{"inputWidth":2,"degree":2,"coefficients":[[1,0],[0,1]],"bias":0},
+                     "actions":[
+                       {"name":"apply","data":{"input":[2,3]}},
+                       {"name":"updateCoefficients","data":{"coefficients":[[1,1],[0,0]],"bias":1}},
+                       {"name":"apply","data":{"input":[2,3]}}],
+                     "mode":"sync"}"""),
+            new Example(ML + "KANFunctionLayerTrainer",
+                    "it finds the curve x² from 4 points; meanSquaredError measures a model", """
+                    {"params":{"regularization":0.001},
+                     "actions":[
+                       {"name":"train","data":{"inputWidth":1,"degree":2,"inputs":[[0],[1],[2],[3]],"targets":[0,1,4,9]}},
+                       {"name":"meanSquaredError","data":{"model":{"inputWidth":1,"degree":2,"coefficients":[[0,1]],
+                         "bias":0},"inputs":[[0],[1],[2],[3]],"targets":[0,1,4,9]}}],
                      "mode":"sync"}""")
     );
 

@@ -45,7 +45,9 @@ final class DirectCompare {
             "com.merlab.signals.nn.processor.NeuralModuleNetworkProcessor",
             "com.merlab.signals.nn.processor.HypernetworkProcessor",
             "com.merlab.signals.nn.processor.MetaLearningNetworkProcessor",
-            "com.merlab.signals.nn.processor.NASGeneratedNetworkProcessor");
+            "com.merlab.signals.nn.processor.NASGeneratedNetworkProcessor",
+            "com.merlab.signals.ml.KANFunctionLayerProcessor",
+            "com.merlab.signals.ml.KANFunctionLayerTrainer");
 
     private DirectCompare() {
     }
@@ -120,6 +122,22 @@ final class DirectCompare {
         calls.put("com.merlab.signals.nn.processor.NASGeneratedNetworkProcessor", () -> {
             NASGeneratedNetworkProcessor model = new NASGeneratedNetworkProcessor(new int[] {1, 2, 4}, 7);
             return results(model.search(new double[][] {{0}, {1}, {2}, {3}}, v(0, 1, 4, 9)), model.predict(signal(2)));
+        });
+        // E28.9
+        calls.put("com.merlab.signals.ml.KANFunctionLayerProcessor", () -> {
+            KANFunctionLayerProcessor model = new KANFunctionLayerProcessor(2, 2, new double[][] {{1, 0}, {0, 1}}, 0);
+            List<Object> results = new ArrayList<>(results(model.apply(v(2, 3)), null));
+            model.updateCoefficients(new double[][] {{1, 1}, {0, 0}}, 1);
+            results.add(model.apply(v(2, 3)));
+            return results;
+        });
+        calls.put("com.merlab.signals.ml.KANFunctionLayerTrainer", () -> {
+            List<double[]> inputs = List.of(v(0), v(1), v(2), v(3));
+            KANFunctionLayerTrainer.TrainingResult result = new KANFunctionLayerTrainer(0.001).train(1, 2, inputs, v(0,
+                    1, 4, 9));
+            return results(Map.of("model", DirectGraphNetwork.model(result.model()), "loss", result.loss(), "regularization",
+                    result.regularization()), KANFunctionLayerTrainer.meanSquaredError(
+                    new KANFunctionLayerProcessor(1, 2, new double[][] {{0, 1}}, 0), inputs, v(0, 1, 4, 9)));
         });
     }
 

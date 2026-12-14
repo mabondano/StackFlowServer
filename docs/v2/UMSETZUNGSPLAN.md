@@ -4720,3 +4720,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E28.8] …`, con push de `v2`
 - **Siguiente:** E28.9
+
+### [E28.9] KAN · 14.12.2026
+- **Agente:** Claude.
+- Una suma de curvas, una por entrada: 2 + 3² = 11. El entrenador encuentra la curva x² con 4 puntos.
+- Ejemplo para el IDE: `CompareExample` (Run File). Las 9 demos de E28 funcionan.
+- **Pruebas:** 1331 en verde y 39 de integración contra el servidor empaquetado; log limpio. 365 ejemplos en Swagger.
+- **Commit:** `[E28.9] …`, con push de `v2`
+- **Siguiente:** E29.1
