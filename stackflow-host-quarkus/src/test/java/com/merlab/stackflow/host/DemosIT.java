@@ -22,10 +22,16 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.merlab.stackflow.contract.common.ApiPaths;
 import java.net.http.HttpResponse;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
@@ -36,9 +42,10 @@ class DemosIT extends AbstractStackflowIT {
     private static final String JOBS = ApiPaths.API_BASE + ApiPaths.Jobs.RESOURCE + "/";
     private static final ObjectMapper JSON = new ObjectMapper();
 
-    /** They need a database or a DLL that the server does not have. */
+    /** They need a database, a data server or a DLL that the server does not have (E32.2). */
     private static final Set<String> FAIL = Set.of("BasicNN", "BasicNN2", "BasicNN3", "BasicNN4", "RealData",
-            "RealDataDBFactory", "RealDataFactory", "RealDataFromDB", "RealDataHTTP", "RealDataJSON", "TestDLL");
+            "RealDataDBFactory", "RealDataFactory", "RealDataFromDB", "RealDataHTTP", "RealDataJSON", "TestDLL",
+            "DataSetPersistence", "DataSetPersistence2");
 
     /** The result of the job of a demo, when it is finished. */
     private static JsonNode run(String key) throws Exception {
@@ -53,6 +60,25 @@ class DemosIT extends AbstractStackflowIT {
         HttpResponse<String> result = get(job + "/result");
         assertEquals(200, result.statusCode(), key + ": " + result.body());
         return JSON.readTree(result.body());
+    }
+
+    /** Demos started at once wait for each other, because each one replaces the console; all finish well (E32.4). */
+    @Test
+    void demosAtTheSameTime() throws Exception {
+        ExecutorService threads = Executors.newFixedThreadPool(4);
+        try {
+            List<Future<JsonNode>> runs = new ArrayList<>();
+            for (String key : List.of("KMeans", "PrintHelp", "RPNStack", "LLMExampleDemo2")) {
+                runs.add(threads.submit(() -> run(key)));
+            }
+            for (Future<JsonNode> one : runs) {
+                JsonNode result = one.get(5, TimeUnit.MINUTES);
+                assertTrue(result.at("/result/success").asBoolean(), result.at("/error").toString());
+                assertTrue(result.at("/result/consoleOutput").asText().length() > 0, "console");
+            }
+        } finally {
+            threads.shutdownNow();
+        }
     }
 
     /** The page that the demo creates arrives whole. */

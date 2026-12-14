@@ -454,6 +454,18 @@ Con la 0.3.0 funcionan `HousePriceReg`, `HousePriceReg12`, `HousePriceReg12b`, `
 - **No se pierde ningún cálculo.** Los algoritmos de esas demos (regresión, MLP, XOR…) se usan como algoritmos reales, con números.
 - `BasicNN`, `BasicNN2` y las parecidas escriben `model*.txt` en la carpeta donde corre el servidor. Git ignora esos archivos.
 
+**Informe E32.2 (14.12.2026, MerLabCore `d279cda`).** Con E32.1 el servidor ofrece además 6 demos con `main()` que el catálogo de MerLabCore no lista (`ExtraDemos`): `LLMExampleDemo`, `LLMExampleDemo2`, `DataSetPersistence`, `DataSetPersistence2`, y solo para el IDE `LLMExampleDemo3` (llama.cpp apagado, DA-013 punto 6) y `LogRegSimpleAlternative` (abre una ventana). Las demos se ejecutaron todas, una tras otra como jobs (`DemosIT`, `it.sh`):
+
+| Resultado | Cuántas | Qué hace falta |
+|---|---|---|
+| Terminan | 260 de 273 en la lista; 24 traen gráfico | — |
+| Base de datos de MerLabCore | 11: `BasicNN`, `BasicNN2`, `BasicNN3`, `BasicNN4`, `RealData`, `RealDataDBFactory`, `RealDataFactory`, `RealDataFromDB`, `RealDataJSON`, `DataSetPersistence`, `DataSetPersistence2` | `config/local-db.properties` en la carpeta del servidor, con una MariaDB (tabla `house_prices` para dos de ellas). `DataSetPersistence` lleva su propia conexión escrita en el código |
+| Servidor de datos HTTP | 1: `RealDataHTTP` | un servidor en `localhost:4567` con `/data/json` y `/data/csv`; MerLabCore no trae ninguno |
+| DLL nativa | 1: `TestDLL` | `LlamaCppLoader.dll`; en Windows no se ejecutan modelos (DA-013 puntos 6 y 7) |
+| Solo en el IDE | 29: las 27 de ventana y las 2 de arriba | nada; se ejecutan en NetBeans |
+
+**Ejecución a la vez (E32.4).** Los 401 ejemplos de Swagger, en 8 hilos a la vez, dan los mismos números que Java directo (`AlgorithmRunIT.examplesAtTheSameTime`): todos los algoritmos aguantan peticiones simultáneas, porque cada petición crea sus propios objetos. Solo `SyntheticCirclesLoader` cambia, pero ya cambia en cada llamada (puntos al azar). Las demos van en fila, porque cada una cambia la consola de todo el programa (`DemosIT.demosAtTheSameTime`).
+
 ---
 
 ## 9. Reglas para este trabajo

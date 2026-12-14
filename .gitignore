@@ -19,6 +19,8 @@ Thumbs.db
 
 # Files that some demos of MerLabCore write where the server runs (E4.2)
 model*.txt
+# DataSetPersistence2 (E32.1) writes out/circles2.csv where the server runs
+out/
 
 # Files of the algorithms (E4.8, stackflow.ml.filesDir)
 **/data/ml-files/

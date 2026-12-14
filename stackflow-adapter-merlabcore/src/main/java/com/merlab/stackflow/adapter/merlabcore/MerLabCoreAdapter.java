@@ -54,6 +54,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 /**
  * {@link MerLabCorePort} with the real MerLabCore (E1.5). Plain Java (R3); {@link MerLabCoreProducer} makes it a bean.
@@ -76,7 +77,8 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
 
     private final Map<String, OperationDescriptor> operations = new LinkedHashMap<>();
     private final AlgorithmCatalog library = AlgorithmCatalog.defaultCatalog();
-    private final List<CatalogEntry> catalog = library.list().stream().map(MerLabCoreAdapter::describe).toList();
+    private final List<CatalogEntry> catalog = Stream.concat(library.list().stream(), ExtraDemos.descriptors().stream())
+            .map(MerLabCoreAdapter::describe).toList();
 
     private final AlgorithmEngine algorithms;
 
@@ -114,9 +116,13 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
 
     @Override
     public ExampleRun runExample(String key) {
-        AlgorithmDescriptor demo = library.find(key);
+        ExtraDemos.Demo extra = ExtraDemos.find(key);
+        AlgorithmDescriptor demo = extra != null ? extra.descriptor() : library.find(key);
         if (demo == null || demo.exampleClass().isBlank()) {
             throw new NotFoundException("Example not found: " + key);
+        }
+        if (extra != null && extra.onlyInTheIde() != null) {
+            throw new AlgorithmNotExecutableException(demo.id() + extra.onlyInTheIde());
         }
         if (DesktopDemos.contains(demo.id())) {
             throw new AlgorithmNotExecutableException(demo.id()
@@ -124,7 +130,7 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
         }
         ExampleRunner.RunResult result;
         synchronized (ONE_DEMO) {
-            result = QuietConsole.restoring(() -> library.run(demo.id()));
+            result = QuietConsole.restoring(() -> extra != null ? ExtraDemos.run(extra) : library.run(demo.id()));
         }
         if (!result.success()) {
             String output = result.consoleOutput();
@@ -172,7 +178,7 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
     private static CatalogEntry describe(AlgorithmDescriptor entry) {
         boolean demo = !entry.exampleClass().isBlank();
         Kind kind = demo ? Kind.EXAMPLE : LibraryClasses.kind(entry.id(), entry.category());
-        boolean executable = demo ? !DesktopDemos.contains(entry.id())
+        boolean executable = demo ? !DesktopDemos.contains(entry.id()) && ExtraDemos.runsOnTheServer(entry.id())
                 : kind == Kind.ALGORITHM && !LibraryClasses.needsFormula(entry.id());
         return new CatalogEntry(entry.id(), kind,
                 entry.aliases(), entry.displayName(), entry.category(), entry.description(), entry.status().name(),

@@ -33,6 +33,10 @@ import java.net.http.HttpResponse;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -65,6 +69,32 @@ class AlgorithmRunIT extends AbstractStackflowIT {
             AlgorithmResultDTO result = run(example.id(), example.body().replace("http://localhost:8090/stackflow", baseUrl));
             assertTrue(result.success(), example.name());
             DirectAlgorithms.compare(example, JSON.writeValueAsString(result));
+        }
+    }
+
+    /**
+     * Several requests at once (E32.4): all of Swagger on 8 threads gives the same numbers as Java directly, so every
+     * algorithm takes parallel requests. The demos go one after another ({@code DemosIT}).
+     */
+    @Test
+    void examplesAtTheSameTime() throws Exception {
+        ExecutorService threads = Executors.newFixedThreadPool(8);
+        try {
+            List<Future<?>> runs = new ArrayList<>();
+            for (AlgorithmExamples.Example example : AlgorithmExamples.ALL) {
+                runs.add(threads.submit(() -> {
+                    AlgorithmResultDTO result = run(example.id(),
+                            example.body().replace("http://localhost:8090/stackflow", baseUrl));
+                    assertTrue(result.success(), example.name());
+                    DirectAlgorithms.compare(example, JSON.writeValueAsString(result));
+                    return null;
+                }));
+            }
+            for (Future<?> run : runs) {
+                run.get(5, TimeUnit.MINUTES);
+            }
+        } finally {
+            threads.shutdownNow();
         }
     }
 

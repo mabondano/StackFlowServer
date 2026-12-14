@@ -4962,3 +4962,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** 1333 en verde y 39 de integración contra el servidor empaquetado; log limpio. 401 ejemplos en Swagger.
 - **Commit:** `[E31.13] …`, con push de `v2`
 - **Siguiente:** E32.1
+
+### [E32.1] Demos que el catálogo no lista · 14.12.2026
+- **Agente:** Claude.
+- `ExtraDemos`: el servidor ofrece 6 demos con `main()` que el catálogo de MerLabCore no lista: `LLMExampleDemo`, `LLMExampleDemo2`, `DataSetPersistence`, `DataSetPersistence2`; solo en el IDE `LLMExampleDemo3` (llama.cpp apagado) y `LogRegSimpleAlternative` (ventana). Se ejecutan como las demás: consola y gráfico.
+- Catálogo: 744 entradas, 302 demos, 273 en la lista. `.gitignore`: `out/`, que escribe `DataSetPersistence2`. Los cambios de E32.1 a E32.5 entraron en este commit.
+- **Commit:** `[E32.1] …`, con push de `v2`
+- **Siguiente:** E32.2

@@ -67,7 +67,7 @@ class MerLabCoreAdapterTest {
         Map<CatalogEntry.Kind, Long> count = adapter.catalog().stream()
                 .collect(Collectors.groupingBy(CatalogEntry::kind, Collectors.counting()));
         assertEquals(Map.of(CatalogEntry.Kind.ALGORITHM, 333L, CatalogEntry.Kind.COMPONENT, 109L,
-                CatalogEntry.Kind.EXAMPLE, 296L), count);
+                CatalogEntry.Kind.EXAMPLE, 302L), count); // 296 of MerLabCore and 6 it does not list (E32.1)
         Map<String, CatalogEntry> byId = adapter.catalog().stream()
                 .collect(Collectors.toMap(CatalogEntry::id, Function.identity()));
         for (String helper : List.of("com.merlab.signals.core.Signal", "com.merlab.signals.ml.GraphDataSet",
@@ -82,9 +82,12 @@ class MerLabCoreAdapterTest {
         List<String> demos = adapter.catalog().stream().filter(entry -> entry.kind() == CatalogEntry.Kind.EXAMPLE)
                 .map(CatalogEntry::id).toList();
         assertTrue(demos.containsAll(DesktopDemos.keys()), "a key that MerLabCore no longer has");
-        assertEquals(269, adapter.catalog().stream().filter(entry -> demos.contains(entry.id()) && entry.executable())
+        assertEquals(273, adapter.catalog().stream().filter(entry -> demos.contains(entry.id()) && entry.executable())
                 .count());
         assertThrows(AlgorithmNotExecutableException.class, () -> adapter.runExample("MLPReg1"));
+        assertThrows(AlgorithmNotExecutableException.class, () -> adapter.runExample("LogRegSimpleAlternative"));
+        assertThrows(AlgorithmNotExecutableException.class, () -> adapter.runExample("LLMExampleDemo3"));
+        assertTrue(adapter.runExample("LLMExampleDemo2").console().contains("LLMResponse"), "a demo the catalog does not list");
         assertThrows(NotFoundException.class, () -> adapter.runExample("KMeans3"));
         assertThrows(NotFoundException.class, () -> adapter.runExample("com.merlab.signals.ml.KMeansProcessor2"));
     }

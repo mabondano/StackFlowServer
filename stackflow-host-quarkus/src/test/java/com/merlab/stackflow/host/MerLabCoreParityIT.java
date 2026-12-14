@@ -47,6 +47,10 @@ class MerLabCoreParityIT extends AbstractStackflowIT {
     private static final String ML = ApiPaths.API_BASE + ApiPaths.Ml.RESOURCE;
     private static final AlgorithmCatalog CATALOG = AlgorithmCatalog.defaultCatalog();
 
+    /** Demos with a main() that the catalog of MerLabCore does not list; the server offers them (E32.1). */
+    private static final Set<String> EXTRA_DEMOS = Set.of("LLMExampleDemo", "LLMExampleDemo2", "LLMExampleDemo3",
+            "LogRegSimpleAlternative", "DataSetPersistence", "DataSetPersistence2");
+
     /** Default Jackson: an unknown field is an error, so extra fields in the response fail the test. */
     private static final ObjectMapper JSON = new ObjectMapper();
 
@@ -81,6 +85,7 @@ class MerLabCoreParityIT extends AbstractStackflowIT {
         Set<String> demos = all("/examples", new TypeReference<PageDTO<ExampleDTO>>() {
         }, ExampleDTO::key);
         Set<String> inTheIde = new TreeSet<>(ExampleRegistry.all().keySet());
+        demos.removeAll(EXTRA_DEMOS);
         assertTrue(inTheIde.containsAll(demos));
         inTheIde.removeAll(demos);
         assertEquals(27, inTheIde.size(), inTheIde.toString());
@@ -96,7 +101,10 @@ class MerLabCoreParityIT extends AbstractStackflowIT {
 
     @Test
     void listAll() throws Exception {
-        assertEquals(ids(CATALOG.list()), ids("/catalog"));
+        Set<String> server = ids("/catalog");
+        assertTrue(server.containsAll(EXTRA_DEMOS), "the demos that MerLabCore does not list (E32.1)");
+        server.removeAll(EXTRA_DEMOS);
+        assertEquals(ids(CATALOG.list()), server);
     }
 
     @Test
