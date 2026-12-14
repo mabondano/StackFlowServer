@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E32.2**  |
-| Último terminado     | E32.1      |
+| Siguiente micropaso  | **E32.3**  |
+| Último terminado     | E32.2      |
 | Última actualización | 14.12.2026 |
 
 ## Resumen por milestone
@@ -81,7 +81,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E29       | Multimodal                                           | 12/12 | Terminado  |
 | E     | E30       | Modelos fundacionales y modelos del mundo            | 8/8   | Terminado  |
 | E     | E31       | Frontera                                             | 13/13 | Terminado  |
-| E     | E32       | Demos completas y cierre                             | 1/6   | En proceso |
+| E     | E32       | Demos completas y cierre                             | 2/6   | En proceso |
 | F     | F1        | Archivos                                             | 0/3   | Pendiente |
 | F     | F2        | Señales y datasets                                   | 0/4   | Pendiente |
 | F     | F3        | Importadores                                         | 0/6   | Pendiente |
@@ -887,7 +887,7 @@ Total: 70 milestones, 279 micropasos.
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | E32.1 | Demos que no pertenecen a un solo algoritmo y las que tu catálogo no lista. |  | Terminado | 14.12.2026 | [E32.1] | Extra demos |
-| E32.2 | Todas las demos del catálogo, ejecutadas una tras otra como jobs: informe con las que terminan, las que necesitan un archivo, una base de datos o una red, y lo que hace falta para cada una. |  | Pendiente |  |  |  |
+| E32.2 | Todas las demos del catálogo, ejecutadas una tras otra como jobs: informe con las que terminan, las que necesitan un archivo, una base de datos o una red, y lo que hace falta para cada una. |  | Terminado | 14.12.2026 | [E32.2] | Demo report |
 | E32.3 | Dar a las demos anteriores lo que les falte, hasta que todas terminen. 👤 Si alguna necesita un dato tuyo. | 👤 | Pendiente |  |  |  |
 | E32.4 | Ejecución a la vez: qué algoritmos aguantan varias peticiones simultáneas y cuáles van en fila. |  | Pendiente |  |  |  |
 | E32.5 | Ejemplos main() por familia, para *Run As* / *Run File*, sin argumentos. |  | Pendiente |  |  |  |
