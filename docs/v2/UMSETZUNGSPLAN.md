@@ -4784,3 +4784,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E29.8] …`, con push de `v2`
 - **Siguiente:** E29.9
+
+### [E29.9] Voz y lenguaje · 14.12.2026
+- **Agente:** Claude.
+- Primero se suavizan los fragmentos de voz; después se comparan con un texto del mismo tamaño.
+- Los mismos números que Java directo.
+- **Commit:** `[E29.9] …`, con push de `v2`
+- **Siguiente:** E29.10

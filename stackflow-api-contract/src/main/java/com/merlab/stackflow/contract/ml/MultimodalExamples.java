@@ -110,6 +110,17 @@ final class MultimodalExamples {
                        {"name":"align","data":{"audioEmbedding":[1,0],"languageEmbedding":[1,0.1]}},
                        {"name":"similarity","data":{"audioEmbedding":[1,0],"languageEmbedding":[1,0.1]}},
                        {"name":"predict","data":{"features":[1,0,1,0.1]}}],
+                     "mode":"sync"}"""),
+            // E29.9
+            new Example(NN + "SpeechLanguageProcessor",
+                    "speech frames are smoothed first; then they are compared with a text of the same size", """
+                    {"params":{"speechScale":1,"languageScale":1,"smoothing":0.5,"similarityTemperature":1,
+                      "transformer":{"temperature":1,"feedForwardScale":0.5,"feedForwardBias":0}},
+                     "actions":[
+                       {"name":"encodeSpeech","data":{"frames":[1,0,1,0]}},
+                       {"name":"align","data":{"speechFrames":[1,0,1,0],"languageEmbedding":[1,0,1,0.1]}},
+                       {"name":"similarity","data":{"speechFrames":[1,0,1,0],"languageEmbedding":[1,0,1,0.1]}},
+                       {"name":"predict","data":{"features":[1,0,1,0.1]}}],
                      "mode":"sync"}""")
     );
 
