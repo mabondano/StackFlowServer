@@ -8,9 +8,9 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E28.1**  |
-| Último terminado     | E27.6      |
-| Última actualización | 12.12.2026 |
+| Siguiente micropaso  | **E28.2**  |
+| Último terminado     | E28.1      |
+| Última actualización | 14.12.2026 |
 
 ## Resumen por milestone
 
@@ -77,7 +77,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E25       | Geometría y nubes de puntos                          | 7/7   | Terminado  |
 | E     | E26       | Ciencia y física                                     | 9/9   | Terminado  |
 | E     | E27       | Redes neuromórficas                                  | 6/6   | Terminado  |
-| E     | E28       | Comparar, componer y aprender a aprender             | 0/9   | Pendiente |
+| E     | E28       | Comparar, componer y aprender a aprender             | 1/9   | En proceso |
 | E     | E29       | Multimodal                                           | 0/12  | Pendiente |
 | E     | E30       | Modelos fundacionales y modelos del mundo            | 0/8   | Pendiente |
 | E     | E31       | Frontera                                             | 0/13  | Pendiente |
@@ -824,7 +824,7 @@ Total: 70 milestones, 279 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| E28.1 | Red siamesa. |  | Pendiente |  |  |  |
+| E28.1 | Red siamesa. |  | Terminado | 14.12.2026 | [E28.1] | Siamese |
 | E28.2 | Red de tripletas. |  | Pendiente |  |  |  |
 | E28.3 | Red de relaciones. |  | Pendiente |  |  |  |
 | E28.4 | Red de cápsulas. |  | Pendiente |  |  |  |

@@ -1,0 +1,43 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.contract.ml;
+
+import com.merlab.stackflow.contract.ml.AlgorithmExamples.Example;
+import java.util.List;
+
+/** The requests of {@link AlgorithmExamples} that compare, compose and learn to learn (E28). */
+final class CompareExamples {
+
+    private static final String ML = "com.merlab.signals.ml.";
+    private static final String NN = "com.merlab.signals.nn.processor.";
+
+    static final List<Example> ALL = List.of(
+            // E28.1
+            new Example(NN + "SiameseNetworkProcessor",
+                    "two inputs through the same network: close inputs give a similarity near 1", """
+                    {"params":{"inputWidth":2,"embeddingWidth":2,"distanceScale":1,"seed":7},
+                     "actions":[
+                       {"name":"predict","data":{"features":[1,0,1,0.1]}},
+                       {"name":"encode","data":{"input":[1,0]}},
+                       {"name":"similarity","data":{"left":[1,0],"right":[1,0.1]}},
+                       {"name":"updateParameters","data":{"values":[1,0,0,1,0,0]}},
+                       {"name":"distance","data":{"left":[1,0],"right":[0,1]}}],
+                     "mode":"sync"}""")
+    );
+
+    private CompareExamples() {
+    }
+}

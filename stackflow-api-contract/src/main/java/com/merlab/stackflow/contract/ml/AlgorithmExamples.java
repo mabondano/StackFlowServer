@@ -159,7 +159,8 @@ public final class AlgorithmExamples {
             GraphNetworkExamples.ALL,
             GeometryExamples.ALL,
             PhysicsExamples.ALL,
-            SpikingExamples.ALL).flatMap(List::stream).toList();
+            SpikingExamples.ALL,
+            CompareExamples.ALL).flatMap(List::stream).toList();
 
     private AlgorithmExamples() {
     }

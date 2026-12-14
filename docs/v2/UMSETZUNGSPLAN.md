@@ -4664,3 +4664,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** 1331 en verde y 39 de integración contra el servidor empaquetado; log limpio. 355 ejemplos en Swagger.
 - **Commit:** `[E27.6] …`, con push de `v2`
 - **Siguiente:** E28.1
+
+### [E28.1] Red siamesa · 14.12.2026
+- **Agente:** Claude.
+- Dos entradas por la misma red: las parecidas dan una similitud cercana a 1. `updateParameters` cambia sus pesos.
+- Los pasos E28.1 a E28.9 se desarrollaron y probaron juntos, sin cambiar el motor.
+- **Commit:** `[E28.1] …`, con push de `v2`
+- **Siguiente:** E28.2

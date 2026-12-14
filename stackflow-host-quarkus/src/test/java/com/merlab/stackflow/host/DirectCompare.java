@@ -1,0 +1,61 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.host;
+
+import static com.merlab.stackflow.host.DirectAlgorithms.results;
+import static com.merlab.stackflow.host.DirectAlgorithms.signal;
+
+import com.merlab.signals.ml.KANFunctionLayerProcessor;
+import com.merlab.signals.ml.KANFunctionLayerTrainer;
+import com.merlab.signals.nn.processor.CapsuleNetworkProcessor;
+import com.merlab.signals.nn.processor.HypernetworkProcessor;
+import com.merlab.signals.nn.processor.MetaLearningNetworkProcessor;
+import com.merlab.signals.nn.processor.NASGeneratedNetworkProcessor;
+import com.merlab.signals.nn.processor.NeuralModuleNetworkProcessor;
+import com.merlab.signals.nn.processor.RelationNetworkProcessor;
+import com.merlab.signals.nn.processor.SiameseNetworkProcessor;
+import com.merlab.signals.nn.processor.TripletNetworkProcessor;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+
+/** The part of {@link DirectAlgorithms} that compares, composes and learns to learn (E28). */
+final class DirectCompare {
+
+    /** Classes whose examples use every method that calculates. */
+    static final List<String> COMPLETE = List.of(
+            "com.merlab.signals.nn.processor.SiameseNetworkProcessor");
+
+    private DirectCompare() {
+    }
+
+    static void addTo(Map<String, Supplier<List<Object>>> calls) {
+        // E28.1
+        calls.put("com.merlab.signals.nn.processor.SiameseNetworkProcessor", () -> {
+            SiameseNetworkProcessor model = new SiameseNetworkProcessor(2, 2, 1, 7);
+            List<Object> results = new ArrayList<>(results(model.predict(signal(1, 0, 1, 0.1)), model.encode(v(1, 0)),
+                    model.similarity(v(1, 0), v(1, 0.1)), null));
+            model.updateParameters(v(1, 0, 0, 1, 0, 0));
+            results.add(model.distance(v(1, 0), v(0, 1)));
+            return results;
+        });
+    }
+
+    private static double[] v(double... values) {
+        return values;
+    }
+}
