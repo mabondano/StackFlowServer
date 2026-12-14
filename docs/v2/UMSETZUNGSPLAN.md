@@ -4685,3 +4685,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E28.3] …`, con push de `v2`
 - **Siguiente:** E28.4
+
+### [E28.4] Red de cápsulas · 14.12.2026
+- **Agente:** Claude.
+- Grupos de neuronas (cápsulas) que se ponen de acuerdo por enrutado; `predict` da la longitud de cada cápsula de salida.
+- Los mismos números que Java directo.
+- **Commit:** `[E28.4] …`, con push de `v2`
+- **Siguiente:** E28.5

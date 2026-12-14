@@ -56,6 +56,17 @@ final class CompareExamples {
                        {"name":"forward","data":{"objects":[[1],[2]]}},
                        {"name":"updateParameters","data":{"values":[1,0,0,1,0,0,0,0,0,1,1,1,0]}},
                        {"name":"forward","data":{"objects":[[1],[2]]}}],
+                     "mode":"sync"}"""),
+            // E28.4
+            new Example(NN + "CapsuleNetworkProcessor",
+                    "groups of neurons (capsules) agree by routing; predict gives the length of each output capsule", """
+                    {"params":{"inputCapsules":2,"inputWidth":1,"outputCapsules":2,"outputWidth":2,
+                      "routingIterations":3,"seed":7},
+                     "actions":[
+                       {"name":"predict","data":{"features":[1,0.5]}},
+                       {"name":"forward","data":{"capsules":[[1],[0.5]]}},
+                       {"name":"updateParameters","data":{"values":[1,0,0,1,0,1,1,0]}},
+                       {"name":"predict","data":{"features":[1,0.5]}}],
                      "mode":"sync"}""")
     );
 
