@@ -37,7 +37,7 @@ public interface SignalDao extends SignalStore {
     /** Stores the changes of name, description, project and meta. */
     void update(Signals signal);
 
-    /** Deletes the signal and its values. */
+    /** Deletes the signal and its values; the groups lose it. */
     void delete(Signals signal);
 
     /**

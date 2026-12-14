@@ -23,7 +23,9 @@ import com.merlab.stackflow.storage.dao.ApiKeyDao;
 import com.merlab.stackflow.storage.dao.JobQueueDao;
 import com.merlab.stackflow.storage.dao.ProjectDao;
 import com.merlab.stackflow.storage.dao.RoleDao;
+import com.merlab.stackflow.storage.dao.DatasetDao;
 import com.merlab.stackflow.storage.dao.SignalDao;
+import com.merlab.stackflow.storage.dao.SignalGroupDao;
 import com.merlab.stackflow.storage.dao.StoredFileDao;
 import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.dao.UserSettingDao;
@@ -58,13 +60,15 @@ public class UserServiceBean implements UserService {
     private final ProjectDao projectDao;
     private final SignalDao signalDao;
     private final StoredFileDao fileDao;
+    private final SignalGroupDao groupDao;
+    private final DatasetDao datasetDao;
     private final JobQueueDao jobDao;
     private final Event<EntityChangedEvent> changes;
 
     @Inject
     public UserServiceBean(UserDao userDao, RoleDao roleDao, ApiKeyDao apiKeyDao,
             UserSettingDao settingDao, ProjectDao projectDao, SignalDao signalDao, StoredFileDao fileDao,
-            JobQueueDao jobDao, Event<EntityChangedEvent> changes) {
+            SignalGroupDao groupDao, DatasetDao datasetDao, JobQueueDao jobDao, Event<EntityChangedEvent> changes) {
         this.userDao = userDao;
         this.roleDao = roleDao;
         this.apiKeyDao = apiKeyDao;
@@ -72,6 +76,8 @@ public class UserServiceBean implements UserService {
         this.projectDao = projectDao;
         this.signalDao = signalDao;
         this.fileDao = fileDao;
+        this.groupDao = groupDao;
+        this.datasetDao = datasetDao;
         this.jobDao = jobDao;
         this.changes = changes;
     }
@@ -166,6 +172,8 @@ public class UserServiceBean implements UserService {
             settingDao.deleteByUser(id); // C4.1: and so do the settings
             signalDao.keepWithoutOwner(id); // E5.15: stored signals stay, like the jobs
             fileDao.keepWithoutOwner(id); // F1.1: and so do the stored files
+            datasetDao.keepWithoutOwner(id); // F2.2: and the datasets
+            groupDao.deleteByUser(id); // F2.2: a group needs its owner; its signals stay
             userDao.delete(existing);
             changed(by, id, EntityChangedEvent.DELETE, "user " + existing.getUsername() + " deleted");
         }

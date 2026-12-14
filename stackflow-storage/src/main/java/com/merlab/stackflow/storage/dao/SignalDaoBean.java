@@ -18,6 +18,7 @@ package com.merlab.stackflow.storage.dao;
 import com.merlab.stackflow.domain.error.NotFoundException;
 import com.merlab.stackflow.domain.stack.StackElement;
 import com.merlab.stackflow.storage.entity.SignalData;
+import com.merlab.stackflow.storage.entity.SignalGroups;
 import com.merlab.stackflow.storage.entity.Signals;
 import com.merlab.stackflow.storage.entity.Users;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -104,6 +105,8 @@ public class SignalDaoBean implements SignalDao {
     @Override
     public void delete(Signals signal) {
         em.createNamedQuery("SignalData.deleteBySignal").setParameter("signalId", signal.getId()).executeUpdate();
+        em.createNamedQuery("SignalGroups.findBySignal", SignalGroups.class).setParameter("signalId", signal.getId())
+                .getResultList().forEach(group -> group.getSignals().remove(signal)); // F2.2: the groups lose it
         em.remove(em.contains(signal) ? signal : em.merge(signal));
     }
 

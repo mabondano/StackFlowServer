@@ -5029,3 +5029,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `SignalDaoTest` (2, contra MariaDB; una página cruza dos filas); 1351 en verde. `unit` y `sampleRate` siguen en `meta_json`, como en E5.15.
 - **Commit:** `[F2.1] …`, con push de `v2`
 - **Siguiente:** F2.2
+
+### [F2.2] Grupos y datasets · 14.12.2026
+- **Agente:** Claude.
+- Decisión del usuario «Tabla nueva»: `V013__datasets.sql` añade a `datasets` dueño, columnas, filas, formato y origen, y crea `dataset_data` (bloques de filas enteras, DOUBLE_LE, unos 65536 valores por bloque). Entidades `Datasets`, `DatasetData`, `SignalGroups`; `DatasetDao` (guardar con filas, leer una página de filas por bloques) y `SignalGroupDao`. Al borrar una señal, los grupos la pierden; al borrar un usuario, sus datasets quedan sin dueño y sus grupos se borran (un grupo necesita dueño; sus señales quedan).
+- **Pruebas:** `DatasetDaoTest` (2, contra MariaDB; una página cruza dos bloques) y `UserServiceBeanTest`; 1353 en verde.
+- **Commit:** `[F2.2] …`, con push de `v2`
+- **Siguiente:** F2.3
