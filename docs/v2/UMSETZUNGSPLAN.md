@@ -4848,3 +4848,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E30.5] …`, con push de `v2`
 - **Siguiente:** E30.6
+
+### [E30.6] Modelo del mundo · 14.12.2026
+- **Agente:** Claude.
+- Imagina el estado siguiente a partir del estado y de una acción, y un camino entero de acciones.
+- Los mismos números que Java directo.
+- **Commit:** `[E30.6] …`, con push de `v2`
+- **Siguiente:** E30.7

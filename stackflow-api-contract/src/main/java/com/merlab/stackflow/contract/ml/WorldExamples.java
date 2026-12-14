@@ -93,6 +93,14 @@ final class WorldExamples {
                        {"name":"step","data":{"state":[0,0],"vision":[1,0],"language":[1,0.1]}},
                        {"name":"rollout","data":{"initialState":[0,0],"observations":[{"vision":[1,0],
                          "language":[1,0.1]},{"vision":[0,1],"language":[0.1,1]}]}}],
+                     "mode":"sync"}"""),
+            // E30.6
+            new Example(ML + "WorldModelProcessor",
+                    "it imagines the next state from the state and an action, and a whole path of actions", """
+                    {"params":{"transitionWeights":[[0.9,0.1]],"biases":[0],"stateSize":1},
+                     "actions":[
+                       {"name":"predictNextState","data":{"state":[1],"action":[1]}},
+                       {"name":"rollout","data":{"initialState":[1],"actions":[[1],[0],[-1]]}}],
                      "mode":"sync"}""")
     );
 
