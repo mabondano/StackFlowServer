@@ -4954,3 +4954,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E31.12] …`, con push de `v2`
 - **Siguiente:** E31.13
+
+### [E31.13] Equilibrio profundo · 14.12.2026
+- **Agente:** Claude.
+- Motor (DA-012): la función de equilibrio es una fórmula RPN que da una lista; `x0, x1, …` son el estado y después la entrada. Repite estado = 0,5·estado + entrada hasta que no cambia: acaba en 2 veces la entrada. Prueba nueva con fórmula buena y mala.
+- Ya ninguna clase espera fórmula. El ejemplo 409 de Swagger usa ahora un componente (`Signal`). Ejemplo para el IDE: `FrontierExample` (Run File). Las 13 demos de E31 funcionan.
+- **Pruebas:** 1333 en verde y 39 de integración contra el servidor empaquetado; log limpio. 401 ejemplos en Swagger.
+- **Commit:** `[E31.13] …`, con push de `v2`
+- **Siguiente:** E32.1

@@ -50,7 +50,8 @@ final class DirectFrontier {
             "com.merlab.signals.ml.NeuralAlgorithmicReasoningProcessor",
             "com.merlab.signals.ml.NeuroSymbolicNetworkProcessor",
             "com.merlab.signals.ml.NeuralSymbolicReasoningProcessor",
-            "com.merlab.signals.ml.DifferentiableProgramProcessor");
+            "com.merlab.signals.ml.DifferentiableProgramProcessor",
+            "com.merlab.signals.ml.DeepEquilibriumProcessor");
 
     private DirectFrontier() {
     }
@@ -139,6 +140,12 @@ final class DirectFrontier {
                             DifferentiableProgramProcessor.Instruction.add(2, 3),
                     DifferentiableProgramProcessor.Instruction.tanh(4)));
             return results(model.evaluate(v(0.5, 1)), model.gradient(v(0.5, 1)));
+        });
+        // E31.13
+        calls.put("com.merlab.signals.ml.DeepEquilibriumProcessor", () -> {
+            DeepEquilibriumProcessor model = new DeepEquilibriumProcessor(2, 1, 0.000001, 100,
+                    (state, input) -> new double[] {state[0] * 0.5 + input[0], state[1] * 0.5 + input[1]});
+            return results(model.solve(v(1, 2), v(0, 0)));
         });
     }
 

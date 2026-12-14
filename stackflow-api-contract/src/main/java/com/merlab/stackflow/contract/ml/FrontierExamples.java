@@ -135,6 +135,14 @@ final class FrontierExamples {
                      "actions":[
                        {"name":"evaluate","data":{"inputs":[0.5,1]}},
                        {"name":"gradient","data":{"inputs":[0.5,1]}}],
+                     "mode":"sync"}"""),
+            // E31.13
+            new Example(ML + "DeepEquilibriumProcessor",
+                    "it repeats state = 0.5 state + input until nothing changes: the state ends at 2 times the input", """
+                    {"params":{"dimension":2,"damping":1,"tolerance":0.000001,"maxIterations":100,
+                       "function":"x0 0.5 * x2 + x1 0.5 * x3 +"},
+                     "actions":[
+                       {"name":"solve","data":{"input":[1,2],"initialState":[0,0]}}],
                      "mode":"sync"}""")
     );
 
