@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E30.3**  |
-| Último terminado     | E30.2      |
+| Siguiente micropaso  | **E30.4**  |
+| Último terminado     | E30.3      |
 | Última actualización | 14.12.2026 |
 
 ## Resumen por milestone
@@ -79,7 +79,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E27       | Redes neuromórficas                                  | 6/6   | Terminado  |
 | E     | E28       | Comparar, componer y aprender a aprender             | 9/9   | Terminado  |
 | E     | E29       | Multimodal                                           | 12/12 | Terminado  |
-| E     | E30       | Modelos fundacionales y modelos del mundo            | 2/8   | En proceso |
+| E     | E30       | Modelos fundacionales y modelos del mundo            | 3/8   | En proceso |
 | E     | E31       | Frontera                                             | 0/13  | Pendiente |
 | E     | E32       | Demos completas y cierre                             | 0/6   | Pendiente |
 | F     | F1        | Archivos                                             | 0/3   | Pendiente |
@@ -857,7 +857,7 @@ Total: 70 milestones, 279 micropasos.
 |---|---|---|---|---|---|---|
 | E30.1 | Modelo fundacional. |  | Terminado | 14.12.2026 | [E30.1] | Foundation |
 | E30.2 | Generación con recuperación (RAG) de MerLabCore. |  | Terminado | 14.12.2026 | [E30.2] | RAG |
-| E30.3 | Gran modelo multimodal. |  | Pendiente |  |  |  |
+| E30.3 | Gran modelo multimodal. |  | Terminado | 14.12.2026 | [E30.3] | LMM |
 | E30.4 | Visión, lenguaje y acción. |  | Pendiente |  |  |  |
 | E30.5 | Arquitectura neuronal con cuerpo. |  | Pendiente |  |  |  |
 | E30.6 | Modelo del mundo. |  | Pendiente |  |  |  |

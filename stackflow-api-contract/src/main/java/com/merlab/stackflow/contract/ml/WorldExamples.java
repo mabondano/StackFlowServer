@@ -48,6 +48,24 @@ final class WorldExamples {
                        {"name":"retrieve","data":{"query":"where is the cat"}},
                        {"name":"answer","data":{"query":"the cat"}},
                        {"name":"clear"}],
+                     "mode":"sync"}"""),
+            // E30.3
+            new Example(NN + "LargeMultimodalModelProcessor",
+                    "it joins several kinds of data and writes the request for a large model; it calls none", """
+                    {"params":{"modelIdentifier":"llama3","contextWindow":64,"maxOutputTokens":16,"temperature":0.7,
+                      "fusion":{"firstScale":1,"secondScale":1,"fusionBias":0,"temperature":1},
+                      "contextMixer":{"temperature":1,"feedForwardScale":0.5,"feedForwardBias":0}},
+                     "actions":[
+                       {"name":"encodeModalities","data":{"modalities":[[1,0],[0,1]]}},
+                       {"name":"buildRequest","data":{"instruction":"Describe","modalities":[[1,0],[0,1]]}},
+                       {"name":"predict","data":{"features":[1,0,0,1]}}],
+                     "mode":"sync"}"""),
+            new Example(NN + "LargeMultimodalModelProcessor defaults",
+                    "the same with the values that MerLabCore brings", """
+                    {"create":"defaults",
+                     "params":{"modelIdentifier":"llama3"},
+                     "actions":[
+                       {"name":"predict","data":{"features":[1,0,0,1]}}],
                      "mode":"sync"}""")
     );
 

@@ -4827,3 +4827,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Este cambio del motor entró en el commit de E30.1.
 - **Commit:** `[E30.2] …`, con push de `v2`
 - **Siguiente:** E30.3
+
+### [E30.3] Modelo multimodal grande · 14.12.2026
+- **Agente:** Claude.
+- Junta varios tipos de datos y escribe la petición para un modelo grande; no llama a ninguno. También con `defaults`.
+- Los mismos números que Java directo.
+- **Commit:** `[E30.3] …`, con push de `v2`
+- **Siguiente:** E30.4

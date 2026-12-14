@@ -42,7 +42,8 @@ final class DirectWorld {
     /** Classes whose examples use every method that calculates. */
     static final List<String> COMPLETE = List.of(
             "com.merlab.signals.llm.model.FoundationModelProcessor",
-            "com.merlab.signals.llm.model.RetrievalAugmentedProcessor");
+            "com.merlab.signals.llm.model.RetrievalAugmentedProcessor",
+            "com.merlab.signals.nn.processor.LargeMultimodalModelProcessor");
 
     private static final List<Signal> ACTIONS = List.of(signal(1), signal(0), signal(-1));
 
@@ -62,6 +63,17 @@ final class DirectWorld {
             model.addDocument("b", "stocks rose today");
             return results(null, null, model.retrieve("where is the cat"), model.answer("the cat"), null);
         });
+        // E30.3
+        calls.put("com.merlab.signals.nn.processor.LargeMultimodalModelProcessor", () -> {
+            LargeMultimodalModelProcessor model = new LargeMultimodalModelProcessor("llama3", 64, 16, 0.7,
+                    new MultimodalProcessor(1, 1, 0, 1),
+                    transformer());
+            List<Signal> modalities = List.of(signal(1, 0), signal(0, 1));
+            return results(model.encodeModalities(modalities), model.buildRequest("Describe", modalities),
+                    model.predict(signal(1, 0, 0, 1)));
+        });
+        calls.put("com.merlab.signals.nn.processor.LargeMultimodalModelProcessor defaults",
+                () -> results(LargeMultimodalModelProcessor.defaults("llama3").predict(signal(1, 0, 0, 1))));
     }
 
     private static FoundationModelProcessor foundation() {
