@@ -4749,3 +4749,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E29.3] …`, con push de `v2`
 - **Siguiente:** E29.4
+
+### [E29.4] Transformer de visión y lenguaje · 14.12.2026
+- **Agente:** Claude.
+- La alineación de imagen y texto y después un Transformer; los que no tienen relación dan 0.
+- Los mismos números que Java directo.
+- **Commit:** `[E29.4] …`, con push de `v2`
+- **Siguiente:** E29.5

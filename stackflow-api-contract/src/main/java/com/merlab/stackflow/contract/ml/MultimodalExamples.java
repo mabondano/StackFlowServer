@@ -51,6 +51,17 @@ final class MultimodalExamples {
                        {"name":"align","data":{"visionEmbedding":[1,0],"languageEmbedding":[1,0.1]}},
                        {"name":"similarity","data":{"visionEmbedding":[1,0],"languageEmbedding":[1,0.1]}},
                        {"name":"predict","data":{"features":[1,0,1,0.1]}}],
+                     "mode":"sync"}"""),
+            // E29.4
+            new Example(NN + "VisionLanguageTransformerProcessor",
+                    "the alignment of image and text, then a Transformer; unrelated ones give 0", """
+                    {"params":{"alignment":{"visionScale":1,"languageScale":1,"fusionBias":0,"similarityTemperature":1,
+                      "transformer":{"temperature":1,"feedForwardScale":0.5,"feedForwardBias":0}},
+                      "transformer":{"temperature":1,"feedForwardScale":0.5,"feedForwardBias":0}},
+                     "actions":[
+                       {"name":"alignAndTransform","data":{"visionEmbedding":[1,0],"languageEmbedding":[1,0.1]}},
+                       {"name":"similarity","data":{"visionEmbedding":[1,0],"languageEmbedding":[0,1]}},
+                       {"name":"predict","data":{"features":[1,0,1,0.1]}}],
                      "mode":"sync"}""")
     );
 
