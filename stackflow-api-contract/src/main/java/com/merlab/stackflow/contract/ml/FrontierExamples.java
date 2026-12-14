@@ -112,6 +112,14 @@ final class FrontierExamples {
                      "actions":[
                        {"name":"classify","data":{"features":[0.8,0.6]}},
                        {"name":"classify","data":{"features":[0.8,0.2]}}],
+                     "mode":"sync"}"""),
+            // E31.11
+            new Example(ML + "NeuralSymbolicReasoningProcessor",
+                    "the network sees facts 0 and 1; the rule 0 and 1 give 2 then makes fact 2 true", """
+                    {"params":{"propositionCount":3,"activationThreshold":0.5,"rules":[{"premises":[0,1],"conclusion":2}]},
+                     "actions":[
+                       {"name":"reason","data":{"neuralEvidence":[0.9,0.7,0],"initialFacts":[false,false,false]}},
+                       {"name":"reason","data":{"neuralEvidence":[0.9,0.2,0],"initialFacts":[false,false,false]}}],
                      "mode":"sync"}""")
     );
 

@@ -4940,3 +4940,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E31.10] …`, con push de `v2`
 - **Siguiente:** E31.11
+
+### [E31.11] Razonamiento neuronal simbólico · 14.12.2026
+- **Agente:** Claude.
+- La red ve los hechos 0 y 1; la regla «0 y 1 dan 2» hace verdadero el hecho 2.
+- Los mismos números que Java directo.
+- **Commit:** `[E31.11] …`, con push de `v2`
+- **Siguiente:** E31.12

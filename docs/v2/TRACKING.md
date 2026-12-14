@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E31.11** |
-| Último terminado     | E31.10     |
+| Siguiente micropaso  | **E31.12** |
+| Último terminado     | E31.11     |
 | Última actualización | 14.12.2026 |
 
 ## Resumen por milestone
@@ -80,7 +80,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E28       | Comparar, componer y aprender a aprender             | 9/9   | Terminado  |
 | E     | E29       | Multimodal                                           | 12/12 | Terminado  |
 | E     | E30       | Modelos fundacionales y modelos del mundo            | 8/8   | Terminado  |
-| E     | E31       | Frontera                                             | 10/13 | En proceso |
+| E     | E31       | Frontera                                             | 11/13 | En proceso |
 | E     | E32       | Demos completas y cierre                             | 0/6   | Pendiente |
 | F     | F1        | Archivos                                             | 0/3   | Pendiente |
 | F     | F2        | Señales y datasets                                   | 0/4   | Pendiente |
@@ -878,7 +878,7 @@ Total: 70 milestones, 279 micropasos.
 | E31.8 | EDO neuronal líquida. |  | Terminado | 14.12.2026 | [E31.8] | Liquid ODE |
 | E31.9 | Razonamiento algorítmico. |  | Terminado | 14.12.2026 | [E31.9] | Algorithmic |
 | E31.10 | Red neurosimbólica. |  | Terminado | 14.12.2026 | [E31.10] | Neuro-symbolic |
-| E31.11 | Razonamiento neuronal simbólico. |  | Pendiente |  |  |  |
+| E31.11 | Razonamiento neuronal simbólico. |  | Terminado | 14.12.2026 | [E31.11] | Symbolic |
 | E31.12 | Programa diferenciable. |  | Pendiente |  |  |  |
 | E31.13 | Modelo de equilibrio profundo. |  | Pendiente |  |  |  |
 
