@@ -1,0 +1,40 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.contract.ml;
+
+import com.merlab.stackflow.contract.ml.AlgorithmExamples.Example;
+import java.util.List;
+
+/** The requests of {@link AlgorithmExamples} that combine text, image, audio and video (E29). */
+final class MultimodalExamples {
+
+    private static final String ML = "com.merlab.signals.ml.";
+    private static final String NN = "com.merlab.signals.nn.processor.";
+
+    static final List<Example> ALL = List.of(
+            // E29.1
+            new Example(NN + "MultimodalProcessor",
+                    "two kinds of data (for example image and text) fused into one signal", """
+                    {"params":{"firstScale":1,"secondScale":1,"fusionBias":0,"temperature":1},
+                     "actions":[
+                       {"name":"fuse","data":{"first":[1,0],"second":[0,1]}},
+                       {"name":"predict","data":{"features":[1,0,0,1]}}],
+                     "mode":"sync"}""")
+    );
+
+    private MultimodalExamples() {
+    }
+}

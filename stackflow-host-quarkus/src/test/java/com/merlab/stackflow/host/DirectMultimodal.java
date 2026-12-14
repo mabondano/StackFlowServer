@@ -1,0 +1,82 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.host;
+
+import static com.merlab.stackflow.host.DirectAlgorithms.results;
+import static com.merlab.stackflow.host.DirectAlgorithms.signal;
+
+import com.merlab.signals.core.Signal;
+import com.merlab.signals.ml.DecoderTransformerProcessor;
+import com.merlab.signals.ml.EncoderTransformerProcessor;
+import com.merlab.signals.ml.MultimodalMixtureOfExpertsProcessor;
+import com.merlab.signals.ml.TrainableMixtureOfExpertsProcessor;
+import com.merlab.signals.ml.TransformerProcessor;
+import com.merlab.signals.nn.processor.AudioLanguageProcessor;
+import com.merlab.signals.nn.processor.ClipStyleProcessor;
+import com.merlab.signals.nn.processor.ContrastiveVisionLanguageProcessor;
+import com.merlab.signals.nn.processor.ImageTextEncoderDecoderProcessor;
+import com.merlab.signals.nn.processor.MultimodalLLMBoundaryProcessor;
+import com.merlab.signals.nn.processor.MultimodalProcessor;
+import com.merlab.signals.nn.processor.MultimodalTransformerProcessor;
+import com.merlab.signals.nn.processor.SpeechLanguageProcessor;
+import com.merlab.signals.nn.processor.VideoLanguageProcessor;
+import com.merlab.signals.nn.processor.VisionLanguageProcessor;
+import com.merlab.signals.nn.processor.VisionLanguageTransformerProcessor;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+
+/** The part of {@link DirectAlgorithms} that combines text, image, audio and video (E29). */
+final class DirectMultimodal {
+
+    /** Classes whose examples use every method that calculates. */
+    static final List<String> COMPLETE = List.of(
+            "com.merlab.signals.nn.processor.MultimodalProcessor");
+
+    private static final List<Signal> VISIONS = List.of(signal(1, 0), signal(0, 1));
+    private static final List<Signal> TEXTS = List.of(signal(1, 0.1), signal(0.1, 1));
+
+    private DirectMultimodal() {
+    }
+
+    static void addTo(Map<String, Supplier<List<Object>>> calls) {
+        // E29.1
+        calls.put("com.merlab.signals.nn.processor.MultimodalProcessor", () -> {
+            MultimodalProcessor model = fusion();
+            return results(model.fuse(signal(1, 0), signal(0, 1)), model.predict(signal(1, 0, 0, 1)));
+        });
+    }
+
+    private static MultimodalProcessor fusion() {
+        return new MultimodalProcessor(1, 1, 0, 1);
+    }
+
+    private static TransformerProcessor transformer() {
+        return new TransformerProcessor(1, 0.5, 0);
+    }
+
+    private static VisionLanguageProcessor visionLanguage() {
+        return new VisionLanguageProcessor(1, 1, 0, 1, transformer());
+    }
+
+    private static TrainableMixtureOfExpertsProcessor expert() {
+        return TrainableMixtureOfExpertsProcessor.random(2, 1, 2, 1, 1, 0.5);
+    }
+
+    private static double[] v(double... values) {
+        return values;
+    }
+}

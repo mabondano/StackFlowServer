@@ -4728,3 +4728,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** 1331 en verde y 39 de integración contra el servidor empaquetado; log limpio. 365 ejemplos en Swagger.
 - **Commit:** `[E28.9] …`, con push de `v2`
 - **Siguiente:** E29.1
+
+### [E29.1] Fusión multimodal · 14.12.2026
+- **Agente:** Claude.
+- Dos tipos de datos (por ejemplo imagen y texto) fusionados en una señal.
+- Los pasos E29.1 a E29.12 se desarrollaron y probaron juntos, sin cambiar el motor.
+- **Commit:** `[E29.1] …`, con push de `v2`
+- **Siguiente:** E29.2
