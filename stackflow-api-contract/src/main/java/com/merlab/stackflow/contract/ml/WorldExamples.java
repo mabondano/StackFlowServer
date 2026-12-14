@@ -35,6 +35,19 @@ final class WorldExamples {
                        {"name":"generate","data":{"prompt":"the dog"}},
                        {"name":"generateFromContext","data":{"instruction":"the cat","context":[1,2]}},
                        {"name":"close"}],
+                     "mode":"sync"}"""),
+            // E30.2
+            new Example(LLM + "model.RetrievalAugmentedProcessor",
+                    "RAG: it finds the closest document and answers from it; load fills the model when created", """
+                    {"params":{"generator":{"loader":{"class":"MiniLLMLoader"},"maxTokens":6,"temperature":0.5,
+                      "load":"memory:the cat sat on the mat. the dog sat on the cat."},
+                       "topK":1},
+                     "actions":[
+                       {"name":"addDocument","data":{"id":"a","text":"the cat sat on the mat"}},
+                       {"name":"addDocument","data":{"id":"b","text":"stocks rose today"}},
+                       {"name":"retrieve","data":{"query":"where is the cat"}},
+                       {"name":"answer","data":{"query":"the cat"}},
+                       {"name":"clear"}],
                      "mode":"sync"}""")
     );
 

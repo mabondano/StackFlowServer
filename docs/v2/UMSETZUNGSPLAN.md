@@ -4820,3 +4820,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Motor: `load` de `FoundationModelProcessor` sigue la regla de DA-013 punto 5. Los pasos E30.1 a E30.8 se desarrollaron y probaron juntos.
 - **Commit:** `[E30.1] …`, con push de `v2`
 - **Siguiente:** E30.2
+
+### [E30.2] RAG · 14.12.2026
+- **Agente:** Claude.
+- Busca el documento más cercano y responde a partir de él. Decisión del usuario «Cargar al crear» (DA-013 punto 8): el modelo escrito en `params` acepta `load` y el motor lo carga al crearlo. Prueba nueva: `memory:`, un archivo de la carpeta y una ruta de fuera.
+- Este cambio del motor entró en el commit de E30.1.
+- **Commit:** `[E30.2] …`, con push de `v2`
+- **Siguiente:** E30.3

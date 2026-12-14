@@ -41,7 +41,8 @@ final class DirectWorld {
 
     /** Classes whose examples use every method that calculates. */
     static final List<String> COMPLETE = List.of(
-            "com.merlab.signals.llm.model.FoundationModelProcessor");
+            "com.merlab.signals.llm.model.FoundationModelProcessor",
+            "com.merlab.signals.llm.model.RetrievalAugmentedProcessor");
 
     private static final List<Signal> ACTIONS = List.of(signal(1), signal(0), signal(-1));
 
@@ -53,6 +54,13 @@ final class DirectWorld {
         calls.put("com.merlab.signals.llm.model.FoundationModelProcessor", () -> {
             FoundationModelProcessor model = foundation();
             return results(null, model.generate("the dog"), model.generateFromContext("the cat", signal(1, 2)), null);
+        });
+        // E30.2
+        calls.put("com.merlab.signals.llm.model.RetrievalAugmentedProcessor", () -> {
+            RetrievalAugmentedProcessor model = new RetrievalAugmentedProcessor(foundation(), 1);
+            model.addDocument("a", "the cat sat on the mat");
+            model.addDocument("b", "stocks rose today");
+            return results(null, null, model.retrieve("where is the cat"), model.answer("the cat"), null);
         });
     }
 
