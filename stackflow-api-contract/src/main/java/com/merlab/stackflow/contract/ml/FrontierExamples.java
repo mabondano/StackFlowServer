@@ -75,6 +75,15 @@ final class FrontierExamples {
                      "actions":[
                        {"name":"simulate","data":{"inputSequence":[[1],[0],[1]]}},
                        {"name":"simulateStateful","data":{"inputSequence":[[1],[0]],"initialState":[0.5,0]}}],
+                     "mode":"sync"}"""),
+            // E31.7
+            new Example(ML + "LiquidTimeConstantNetworkProcessor",
+                    "LTC: the same, advancing in small time steps of 0.1", """
+                    {"params":{"inputWeights":[[1],[0.5]],"recurrentWeights":[[0,0.1],[0.1,0]],"biases":[0,0],
+                      "timeConstants":[1,2],"stepSize":0.1},
+                     "actions":[
+                       {"name":"simulate","data":{"inputSequence":[[1],[0],[1]]}},
+                       {"name":"simulateStateful","data":{"inputSequence":[[1],[0]],"initialState":[0.5,0]}}],
                      "mode":"sync"}""")
     );
 

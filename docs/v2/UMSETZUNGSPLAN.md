@@ -4912,3 +4912,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E31.6] …`, con push de `v2`
 - **Siguiente:** E31.7
+
+### [E31.7] Red LTC · 14.12.2026
+- **Agente:** Claude.
+- Lo mismo avanzando en pasos de tiempo de 0,1.
+- Los mismos números que Java directo.
+- **Commit:** `[E31.7] …`, con push de `v2`
+- **Siguiente:** E31.8
