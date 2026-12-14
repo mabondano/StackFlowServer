@@ -4855,3 +4855,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E30.6] …`, con push de `v2`
 - **Siguiente:** E30.7
+
+### [E30.7] Modelo del mundo neuronal · 14.12.2026
+- **Agente:** Claude.
+- Lo mismo con una capa oculta de neuronas.
+- Los mismos números que Java directo.
+- **Commit:** `[E30.7] …`, con push de `v2`
+- **Siguiente:** E30.8

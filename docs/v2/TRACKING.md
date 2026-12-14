@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E30.7**  |
-| Último terminado     | E30.6      |
+| Siguiente micropaso  | **E30.8**  |
+| Último terminado     | E30.7      |
 | Última actualización | 14.12.2026 |
 
 ## Resumen por milestone
@@ -79,7 +79,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E27       | Redes neuromórficas                                  | 6/6   | Terminado  |
 | E     | E28       | Comparar, componer y aprender a aprender             | 9/9   | Terminado  |
 | E     | E29       | Multimodal                                           | 12/12 | Terminado  |
-| E     | E30       | Modelos fundacionales y modelos del mundo            | 6/8   | En proceso |
+| E     | E30       | Modelos fundacionales y modelos del mundo            | 7/8   | En proceso |
 | E     | E31       | Frontera                                             | 0/13  | Pendiente |
 | E     | E32       | Demos completas y cierre                             | 0/6   | Pendiente |
 | F     | F1        | Archivos                                             | 0/3   | Pendiente |
@@ -861,7 +861,7 @@ Total: 70 milestones, 279 micropasos.
 | E30.4 | Visión, lenguaje y acción. |  | Terminado | 14.12.2026 | [E30.4] | VLA |
 | E30.5 | Arquitectura neuronal con cuerpo. |  | Terminado | 14.12.2026 | [E30.5] | Embodied |
 | E30.6 | Modelo del mundo. |  | Terminado | 14.12.2026 | [E30.6] | World model |
-| E30.7 | Modelo neuronal del mundo. |  | Pendiente |  |  |  |
+| E30.7 | Modelo neuronal del mundo. |  | Terminado | 14.12.2026 | [E30.7] | Neural world |
 | E30.8 | Modelo multimodal del mundo. |  | Pendiente |  |  |  |
 
 ### E31 · Frontera

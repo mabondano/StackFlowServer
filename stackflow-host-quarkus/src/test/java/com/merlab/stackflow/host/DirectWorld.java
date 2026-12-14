@@ -46,7 +46,8 @@ final class DirectWorld {
             "com.merlab.signals.nn.processor.LargeMultimodalModelProcessor",
             "com.merlab.signals.nn.processor.VisionLanguageActionProcessor",
             "com.merlab.signals.ml.EmbodiedNeuralArchitectureProcessor",
-            "com.merlab.signals.ml.WorldModelProcessor");
+            "com.merlab.signals.ml.WorldModelProcessor",
+            "com.merlab.signals.ml.NeuralWorldModelProcessor");
 
     private static final List<Signal> ACTIONS = List.of(signal(1), signal(0), signal(-1));
 
@@ -96,6 +97,12 @@ final class DirectWorld {
         // E30.6
         calls.put("com.merlab.signals.ml.WorldModelProcessor", () -> {
             WorldModelProcessor model = new WorldModelProcessor(new double[][] {{0.9, 0.1}}, v(0), 1);
+            return results(model.predictNextState(signal(1), signal(1)), model.rollout(signal(1), ACTIONS));
+        });
+        // E30.7
+        calls.put("com.merlab.signals.ml.NeuralWorldModelProcessor", () -> {
+            NeuralWorldModelProcessor model = new NeuralWorldModelProcessor(1, 1, new double[][] {{1, 1}}, v(0),
+                    new double[][] {{1}}, v(0));
             return results(model.predictNextState(signal(1), signal(1)), model.rollout(signal(1), ACTIONS));
         });
     }

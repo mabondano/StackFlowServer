@@ -101,6 +101,15 @@ final class WorldExamples {
                      "actions":[
                        {"name":"predictNextState","data":{"state":[1],"action":[1]}},
                        {"name":"rollout","data":{"initialState":[1],"actions":[[1],[0],[-1]]}}],
+                     "mode":"sync"}"""),
+            // E30.7
+            new Example(ML + "NeuralWorldModelProcessor",
+                    "the same with a hidden layer of neurons", """
+                    {"params":{"stateSize":1,"actionSize":1,"hiddenWeights":[[1,1]],"hiddenBiases":[0],
+                      "outputWeights":[[1]],"outputBiases":[0]},
+                     "actions":[
+                       {"name":"predictNextState","data":{"state":[1],"action":[1]}},
+                       {"name":"rollout","data":{"initialState":[1],"actions":[[1],[0],[-1]]}}],
                      "mode":"sync"}""")
     );
 
