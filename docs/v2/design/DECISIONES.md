@@ -271,3 +271,14 @@ La usuaria eligió **B**. Con B, las razones a favor de EJB y WildFly (login pro
 8. **Modelo fundacional dentro de otro** (E30.2, 14.12.2026, decidido por el usuario: «Cargar al crear»): un `FoundationModelProcessor` escrito dentro de `params` (por ejemplo el `generator` de `RetrievalAugmentedProcessor`) acepta el campo `load`, y el motor llama a `load` al crearlo. `load`, como acción o como campo, sigue la regla del punto 5: `memory:` o un archivo de `stackflow.ml.filesDir`. Con `MiniLLMLoader` no se ejecuta ningún LLM real.
 
 **Pasos.** E7.5–E7.8; el punto 5, E16.7; el punto 6, E16.8.
+
+## DA-014 · Importar HDF5 e imágenes (spike F3.4)
+
+Aprobado por el usuario («ROGER propuesta», 14.12.2026).
+
+1. **HDF5** se lee con `HDF5DataLoader` de MerLabCore, sin reescribirlo, a través de `MerLabCorePort.loadHdf5`. Opciones
+   `inputs` y `targets` (rutas dentro del archivo, por defecto `/inputs` y `/targets`). Como señal: una columna de
+   `inputs`, opción `column` (0 por defecto). MerLabCore solo entiende tablas de `double`: otro tipo da 422.
+2. **Imágenes**: MerLabCore no trae lector de imágenes, así que se leen en Java puro con `javax.imageio` (PNG, JPEG, BMP,
+   GIF). Resultan una señal con los grises de 0 a 1, fila a fila; `width` y `height` en meta. Opción `channel`
+   (`gray` por defecto, `red`, `green`, `blue`).

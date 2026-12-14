@@ -5071,3 +5071,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `OhlcvImporterTest` (3).
 - **Commit:** `[F3.3] …`, con push de `v2`
 - **Siguiente:** F3.4
+
+### [F3.4] Spike: HDF5 e imágenes · 14.12.2026
+- **Agente:** Claude.
+- `HDF5DataLoader` de MerLabCore (jhdf 0.9.4) lee dos tablas `double[][]` y devuelve un `DataSet`: se usará vía `MerLabCorePort`. MerLabCore no tiene lector de imágenes (solo `ImageTextEncoderDecoderProcessor`, que no lee archivos): se usará `javax.imageio`. Decisión aprobada y anotada como DA-014.
+- **Decisión:** «ROGER propuesta».
+- **Commit:** `[F3.4] …`, con push de `v2`
+- **Siguiente:** F3.5
