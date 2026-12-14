@@ -4933,3 +4933,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E31.9] …`, con push de `v2`
 - **Siguiente:** E31.10
+
+### [E31.10] Red neurosimbólica · 14.12.2026
+- **Agente:** Claude.
+- Una red más una regla: si el rasgo 1 llega a 0,5, la clase 1 recibe un impulso.
+- Los mismos números que Java directo.
+- **Commit:** `[E31.10] …`, con push de `v2`
+- **Siguiente:** E31.11

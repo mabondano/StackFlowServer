@@ -47,7 +47,8 @@ final class DirectFrontier {
             "com.merlab.signals.ml.LiquidNeuralNetworkProcessor",
             "com.merlab.signals.ml.LiquidTimeConstantNetworkProcessor",
             "com.merlab.signals.ml.LiquidNeuralODEProcessor",
-            "com.merlab.signals.ml.NeuralAlgorithmicReasoningProcessor");
+            "com.merlab.signals.ml.NeuralAlgorithmicReasoningProcessor",
+            "com.merlab.signals.ml.NeuroSymbolicNetworkProcessor");
 
     private DirectFrontier() {
     }
@@ -113,6 +114,12 @@ final class DirectFrontier {
                     new double[][] {{0, 0}, {1, 0}}, new double[][] {{0, 1}}, v(0, 0), v(0));
             return results((Object) model.run(new double[][] {{1}, {0.5}, {0}}, v(0, 0)),
                     (Object) model.run(new double[][] {{1}, {0.5}}));
+        });
+        // E31.10
+        calls.put("com.merlab.signals.ml.NeuroSymbolicNetworkProcessor", () -> {
+            NeuroSymbolicNetworkProcessor model = new NeuroSymbolicNetworkProcessor(new double[][] {{1, 0}, {0, 1}}, v(0, 0),
+                    List.of(new NeuroSymbolicNetworkProcessor.Rule(new int[] {1}, 0.5, 1, 2)));
+            return results(model.classify(v(0.8, 0.6)), model.classify(v(0.8, 0.2)));
         });
     }
 

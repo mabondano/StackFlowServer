@@ -103,6 +103,15 @@ final class FrontierExamples {
                      "actions":[
                        {"name":"run","data":{"sequence":[[1],[0.5],[0]],"initialHiddenState":[0,0]}},
                        {"name":"run","data":{"sequence":[[1],[0.5]]}}],
+                     "mode":"sync"}"""),
+            // E31.10
+            new Example(ML + "NeuroSymbolicNetworkProcessor",
+                    "a network plus a rule: if feature 1 is at least 0.5, class 1 gets a boost", """
+                    {"params":{"weights":[[1,0],[0,1]],"biases":[0,0],
+                       "rules":[{"requiredFeatures":[1],"minimumValue":0.5,"targetClass":1,"boost":2}]},
+                     "actions":[
+                       {"name":"classify","data":{"features":[0.8,0.6]}},
+                       {"name":"classify","data":{"features":[0.8,0.2]}}],
                      "mode":"sync"}""")
     );
 
