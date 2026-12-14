@@ -62,6 +62,15 @@ final class MultimodalExamples {
                        {"name":"alignAndTransform","data":{"visionEmbedding":[1,0],"languageEmbedding":[1,0.1]}},
                        {"name":"similarity","data":{"visionEmbedding":[1,0],"languageEmbedding":[0,1]}},
                        {"name":"predict","data":{"features":[1,0,1,0.1]}}],
+                     "mode":"sync"}"""),
+            // E29.5
+            new Example(NN + "ContrastiveVisionLanguageProcessor",
+                    "pairs of image and text: the loss is small when each image matches its own text", """
+                    {"params":{"temperature":0.5},
+                     "actions":[
+                       {"name":"similarity","data":{"vision":[1,0],"language":[1,0.1]}},
+                       {"name":"symmetricLoss","data":{"visions":[[1,0],[0,1]],"languages":[[1,0.1],[0.1,1]]}},
+                       {"name":"predict","data":{"features":[1,0,1,0.1]}}],
                      "mode":"sync"}""")
     );
 

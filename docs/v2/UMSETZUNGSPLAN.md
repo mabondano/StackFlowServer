@@ -4756,3 +4756,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E29.4] …`, con push de `v2`
 - **Siguiente:** E29.5
+
+### [E29.5] Visión y lenguaje por contraste · 14.12.2026
+- **Agente:** Claude.
+- Pares de imagen y texto: el error es pequeño cuando cada imagen encaja con su propio texto.
+- Los mismos números que Java directo.
+- **Commit:** `[E29.5] …`, con push de `v2`
+- **Siguiente:** E29.6

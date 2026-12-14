@@ -47,7 +47,8 @@ final class DirectMultimodal {
             "com.merlab.signals.nn.processor.MultimodalProcessor",
             "com.merlab.signals.nn.processor.MultimodalTransformerProcessor",
             "com.merlab.signals.nn.processor.VisionLanguageProcessor",
-            "com.merlab.signals.nn.processor.VisionLanguageTransformerProcessor");
+            "com.merlab.signals.nn.processor.VisionLanguageTransformerProcessor",
+            "com.merlab.signals.nn.processor.ContrastiveVisionLanguageProcessor");
 
     private static final List<Signal> VISIONS = List.of(signal(1, 0), signal(0, 1));
     private static final List<Signal> TEXTS = List.of(signal(1, 0.1), signal(0.1, 1));
@@ -78,6 +79,12 @@ final class DirectMultimodal {
                     transformer());
             return results(model.alignAndTransform(signal(1, 0), signal(1, 0.1)), model.similarity(signal(1, 0),
                     signal(0, 1)),
+                    model.predict(signal(1, 0, 1, 0.1)));
+        });
+        // E29.5
+        calls.put("com.merlab.signals.nn.processor.ContrastiveVisionLanguageProcessor", () -> {
+            ContrastiveVisionLanguageProcessor model = new ContrastiveVisionLanguageProcessor(0.5);
+            return results(model.similarity(signal(1, 0), signal(1, 0.1)), model.symmetricLoss(VISIONS, TEXTS),
                     model.predict(signal(1, 0, 1, 0.1)));
         });
     }
