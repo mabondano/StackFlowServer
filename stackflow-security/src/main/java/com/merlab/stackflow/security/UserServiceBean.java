@@ -24,6 +24,7 @@ import com.merlab.stackflow.storage.dao.JobQueueDao;
 import com.merlab.stackflow.storage.dao.ProjectDao;
 import com.merlab.stackflow.storage.dao.RoleDao;
 import com.merlab.stackflow.storage.dao.SignalDao;
+import com.merlab.stackflow.storage.dao.StoredFileDao;
 import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.dao.UserSettingDao;
 import com.merlab.stackflow.storage.entity.Roles;
@@ -56,19 +57,21 @@ public class UserServiceBean implements UserService {
     private final UserSettingDao settingDao;
     private final ProjectDao projectDao;
     private final SignalDao signalDao;
+    private final StoredFileDao fileDao;
     private final JobQueueDao jobDao;
     private final Event<EntityChangedEvent> changes;
 
     @Inject
     public UserServiceBean(UserDao userDao, RoleDao roleDao, ApiKeyDao apiKeyDao,
-            UserSettingDao settingDao, ProjectDao projectDao, SignalDao signalDao, JobQueueDao jobDao,
-            Event<EntityChangedEvent> changes) {
+            UserSettingDao settingDao, ProjectDao projectDao, SignalDao signalDao, StoredFileDao fileDao,
+            JobQueueDao jobDao, Event<EntityChangedEvent> changes) {
         this.userDao = userDao;
         this.roleDao = roleDao;
         this.apiKeyDao = apiKeyDao;
         this.settingDao = settingDao;
         this.projectDao = projectDao;
         this.signalDao = signalDao;
+        this.fileDao = fileDao;
         this.jobDao = jobDao;
         this.changes = changes;
     }
@@ -162,6 +165,7 @@ public class UserServiceBean implements UserService {
             apiKeyDao.deleteByUser(id); // C3.5: the keys of the user go with the user
             settingDao.deleteByUser(id); // C4.1: and so do the settings
             signalDao.keepWithoutOwner(id); // E5.15: stored signals stay, like the jobs
+            fileDao.keepWithoutOwner(id); // F1.1: and so do the stored files
             userDao.delete(existing);
             changed(by, id, EntityChangedEvent.DELETE, "user " + existing.getUsername() + " deleted");
         }

@@ -5001,3 +5001,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** 1334 en verde y 41 de integración contra el servidor empaquetado; log limpio. **Grupo E terminado.**
 - **Commit:** `[E32.6] …`, con push de `v2`
 - **Siguiente:** F1.1
+
+### [F1.1] StoredFiles y StoredFileDaoBean · 14.12.2026
+- **Agente:** Claude.
+- Entidad `StoredFiles` (tabla `stored_files` de C1.5) y `StoredFileDao`/`StoredFileDaoBean`: buscar, listar por dueño, contar por SHA-256, guardar (lee `createdAt` de la base), borrar y dejar sin dueño. `UserServiceBean.deleteUser` deja los archivos sin dueño, como las señales.
+- **Pruebas:** `StoredFileDaoTest` (2, contra MariaDB) y `UserServiceBeanTest`; 1336 en verde.
+- **Commit:** `[F1.1] …`, con push de `v2`
+- **Siguiente:** F1.2

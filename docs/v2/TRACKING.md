@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **F1.1**   |
-| Último terminado     | E32.6      |
+| Siguiente micropaso  | **F1.2**   |
+| Último terminado     | F1.1       |
 | Última actualización | 14.12.2026 |
 
 ## Resumen por milestone
@@ -82,7 +82,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E30       | Modelos fundacionales y modelos del mundo            | 8/8   | Terminado  |
 | E     | E31       | Frontera                                             | 13/13 | Terminado  |
 | E     | E32       | Demos completas y cierre                             | 6/6   | Terminado  |
-| F     | F1        | Archivos                                             | 0/3   | Pendiente |
+| F     | F1        | Archivos                                             | 1/3   | En proceso |
 | F     | F2        | Señales y datasets                                   | 0/4   | Pendiente |
 | F     | F3        | Importadores                                         | 0/6   | Pendiente |
 | F     | F4        | BD externas (DBAdapter v1)                           | 0/4   | Pendiente |
@@ -899,7 +899,7 @@ Total: 70 milestones, 279 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| F1.1 | StoredFiles (entidad) + StoredFileDaoBean. |  | Pendiente |  |  |  |
+| F1.1 | StoredFiles (entidad) + StoredFileDaoBean. |  | Terminado | 14.12.2026 | [F1.1] | StoredFiles y su DAO |
 | F1.2 | FileStorageServiceBean: disco (stackflow.storage.dir), SHA-256, límites de tamaño, sin rutas peligrosas. |  | Pendiente |  |  |  |
 | F1.3 | FileResource: POST /files (multipart), GET /files, /files/{id}, /files/{id}/content, DELETE. |  | Pendiente |  |  |  |
 
