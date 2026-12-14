@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E29.7**  |
-| Último terminado     | E29.6      |
+| Siguiente micropaso  | **E29.8**  |
+| Último terminado     | E29.7      |
 | Última actualización | 14.12.2026 |
 
 ## Resumen por milestone
@@ -78,7 +78,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E26       | Ciencia y física                                     | 9/9   | Terminado  |
 | E     | E27       | Redes neuromórficas                                  | 6/6   | Terminado  |
 | E     | E28       | Comparar, componer y aprender a aprender             | 9/9   | Terminado  |
-| E     | E29       | Multimodal                                           | 6/12  | En proceso |
+| E     | E29       | Multimodal                                           | 7/12  | En proceso |
 | E     | E30       | Modelos fundacionales y modelos del mundo            | 0/8   | Pendiente |
 | E     | E31       | Frontera                                             | 0/13  | Pendiente |
 | E     | E32       | Demos completas y cierre                             | 0/6   | Pendiente |
@@ -844,7 +844,7 @@ Total: 70 milestones, 279 micropasos.
 | E29.4 | Transformer de visión y lenguaje. |  | Terminado | 14.12.2026 | [E29.4] | VL Transformer |
 | E29.5 | Contraste visión-lenguaje. |  | Terminado | 14.12.2026 | [E29.5] | Contrastive |
 | E29.6 | Estilo CLIP. |  | Terminado | 14.12.2026 | [E29.6] | CLIP |
-| E29.7 | Codificador-decodificador de imagen a texto. |  | Pendiente |  |  |  |
+| E29.7 | Codificador-decodificador de imagen a texto. |  | Terminado | 14.12.2026 | [E29.7] | Image-text |
 | E29.8 | Audio y lenguaje. |  | Pendiente |  |  |  |
 | E29.9 | Voz y lenguaje. |  | Pendiente |  |  |  |
 | E29.10 | Vídeo y lenguaje. |  | Pendiente |  |  |  |

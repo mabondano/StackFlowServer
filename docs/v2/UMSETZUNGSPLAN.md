@@ -4770,3 +4770,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E29.6] …`, con push de `v2`
 - **Siguiente:** E29.7
+
+### [E29.7] Imagen a texto · 14.12.2026
+- **Agente:** Claude.
+- Lee una imagen y el principio de un texto, y continúa el texto. También con los valores que trae MerLabCore (`defaults`).
+- Los mismos números que Java directo.
+- **Commit:** `[E29.7] …`, con push de `v2`
+- **Siguiente:** E29.8

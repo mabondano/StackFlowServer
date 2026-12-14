@@ -49,7 +49,8 @@ final class DirectMultimodal {
             "com.merlab.signals.nn.processor.VisionLanguageProcessor",
             "com.merlab.signals.nn.processor.VisionLanguageTransformerProcessor",
             "com.merlab.signals.nn.processor.ContrastiveVisionLanguageProcessor",
-            "com.merlab.signals.nn.processor.ClipStyleProcessor");
+            "com.merlab.signals.nn.processor.ClipStyleProcessor",
+            "com.merlab.signals.nn.processor.ImageTextEncoderDecoderProcessor");
 
     private static final List<Signal> VISIONS = List.of(signal(1, 0), signal(0, 1));
     private static final List<Signal> TEXTS = List.of(signal(1, 0.1), signal(0.1, 1));
@@ -95,6 +96,15 @@ final class DirectMultimodal {
                     0), signal(1, 0.1)),
                     model.symmetricLoss(VISIONS, TEXTS), model.predict(signal(1, 0, 1, 0.1)));
         });
+        // E29.7
+        calls.put("com.merlab.signals.nn.processor.ImageTextEncoderDecoderProcessor", () -> {
+            ImageTextEncoderDecoderProcessor model = new ImageTextEncoderDecoderProcessor(1, 1,
+                    new EncoderTransformerProcessor(
+                    List.of(transformer())), new DecoderTransformerProcessor(1, 0.5, 0));
+            return results(model.decode(signal(1, 0), signal(0.5, 0.5)), model.predict(signal(1, 0, 0.5, 0.5)), null);
+        });
+        calls.put("com.merlab.signals.nn.processor.ImageTextEncoderDecoderProcessor defaults",
+                () -> results(ImageTextEncoderDecoderProcessor.defaults().predict(signal(1, 0, 0.5, 0.5))));
     }
 
     private static MultimodalProcessor fusion() {

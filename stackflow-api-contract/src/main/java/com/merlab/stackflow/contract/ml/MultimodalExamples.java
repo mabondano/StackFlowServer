@@ -82,6 +82,24 @@ final class MultimodalExamples {
                        {"name":"similarity","data":{"vision":[1,0],"text":[1,0.1]}},
                        {"name":"symmetricLoss","data":{"visions":[[1,0],[0,1]],"texts":[[1,0.1],[0.1,1]]}},
                        {"name":"predict","data":{"features":[1,0,1,0.1]}}],
+                     "mode":"sync"}"""),
+            // E29.7
+            new Example(NN + "ImageTextEncoderDecoderProcessor",
+                    "it reads an image and the start of a text, and continues the text", """
+                    {"params":{"imageScale":1,"textScale":1,"encoder":{"layers":[{"temperature":1,
+                      "feedForwardScale":0.5,"feedForwardBias":0}]},"decoder":{"temperature":1,"feedForwardScale":0.5,
+                      "feedForwardBias":0}},
+                     "actions":[
+                       {"name":"decode","data":{"imageEmbedding":[1,0],"textPrefix":[0.5,0.5]}},
+                       {"name":"predict","data":{"features":[1,0,0.5,0.5]}},
+                       {"name":"defaults"}],
+                     "mode":"sync"}"""),
+            new Example(NN + "ImageTextEncoderDecoderProcessor defaults",
+                    "the same with the values that MerLabCore brings", """
+                    {"create":"defaults",
+                     "params":{},
+                     "actions":[
+                       {"name":"predict","data":{"features":[1,0,0.5,0.5]}}],
                      "mode":"sync"}""")
     );
 
