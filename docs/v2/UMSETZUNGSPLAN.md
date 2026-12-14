@@ -4841,3 +4841,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E30.4] …`, con push de `v2`
 - **Siguiente:** E30.5
+
+### [E30.5] Agente con cuerpo · 14.12.2026
+- **Agente:** Claude.
+- Elige una acción por lo que ve e imagina el estado siguiente, paso a paso.
+- Los mismos números que Java directo.
+- **Commit:** `[E30.5] …`, con push de `v2`
+- **Siguiente:** E30.6

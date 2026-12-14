@@ -79,6 +79,20 @@ final class WorldExamples {
                        {"name":"actionProbabilities","data":{"visionEmbedding":[1,0],"languageEmbedding":[1,0.1]}},
                        {"name":"selectAction","data":{"visionEmbedding":[1,0],"languageEmbedding":[1,0.1]}},
                        {"name":"predict","data":{"features":[1,0]}}],
+                     "mode":"sync"}"""),
+            // E30.5
+            new Example(ML + "EmbodiedNeuralArchitectureProcessor",
+                    "an agent: it picks an action from what it sees and imagines the next state", """
+                    {"params":{"policy":{"encoder":{"alignment":{"visionScale":1,"languageScale":1,"fusionBias":0,
+                      "similarityTemperature":1,"transformer":{"temperature":1,"feedForwardScale":0.5,
+                      "feedForwardBias":0}},"transformer":{"temperature":1,"feedForwardScale":0.5,"feedForwardBias":0}},
+                      "actionWeights":[[1,0],[0,1]],"actionBiases":[0,0],"temperature":1},
+                       "dynamics":{"stateSize":2,"actionSize":2,"hiddenWeights":[[1,0,1,0],[0,1,0,1]],
+                         "hiddenBiases":[0,0],"outputWeights":[[1,0],[0,1]],"outputBiases":[0,0]}},
+                     "actions":[
+                       {"name":"step","data":{"state":[0,0],"vision":[1,0],"language":[1,0.1]}},
+                       {"name":"rollout","data":{"initialState":[0,0],"observations":[{"vision":[1,0],
+                         "language":[1,0.1]},{"vision":[0,1],"language":[0.1,1]}]}}],
                      "mode":"sync"}""")
     );
 
