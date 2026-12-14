@@ -71,6 +71,17 @@ final class MultimodalExamples {
                        {"name":"similarity","data":{"vision":[1,0],"language":[1,0.1]}},
                        {"name":"symmetricLoss","data":{"visions":[[1,0],[0,1]],"languages":[[1,0.1],[0.1,1]]}},
                        {"name":"predict","data":{"features":[1,0,1,0.1]}}],
+                     "mode":"sync"}"""),
+            // E29.6
+            new Example(NN + "ClipStyleProcessor",
+                    "like CLIP: one encoder for images, one for texts, and a shared space", """
+                    {"params":{"visionScale":1,"visionBias":0,"textScale":1,"textBias":0,"temperature":0.5},
+                     "actions":[
+                       {"name":"encodeVision","data":{"input":[3,4]}},
+                       {"name":"encodeText","data":{"input":[1,0]}},
+                       {"name":"similarity","data":{"vision":[1,0],"text":[1,0.1]}},
+                       {"name":"symmetricLoss","data":{"visions":[[1,0],[0,1]],"texts":[[1,0.1],[0.1,1]]}},
+                       {"name":"predict","data":{"features":[1,0,1,0.1]}}],
                      "mode":"sync"}""")
     );
 

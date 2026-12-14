@@ -4763,3 +4763,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E29.5] …`, con push de `v2`
 - **Siguiente:** E29.6
+
+### [E29.6] Estilo CLIP · 14.12.2026
+- **Agente:** Claude.
+- Como CLIP: un codificador para imágenes, otro para textos y un espacio común.
+- Los mismos números que Java directo.
+- **Commit:** `[E29.6] …`, con push de `v2`
+- **Siguiente:** E29.7
