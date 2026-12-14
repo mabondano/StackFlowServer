@@ -121,6 +121,17 @@ final class MultimodalExamples {
                        {"name":"align","data":{"speechFrames":[1,0,1,0],"languageEmbedding":[1,0,1,0.1]}},
                        {"name":"similarity","data":{"speechFrames":[1,0,1,0],"languageEmbedding":[1,0,1,0.1]}},
                        {"name":"predict","data":{"features":[1,0,1,0.1]}}],
+                     "mode":"sync"}"""),
+            // E29.10
+            new Example(NN + "VideoLanguageProcessor",
+                    "a video is a list of frames: their average is compared with a text", """
+                    {"params":{"videoScale":1,"languageScale":1,"similarityTemperature":1,
+                      "transformer":{"temperature":1,"feedForwardScale":0.5,"feedForwardBias":0}},
+                     "actions":[
+                       {"name":"encodeVideo","data":{"frames":[[1,0],[0.5,0.5]]}},
+                       {"name":"align","data":{"frames":[[1,0],[0.5,0.5]],"languageEmbedding":[1,0.1]}},
+                       {"name":"similarity","data":{"frames":[[1,0],[0.5,0.5]],"languageEmbedding":[1,0.1]}},
+                       {"name":"predict","data":{"features":[1,0,1,0.1]}}],
                      "mode":"sync"}""")
     );
 

@@ -4791,3 +4791,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E29.9] …`, con push de `v2`
 - **Siguiente:** E29.10
+
+### [E29.10] Vídeo y lenguaje · 14.12.2026
+- **Agente:** Claude.
+- Un vídeo es una lista de fotogramas: su media se compara con un texto.
+- Los mismos números que Java directo.
+- **Commit:** `[E29.10] …`, con push de `v2`
+- **Siguiente:** E29.11

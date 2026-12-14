@@ -52,7 +52,8 @@ final class DirectMultimodal {
             "com.merlab.signals.nn.processor.ClipStyleProcessor",
             "com.merlab.signals.nn.processor.ImageTextEncoderDecoderProcessor",
             "com.merlab.signals.nn.processor.AudioLanguageProcessor",
-            "com.merlab.signals.nn.processor.SpeechLanguageProcessor");
+            "com.merlab.signals.nn.processor.SpeechLanguageProcessor",
+            "com.merlab.signals.nn.processor.VideoLanguageProcessor");
 
     private static final List<Signal> VISIONS = List.of(signal(1, 0), signal(0, 1));
     private static final List<Signal> TEXTS = List.of(signal(1, 0.1), signal(0.1, 1));
@@ -118,6 +119,14 @@ final class DirectMultimodal {
             SpeechLanguageProcessor model = new SpeechLanguageProcessor(1, 1, 0.5, 1, transformer());
             return results(model.encodeSpeech(signal(1, 0, 1, 0)), model.align(signal(1, 0, 1, 0), signal(1, 0, 1, 0.1)),
                     model.similarity(signal(1, 0, 1, 0), signal(1, 0, 1, 0.1)), model.predict(signal(1, 0, 1, 0.1)));
+        });
+        // E29.10
+        calls.put("com.merlab.signals.nn.processor.VideoLanguageProcessor", () -> {
+            VideoLanguageProcessor model = new VideoLanguageProcessor(1, 1, 1, transformer());
+            List<Signal> frames = List.of(signal(1, 0), signal(0.5, 0.5));
+            return results(model.encodeVideo(frames), model.align(frames, signal(1, 0.1)), model.similarity(frames,
+                    signal(1, 0.1)),
+                    model.predict(signal(1, 0, 1, 0.1)));
         });
     }
 
