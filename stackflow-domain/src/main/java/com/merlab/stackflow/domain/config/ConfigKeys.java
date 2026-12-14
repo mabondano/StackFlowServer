@@ -51,6 +51,15 @@ public final class ConfigKeys {
     public static final String ML_FILES_DIR = "stackflow.ml.filesDir";
 
     /**
+     * The folder where the server keeps the bytes of the stored files (F1.2); the database keeps only their metadata.
+     * Default: {@code data/files}, below the folder where the server runs.
+     */
+    public static final String STORAGE_DIR = "stackflow.storage.dir";
+
+    /** The largest file that may be stored (F1.2), in bytes. Default: 104857600 (100 MiB). */
+    public static final String STORAGE_MAX_BYTES = "stackflow.storage.maxBytes";
+
+    /**
      * The only servers from which the algorithms of MerLabCore may read a table over HTTP (E7.6), separated by commas:
      * {@code data.example.org} for any port, {@code localhost:8090} for one. Default: this server, for its samples.
      */
@@ -88,6 +97,8 @@ public final class ConfigKeys {
             STACK_SESSIONS_PER_USER, "10",
             STACK_MAX_DEPTH, "256",
             ML_FILES_DIR, "data/ml-files",
+            STORAGE_DIR, "data/files",
+            STORAGE_MAX_BYTES, "104857600",
             ML_HTTP_HOSTS, "localhost:8090",
             ML_NATIVE_MODELS, "false");
 

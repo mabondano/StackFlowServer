@@ -36,6 +36,11 @@ stackflow.jwt.secret=CHANGE_ME
 # below the folder where the server runs.
 #stackflow.ml.filesDir=C:/merLab/data/ml-files
 
+# Where the server keeps the bytes of the uploaded files (F1.2), and the largest file in bytes. Default: data/files,
+# below the folder where the server runs, and 104857600 (100 MiB; quarkus.http.limits.max-body-size allows 101M).
+#stackflow.storage.dir=C:/merLab/data/files
+#stackflow.storage.maxBytes=104857600
+
 # The only servers from which the algorithms may read a table over HTTP (E7.6), separated by commas: data.example.org for
 # any port, localhost:8090 for one. Default: this server, for the samples in /stackflow/samples. They can also be set
 # while the server runs, with PUT /admin/config.

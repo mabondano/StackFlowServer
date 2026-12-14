@@ -5008,3 +5008,17 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `StoredFileDaoTest` (2, contra MariaDB) y `UserServiceBeanTest`; 1336 en verde.
 - **Commit:** `[F1.1] …`, con push de `v2`
 - **Siguiente:** F1.2
+
+### [F1.2] FileStorageServiceBean · 14.12.2026
+- **Agente:** Claude.
+- `FileStorageService`/`FileStorageServiceBean` (`storage/file`) y el registro de dominio `StoredFile`: los bytes van a `stackflow.storage.dir/ab/<sha256>` (el nombre del archivo nunca es una ruta), se calcula el SHA-256 mientras llegan, `stackflow.storage.maxBytes` (100 MiB) corta los archivos grandes y borra lo escrito, y los bytes se borran con la última fila que los usa. Claves nuevas en `ConfigKeys` y en `stackflow.local.properties.example`.
+- **Pruebas:** `FileStorageServiceBeanTest` (7, Mockito en `stackflow-storage`).
+- **Commit:** `[F1.2] …`, con push de `v2`
+- **Siguiente:** F1.3
+
+### [F1.3] FileResource · 14.12.2026
+- **Agente:** Claude.
+- `FileResource`: `POST /files` (multipart, parte `file`), `GET /files`, `GET /files/{id}`, `GET /files/{id}/content` y `DELETE /files/{id}`. Cada usuario ve solo sus archivos; un ADMIN ve todos; el archivo de otro da 404. Quarkus REST no admite `EntityPart` de Jakarta REST 3.1, así que `MultipartReader` (Java puro) lee la parte mientras llega, sin guardarla en memoria. `quarkus.http.limits.max-body-size=101M`. Ejemplos en `FileExamples`.
+- **Pruebas:** `FileResourceTest` (3, con un WAV y un PNG, contra MariaDB) y `MultipartReaderTest` (3); 1349 en verde y 41 de integración; log limpio.
+- **Commit:** `[F1.3] …`, con push de `v2`
+- **Siguiente:** F2.1
