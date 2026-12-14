@@ -5099,3 +5099,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `SecretCipherTest` (2).
 - **Commit:** `[F4.1] …`, con push de `v2`
 - **Siguiente:** F4.2
+
+### [F4.2] Conexiones a BD externas · 14.12.2026
+- **Agente:** Claude.
+- `V014` (columna `password_encrypted` a 512). `DbConnections` (la columna `user` se lee como `login`; `toString` sin contraseña), `DbConnectionDao`/`Bean`; al borrar un usuario se borran sus conexiones. `DbConnectionServiceBean` (application, ahora depende de `stackflow-security`): MARIADB/POSTGRESQL, host y base comprobados para que no cambien la URL JDBC, contraseña cifrada con `SecretCipher` (`stackflow.dbconnections.secret`; sin ella, 409); `PUT` sin contraseña conserva la guardada. `DbConnectionResource`: CRUD, nunca devuelve la contraseña (`passwordSet`). Driver `org.postgresql:postgresql` en el host.
+- **Pruebas:** `DbConnectionResourceTest` (2, con la MariaDB de las pruebas como conexión externa); 1381 en verde.
+- **Commit:** `[F4.2] …`, con push de `v2`
+- **Siguiente:** F4.3

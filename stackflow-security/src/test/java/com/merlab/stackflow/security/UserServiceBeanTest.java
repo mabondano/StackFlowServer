@@ -37,6 +37,7 @@ import com.merlab.stackflow.storage.dao.ProjectDao;
 import com.merlab.stackflow.storage.dao.RoleDao;
 import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.dao.DatasetDao;
+import com.merlab.stackflow.storage.dao.DbConnectionDao;
 import com.merlab.stackflow.storage.dao.SignalDao;
 import com.merlab.stackflow.storage.dao.SignalGroupDao;
 import com.merlab.stackflow.storage.dao.StoredFileDao;
@@ -83,6 +84,9 @@ class UserServiceBeanTest {
     DatasetDao datasetDao;
 
     @Mock
+    DbConnectionDao connectionDao;
+
+    @Mock
     JobQueueDao jobDao;
 
     @Mock
@@ -96,7 +100,7 @@ class UserServiceBeanTest {
     @BeforeEach
     void setUp() {
         service = new UserServiceBean(userDao, roleDao, apiKeyDao, settingDao, projectDao, signalDao, fileDao,
-                groupDao, datasetDao, jobDao, changes);
+                groupDao, datasetDao, connectionDao, jobDao, changes);
     }
 
     private Roles role(long id, String name) {
@@ -237,6 +241,7 @@ class UserServiceBeanTest {
         verify(fileDao).keepWithoutOwner(3L);
         verify(datasetDao).keepWithoutOwner(3L);
         verify(groupDao).deleteByUser(3L);
+        verify(connectionDao).deleteByUser(3L);
         verify(jobDao).keepWithoutOwner(3L);
         verify(projectDao).removeMember(3L);
         verify(userDao).delete(ada);

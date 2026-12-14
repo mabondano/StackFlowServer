@@ -31,6 +31,12 @@
             <version>${project.version}</version>
         </dependency>
         <!-- MerLabCorePort and JobHandler for the demos (step E4.2) -->
+        <!-- SecretCipher for the passwords of external databases (F4.2) -->
+        <dependency>
+            <groupId>com.merlab</groupId>
+            <artifactId>stackflow-security</artifactId>
+            <version>${project.version}</version>
+        </dependency>
         <dependency>
             <groupId>com.merlab</groupId>
             <artifactId>stackflow-ports</artifactId>

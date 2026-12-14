@@ -100,6 +100,11 @@
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-jdbc-mariadb</artifactId>
         </dependency>
+        <!-- The driver for external PostgreSQL databases (F4.3); the version comes from the Quarkus BOM -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+        </dependency>
         <!-- Flyway: versioned schema, applied at start (step C1.1); flyway-mysql brings the MariaDB support -->
         <dependency>
             <groupId>io.quarkus</groupId>

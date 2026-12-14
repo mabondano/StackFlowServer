@@ -136,6 +136,52 @@ public final class DataExamples {
              "details":[{"field":"format",
                "message":"OHLCV_CSV does not make a signal; use one of [WAV, CSV, JSON, HDF5, IMAGE]"}]}""";
 
+    /** {@code POST /db-connections}: the MariaDB database of the MerLabCore demos (step E32.3). */
+    public static final String CONNECTION_CREATE = """
+            {"name":"MerLabCore demos","type":"MARIADB","host":"localhost","port":3306,"database":"test",
+             "user":"root","password":"your password"}""";
+
+    /** {@code PUT /db-connections/{id}}: without password, the stored one stays. */
+    public static final String CONNECTION_UPDATE = """
+            {"name":"MerLabCore demos (read)","type":"MARIADB","host":"localhost","port":3306,"database":"test",
+             "user":"root"}""";
+
+    /** A connection as the server shows it: never the password. */
+    public static final String CONNECTION = """
+            {"id":2,"name":"MerLabCore demos","type":"MARIADB","host":"localhost","port":3306,"database":"test",
+             "user":"root","passwordSet":true,"createdAt":"2026-12-14T12:00:00Z"}""";
+
+    /** {@code GET /db-connections}. */
+    public static final String CONNECTIONS = """
+            [{"id":2,"name":"MerLabCore demos","type":"MARIADB","host":"localhost","port":3306,"database":"test",
+              "user":"root","passwordSet":true,"createdAt":"2026-12-14T12:00:00Z"}]""";
+
+    /** {@code POST /db-connections/{id}/test}: it worked. */
+    public static final String CONNECTION_OK = """
+            {"success":true,"message":"connected","latencyMs":18,"serverVersion":"MariaDB 11.4.5-MariaDB"}""";
+
+    /** {@code POST /db-connections/{id}/test}: the database said no; still 200. */
+    public static final String CONNECTION_FAILED = """
+            {"success":false,"message":"(conn=12) Access denied for user 'root'@'localhost' (using password: YES)",
+             "latencyMs":null,"serverVersion":null}""";
+
+    /** {@code POST /db-connections/{id}/import}: the houses of the demo table of E32.3. */
+    public static final String QUERY_IMPORT = """
+            {"query":"SELECT sqft, bedrooms, age, price FROM house_prices","datasetName":"houses from MariaDB",
+             "maxRows":100000}""";
+
+    /** 404: unknown id, or the connection of another user. */
+    public static final String ERROR_CONNECTION_NOT_FOUND = """
+            {"code":"NOT_FOUND","status":404,"message":"Database connection not found: 42",
+             "correlationId":"8d2f6a13-4c9b-4e70-b1a5-0f3e7c2d9b68","details":[]}""";
+
+    /** 409: the server has no key for the passwords. */
+    public static final String ERROR_NO_SECRET = """
+            {"code":"CAPABILITY_NOT_SUPPORTED","status":409,
+             "message":"Database passwords cannot be stored or read: stackflow.dbconnections.secret \
+            (at least 32 characters) is not set in the configuration",
+             "correlationId":"3a7e1c94-6b2d-4f05-8c39-d1e0b5a7f246","details":[]}""";
+
     private DataExamples() {
     }
 }

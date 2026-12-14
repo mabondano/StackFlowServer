@@ -24,6 +24,7 @@ import com.merlab.stackflow.storage.dao.JobQueueDao;
 import com.merlab.stackflow.storage.dao.ProjectDao;
 import com.merlab.stackflow.storage.dao.RoleDao;
 import com.merlab.stackflow.storage.dao.DatasetDao;
+import com.merlab.stackflow.storage.dao.DbConnectionDao;
 import com.merlab.stackflow.storage.dao.SignalDao;
 import com.merlab.stackflow.storage.dao.SignalGroupDao;
 import com.merlab.stackflow.storage.dao.StoredFileDao;
@@ -62,13 +63,15 @@ public class UserServiceBean implements UserService {
     private final StoredFileDao fileDao;
     private final SignalGroupDao groupDao;
     private final DatasetDao datasetDao;
+    private final DbConnectionDao connectionDao;
     private final JobQueueDao jobDao;
     private final Event<EntityChangedEvent> changes;
 
     @Inject
     public UserServiceBean(UserDao userDao, RoleDao roleDao, ApiKeyDao apiKeyDao,
             UserSettingDao settingDao, ProjectDao projectDao, SignalDao signalDao, StoredFileDao fileDao,
-            SignalGroupDao groupDao, DatasetDao datasetDao, JobQueueDao jobDao, Event<EntityChangedEvent> changes) {
+            SignalGroupDao groupDao, DatasetDao datasetDao, DbConnectionDao connectionDao, JobQueueDao jobDao,
+            Event<EntityChangedEvent> changes) {
         this.userDao = userDao;
         this.roleDao = roleDao;
         this.apiKeyDao = apiKeyDao;
@@ -78,6 +81,7 @@ public class UserServiceBean implements UserService {
         this.fileDao = fileDao;
         this.groupDao = groupDao;
         this.datasetDao = datasetDao;
+        this.connectionDao = connectionDao;
         this.jobDao = jobDao;
         this.changes = changes;
     }
@@ -174,6 +178,7 @@ public class UserServiceBean implements UserService {
             fileDao.keepWithoutOwner(id); // F1.1: and so do the stored files
             datasetDao.keepWithoutOwner(id); // F2.2: and the datasets
             groupDao.deleteByUser(id); // F2.2: a group needs its owner; its signals stay
+            connectionDao.deleteByUser(id); // F4.2: the connections hold the passwords of the user
             userDao.delete(existing);
             changed(by, id, EntityChangedEvent.DELETE, "user " + existing.getUsername() + " deleted");
         }

@@ -49,6 +49,11 @@ stackflow.jwt.secret=CHANGE_ME
 # job (F3.6); a smaller file is imported at once. Default: 16777216 (16 MiB).
 #stackflow.data.importJobBytes=16777216
 
+# The key for the passwords of external databases (F4.1, /db-connections): at least 32 characters, secret like
+# stackflow.jwt.secret. Without it, connections with a password cannot be created. If it changes, the stored
+# passwords cannot be read any more: give them again with PUT /db-connections/{id}.
+#stackflow.dbconnections.secret=CHANGE_ME_at_least_32_characters_long
+
 # The only servers from which the algorithms may read a table over HTTP (E7.6), separated by commas: data.example.org for
 # any port, localhost:8090 for one. Default: this server, for the samples in /stackflow/samples. They can also be set
 # while the server runs, with PUT /admin/config.
