@@ -4975,3 +4975,9 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Todas las demos, una tras otra como jobs (`DemosIT`): 260 de 273 terminan, 24 con gráfico. 11 necesitan la base de datos de MerLabCore, `RealDataHTTP` un servidor de datos en `localhost:4567` y `TestDLL` la DLL nativa. Informe en `ACOMODO_MERLABCORE.md`.
 - **Commit:** `[E32.2] …`, con push de `v2`
 - **Siguiente:** E32.3
+
+### [E32.4] Ejecución a la vez · 14.12.2026
+- **Agente:** Claude.
+- `AlgorithmRunIT.examplesAtTheSameTime`: los 401 ejemplos de Swagger en 8 hilos dan los mismos números que Java directo; todos los algoritmos aguantan peticiones simultáneas. `DemosIT.demosAtTheSameTime`: las demos van en fila y todas terminan.
+- **Commit:** `[E32.4] …`, con push de `v2`
+- **Siguiente:** E32.3
