@@ -110,6 +110,17 @@ final class WorldExamples {
                      "actions":[
                        {"name":"predictNextState","data":{"state":[1],"action":[1]}},
                        {"name":"rollout","data":{"initialState":[1],"actions":[[1],[0],[-1]]}}],
+                     "mode":"sync"}"""),
+            // E30.8
+            new Example(ML + "MultimodalWorldModelProcessor",
+                    "the state comes from two kinds of observation fused together", """
+                    {"params":{"observationFusion":{"firstScale":1,"secondScale":1,"fusionBias":0,"temperature":1},
+                       "dynamics":{"stateSize":2,"actionSize":1,"hiddenWeights":[[1,0,1],[0,1,0]],"hiddenBiases":[0,0],
+                         "outputWeights":[[1,0],[0,1]],"outputBiases":[0,0]}},
+                     "actions":[
+                       {"name":"predictNextState","data":{"firstObservation":[1,0],"secondObservation":[0,1],"action":[1]}},
+                       {"name":"rollout","data":{"observations":[{"firstObservation":[1,0],"secondObservation":[0,1],
+                         "action":[1]},{"firstObservation":[0,1],"secondObservation":[1,0],"action":[0]}]}}],
                      "mode":"sync"}""")
     );
 

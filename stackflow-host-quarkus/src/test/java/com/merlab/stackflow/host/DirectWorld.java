@@ -47,7 +47,8 @@ final class DirectWorld {
             "com.merlab.signals.nn.processor.VisionLanguageActionProcessor",
             "com.merlab.signals.ml.EmbodiedNeuralArchitectureProcessor",
             "com.merlab.signals.ml.WorldModelProcessor",
-            "com.merlab.signals.ml.NeuralWorldModelProcessor");
+            "com.merlab.signals.ml.NeuralWorldModelProcessor",
+            "com.merlab.signals.ml.MultimodalWorldModelProcessor");
 
     private static final List<Signal> ACTIONS = List.of(signal(1), signal(0), signal(-1));
 
@@ -104,6 +105,15 @@ final class DirectWorld {
             NeuralWorldModelProcessor model = new NeuralWorldModelProcessor(1, 1, new double[][] {{1, 1}}, v(0),
                     new double[][] {{1}}, v(0));
             return results(model.predictNextState(signal(1), signal(1)), model.rollout(signal(1), ACTIONS));
+        });
+        // E30.8
+        calls.put("com.merlab.signals.ml.MultimodalWorldModelProcessor", () -> {
+            MultimodalWorldModelProcessor model = new MultimodalWorldModelProcessor(new MultimodalProcessor(1, 1, 0, 1),
+                    new NeuralWorldModelProcessor(
+                    2, 1, new double[][] {{1, 0, 1}, {0, 1, 0}}, v(0, 0), new double[][] {{1, 0}, {0, 1}}, v(0, 0)));
+            return results(model.predictNextState(signal(1, 0), signal(0, 1), signal(1)), model.rollout(List.of(
+                    new MultimodalWorldModelProcessor.Observation(signal(1, 0), signal(0, 1), signal(1)),
+                    new MultimodalWorldModelProcessor.Observation(signal(0, 1), signal(1, 0), signal(0)))));
         });
     }
 

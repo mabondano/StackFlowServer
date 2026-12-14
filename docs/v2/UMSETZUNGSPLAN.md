@@ -4862,3 +4862,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E30.7] …`, con push de `v2`
 - **Siguiente:** E30.8
+
+### [E30.8] Modelo del mundo multimodal · 14.12.2026
+- **Agente:** Claude.
+- El estado sale de dos tipos de observación fusionados.
+- Ejemplo para el IDE: `WorldExample` (Run File). Las 8 demos de E30 funcionan.
+- **Pruebas:** 1332 en verde y 39 de integración contra el servidor empaquetado; log limpio. 388 ejemplos en Swagger.
+- **Commit:** `[E30.8] …`, con push de `v2`
+- **Siguiente:** E31.1
