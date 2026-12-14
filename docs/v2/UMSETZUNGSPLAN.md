@@ -5050,3 +5050,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `DataResourceTest` (3, contra MariaDB); 1360 en verde y 41 de integración; log limpio. **F2 terminado.**
 - **Commit:** `[F2.4] …`, con push de `v2`
 - **Siguiente:** F3.1
+
+### [F3.1] FileImporter y WavImporter · 14.12.2026
+- **Agente:** Claude.
+- `storage/importer`: `ImportFormat`, `FileImporter` (`supports`, `options`, `read(content, target, options)`; el destino SIGNAL o DATASET va aparte porque `ImportDTO` lo decide por el endpoint), `ImportOptions` (opción desconocida: 400) y `WavImporter` (`javax.sound.sampled`: un canal, `channel` 0 por defecto, valores de -1 a 1; PCM de 8, 16, 24 y 32 bits y float de 32; `sampleRate`, `channels`, `channel` y `bitsPerSample` en meta).
+- **Pruebas:** `WavImporterTest` (4: mono, estéreo, 8 bits, bytes que no son WAV).
+- **Commit:** `[F3.1] …`, con push de `v2`
+- **Siguiente:** F3.2

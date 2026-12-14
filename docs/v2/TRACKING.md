@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **F3.1**   |
-| Último terminado     | F2.4       |
+| Siguiente micropaso  | **F3.2**   |
+| Último terminado     | F3.1       |
 | Última actualización | 14.12.2026 |
 
 ## Resumen por milestone
@@ -84,7 +84,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E32       | Demos completas y cierre                             | 6/6   | Terminado  |
 | F     | F1        | Archivos                                             | 3/3   | Terminado  |
 | F     | F2        | Señales y datasets                                   | 4/4   | Terminado  |
-| F     | F3        | Importadores                                         | 0/6   | Pendiente |
+| F     | F3        | Importadores                                         | 1/6   | En proceso |
 | F     | F4        | BD externas (DBAdapter v1)                           | 0/4   | Pendiente |
 | G     | G1        | Pipelines                                            | 0/4   | Pendiente |
 | G     | G2        | Ejecución de pipelines                               | 0/3   | Pendiente |
@@ -916,7 +916,7 @@ Total: 70 milestones, 279 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| F3.1 | FileImporter + WavImporter (javax.sound.sampled; mono/estéreo, sampleRate en meta). |  | Pendiente |  |  |  |
+| F3.1 | FileImporter + WavImporter (javax.sound.sampled; mono/estéreo, sampleRate en meta). |  | Terminado | 14.12.2026 | [F3.1] | Importar WAV |
 | F3.2 | CsvImporter y JsonImporter (con los loaders de MerLabCore vía MerLabCorePort si aplica). |  | Pendiente |  |  |  |
 | F3.3 | OhlcvImporter (timestamp, open, high, low, close, volume → dataset + una señal por columna). |  | Pendiente |  |  |  |
 | F3.4 | Spike: HDF5 (HDF5DataLoader de MerLabCore) e imágenes (qué operaciones de imagen ofrece MerLabCore). | Spike | Pendiente |  |  |  |
