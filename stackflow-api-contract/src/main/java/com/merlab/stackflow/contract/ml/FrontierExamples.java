@@ -66,6 +66,15 @@ final class FrontierExamples {
                        {"name":"evaluate","data":{"coordinates":[0.5,1]}},
                        {"name":"evaluate","data":{"coordinates":[[0,0],[0.5,1]]}},
                        {"name":"gradient","data":{"coordinates":[0.5,1]}}],
+                     "mode":"sync"}"""),
+            // E31.6
+            new Example(ML + "LiquidNeuralNetworkProcessor",
+                    "two neurons that react at their own speed; the second one is slower", """
+                    {"params":{"inputWeights":[[1],[0.5]],"recurrentWeights":[[0,0.1],[0.1,0]],"biases":[0,0],
+                      "timeConstants":[1,2]},
+                     "actions":[
+                       {"name":"simulate","data":{"inputSequence":[[1],[0],[1]]}},
+                       {"name":"simulateStateful","data":{"inputSequence":[[1],[0]],"initialState":[0.5,0]}}],
                      "mode":"sync"}""")
     );
 

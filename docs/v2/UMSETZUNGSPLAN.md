@@ -4905,3 +4905,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E31.5] …`, con push de `v2`
 - **Siguiente:** E31.6
+
+### [E31.6] Red líquida · 14.12.2026
+- **Agente:** Claude.
+- Dos neuronas que reaccionan cada una a su ritmo; la segunda es más lenta.
+- Los mismos números que Java directo.
+- **Commit:** `[E31.6] …`, con push de `v2`
+- **Siguiente:** E31.7
