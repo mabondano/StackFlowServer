@@ -5057,3 +5057,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `WavImporterTest` (4: mono, estéreo, 8 bits, bytes que no son WAV).
 - **Commit:** `[F3.1] …`, con push de `v2`
 - **Siguiente:** F3.2
+
+### [F3.2] CsvImporter y JsonImporter · 14.12.2026
+- **Agente:** Claude.
+- En Java puro (leer un archivo no es un algoritmo de MerLabCore, así que no hace falta `MerLabCorePort`). `CsvImporter`: cabecera obligatoria, `delimiter` (`,` por defecto; `tab`), valores entre comillas, BOM; `columns` elige las columnas (la única de una señal). `JsonImporter`: lista de números o `{values,…}` como señal; lista de objetos o `{columns, rows}` como tabla; `{inputs, targets}` como dataset del stack. `Table` convierte una tabla en SIGNAL o DATASET (nombres en meta `columns`; `targets` vacío).
+- **Pruebas:** `CsvJsonImporterTest` (4).
+- **Commit:** `[F3.2] …`, con push de `v2`
+- **Siguiente:** F3.3
