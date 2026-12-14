@@ -32,6 +32,15 @@ final class MultimodalExamples {
                      "actions":[
                        {"name":"fuse","data":{"first":[1,0],"second":[0,1]}},
                        {"name":"predict","data":{"features":[1,0,0,1]}}],
+                     "mode":"sync"}"""),
+            // E29.2
+            new Example(NN + "MultimodalTransformerProcessor",
+                    "the same fusion, then a Transformer block", """
+                    {"params":{"fusion":{"firstScale":1,"secondScale":1,"fusionBias":0,"temperature":1},
+                      "transformer":{"temperature":1,"feedForwardScale":0.5,"feedForwardBias":0}},
+                     "actions":[
+                       {"name":"fuseAndTransform","data":{"first":[1,0],"second":[0,1]}},
+                       {"name":"predict","data":{"features":[1,0,0,1]}}],
                      "mode":"sync"}""")
     );
 

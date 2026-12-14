@@ -4735,3 +4735,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los pasos E29.1 a E29.12 se desarrollaron y probaron juntos, sin cambiar el motor.
 - **Commit:** `[E29.1] …`, con push de `v2`
 - **Siguiente:** E29.2
+
+### [E29.2] Transformer multimodal · 14.12.2026
+- **Agente:** Claude.
+- La misma fusión y después un bloque Transformer.
+- Los mismos números que Java directo.
+- **Commit:** `[E29.2] …`, con push de `v2`
+- **Siguiente:** E29.3
