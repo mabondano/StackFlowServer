@@ -64,10 +64,9 @@ public final class StackExamples {
              "correlationId":"0c7d52e1-9a34-4f6b-8e20-b1f7c93a5d48",
              "details":[{"field":"expression","message":"Token 3, plus is no operation, variable or number"}]}""";
 
-    /** 409: stored data cannot be loaded yet. */
+    /** 404: a reference to stored data that does not exist, or belongs to another user. */
     public static final String ERROR_REFERENCE = """
-            {"code":"CAPABILITY_NOT_SUPPORTED","status":409,
-             "message":"This server cannot load stored data yet: signal:12; send the values instead",
+            {"code":"NOT_FOUND","status":404,"message":"Signal not found: 12",
              "correlationId":"0c7d52e1-9a34-4f6b-8e20-b1f7c93a5d48","details":[]}""";
 
     /** 201 of {@code POST /stack/sessions}. */

@@ -16,12 +16,13 @@
 package com.merlab.stackflow.storage.data;
 
 import com.merlab.stackflow.domain.stack.StackElement;
+import com.merlab.stackflow.ports.StoredData;
 
 /**
  * Loads stored data onto the stack and saves stack elements (F2.3, DISENO_REVISION_3 §6). References:
  * {@code signal:<id>}, {@code dataset:<id>} and {@code file:<id>}.
  */
-public interface DataManagerService {
+public interface DataManagerService extends StoredData {
 
     /**
      * The stored data as a stack element: a signal as {@code SIGNAL}, a dataset as {@code DATASET}, a text file as
@@ -33,6 +34,12 @@ public interface DataManagerService {
      *         file that must be imported first
      */
     StackElement load(String username, boolean admin, String ref);
+
+    /** For the stack: only the data of the user, also for an ADMIN. */
+    @Override
+    default StackElement load(String username, String ref) {
+        return load(username, false, ref);
+    }
 
     /**
      * Stores a stack element: {@code SIGNAL} or {@code VECTOR} as a signal, {@code DATASET} as a dataset.

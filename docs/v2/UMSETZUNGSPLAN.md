@@ -5120,3 +5120,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `DbConnectionResourceTest.theRowsOfAQueryBecomeADataset` (2 filas, `maxRows` 1, texto → FAILED, `DELETE` → 400, otro usuario → 404); 1383 en verde y 41 de integración; log limpio. **F4 terminado.**
 - **Commit:** `[F4.4] …`, con push de `v2`
 - **Siguiente:** G1.1
+
+### [F.DoD] Cargar datos guardados en el stack · 14.12.2026
+- **Agente:** Claude.
+- Nuevo puerto `StoredData.load(username, ref)`; `DataManagerService` lo cumple (siempre los datos del propio usuario, también para un ADMIN). `RPNStackServiceBean` ya no rechaza referencias: `signal:`, `dataset:` y `file:` se sustituyen por sus valores en `evaluate`, `execute` y `push` (con su propio tipo: un vector guardado vuelve como señal). Una referencia desconocida o de otro usuario da 404 (antes 409); `StackExamples.ERROR_REFERENCE` y `StackResource` al día.
+- **Pruebas:** `RPNStackServiceBeanTest.storedDataIsLoadedBeforeTheCalculation`, `DataResourceTest` (`mean` de `signal:<id>` por REST; otro usuario 404), `StackResourceTest`; 1384 en verde y 41 de integración. **Grupo F terminado.**
+- **Commit:** `[F.DoD] …`, con push de `v2`
+- **Siguiente:** G1.1

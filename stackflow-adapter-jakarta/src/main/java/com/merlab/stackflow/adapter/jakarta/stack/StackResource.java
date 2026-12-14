@@ -122,10 +122,11 @@ public class StackResource {
                     schema = @Schema(implementation = ErrorDTO.class),
                     examples = @ExampleObject(name = "expression", summary = "There is no operation plus",
                             value = StackExamples.ERROR_EXPRESSION)))
-    @APIResponse(responseCode = "409", description = "The server cannot do this yet",
+    @APIResponse(responseCode = "404", description = "A reference such as signal:12 to data that does not exist, or "
+            + "is not yours",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
                     schema = @Schema(implementation = ErrorDTO.class),
-                    examples = @ExampleObject(name = "reference", summary = "Stored data",
+                    examples = @ExampleObject(name = "reference", summary = "Unknown signal",
                             value = StackExamples.ERROR_REFERENCE)))
     public RpnResultDTO evaluate(@Valid @NotNull RpnEvaluateDTO body, @Context SecurityContext security) {
         return StackMapper.toDTO(stacks.evaluate(name(security), body.expression(),
@@ -193,15 +194,15 @@ public class StackResource {
             + "belongs to somebody else",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
                     schema = @Schema(implementation = ErrorDTO.class),
-                    examples = @ExampleObject(name = "notFound", summary = "Unknown session",
-                            value = StackExamples.ERROR_NOT_FOUND)))
-    @APIResponse(responseCode = "409", description = "The stack would become too large, or the server cannot do this yet",
+                    examples = {@ExampleObject(name = "notFound", summary = "Unknown session",
+                            value = StackExamples.ERROR_NOT_FOUND),
+                        @ExampleObject(name = "reference", summary = "Unknown signal",
+                            value = StackExamples.ERROR_REFERENCE)}))
+    @APIResponse(responseCode = "409", description = "The stack would become too large",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
                     schema = @Schema(implementation = ErrorDTO.class),
-                    examples = {@ExampleObject(name = "full", summary = "Too many elements",
-                            value = StackExamples.ERROR_FULL),
-                        @ExampleObject(name = "reference", summary = "Stored data",
-                            value = StackExamples.ERROR_REFERENCE)}))
+                    examples = @ExampleObject(name = "full", summary = "Too many elements",
+                            value = StackExamples.ERROR_FULL)))
     public StackSessionDTO push(@Parameter(description = ID) @PathParam(ApiPaths.Params.ID) String id,
             @Valid @NotNull StackPushDTO body, @Context SecurityContext security) {
         return StackMapper.toDTO(stacks.push(name(security), id, StackMapper.toElements("elements", body.elements())));

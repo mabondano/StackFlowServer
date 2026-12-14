@@ -26,11 +26,12 @@ import com.merlab.stackflow.domain.stack.RpnResult;
 import com.merlab.stackflow.domain.stack.StackElement;
 import com.merlab.stackflow.ports.MerLabCorePort;
 import com.merlab.stackflow.ports.SignalStore;
+import com.merlab.stackflow.ports.StoredData;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Clock;
 import java.time.Instant;
-import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -56,18 +57,22 @@ public class RPNStackServiceBean implements RPNStackService {
 
     private final MerLabCorePort merLabCore;
     private final SignalStore signals;
+    private final StoredData stored;
     private final StackLimitsBean limits;
     private final Clock clock;
     private final Map<String, Entry> sessions = new ConcurrentHashMap<>();
 
     @Inject
-    public RPNStackServiceBean(MerLabCorePort merLabCore, SignalStore signals, StackLimitsBean limits) {
-        this(merLabCore, signals, limits, Clock.systemUTC());
+    public RPNStackServiceBean(MerLabCorePort merLabCore, SignalStore signals, StoredData stored,
+            StackLimitsBean limits) {
+        this(merLabCore, signals, stored, limits, Clock.systemUTC());
     }
 
-    RPNStackServiceBean(MerLabCorePort merLabCore, SignalStore signals, StackLimitsBean limits, Clock clock) {
+    RPNStackServiceBean(MerLabCorePort merLabCore, SignalStore signals, StoredData stored, StackLimitsBean limits,
+            Clock clock) {
         this.merLabCore = merLabCore;
         this.signals = signals;
+        this.stored = stored;
         this.limits = limits;
         this.clock = clock;
     }
@@ -86,10 +91,11 @@ public class RPNStackServiceBean implements RPNStackService {
     }
 
     @Override
-    public RpnResult evaluate(String username, String expression, List<StackElement> inputs,
-            Map<String, StackElement> variables) {
-        refuseReferences(inputs);
-        refuseReferences(variables.values());
+    public RpnResult evaluate(String username, String expression, List<StackElement> given,
+            Map<String, StackElement> named) {
+        List<StackElement> inputs = load(username, given);
+        Map<String, StackElement> variables = new LinkedHashMap<>();
+        named.forEach((name, element) -> variables.put(name, load(username, element)));
         Set<String> taken = merLabCore.listRpnOperations().stream().map(OperationDescriptor::token).collect(Collectors.toSet());
         for (String name : variables.keySet()) {
             if (taken.contains(name) || RESERVED.contains(name)) {
@@ -114,13 +120,13 @@ public class RPNStackServiceBean implements RPNStackService {
     }
 
     @Override
-    public List<StackElement> execute(String username, OperationDescriptor operation, List<StackElement> inputs,
+    public List<StackElement> execute(String username, OperationDescriptor operation, List<StackElement> given,
             Map<String, Object> options) {
         if (operation.source() != OperationSource.MERLABCORE_RPN) {
             throw new CapabilityNotSupportedException(
                     operation.token() + " is an algorithm; run it with POST /ml/algorithms/{id}/runs");
         }
-        refuseReferences(inputs);
+        List<StackElement> inputs = load(username, given);
         int arity = operation.arity();
         if (inputs.size() != arity) {
             throw invalid("inputs", operation.token() + " needs " + arity + (arity == 1 ? " input" : " inputs") + ", not "
@@ -155,8 +161,8 @@ public class RPNStackServiceBean implements RPNStackService {
 
     @Override
     public StackState push(String username, String id, List<StackElement> elements) {
-        refuseReferences(elements);
-        return use(username, id, stack -> stack.push(elements));
+        List<StackElement> values = load(username, elements);
+        return use(username, id, stack -> stack.push(values));
     }
 
     @Override
@@ -208,11 +214,16 @@ public class RPNStackServiceBean implements RPNStackService {
         return new StackState(entry.stack.id(), entry.stack.maxDepth(), entry.stack.snapshot(), entry.expiresAt);
     }
 
-    private static void refuseReferences(Collection<StackElement> elements) {
-        elements.stream().filter(StackElement::isReference).findFirst().ifPresent(element -> {
-            throw new CapabilityNotSupportedException("This server cannot load stored data yet: " + element.ref()
-                    + "; send the values instead");
-        });
+    /** The elements with every reference, such as {@code signal:12}, replaced by its values (DoD of group F). */
+    private List<StackElement> load(String username, List<StackElement> elements) {
+        return elements.stream().map(element -> load(username, element)).toList();
+    }
+
+    private StackElement load(String username, StackElement element) {
+        if (!element.isReference()) {
+            return element;
+        }
+        return stored.load(username, element.ref()); // its own type: a saved vector comes back as a signal
     }
 
     private static ValidationFailedException invalid(String field, String message) {

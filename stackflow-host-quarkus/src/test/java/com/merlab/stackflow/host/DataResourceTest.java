@@ -101,6 +101,11 @@ class DataResourceTest {
                 .body("id", hasItem(saved));
 
         as(stranger).when().get(API + "/signals").then().body("id", not(hasItem(saved)));
+        // DoD of group F: the stack loads stored data by its reference
+        String byRef = "{\"expression\":\"mean\",\"inputs\":[{\"type\":\"SIGNAL\",\"ref\":\"signal:" + saved + "\"}]}";
+        as(owner).body(byRef).when().post(API + "/stack/evaluate").then().statusCode(200)
+                .body("stack[0].value", equalTo(34_999.5f));
+        as(stranger).body(byRef).when().post(API + "/stack/evaluate").then().statusCode(404);
         as(stranger).when().get(API + "/signals/" + saved).then().statusCode(404)
                 .body("message", equalTo("Signal not found: " + saved));
         as(stranger).when().get(API + "/signals/" + saved + "/data").then().statusCode(404);

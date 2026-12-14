@@ -77,8 +77,8 @@ class StackResourceTest {
                 .body("details[0].field", equalTo("inputs[0].value"));
         evaluate("{\"expression\":\"mean\",\"variables\":{\"mean\":{\"type\":\"SCALAR\",\"value\":1}}}").statusCode(400)
                 .body("details[0].field", equalTo("variables"));
-        evaluate("{\"expression\":\"fft\",\"inputs\":[{\"type\":\"SIGNAL\",\"ref\":\"signal:12\"}]}").statusCode(409)
-                .body("code", equalTo("CAPABILITY_NOT_SUPPORTED"));
+        evaluate("{\"expression\":\"fft\",\"inputs\":[{\"type\":\"SIGNAL\",\"ref\":\"signal:999999\"}]}")
+                .statusCode(404).body("code", equalTo("NOT_FOUND"));
         // a token whose user does not exist (any more); SaveSignalTest has a real user
         evaluate("{\"expression\":\"gsin save\"}").statusCode(404).body("message", equalTo("User not found: test-admin"));
     }

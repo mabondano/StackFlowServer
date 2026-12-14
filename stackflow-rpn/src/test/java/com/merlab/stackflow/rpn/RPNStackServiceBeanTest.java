@@ -36,6 +36,7 @@ import com.merlab.stackflow.domain.stack.RpnResult;
 import com.merlab.stackflow.domain.stack.StackElement;
 import com.merlab.stackflow.ports.MerLabCorePort;
 import com.merlab.stackflow.ports.SignalStore;
+import com.merlab.stackflow.ports.StoredData;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -51,12 +52,22 @@ class RPNStackServiceBeanTest {
     private static final StackElement ONE = StackElement.scalar(1);
     private static final StackElement TWO = StackElement.scalar(2);
     private static final StackElement STORED = StackElement.ofRef(ElementType.SIGNAL, "signal:12");
+    private static final StackElement MISSING = StackElement.ofRef(ElementType.SIGNAL, "signal:99");
+    private static final StackElement LOADED = new StackElement(ElementType.SIGNAL, null, List.of(1.0, 2.0),
+            Map.of("name", "ramp"));
 
     private final MerLabCorePort merLabCore = mock(MerLabCorePort.class);
     private final SignalStore signals = mock(SignalStore.class);
+    private final StoredData stored = mock(StoredData.class);
     private final StackLimitsBean limits = mock(StackLimitsBean.class);
     private final Clock clock = mock(Clock.class);
-    private final RPNStackService service = new RPNStackServiceBean(merLabCore, signals, limits, clock);
+    private final RPNStackService service = new RPNStackServiceBean(merLabCore, signals, stored, limits, clock);
+
+    @BeforeEach
+    void storedData() {
+        when(stored.load("ana", "signal:12")).thenReturn(LOADED);
+        when(stored.load("ana", "signal:99")).thenThrow(new NotFoundException("Signal not found: 99"));
+    }
 
     @BeforeEach
     void prepare() {
@@ -104,9 +115,20 @@ class RPNStackServiceBeanTest {
             assertEquals("variables", assertThrows(ValidationFailedException.class,
                     () -> service.evaluate("ana", "a", List.of(), Map.of(name, ONE))).details().get(0).field());
         }
-        assertThrows(CapabilityNotSupportedException.class, () -> service.evaluate("ana", "mean", List.of(STORED), Map.of()));
-        assertThrows(CapabilityNotSupportedException.class, () -> service.evaluate("ana", "a", List.of(), Map.of("a", STORED)));
+        assertThrows(NotFoundException.class, () -> service.evaluate("ana", "mean", List.of(MISSING), Map.of()));
+        assertThrows(NotFoundException.class, () -> service.evaluate("ana", "a", List.of(), Map.of("a", MISSING)));
         verify(merLabCore, never()).evaluate(any(), any(), any(), any());
+    }
+
+    @Test
+    void storedDataIsLoadedBeforeTheCalculation() {
+        RpnResult result = new RpnResult(List.of(TWO), List.of());
+        when(merLabCore.evaluate(eq(List.of("mean")), eq(List.of(LOADED)), eq(Map.of()), any())).thenReturn(result);
+        assertSame(result, service.evaluate("ana", "mean", List.of(STORED), Map.of()));
+        when(merLabCore.evaluate(eq(List.of("a")), eq(List.of()), eq(Map.of("a", LOADED)), any())).thenReturn(result);
+        assertSame(result, service.evaluate("ana", "a", List.of(), Map.of("a", STORED)));
+        String id = service.createSession("ana").id();
+        assertEquals(List.of(LOADED), service.push("ana", id, List.of(STORED)).elements());
     }
 
     private static OperationDescriptor operation(String token, OperationSource source) {
@@ -120,7 +142,9 @@ class RPNStackServiceBeanTest {
         assertEquals(List.of(TWO), service.execute("ana", mean, List.of(ONE), Map.of()));
         assertEquals("mean needs 1 input, not 2", assertThrows(ValidationFailedException.class,
                 () -> service.execute("ana", mean, List.of(ONE, TWO), Map.of())).details().get(0).message());
-        assertThrows(CapabilityNotSupportedException.class, () -> service.execute("ana", mean, List.of(STORED), Map.of()));
+        assertThrows(NotFoundException.class, () -> service.execute("ana", mean, List.of(MISSING), Map.of()));
+        when(merLabCore.applyRpn(eq("mean"), eq(List.of(LOADED)), eq(Map.of()), any())).thenReturn(List.of(ONE));
+        assertEquals(List.of(ONE), service.execute("ana", mean, List.of(STORED), Map.of()));
         assertThrows(CapabilityNotSupportedException.class,
                 () -> service.execute("ana", operation("x.KMeans", OperationSource.MERLABCORE_ALGORITHM), List.of(ONE), Map.of()));
 
@@ -155,7 +179,7 @@ class RPNStackServiceBeanTest {
         when(merLabCore.applyRpn(any(), any(), any(), any())).thenThrow(new ConflictException("no"));
         assertThrows(ConflictException.class, () -> service.apply("ana", id, "norm", Map.of()));
         assertThrows(ConflictException.class, () -> service.push("ana", id, List.of(ONE, ONE)));
-        assertThrows(CapabilityNotSupportedException.class, () -> service.push("ana", id, List.of(STORED)));
+        assertThrows(NotFoundException.class, () -> service.push("ana", id, List.of(ONE, MISSING)));
         assertEquals(List.of(ONE, TWO), service.get("ana", id).elements());
     }
 
