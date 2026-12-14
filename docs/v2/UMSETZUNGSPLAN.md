@@ -4834,3 +4834,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E30.3] …`, con push de `v2`
 - **Siguiente:** E30.4
+
+### [E30.4] Visión, lenguaje y acción · 14.12.2026
+- **Agente:** Claude.
+- Ve una imagen, lee una orden y elige una acción.
+- Los mismos números que Java directo.
+- **Commit:** `[E30.4] …`, con push de `v2`
+- **Siguiente:** E30.5

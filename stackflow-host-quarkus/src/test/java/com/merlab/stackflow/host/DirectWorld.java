@@ -43,7 +43,8 @@ final class DirectWorld {
     static final List<String> COMPLETE = List.of(
             "com.merlab.signals.llm.model.FoundationModelProcessor",
             "com.merlab.signals.llm.model.RetrievalAugmentedProcessor",
-            "com.merlab.signals.nn.processor.LargeMultimodalModelProcessor");
+            "com.merlab.signals.nn.processor.LargeMultimodalModelProcessor",
+            "com.merlab.signals.nn.processor.VisionLanguageActionProcessor");
 
     private static final List<Signal> ACTIONS = List.of(signal(1), signal(0), signal(-1));
 
@@ -74,6 +75,13 @@ final class DirectWorld {
         });
         calls.put("com.merlab.signals.nn.processor.LargeMultimodalModelProcessor defaults",
                 () -> results(LargeMultimodalModelProcessor.defaults("llama3").predict(signal(1, 0, 0, 1))));
+        // E30.4
+        calls.put("com.merlab.signals.nn.processor.VisionLanguageActionProcessor", () -> {
+            VisionLanguageActionProcessor model = action();
+            return results(model.actionValues(signal(1, 0), signal(1, 0.1)), model.actionProbabilities(signal(1, 0),
+                    signal(1, 0.1)),
+                    model.selectAction(signal(1, 0), signal(1, 0.1)), model.predict(signal(1, 0)));
+        });
     }
 
     private static FoundationModelProcessor foundation() {

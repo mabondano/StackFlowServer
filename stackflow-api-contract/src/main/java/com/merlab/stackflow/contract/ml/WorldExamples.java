@@ -66,6 +66,19 @@ final class WorldExamples {
                      "params":{"modelIdentifier":"llama3"},
                      "actions":[
                        {"name":"predict","data":{"features":[1,0,0,1]}}],
+                     "mode":"sync"}"""),
+            // E30.4
+            new Example(NN + "VisionLanguageActionProcessor",
+                    "it sees an image, reads an order and picks an action: here action 0", """
+                    {"params":{"encoder":{"alignment":{"visionScale":1,"languageScale":1,"fusionBias":0,
+                      "similarityTemperature":1,"transformer":{"temperature":1,"feedForwardScale":0.5,
+                      "feedForwardBias":0}},"transformer":{"temperature":1,"feedForwardScale":0.5,"feedForwardBias":0}},
+                      "actionWeights":[[1,0],[0,1]],"actionBiases":[0,0],"temperature":1},
+                     "actions":[
+                       {"name":"actionValues","data":{"visionEmbedding":[1,0],"languageEmbedding":[1,0.1]}},
+                       {"name":"actionProbabilities","data":{"visionEmbedding":[1,0],"languageEmbedding":[1,0.1]}},
+                       {"name":"selectAction","data":{"visionEmbedding":[1,0],"languageEmbedding":[1,0.1]}},
+                       {"name":"predict","data":{"features":[1,0]}}],
                      "mode":"sync"}""")
     );
 
