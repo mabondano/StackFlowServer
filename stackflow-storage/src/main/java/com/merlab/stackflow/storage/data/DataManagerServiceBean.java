@@ -153,6 +153,9 @@ public class DataManagerServiceBean implements DataManagerService {
         }
     }
 
+    /** Where a dataset can come from (V013). */
+    private static final List<String> ORIGINS = List.of("IMPORT", "DB", "JOB");
+
     @Override
     public String save(String username, StackElement element, String target) {
         String goal = target == null ? "" : target.strip();
@@ -204,8 +207,14 @@ public class DataManagerServiceBean implements DataManagerService {
             row.addAll(targets.get(r));
             rows.add(row);
         }
+        if (meta.get("columns") instanceof List<?> names && names.size() == columns.size()
+                && names.stream().allMatch(String.class::isInstance)) {
+            columns = (List<String>) names; // an import keeps the names of its file
+        }
         String name = meta.get("name") instanceof String text && !text.isBlank() ? text : "dataset";
-        Datasets dataset = new Datasets(owner, name, write(columns), rows.size(), null, "JOB");
+        String origin = meta.get("origin") instanceof String text && ORIGINS.contains(text) ? text : "JOB";
+        String format = meta.get("format") instanceof String text ? text : null;
+        Datasets dataset = new Datasets(owner, name, write(columns), rows.size(), format, origin);
         dataset.setMetadata(write(Map.of("targets", columns.subList(in, columns.size()))));
         datasets.save(dataset, rows);
         return DATASET + dataset.getId();

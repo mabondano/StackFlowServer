@@ -53,6 +53,11 @@ import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import com.merlab.stackflow.contract.data.SignalDTO;
 import com.merlab.stackflow.contract.data.SignalDataPageDTO;
+import com.merlab.stackflow.contract.data.ImportDTO;
+import com.merlab.stackflow.contract.job.JobDTO;
+import com.merlab.stackflow.domain.stack.ElementType;
+import jakarta.ws.rs.core.HttpHeaders;
+import jakarta.ws.rs.core.UriInfo;
 
 /** Signals (F2.4): metadata, and the values page by page. You see only your signals; an ADMIN sees all. */
 @Path(ApiPaths.Signals.RESOURCE)
@@ -78,10 +83,12 @@ public class SignalResource {
     private static final String ID = "Id of the signal, from GET /signals";
 
     private final DataService data;
+    private final DataImports imports;
 
     @Inject
-    public SignalResource(DataService data) {
+    public SignalResource(DataService data, DataImports imports) {
         this.data = data;
+        this.imports = imports;
     }
 
     @GET
@@ -130,6 +137,42 @@ public class SignalResource {
     public Response create(@Valid @NotNull SignalDTO body, @Context SecurityContext security) {
         return Response.status(Response.Status.CREATED).entity(DataMapper.toDTO(data.createSignal(name(security),
                 admin(security), body.name(), body.description(), body.projectId(), DataMapper.meta(body)))).build();
+    }
+
+    @POST
+    @Path(ApiPaths.Signals.IMPORT)
+    @Operation(summary = "Import a file as a signal", description = "Upload the file first with POST /files, then give "
+            + "its fileId. Formats: WAV, CSV, JSON, HDF5 and IMAGE. A file of stackflow.data.importJobBytes (16 MiB) or "
+            + "more is imported by a DATA_IMPORT job: the answer is 202 with the job, whose result has the id.")
+    @RequestBody(required = true, content = @Content(mediaType = MediaType.APPLICATION_JSON,
+            schema = @Schema(implementation = ImportDTO.class), examples = {
+                @ExampleObject(name = "wav", summary = "One channel of a WAV file", value = DataExamples.IMPORT_WAV),
+                @ExampleObject(name = "csv", summary = "One column of a CSV file", value = DataExamples.IMPORT_SIGNAL_CSV),
+                @ExampleObject(name = "image", summary = "A picture, gray", value = DataExamples.IMPORT_IMAGE)}))
+    @APIResponse(responseCode = "201", description = "Imported",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = SignalDTO.class),
+                    examples = @ExampleObject(name = "signal", summary = "The new signal", value = DataExamples.SIGNAL)))
+    @APIResponse(responseCode = "202", description = "A large file: a DATA_IMPORT job imports it",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = JobDTO.class),
+                    examples = @ExampleObject(name = "job", summary = "The job", value = DataExamples.IMPORT_JOB)))
+    @APIResponse(responseCode = "400", description = "A format or option this import does not take",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "format", summary = "Wrong format",
+                            value = DataExamples.ERROR_FORMAT)))
+    @APIResponse(responseCode = "404", description = "No such file, or not yours",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "notFound", summary = "Unknown file",
+                            value = DataExamples.ERROR_FILE_NOT_FOUND)))
+    @APIResponse(responseCode = "422", description = "The engine could not read the file, such as HDF5 tables that "
+            + "are not doubles")
+    public Response importFile(@Valid @NotNull ImportDTO body, @Context SecurityContext security,
+            @Context HttpHeaders headers, @Context UriInfo uri) {
+        return imports.start(body, ElementType.SIGNAL, security, headers, uri, ApiPaths.Signals.RESOURCE,
+                id -> DataMapper.toDTO(data.signal(name(security), admin(security), id)));
     }
 
     @PUT

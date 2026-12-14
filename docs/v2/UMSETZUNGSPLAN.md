@@ -5085,3 +5085,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `Hdf5ImageImporterTest` (2) y `LoadHdf5Test` (el `house_prices.h5` de muestra: 10 filas).
 - **Commit:** `[F3.5] …`, con push de `v2`
 - **Siguiente:** F3.6
+
+### [F3.6] Importar y exportar por REST · 14.12.2026
+- **Agente:** Claude.
+- `DataImportService`/`Bean` (application): formato válido para el destino, archivo del usuario (otro: 404), opciones conocidas; nombre = opción `name` o el del archivo; meta `format`, `origin` IMPORT, `fileId`; `projectId` solo para señales. `DataImportJobHandler` (`DATA_IMPORT`, carril PARALLEL, con los derechos de quien lo crea). `DataImports` (adapter): 201 al momento o 202 con job desde `stackflow.data.importJobBytes` (16 MiB). `POST /signals/import`, `POST /datasets/import`, `GET /datasets/{id}/export?format=CSV|JSON` (descarga por páginas, se puede volver a importar). Un dataset importado guarda los nombres de sus columnas, su formato y su origen.
+- **Pruebas:** `DataImportTest` (3: WAV, CSV con exportación CSV/JSON y vuelta, OHLCV grande por job); 1377 en verde y 41 de integración; log limpio. **F3 terminado.**
+- **Commit:** `[F3.6] …`, con push de `v2`
+- **Siguiente:** F4.1

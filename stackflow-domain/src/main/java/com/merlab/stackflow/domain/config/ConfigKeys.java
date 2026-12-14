@@ -65,6 +65,9 @@ public final class ConfigKeys {
      */
     public static final String DATA_MAX_LOAD_BYTES = "stackflow.data.maxLoadBytes";
 
+    /** From this size in bytes a file is imported by a DATA_IMPORT job (F3.6). */
+    public static final String DATA_IMPORT_JOB_BYTES = "stackflow.data.importJobBytes";
+
     /**
      * The only servers from which the algorithms of MerLabCore may read a table over HTTP (E7.6), separated by commas:
      * {@code data.example.org} for any port, {@code localhost:8090} for one. Default: this server, for its samples.
@@ -107,7 +110,8 @@ public final class ConfigKeys {
             Map.entry(STORAGE_MAX_BYTES, "104857600"),
             Map.entry(ML_HTTP_HOSTS, "localhost:8090"),
             Map.entry(ML_NATIVE_MODELS, "false"),
-            Map.entry(DATA_MAX_LOAD_BYTES, "268435456"));
+            Map.entry(DATA_MAX_LOAD_BYTES, "268435456"),
+            Map.entry(DATA_IMPORT_JOB_BYTES, "16777216"));
 
     private ConfigKeys() {
     }

@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **F3.6**   |
-| Último terminado     | F3.5       |
+| Siguiente micropaso  | **F4.1**   |
+| Último terminado     | F3.6       |
 | Última actualización | 14.12.2026 |
 
 ## Resumen por milestone
@@ -84,7 +84,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E32       | Demos completas y cierre                             | 6/6   | Terminado  |
 | F     | F1        | Archivos                                             | 3/3   | Terminado  |
 | F     | F2        | Señales y datasets                                   | 4/4   | Terminado  |
-| F     | F3        | Importadores                                         | 5/6   | En proceso |
+| F     | F3        | Importadores                                         | 6/6   | Terminado  |
 | F     | F4        | BD externas (DBAdapter v1)                           | 0/4   | Pendiente |
 | G     | G1        | Pipelines                                            | 0/4   | Pendiente |
 | G     | G2        | Ejecución de pipelines                               | 0/3   | Pendiente |
@@ -921,7 +921,7 @@ Total: 70 milestones, 279 micropasos.
 | F3.3 | OhlcvImporter (timestamp, open, high, low, close, volume → dataset + una señal por columna). |  | Terminado | 14.12.2026 | [F3.3] | Importar velas OHLCV |
 | F3.4 | Spike: HDF5 (HDF5DataLoader de MerLabCore) e imágenes (qué operaciones de imagen ofrece MerLabCore). | Spike | Terminado | 14.12.2026 | [F3.4] | Decidir HDF5 e imágenes |
 | F3.5 | ImageImporter y HDF5 según el spike. |  | Terminado | 14.12.2026 | [F3.5] | Importar HDF5 e imágenes |
-| F3.6 | POST /signals/import, POST /datasets/import (job DATA_IMPORT si es grande) y GET /datasets/{id}/export. |  | Pendiente |  |  |  |
+| F3.6 | POST /signals/import, POST /datasets/import (job DATA_IMPORT si es grande) y GET /datasets/{id}/export. |  | Terminado | 14.12.2026 | [F3.6] | Importar y exportar |
 
 ### F4 · BD externas (DBAdapter v1)
 

@@ -45,6 +45,10 @@ stackflow.jwt.secret=CHANGE_ME
 # or dataset is read page by page. Default: 268435456 (256 MiB).
 #stackflow.data.maxLoadBytes=268435456
 
+# From this size in bytes, POST /signals/import and POST /datasets/import answer 202 and import the file in a DATA_IMPORT
+# job (F3.6); a smaller file is imported at once. Default: 16777216 (16 MiB).
+#stackflow.data.importJobBytes=16777216
+
 # The only servers from which the algorithms may read a table over HTTP (E7.6), separated by commas: data.example.org for
 # any port, localhost:8090 for one. Default: this server, for the samples in /stackflow/samples. They can also be set
 # while the server runs, with PUT /admin/config.

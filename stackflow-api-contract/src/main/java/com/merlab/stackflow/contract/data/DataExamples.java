@@ -95,6 +95,47 @@ public final class DataExamples {
              "correlationId":"7c2e9f41-0a6b-4d38-b5e1-3f8d2a9c6b04",
              "details":[{"field":"name","message":"must not be blank"}]}""";
 
+    /** {@code POST /signals/import}: one channel of an uploaded WAV file (the fileId comes from POST /files). */
+    public static final String IMPORT_WAV = """
+            {"fileId":"1","format":"WAV","options":{"name":"voice","channel":0}}""";
+
+    /** {@code POST /signals/import}: one column of an uploaded CSV file. */
+    public static final String IMPORT_SIGNAL_CSV = """
+            {"fileId":"1","format":"CSV","options":{"name":"close prices","delimiter":",","columns":["close"]}}""";
+
+    /** {@code POST /signals/import}: an uploaded picture, its gray values row by row. */
+    public static final String IMPORT_IMAGE = """
+            {"fileId":"1","format":"IMAGE","options":{"name":"digit 7","channel":"gray"}}""";
+
+    /** {@code POST /datasets/import}: the numeric columns of an uploaded CSV file. */
+    public static final String IMPORT_CSV = """
+            {"fileId":"1","format":"CSV","options":{"name":"houses","columns":["sqft","bedrooms","age","price"]}}""";
+
+    /** {@code POST /datasets/import}: trading candles. */
+    public static final String IMPORT_OHLCV = """
+            {"fileId":"1","format":"OHLCV_CSV","options":{"name":"EURUSD H1","timeColumn":"time"}}""";
+
+    /** {@code POST /datasets/import}: an HDF5 file, read by HDF5DataLoader of MerLabCore. */
+    public static final String IMPORT_HDF5 = """
+            {"fileId":"1","format":"HDF5","options":{"name":"houses","inputs":"/inputs","targets":"/targets"}}""";
+
+    /** 202: the file is large, so a DATA_IMPORT job imports it. */
+    public static final String IMPORT_JOB = """
+            {"jobId":"9a4c2e71-3b58-4d06-8f1a-5c7e2b9d0f36","type":"DATA_IMPORT","status":"PENDING",
+             "createdAt":"2026-12-14T12:00:00Z","correlationId":"2b8f4a61-9c3e-47d5-a0b2-6e1f8d3c7a95"}""";
+
+    /** 404: unknown file, or the file of another user. */
+    public static final String ERROR_FILE_NOT_FOUND = """
+            {"code":"NOT_FOUND","status":404,"message":"File not found: 42",
+             "correlationId":"6f1d3b85-2a7c-4e09-b4d6-8c0e5a2f9b13","details":[]}""";
+
+    /** 400: a format that does not make this kind of data. */
+    public static final String ERROR_FORMAT = """
+            {"code":"VALIDATION_FAILED","status":400,"message":"Request is invalid",
+             "correlationId":"c4a9e7d2-5f1b-4038-9e6a-7b2d0c8f1e54",
+             "details":[{"field":"format",
+               "message":"OHLCV_CSV does not make a signal; use one of [WAV, CSV, JSON, HDF5, IMAGE]"}]}""";
+
     private DataExamples() {
     }
 }
