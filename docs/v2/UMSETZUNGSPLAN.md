@@ -4891,3 +4891,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E31.3] …`, con push de `v2`
 - **Siguiente:** E31.4
+
+### [E31.4] Representación gaussiana · 14.12.2026
+- **Agente:** Claude.
+- La escena como manchas de color suaves: una roja en 0,0,0 y una azul en 1,1,1.
+- Los mismos números que Java directo.
+- **Commit:** `[E31.4] …`, con push de `v2`
+- **Siguiente:** E31.5

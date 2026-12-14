@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E31.4**  |
-| Último terminado     | E31.3      |
+| Siguiente micropaso  | **E31.5**  |
+| Último terminado     | E31.4      |
 | Última actualización | 14.12.2026 |
 
 ## Resumen por milestone
@@ -80,7 +80,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E28       | Comparar, componer y aprender a aprender             | 9/9   | Terminado  |
 | E     | E29       | Multimodal                                           | 12/12 | Terminado  |
 | E     | E30       | Modelos fundacionales y modelos del mundo            | 8/8   | Terminado  |
-| E     | E31       | Frontera                                             | 3/13  | En proceso |
+| E     | E31       | Frontera                                             | 4/13  | En proceso |
 | E     | E32       | Demos completas y cierre                             | 0/6   | Pendiente |
 | F     | F1        | Archivos                                             | 0/3   | Pendiente |
 | F     | F2        | Señales y datasets                                   | 0/4   | Pendiente |
@@ -871,7 +871,7 @@ Total: 70 milestones, 279 micropasos.
 | E31.1 | Autómatas celulares neuronales. |  | Terminado | 14.12.2026 | [E31.1] | NCA |
 | E31.2 | Representación implícita. |  | Terminado | 14.12.2026 | [E31.2] | Implicit |
 | E31.3 | NeRF. |  | Terminado | 14.12.2026 | [E31.3] | NeRF |
-| E31.4 | Representación gaussiana. |  | Pendiente |  |  |  |
+| E31.4 | Representación gaussiana. |  | Terminado | 14.12.2026 | [E31.4] | Gaussian |
 | E31.5 | Campo neuronal. |  | Pendiente |  |  |  |
 | E31.6 | Red líquida. |  | Pendiente |  |  |  |
 | E31.7 | Red líquida de constante de tiempo (LTC). |  | Pendiente |  |  |  |

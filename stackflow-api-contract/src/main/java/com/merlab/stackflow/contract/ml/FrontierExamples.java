@@ -48,6 +48,15 @@ final class FrontierExamples {
                      "actions":[
                        {"name":"sample","data":{"point":[1,0,0]}},
                        {"name":"renderRay","data":{"points":[[0,0,0],[1,0,0],[1,1,0]]}}],
+                     "mode":"sync"}"""),
+            // E31.4
+            new Example(ML + "GaussianNeuralRepresentationProcessor",
+                    "the scene as soft coloured blobs: a red one at 0,0,0 and a blue one at 1,1,1", """
+                    {"params":{"centers":[[0,0,0],[1,1,1]],"variances":[[1,1,1],[0.5,0.5,0.5]],
+                       "colors":[[1,0,0],[0,0,1]],"amplitudes":[1,0.5]},
+                     "actions":[
+                       {"name":"evaluate","data":{"point":[0,0,0]}},
+                       {"name":"compose","data":{"points":[[0,0,0],[1,1,1]]}}],
                      "mode":"sync"}""")
     );
 
