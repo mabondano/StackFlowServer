@@ -4981,3 +4981,9 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - `AlgorithmRunIT.examplesAtTheSameTime`: los 401 ejemplos de Swagger en 8 hilos dan los mismos números que Java directo; todos los algoritmos aguantan peticiones simultáneas. `DemosIT.demosAtTheSameTime`: las demos van en fila y todas terminan.
 - **Commit:** `[E32.4] …`, con push de `v2`
 - **Siguiente:** E32.3
+
+### [E32.5] Ejemplos main() por familia · 14.12.2026
+- **Agente:** Claude.
+- Los 31 ejemplos `main()` del módulo `stackflow-adapter-merlabcore` (Test Packages) se ejecutan sin argumentos. **Pruebas:** 1333 en verde y 41 de integración contra el servidor empaquetado; log limpio. E32.3 espera la respuesta del usuario.
+- **Commit:** `[E32.5] …`, con push de `v2`
+- **Siguiente:** E32.3
