@@ -41,6 +41,16 @@ final class MultimodalExamples {
                      "actions":[
                        {"name":"fuseAndTransform","data":{"first":[1,0],"second":[0,1]}},
                        {"name":"predict","data":{"features":[1,0,0,1]}}],
+                     "mode":"sync"}"""),
+            // E29.3
+            new Example(NN + "VisionLanguageProcessor",
+                    "an image and a text that say almost the same thing: similarity near 1", """
+                    {"params":{"visionScale":1,"languageScale":1,"fusionBias":0,"similarityTemperature":1,
+                      "transformer":{"temperature":1,"feedForwardScale":0.5,"feedForwardBias":0}},
+                     "actions":[
+                       {"name":"align","data":{"visionEmbedding":[1,0],"languageEmbedding":[1,0.1]}},
+                       {"name":"similarity","data":{"visionEmbedding":[1,0],"languageEmbedding":[1,0.1]}},
+                       {"name":"predict","data":{"features":[1,0,1,0.1]}}],
                      "mode":"sync"}""")
     );
 

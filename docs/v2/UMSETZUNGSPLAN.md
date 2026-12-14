@@ -4742,3 +4742,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E29.2] …`, con push de `v2`
 - **Siguiente:** E29.3
+
+### [E29.3] Visión y lenguaje · 14.12.2026
+- **Agente:** Claude.
+- Una imagen y un texto que dicen casi lo mismo: similitud cercana a 1.
+- Los mismos números que Java directo.
+- **Commit:** `[E29.3] …`, con push de `v2`
+- **Siguiente:** E29.4

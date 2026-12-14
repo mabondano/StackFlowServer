@@ -45,7 +45,8 @@ final class DirectMultimodal {
     /** Classes whose examples use every method that calculates. */
     static final List<String> COMPLETE = List.of(
             "com.merlab.signals.nn.processor.MultimodalProcessor",
-            "com.merlab.signals.nn.processor.MultimodalTransformerProcessor");
+            "com.merlab.signals.nn.processor.MultimodalTransformerProcessor",
+            "com.merlab.signals.nn.processor.VisionLanguageProcessor");
 
     private static final List<Signal> VISIONS = List.of(signal(1, 0), signal(0, 1));
     private static final List<Signal> TEXTS = List.of(signal(1, 0.1), signal(0.1, 1));
@@ -63,6 +64,12 @@ final class DirectMultimodal {
         calls.put("com.merlab.signals.nn.processor.MultimodalTransformerProcessor", () -> {
             MultimodalTransformerProcessor model = new MultimodalTransformerProcessor(fusion(), transformer());
             return results(model.fuseAndTransform(signal(1, 0), signal(0, 1)), model.predict(signal(1, 0, 0, 1)));
+        });
+        // E29.3
+        calls.put("com.merlab.signals.nn.processor.VisionLanguageProcessor", () -> {
+            VisionLanguageProcessor model = visionLanguage();
+            return results(model.align(signal(1, 0), signal(1, 0.1)), model.similarity(signal(1, 0), signal(1, 0.1)),
+                    model.predict(signal(1, 0, 1, 0.1)));
         });
     }
 
