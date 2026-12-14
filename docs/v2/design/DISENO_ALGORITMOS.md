@@ -180,6 +180,7 @@ También `SignalGenerator` lee una señal de un archivo.
 **Las 7 de fórmula:** `GeneticAlgorithmProcessor`, `SimulatedAnnealingProcessor`, `DeepEquilibriumProcessor`, `PhysicsResidualProcessor`, `PhysicsInformedOperatorProcessor`, `MixtureOfExpertsProcessor` y `MoETransformerProcessor`. En Java reciben una función escrita por ti.
 **Propuesta:** escribir la fórmula en **RPN**, con tu propio motor. Cada una se conecta en el paso de su familia; hasta entonces responde que todavía no está disponible. No se quita ninguna.
 **Conectadas en E11:** `GeneticAlgorithmProcessor` y `SimulatedAnnealingProcessor`. Las operaciones `+ - * /` de MerLabCore solo calculan con listas; en una fórmula, un número suelto entra como una lista que lo repite y sale otra vez como número. El RPN de la pila (E2) no cambia.
+**Conectadas después:** `MixtureOfExpertsProcessor` y `MoETransformerProcessor` en E17, `PhysicsResidualProcessor` y `PhysicsInformedOperatorProcessor` en E26, y `DeepEquilibriumProcessor` en E31.13 (`x0, x1, ...` son el estado y después la entrada). Ya no queda ninguna esperando; el ejemplo del error 409 de Swagger usa ahora un componente (`Signal`).
 
 ## 8. Qué cambia respecto a lo acordado antes
 

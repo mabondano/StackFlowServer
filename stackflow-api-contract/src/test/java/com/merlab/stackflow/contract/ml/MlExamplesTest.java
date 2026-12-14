@@ -45,7 +45,7 @@ class MlExamplesTest {
 
     @ParameterizedTest
     @ValueSource(strings = {MlExamples.ERROR_ALGORITHM, MlExamples.ERROR_EXAMPLE, MlExamples.ERROR_WINDOW,
-        MlExamples.ERROR_FAILED, MlExamples.ERROR_INPUT, MlExamples.ERROR_FORMULA, MlExamples.ERROR_VALUES})
+        MlExamples.ERROR_FAILED, MlExamples.ERROR_INPUT, MlExamples.ERROR_COMPONENT, MlExamples.ERROR_VALUES})
     void errors(String json) {
         assertValid(fromJson(json, ErrorDTO.class));
     }

@@ -17,6 +17,7 @@ package com.merlab.stackflow.adapter.merlabcore.algorithm;
 
 import com.merlab.signals.core.Signal;
 import com.merlab.signals.core.SignalStack;
+import com.merlab.signals.ml.DeepEquilibriumProcessor;
 import com.merlab.signals.ml.MixtureOfExpertsProcessor;
 import com.merlab.signals.ml.PhysicsResidualProcessor;
 import com.merlab.signals.reporter.ModelInfo;
@@ -85,6 +86,9 @@ final class TypeText {
         }
         if (raw == PhysicsResidualProcessor.ParametricSolution.class) {
             return "formula in RPN that gives a number, with x0 (the time) and x1, x2, ... (the parameters)";
+        }
+        if (raw == DeepEquilibriumProcessor.EquilibriumFunction.class) {
+            return "formula in RPN that gives a list, with x0, x1, ... (the state, then the input)";
         }
         if (raw == Function.class && JsonToJava.argument(type, 0) == Signal.class) {
             return Formula.LIST;

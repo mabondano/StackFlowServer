@@ -210,8 +210,8 @@ public class AlgorithmResource {
     @APIResponse(responseCode = "409", description = "It needs a formula, or it is a component",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
                     schema = @Schema(implementation = ErrorDTO.class),
-                    examples = @ExampleObject(name = "formula", summary = "It needs a formula",
-                            value = MlExamples.ERROR_FORMULA)))
+                    examples = @ExampleObject(name = "component", summary = "It is a component",
+                            value = MlExamples.ERROR_COMPONENT)))
     @APIResponse(responseCode = "422", description = "mode=sync: MerLabCore cannot calculate with these values; the "
             + "message is its own",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,

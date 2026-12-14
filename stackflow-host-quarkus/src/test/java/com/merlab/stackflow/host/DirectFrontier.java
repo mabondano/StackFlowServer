@@ -1,0 +1,59 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.host;
+
+import static com.merlab.stackflow.host.DirectAlgorithms.results;
+
+import com.merlab.signals.ml.DeepEquilibriumProcessor;
+import com.merlab.signals.ml.DifferentiableProgramProcessor;
+import com.merlab.signals.ml.GaussianNeuralRepresentationProcessor;
+import com.merlab.signals.ml.ImplicitNeuralRepresentationProcessor;
+import com.merlab.signals.ml.LiquidNeuralNetworkProcessor;
+import com.merlab.signals.ml.LiquidNeuralODEProcessor;
+import com.merlab.signals.ml.LiquidTimeConstantNetworkProcessor;
+import com.merlab.signals.ml.NeuralAlgorithmicReasoningProcessor;
+import com.merlab.signals.ml.NeuralCellularAutomataProcessor;
+import com.merlab.signals.ml.NeuralFieldProcessor;
+import com.merlab.signals.ml.NeuralRadianceFieldProcessor;
+import com.merlab.signals.ml.NeuralSymbolicReasoningProcessor;
+import com.merlab.signals.ml.NeuroSymbolicNetworkProcessor;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+
+/** The part of {@link DirectAlgorithms} for the newest architectures of MerLabCore (E31). */
+final class DirectFrontier {
+
+    /** Classes whose examples use every method that calculates. */
+    static final List<String> COMPLETE = List.of(
+            "com.merlab.signals.ml.NeuralCellularAutomataProcessor");
+
+    private DirectFrontier() {
+    }
+
+    static void addTo(Map<String, Supplier<List<Object>>> calls) {
+        // E31.1
+        calls.put("com.merlab.signals.ml.NeuralCellularAutomataProcessor", () -> {
+            NeuralCellularAutomataProcessor model = new NeuralCellularAutomataProcessor(0.5, 0, 0.5, 0,
+                    NeuralCellularAutomataProcessor.Boundary.WRAP);
+            return results(model.step(v(0, 1, 0, 0)), model.evolve(v(0, 1, 0, 0), 2));
+        });
+    }
+
+    private static double[] v(double... values) {
+        return values;
+    }
+}

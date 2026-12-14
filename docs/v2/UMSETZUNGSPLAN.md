@@ -4870,3 +4870,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** 1332 en verde y 39 de integración contra el servidor empaquetado; log limpio. 388 ejemplos en Swagger.
 - **Commit:** `[E30.8] …`, con push de `v2`
 - **Siguiente:** E31.1
+
+### [E31.1] Autómatas celulares neuronales · 14.12.2026
+- **Agente:** Claude.
+- Cada celda mira a sus vecinas: un 1 solo se extiende a los dos lados.
+- Los pasos E31.1 a E31.13 se desarrollaron y probaron juntos; el cambio del motor de E31.13 entró en este commit.
+- **Commit:** `[E31.1] …`, con push de `v2`
+- **Siguiente:** E31.2

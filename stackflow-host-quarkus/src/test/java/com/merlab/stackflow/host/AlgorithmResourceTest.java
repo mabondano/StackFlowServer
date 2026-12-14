@@ -296,9 +296,8 @@ class AlgorithmResourceTest {
                     .body("details[0].message", equalTo("needs [k, maxIters, seed], got [k, seed]"));
             runAlgorithm(K_MEANS, "", AlgorithmExamples.K_MEANS.replace("\"k\":2", "\"k\":9")).statusCode(422)
                     .body("message", equalTo(JsonPath.from(MlExamples.ERROR_VALUES).getString("message")));
-            runAlgorithm("com.merlab.signals.ml.DeepEquilibriumProcessor", "", "{}").statusCode(409)
-                    .body("message", equalTo(JsonPath.from(MlExamples.ERROR_FORMULA).getString("message")));
-            runAlgorithm("com.merlab.signals.core.Signal", "", "{}").statusCode(409);
+            runAlgorithm("com.merlab.signals.core.Signal", "", "{}").statusCode(409)
+                    .body("message", equalTo(JsonPath.from(MlExamples.ERROR_COMPONENT).getString("message")));
             runAlgorithm("smooth", "", "{}").statusCode(404);
             runAlgorithm(K_MEANS, "?mode=fast", "{}").statusCode(400);
             runAlgorithm(K_MEANS, "", "{\"actions\":[{}]}").statusCode(400);

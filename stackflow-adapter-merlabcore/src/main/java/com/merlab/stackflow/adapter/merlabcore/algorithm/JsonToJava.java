@@ -24,6 +24,7 @@ import com.merlab.signals.llm.loader.LLMModelLoader;
 import com.merlab.signals.llm.loader.LlamaCppLoader;
 import com.merlab.signals.llm.manager.LLMManager;
 import com.merlab.signals.llm.model.FoundationModelProcessor;
+import com.merlab.signals.ml.DeepEquilibriumProcessor;
 import com.merlab.signals.ml.MixtureOfExpertsProcessor;
 import com.merlab.signals.ml.PhysicsResidualProcessor;
 import com.merlab.signals.nn.processor.ActivationFunctions;
@@ -341,6 +342,14 @@ final class JsonToJava {
                 x[0] = time;
                 System.arraycopy(parameters, 0, x, 1, parameters.length);
                 return formula.number(x);
+            };
+        }
+        if (raw == DeepEquilibriumProcessor.EquilibriumFunction.class) { // E31.13: x0, x1, ... the state, then the input
+            Formula formula = new Formula(formulas, is(value, String.class, "a formula in RPN", at), at);
+            return (DeepEquilibriumProcessor.EquilibriumFunction) (state, input) -> {
+                double[] x = Arrays.copyOf(state, state.length + input.length);
+                System.arraycopy(input, 0, x, state.length, input.length);
+                return formula.list(x);
             };
         }
         if (raw == Function.class && argument(type, 0) == Signal.class && argument(type, 1) == Signal.class) { // E26.9

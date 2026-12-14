@@ -522,6 +522,17 @@ class AlgorithmDataTest {
                 action("evaluate", "{'coordinates':[[1,2],[3,4]]}")))).size());
     }
 
+    /** The function of a deep equilibrium is a formula in RPN: x0, x1, ... the state, then the input (E31.13). */
+    @Test
+    void equilibriumFormula() {
+        String params = "{'dimension':1,'damping':1,'tolerance':0.000001,'maxIterations':100,'function':'%s'}";
+        Map<?, ?> result = (Map<?, ?>) first(run(ML + "DeepEquilibriumProcessor", null, params.formatted("x0 0.5 * x1 +"),
+                action("solve", "{'input':[3],'initialState':[0]}")));
+        assertEquals(6, ((List<?>) result.get("state")).stream().mapToDouble(x -> (Double) x).sum(), 0.00001);
+        assertThrows(RuntimeException.class, () -> run(ML + "DeepEquilibriumProcessor", null, params.formatted("x0 +"),
+                action("solve", "{'input':[3],'initialState':[0]}")));
+    }
+
     /** Files only in one folder (DA-012). */
     @Test
     void files(@TempDir Path folder) throws Exception {
@@ -626,7 +637,7 @@ class AlgorithmDataTest {
                 .map(CatalogEntry::name).toList());
         formulas.remove("LlamaCppLoader"); // its NativeBindings exist only in Java; it is also created by a library name
         assertEquals(notExecutable, formulas);
-        assertEquals(1, formulas.size());
+        assertTrue(formulas.isEmpty(), formulas::toString); // the last one, DeepEquilibriumProcessor, came with E31.13
     }
 
     /** A map without an order of its own comes out sorted by key: the same in every start of Java (E25). */

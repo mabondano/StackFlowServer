@@ -65,10 +65,10 @@ public final class MlExamples {
              "correlationId":"7e41c0b9-28d5-4a17-9f63-c5d8a2e6b104",
              "details":[{"field":"params","message":"needs [k, maxIters, seed], got [k, seed]"}]}""";
 
-    /** 409. */
-    public static final String ERROR_FORMULA = """
+    /** 409: a component, which only helps the algorithms. */
+    public static final String ERROR_COMPONENT = """
             {"code":"ALGORITHM_NOT_EXECUTABLE","status":409,
-             "message":"DeepEquilibriumProcessor needs a formula, which is not possible yet",
+             "message":"Signal only helps the algorithms; it calculates nothing",
              "correlationId":"7e41c0b9-28d5-4a17-9f63-c5d8a2e6b104","details":[]}""";
 
     /** 422: MerLabCore cannot calculate with the values. */
