@@ -4994,3 +4994,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - `DemosIT` espera las 10 de base de datos como fallidas solo donde falta el archivo; dos pruebas usan ahora `TestDLL` como demo que falla. Los cambios de E32.3 y E32.6 entraron en este commit.
 - **Commit:** `[E32.3] …`, con push de `v2`
 - **Siguiente:** E32.6
+
+### [E32.6] Cobertura final · 14.12.2026
+- **Agente:** Claude.
+- `MerLabCoreCoverageTest.everythingCanBeUsed`: cada clase pública está en el catálogo (un resultado `record` llega como JSON), los 333 algoritmos se ejecutan, las 41 operaciones están y las 302 demos (296 de MerLabCore y 6 que no lista) están en el servidor o en el IDE.
+- **Pruebas:** 1334 en verde y 41 de integración contra el servidor empaquetado; log limpio. **Grupo E terminado.**
+- **Commit:** `[E32.6] …`, con push de `v2`
+- **Siguiente:** F1.1
