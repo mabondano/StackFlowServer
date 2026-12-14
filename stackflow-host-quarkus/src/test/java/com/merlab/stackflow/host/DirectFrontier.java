@@ -42,7 +42,8 @@ final class DirectFrontier {
             "com.merlab.signals.ml.NeuralCellularAutomataProcessor",
             "com.merlab.signals.ml.ImplicitNeuralRepresentationProcessor",
             "com.merlab.signals.ml.NeuralRadianceFieldProcessor",
-            "com.merlab.signals.ml.GaussianNeuralRepresentationProcessor");
+            "com.merlab.signals.ml.GaussianNeuralRepresentationProcessor",
+            "com.merlab.signals.ml.NeuralFieldProcessor");
 
     private DirectFrontier() {
     }
@@ -73,6 +74,12 @@ final class DirectFrontier {
                     0, 0}, {1, 1, 1}},
                     new double[][] {{1, 1, 1}, {0.5, 0.5, 0.5}}, new double[][] {{1, 0, 0}, {0, 0, 1}}, v(1, 0.5));
             return results(model.evaluate(v(0, 0, 0)), model.compose(List.of(v(0, 0, 0), v(1, 1, 1))));
+        });
+        // E31.5
+        calls.put("com.merlab.signals.ml.NeuralFieldProcessor", () -> {
+            NeuralFieldProcessor model = new NeuralFieldProcessor(new double[][] {{1, 0}, {0, 1}}, v(1, 0.5), v(0, 0), 0);
+            return results(model.evaluate(v(0.5, 1)), model.evaluate(List.of(v(0, 0), v(0.5, 1))), model.gradient(v(0.5,
+                    1)));
         });
     }
 

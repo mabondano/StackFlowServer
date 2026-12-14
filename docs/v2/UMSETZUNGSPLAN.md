@@ -4898,3 +4898,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E31.4] …`, con push de `v2`
 - **Siguiente:** E31.5
+
+### [E31.5] Campo neuronal · 14.12.2026
+- **Agente:** Claude.
+- Un campo hecho de ondas: su valor en un punto y lo rápido que cambia allí.
+- Los mismos números que Java directo.
+- **Commit:** `[E31.5] …`, con push de `v2`
+- **Siguiente:** E31.6

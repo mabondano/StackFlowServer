@@ -57,6 +57,15 @@ final class FrontierExamples {
                      "actions":[
                        {"name":"evaluate","data":{"point":[0,0,0]}},
                        {"name":"compose","data":{"points":[[0,0,0],[1,1,1]]}}],
+                     "mode":"sync"}"""),
+            // E31.5
+            new Example(ML + "NeuralFieldProcessor",
+                    "a field made of waves: its value at a point, and how fast it changes there", """
+                    {"params":{"frequencies":[[1,0],[0,1]],"amplitudes":[1,0.5],"phases":[0,0],"outputBias":0},
+                     "actions":[
+                       {"name":"evaluate","data":{"coordinates":[0.5,1]}},
+                       {"name":"evaluate","data":{"coordinates":[[0,0],[0.5,1]]}},
+                       {"name":"gradient","data":{"coordinates":[0.5,1]}}],
                      "mode":"sync"}""")
     );
 
