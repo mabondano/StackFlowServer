@@ -24,6 +24,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.NamedQueries;
+import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
 import java.io.Serializable;
 import java.util.Objects;
@@ -31,6 +33,11 @@ import java.util.Objects;
 /** Table {@code signal_data} (E5.15): some of the values of a signal; {@code SignalBytes} reads and writes them. */
 @Entity
 @Table(name = "signal_data")
+@NamedQueries({
+    @NamedQuery(name = "SignalData.ids",
+            query = "SELECT d.id FROM SignalData d WHERE d.signal.id = :signalId ORDER BY d.id"),
+    @NamedQuery(name = "SignalData.deleteBySignal",
+            query = "DELETE FROM SignalData d WHERE d.signal.id = :signalId")})
 public class SignalData implements Serializable {
 
     private static final long serialVersionUID = 1L;

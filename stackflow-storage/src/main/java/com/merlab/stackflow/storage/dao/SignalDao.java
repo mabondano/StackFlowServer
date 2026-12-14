@@ -16,10 +16,33 @@
 package com.merlab.stackflow.storage.dao;
 
 import com.merlab.stackflow.ports.SignalStore;
+import com.merlab.stackflow.storage.entity.Signals;
+import java.util.List;
 
 /** Data access of {@code Signals} and {@code SignalData}: what {@code save} needs (E5.15). Reading follows in F2.1. */
 public interface SignalDao extends SignalStore {
 
     /** Before a user is deleted: the signals stay, without an owner, like the jobs. */
     void keepWithoutOwner(Long userId);
+
+    /** The signal without its values, or {@code null} (F2.1). */
+    Signals findById(Long id);
+
+    /** All signals, ordered by id. */
+    List<Signals> findAll();
+
+    /** The signals of one user, ordered by id. */
+    List<Signals> findByUser(Long userId);
+
+    /** Stores the changes of name, description, project and meta. */
+    void update(Signals signal);
+
+    /** Deletes the signal and its values. */
+    void delete(Signals signal);
+
+    /**
+     * Values of a signal, from {@code offset} on, at most {@code limit}. Reads only the rows of {@code signal_data}
+     * that hold them (65536 values each), found by their ids, so a page of a long signal stays small in memory.
+     */
+    List<Double> values(Long signalId, long offset, int limit);
 }

@@ -25,6 +25,7 @@ import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.transaction.Transactional;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
@@ -77,6 +78,49 @@ public class SignalDaoBean implements SignalDao {
     @Override
     public <T> T together(Supplier<T> work) {
         return work.get();
+    }
+
+    @Override
+    public Signals findById(Long id) {
+        return em.find(Signals.class, id);
+    }
+
+    @Override
+    public List<Signals> findAll() {
+        return em.createNamedQuery("Signals.findAll", Signals.class).getResultList();
+    }
+
+    @Override
+    public List<Signals> findByUser(Long userId) {
+        return em.createNamedQuery("Signals.findByUser", Signals.class).setParameter("userId", userId)
+                .getResultList();
+    }
+
+    @Override
+    public void update(Signals signal) {
+        em.merge(signal);
+    }
+
+    @Override
+    public void delete(Signals signal) {
+        em.createNamedQuery("SignalData.deleteBySignal").setParameter("signalId", signal.getId()).executeUpdate();
+        em.remove(em.contains(signal) ? signal : em.merge(signal));
+    }
+
+    @Override
+    public List<Double> values(Long signalId, long offset, int limit) {
+        List<Long> ids = em.createNamedQuery("SignalData.ids", Long.class).setParameter("signalId", signalId)
+                .getResultList();
+        List<Double> page = new ArrayList<>(Math.max(0, limit));
+        for (int part = (int) (offset / PART); part < ids.size() && page.size() < limit; part++) {
+            SignalData row = em.find(SignalData.class, ids.get(part));
+            List<Double> values = SignalBytes.read(row.getData());
+            em.detach(row); // the bytes need not stay in memory
+            int from = part == offset / PART ? (int) (offset % PART) : 0;
+            page.addAll(values.subList(Math.min(from, values.size()),
+                    Math.min(values.size(), from + limit - page.size())));
+        }
+        return page;
     }
 
     @Override

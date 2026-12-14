@@ -5022,3 +5022,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `FileResourceTest` (3, con un WAV y un PNG, contra MariaDB) y `MultipartReaderTest` (3); 1349 en verde y 41 de integración; log limpio.
 - **Commit:** `[F1.3] …`, con push de `v2`
 - **Siguiente:** F2.1
+
+### [F2.1] Señales y datos de señal · 14.12.2026
+- **Agente:** Claude.
+- `Signals` gana proyecto, descripción y `createdAt`; `SignalDao` gana buscar, listar (todas o por usuario), cambiar, borrar (con sus datos) y `values(id, offset, limit)`: lee solo las filas de `signal_data` (65536 valores cada una) que tienen la página, por sus ids, y las suelta de memoria.
+- **Pruebas:** `SignalDaoTest` (2, contra MariaDB; una página cruza dos filas); 1351 en verde. `unit` y `sampleRate` siguen en `meta_json`, como en E5.15.
+- **Commit:** `[F2.1] …`, con push de `v2`
+- **Siguiente:** F2.2

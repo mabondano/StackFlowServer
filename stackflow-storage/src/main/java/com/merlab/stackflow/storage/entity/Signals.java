@@ -24,13 +24,19 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.NamedQueries;
+import jakarta.persistence.NamedQuery;
 import jakarta.persistence.Table;
 import java.io.Serializable;
+import java.time.Instant;
 import java.util.Objects;
 
 /** Table {@code signals} (E5.15): a stored signal without its values, which are in {@link SignalData}. */
 @Entity
 @Table(name = "signals")
+@NamedQueries({
+    @NamedQuery(name = "Signals.findAll", query = "SELECT s FROM Signals s ORDER BY s.id"),
+    @NamedQuery(name = "Signals.findByUser", query = "SELECT s FROM Signals s WHERE s.user.id = :userId ORDER BY s.id")})
 public class Signals implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -46,8 +52,20 @@ public class Signals implements Serializable {
     @JoinColumn(name = "user_id", referencedColumnName = "id")
     private Users user;
 
+    /** Optional (F2.1). */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "project_id", referencedColumnName = "id")
+    private Projects project;
+
     @Column(name = "name")
     private String name;
+
+    @Column(name = "description", length = 65535)
+    private String description;
+
+    /** Set by the database. */
+    @Column(name = "created_at", insertable = false, updatable = false)
+    private Instant createdAt;
 
     /** {@code SIGNAL} or {@code VECTOR}, as on the stack. */
     @Column(name = "type")
@@ -92,6 +110,34 @@ public class Signals implements Serializable {
 
     public String getMetaJson() {
         return metaJson;
+    }
+
+    public Projects getProject() {
+        return project;
+    }
+
+    public void setProject(Projects project) {
+        this.project = project;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public void setMetaJson(String metaJson) {
+        this.metaJson = metaJson;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
     }
 
     @Override
