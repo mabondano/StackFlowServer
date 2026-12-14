@@ -5092,3 +5092,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `DataImportTest` (3: WAV, CSV con exportación CSV/JSON y vuelta, OHLCV grande por job); 1377 en verde y 41 de integración; log limpio. **F3 terminado.**
 - **Commit:** `[F3.6] …`, con push de `v2`
 - **Siguiente:** F4.1
+
+### [F4.1] SecretCipher · 14.12.2026
+- **Agente:** Claude.
+- `security/SecretCipher`: AES-256-GCM en Java puro; clave = SHA-256 de un texto de al menos 32 caracteres (`stackflow.dbconnections.secret`); nonce aleatorio de 12 bytes por texto; resultado `v1:` + Base64(nonce, cifrado, tag). Un texto cambiado u otra clave dan error, nunca una contraseña equivocada.
+- **Pruebas:** `SecretCipherTest` (2).
+- **Commit:** `[F4.1] …`, con push de `v2`
+- **Siguiente:** F4.2
