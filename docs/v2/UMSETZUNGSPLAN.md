@@ -5064,3 +5064,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `CsvJsonImporterTest` (4).
 - **Commit:** `[F3.2] …`, con push de `v2`
 - **Siguiente:** F3.3
+
+### [F3.3] OhlcvImporter · 14.12.2026
+- **Agente:** Claude.
+- `OhlcvImporter`: CSV de velas → dataset `time, open, high, low, close` (+ `volume` si está), nombres en cualquier caso y orden. La hora pasa a milisegundos desde 1970 (UTC): ISO-8601 con o sin zona, fecha, `yyyy-MM-dd HH:mm[:ss]`, segundos o milisegundos. Opciones `delimiter` y `timeColumn`. Una señal por columna la crea la importación (F3.6). `CsvImporter.RawCsv` lee las celdas como texto para los dos.
+- **Pruebas:** `OhlcvImporterTest` (3).
+- **Commit:** `[F3.3] …`, con push de `v2`
+- **Siguiente:** F3.4

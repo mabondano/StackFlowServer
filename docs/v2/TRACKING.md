@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **F3.3**   |
-| Último terminado     | F3.2       |
+| Siguiente micropaso  | **F3.4**   |
+| Último terminado     | F3.3       |
 | Última actualización | 14.12.2026 |
 
 ## Resumen por milestone
@@ -84,7 +84,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E32       | Demos completas y cierre                             | 6/6   | Terminado  |
 | F     | F1        | Archivos                                             | 3/3   | Terminado  |
 | F     | F2        | Señales y datasets                                   | 4/4   | Terminado  |
-| F     | F3        | Importadores                                         | 2/6   | En proceso |
+| F     | F3        | Importadores                                         | 3/6   | En proceso |
 | F     | F4        | BD externas (DBAdapter v1)                           | 0/4   | Pendiente |
 | G     | G1        | Pipelines                                            | 0/4   | Pendiente |
 | G     | G2        | Ejecución de pipelines                               | 0/3   | Pendiente |
@@ -918,7 +918,7 @@ Total: 70 milestones, 279 micropasos.
 |---|---|---|---|---|---|---|
 | F3.1 | FileImporter + WavImporter (javax.sound.sampled; mono/estéreo, sampleRate en meta). |  | Terminado | 14.12.2026 | [F3.1] | Importar WAV |
 | F3.2 | CsvImporter y JsonImporter (con los loaders de MerLabCore vía MerLabCorePort si aplica). |  | Terminado | 14.12.2026 | [F3.2] | Importar CSV y JSON |
-| F3.3 | OhlcvImporter (timestamp, open, high, low, close, volume → dataset + una señal por columna). |  | Pendiente |  |  |  |
+| F3.3 | OhlcvImporter (timestamp, open, high, low, close, volume → dataset + una señal por columna). |  | Terminado | 14.12.2026 | [F3.3] | Importar velas OHLCV |
 | F3.4 | Spike: HDF5 (HDF5DataLoader de MerLabCore) e imágenes (qué operaciones de imagen ofrece MerLabCore). | Spike | Pendiente |  |  |  |
 | F3.5 | ImageImporter y HDF5 según el spike. |  | Pendiente |  |  |  |
 | F3.6 | POST /signals/import, POST /datasets/import (job DATA_IMPORT si es grande) y GET /datasets/{id}/export. |  | Pendiente |  |  |  |

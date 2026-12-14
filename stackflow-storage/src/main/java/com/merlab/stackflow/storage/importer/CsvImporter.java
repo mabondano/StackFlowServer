@@ -55,34 +55,51 @@ public class CsvImporter implements FileImporter {
 
     /** The header and the rows, with only the columns that are kept parsed as numbers. */
     static Table table(InputStream content, Map<String, Object> options) throws IOException {
-        char delimiter = delimiter(options);
-        BufferedReader lines = new BufferedReader(new InputStreamReader(content, StandardCharsets.UTF_8));
-        String header = lines.readLine();
-        if (header == null) {
-            throw new ValidationFailedException("The CSV file is empty");
-        }
-        List<String> columns = split(header.startsWith("\uFEFF") ? header.substring(1) : header, delimiter);
+        RawCsv csv = RawCsv.read(content, options);
+        List<String> columns = csv.header();
         List<String> chosen = ImportOptions.names(options, Table.COLUMNS);
-        List<List<Double>> rows = new ArrayList<>();
-        int number = 1;
-        for (String line = lines.readLine(); line != null; line = lines.readLine()) {
-            number++;
-            if (line.isBlank()) {
-                continue;
-            }
-            List<String> cells = split(line, delimiter);
-            if (cells.size() != columns.size()) {
-                throw new ValidationFailedException("Line " + number + " has " + cells.size() + " values, the header "
-                        + columns.size() + "; check the option delimiter");
-            }
+        List<List<Double>> rows = new ArrayList<>(csv.rows().size());
+        for (int r = 0; r < csv.rows().size(); r++) {
+            List<String> cells = csv.rows().get(r);
             List<Double> row = new ArrayList<>(cells.size());
             for (int c = 0; c < cells.size(); c++) {
                 boolean kept = chosen.isEmpty() || chosen.contains(columns.get(c));
-                row.add(kept ? Table.number(cells.get(c), number, columns.get(c)) : Double.NaN);
+                row.add(kept ? Table.number(cells.get(c), csv.lines().get(r), columns.get(c)) : Double.NaN);
             }
             rows.add(row);
         }
         return new Table(columns, rows);
+    }
+
+    /** A CSV file as text cells: the header, the rows and the number of the line of each row. */
+    record RawCsv(List<String> header, List<List<String>> rows, List<Integer> lines) {
+
+        static RawCsv read(InputStream content, Map<String, Object> options) throws IOException {
+            char delimiter = delimiter(options);
+            BufferedReader reader = new BufferedReader(new InputStreamReader(content, StandardCharsets.UTF_8));
+            String first = reader.readLine();
+            if (first == null) {
+                throw new ValidationFailedException("The CSV file is empty");
+            }
+            List<String> header = split(first.startsWith("\uFEFF") ? first.substring(1) : first, delimiter);
+            List<List<String>> rows = new ArrayList<>();
+            List<Integer> lines = new ArrayList<>();
+            int number = 1;
+            for (String line = reader.readLine(); line != null; line = reader.readLine()) {
+                number++;
+                if (line.isBlank()) {
+                    continue;
+                }
+                List<String> cells = split(line, delimiter);
+                if (cells.size() != header.size()) {
+                    throw new ValidationFailedException("Line " + number + " has " + cells.size() + " values, the "
+                            + "header " + header.size() + "; check the option delimiter");
+                }
+                rows.add(cells);
+                lines.add(number);
+            }
+            return new RawCsv(header, rows, lines);
+        }
     }
 
     private static char delimiter(Map<String, Object> options) {
