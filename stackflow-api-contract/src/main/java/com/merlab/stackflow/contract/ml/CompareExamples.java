@@ -35,6 +35,17 @@ final class CompareExamples {
                        {"name":"similarity","data":{"left":[1,0],"right":[1,0.1]}},
                        {"name":"updateParameters","data":{"values":[1,0,0,1,0,0]}},
                        {"name":"distance","data":{"left":[1,0],"right":[0,1]}}],
+                     "mode":"sync"}"""),
+            // E28.2
+            new Example(NN + "TripletNetworkProcessor",
+                    "an anchor, a similar input and a different one: the loss is 0 when they are far enough apart", """
+                    {"params":{"inputWidth":2,"embeddingWidth":2,"margin":0.5,"seed":7},
+                     "actions":[
+                       {"name":"predict","data":{"features":[1,0,1,0.1,0,1]}},
+                       {"name":"encode","data":{"input":[1,0]}},
+                       {"name":"distance","data":{"left":[1,0],"right":[0,1]}},
+                       {"name":"updateParameters","data":{"values":[1,0,0,1,0,0]}},
+                       {"name":"loss","data":{"anchor":[1,0],"positive":[1,0.1],"negative":[0,1]}}],
                      "mode":"sync"}""")
     );
 

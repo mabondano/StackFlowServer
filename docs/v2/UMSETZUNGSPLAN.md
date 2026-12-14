@@ -4671,3 +4671,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los pasos E28.1 a E28.9 se desarrollaron y probaron juntos, sin cambiar el motor.
 - **Commit:** `[E28.1] …`, con push de `v2`
 - **Siguiente:** E28.2
+
+### [E28.2] Red de tripletes · 14.12.2026
+- **Agente:** Claude.
+- Un ancla, una entrada parecida y otra distinta: el error es 0 cuando quedan bastante separadas.
+- Los mismos números que Java directo.
+- **Commit:** `[E28.2] …`, con push de `v2`
+- **Siguiente:** E28.3
