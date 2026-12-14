@@ -59,8 +59,8 @@ class ExampleJobTest {
 
     @Test
     void aFailureSaysWhy() throws Exception {
-        JobResult failed = run("RealDataFromDB");
+        JobResult failed = run("TestDLL"); // RealDataFromDB works where config/local-db.properties exists (E32.3)
         assertEquals(ErrorCode.UNPROCESSABLE_RESULT.name(), failed.errorCode());
-        assertTrue(failed.errorMessage().contains("Missing database config"), failed.errorMessage());
+        assertTrue(failed.errorMessage().startsWith("The demo TestDLL failed: "), failed.errorMessage()); // DLL or class
     }
 }

@@ -27,6 +27,8 @@ out/
 
 # Local configuration and secrets (never commit)
 *.local.properties
+# Database of MerLabCore for its demos (E32.3), where the server runs
+local-db.properties
 .env
 
 # Transaction log of Narayana (Quarkus JTA), written where tests or dev mode start

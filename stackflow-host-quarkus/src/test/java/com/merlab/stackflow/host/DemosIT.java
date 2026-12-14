@@ -22,6 +22,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.merlab.stackflow.contract.common.ApiPaths;
 import java.net.http.HttpResponse;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -42,10 +44,15 @@ class DemosIT extends AbstractStackflowIT {
     private static final String JOBS = ApiPaths.API_BASE + ApiPaths.Jobs.RESOURCE + "/";
     private static final ObjectMapper JSON = new ObjectMapper();
 
-    /** They need a database, a data server or a DLL that the server does not have (E32.2). */
-    private static final Set<String> FAIL = Set.of("BasicNN", "BasicNN2", "BasicNN3", "BasicNN4", "RealData",
-            "RealDataDBFactory", "RealDataFactory", "RealDataFromDB", "RealDataHTTP", "RealDataJSON", "TestDLL",
-            "DataSetPersistence", "DataSetPersistence2");
+    /**
+     * They need what no server has: a connection written in the code of MerLabCore, a data server on port 4567, or the
+     * DLL of llama.cpp (E32.2, E32.3).
+     */
+    private static final Set<String> FAIL = Set.of("DataSetPersistence", "RealDataHTTP", "TestDLL");
+
+    /** They need the database of MerLabCore: {@code config/local-db.properties} where the server runs (E32.3). */
+    private static final Set<String> DATABASE = Set.of("BasicNN", "BasicNN2", "BasicNN3", "BasicNN4", "RealData",
+            "RealDataDBFactory", "RealDataFactory", "RealDataFromDB", "RealDataJSON", "DataSetPersistence2");
 
     /** The result of the job of a demo, when it is finished. */
     private static JsonNode run(String key) throws Exception {
@@ -110,6 +117,10 @@ class DemosIT extends AbstractStackflowIT {
         }
         System.out.println(demos.size() + " demos, " + charts + " with a chart, " + failed.size() + " failed:");
         failed.forEach((key, reason) -> System.out.println("  " + key + ": " + reason.lines().findFirst().orElse("")));
-        assertEquals(new TreeSet<>(FAIL), failed.keySet());
+        Set<String> expected = new TreeSet<>(FAIL);
+        if (!Files.exists(Path.of("config", "local-db.properties"))) { // the same folder as the server of it.sh
+            expected.addAll(DATABASE);
+        }
+        assertEquals(expected, failed.keySet());
     }
 }

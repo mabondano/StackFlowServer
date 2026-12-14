@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E32.3**  |
-| Último terminado     | E32.5      |
+| Siguiente micropaso  | **E32.6**  |
+| Último terminado     | E32.3      |
 | Última actualización | 14.12.2026 |
 
 ## Resumen por milestone
@@ -81,7 +81,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E29       | Multimodal                                           | 12/12 | Terminado  |
 | E     | E30       | Modelos fundacionales y modelos del mundo            | 8/8   | Terminado  |
 | E     | E31       | Frontera                                             | 13/13 | Terminado  |
-| E     | E32       | Demos completas y cierre                             | 4/6   | En proceso |
+| E     | E32       | Demos completas y cierre                             | 5/6   | En proceso |
 | F     | F1        | Archivos                                             | 0/3   | Pendiente |
 | F     | F2        | Señales y datasets                                   | 0/4   | Pendiente |
 | F     | F3        | Importadores                                         | 0/6   | Pendiente |
@@ -888,7 +888,7 @@ Total: 70 milestones, 279 micropasos.
 |---|---|---|---|---|---|---|
 | E32.1 | Demos que no pertenecen a un solo algoritmo y las que tu catálogo no lista. |  | Terminado | 14.12.2026 | [E32.1] | Extra demos |
 | E32.2 | Todas las demos del catálogo, ejecutadas una tras otra como jobs: informe con las que terminan, las que necesitan un archivo, una base de datos o una red, y lo que hace falta para cada una. |  | Terminado | 14.12.2026 | [E32.2] | Demo report |
-| E32.3 | Dar a las demos anteriores lo que les falte, hasta que todas terminen. 👤 Si alguna necesita un dato tuyo. | 👤 | Pendiente |  |  |  |
+| E32.3 | Dar a las demos anteriores lo que les falte, hasta que todas terminen. 👤 Si alguna necesita un dato tuyo. | 👤 | Terminado | 14.12.2026 | [E32.3] | Database demos |
 | E32.4 | Ejecución a la vez: qué algoritmos aguantan varias peticiones simultáneas y cuáles van en fila. |  | Terminado | 14.12.2026 | [E32.4] | Parallel |
 | E32.5 | Ejemplos main() por familia, para *Run As* / *Run File*, sin argumentos. |  | Terminado | 14.12.2026 | [E32.5] | Main examples |
 | E32.6 | Cobertura final: 436 clases públicas, 41 operaciones y 296 demos, todas en verde. |  | Pendiente |  |  |  |

@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.merlab.signals.miniserver.AlgorithmCatalog;
 import com.merlab.signals.miniserver.AlgorithmDescriptor;
 import com.merlab.signals.rpn.RPNEngine;
+import com.merlab.stackflow.domain.ml.CatalogEntry;
 import java.io.IOException;
 import java.lang.reflect.Modifier;
 import java.net.URISyntaxException;
@@ -64,6 +65,29 @@ class MerLabCoreCoverageTest {
         assertEquals(demos, planned);
     }
 
+    /**
+     * The end of group E (E32.6): every public class is in the catalog (a result record arrives as JSON), every
+     * algorithm runs, the 41 operations are offered and every demo of MerLabCore, with the 6 it does not list, is
+     * there: on the server or in the IDE.
+     */
+    @Test
+    void everythingCanBeUsed() throws IOException, URISyntaxException {
+        MerLabCoreAdapter merLabCore = new MerLabCoreAdapter();
+        Set<String> classes = merLabCore.catalog().stream().filter(entry -> entry.kind() != CatalogEntry.Kind.EXAMPLE)
+                .map(CatalogEntry::id).collect(Collectors.toSet());
+        List<String> missing = publicClasses().stream().filter(name -> !classes.contains(name) && !isRecord(name))
+                .toList();
+        assertTrue(missing.isEmpty(), missing.toString());
+        assertTrue(merLabCore.catalog().stream().filter(entry -> entry.kind() == CatalogEntry.Kind.ALGORITHM)
+                .allMatch(CatalogEntry::executable), "every algorithm runs on the server");
+        assertEquals(41, merLabCore.listRpnOperations().size());
+        Set<String> demos = merLabCore.catalog().stream().filter(entry -> entry.kind() == CatalogEntry.Kind.EXAMPLE)
+                .map(CatalogEntry::id).collect(Collectors.toSet());
+        assertTrue(demos.containsAll(AlgorithmCatalog.defaultCatalog().list().stream()
+                .filter(AlgorithmDescriptor::executable).map(AlgorithmDescriptor::id).toList()));
+        assertEquals(302, demos.size());
+    }
+
     /** The names of one column of the plan. */
     private static List<String> names(int column) throws IOException {
         List<String> names = Files.readAllLines(PLAN).stream().map(ROW::matcher).filter(Matcher::matches)
@@ -82,6 +106,15 @@ class MerLabCoreCoverageTest {
                     .map(name -> name.substring(0, name.length() - ".class".length()).replace('/', '.'))
                     .filter(MerLabCoreCoverageTest::isPublic)
                     .toList();
+        }
+    }
+
+    /** A result such as {@code TrainingResult}: it arrives as a JSON object, it is not created by itself. */
+    private static boolean isRecord(String name) {
+        try {
+            return Class.forName(name, false, MerLabCoreCoverageTest.class.getClassLoader()).isRecord();
+        } catch (ClassNotFoundException ex) {
+            throw new IllegalStateException(name, ex);
         }
     }
 

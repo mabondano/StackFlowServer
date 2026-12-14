@@ -311,8 +311,8 @@ class AlgorithmResourceTest {
     @Test
     void saysWhyItDoesNotRun() {
         withAnalyst(() -> {
-            run("RealDataFromDB", "?mode=sync").statusCode(422).body("code", equalTo("UNPROCESSABLE_RESULT"))
-                    .body("message", containsString("Missing database config"));
+            run("TestDLL", "?mode=sync").statusCode(422).body("code", equalTo("UNPROCESSABLE_RESULT")) // no DLL anywhere
+                    .body("message", containsString("The demo TestDLL failed: "));
             run("MLPReg1", "?mode=sync").statusCode(409)
                     .body("message", equalTo(JsonPath.from(MlExamples.ERROR_WINDOW).getString("message")));
             run("smooth", "").statusCode(404);

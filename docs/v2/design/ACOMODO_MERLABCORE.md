@@ -464,6 +464,8 @@ Con la 0.3.0 funcionan `HousePriceReg`, `HousePriceReg12`, `HousePriceReg12b`, `
 | DLL nativa | 1: `TestDLL` | `LlamaCppLoader.dll`; en Windows no se ejecutan modelos (DA-013 puntos 6 y 7) |
 | Solo en el IDE | 29: las 27 de ventana y las 2 de arriba | nada; se ejecutan en NetBeans |
 
+**E32.3 (14.12.2026, decidido por el usuario: «Pongo la base»).** El usuario creó la base `test` en su MariaDB, la tabla `house_prices` (`claude-tools/house_prices.sql`, 10 casas de la muestra de MerLabCore) y `config/local-db.properties` en `stackflow-host-quarkus`, donde arranca el servidor. Git ignora ese archivo y Claude no lo lee. Con él terminan **270 de 273** demos. Siguen sin terminar `DataSetPersistence` (su conexión va escrita en el código de MerLabCore), `RealDataHTTP` (no hay servidor de datos en `localhost:4567`) y `TestDLL` (llama.cpp apagado). `DemosIT` espera las 10 de base de datos como fallidas solo donde falta el archivo.
+
 **Ejecución a la vez (E32.4).** Los 401 ejemplos de Swagger, en 8 hilos a la vez, dan los mismos números que Java directo (`AlgorithmRunIT.examplesAtTheSameTime`): todos los algoritmos aguantan peticiones simultáneas, porque cada petición crea sus propios objetos. Solo `SyntheticCirclesLoader` cambia, pero ya cambia en cada llamada (puntos al azar). Las demos van en fila, porque cada una cambia la consola de todo el programa (`DemosIT.demosAtTheSameTime`).
 
 ---

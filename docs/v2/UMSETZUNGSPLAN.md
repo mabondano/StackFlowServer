@@ -4987,3 +4987,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los 31 ejemplos `main()` del módulo `stackflow-adapter-merlabcore` (Test Packages) se ejecutan sin argumentos. **Pruebas:** 1333 en verde y 41 de integración contra el servidor empaquetado; log limpio. E32.3 espera la respuesta del usuario.
 - **Commit:** `[E32.5] …`, con push de `v2`
 - **Siguiente:** E32.3
+
+### [E32.3] Demos con base de datos · 14.12.2026
+- **Agente:** Claude.
+- Decisión del usuario «Pongo la base»: MariaDB `test`, tabla `house_prices` y `config/local-db.properties` en `stackflow-host-quarkus` (ignorado por Git; Claude no lo lee). Terminan 270 de 273 demos; quedan `DataSetPersistence` (conexión escrita en MerLabCore), `RealDataHTTP` (sin servidor de datos) y `TestDLL` (llama.cpp apagado).
+- `DemosIT` espera las 10 de base de datos como fallidas solo donde falta el archivo; dos pruebas usan ahora `TestDLL` como demo que falla. Los cambios de E32.3 y E32.6 entraron en este commit.
+- **Commit:** `[E32.3] …`, con push de `v2`
+- **Siguiente:** E32.6
