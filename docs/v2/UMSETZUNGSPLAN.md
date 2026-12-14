@@ -4692,3 +4692,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E28.4] …`, con push de `v2`
 - **Siguiente:** E28.5
+
+### [E28.5] Red de módulos · 14.12.2026
+- **Agente:** Claude.
+- Módulos pequeños unidos como un grafo: x y −x, se queda el positivo y suma: |x|. Las fábricas `affine`, `relu`, `tanh` y `sum` son acciones; dan `null` porque devuelven una función.
+- Los mismos números que Java directo.
+- **Commit:** `[E28.5] …`, con push de `v2`
+- **Siguiente:** E28.6

@@ -67,6 +67,24 @@ final class CompareExamples {
                        {"name":"forward","data":{"capsules":[[1],[0.5]]}},
                        {"name":"updateParameters","data":{"values":[1,0,0,1,0,1,1,0]}},
                        {"name":"predict","data":{"features":[1,0.5]}}],
+                     "mode":"sync"}"""),
+            // E28.5
+            new Example(NN + "NeuralModuleNetworkProcessor",
+                    "small modules joined as a graph: x and -x, keep the positive one, add up: |x|", """
+                    {"params":{"inputWidth":1,
+                       "nodes":[{"module":{"class":"NeuralModuleNetworkProcessor.affine","weights":[[1],[-1]],
+                         "bias":[0,0]},"inputs":[]},
+                         {"module":{"class":"NeuralModuleNetworkProcessor.relu"},"inputs":[0]},
+                         {"module":{"class":"NeuralModuleNetworkProcessor.sum"},"inputs":[1]}],
+                       "outputNode":2},
+                     "actions":[
+                       {"name":"predict","data":{"features":[-2,3]}},
+                       {"name":"predictVectors","data":{"features":[-2,3]}},
+                       {"name":"forward","data":{"input":[-2]}},
+                       {"name":"affine","data":{"weights":[[1]],"bias":[0]}},
+                       {"name":"relu"},
+                       {"name":"tanh"},
+                       {"name":"sum"}],
                      "mode":"sync"}""")
     );
 

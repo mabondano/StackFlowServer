@@ -41,7 +41,8 @@ final class DirectCompare {
             "com.merlab.signals.nn.processor.SiameseNetworkProcessor",
             "com.merlab.signals.nn.processor.TripletNetworkProcessor",
             "com.merlab.signals.nn.processor.RelationNetworkProcessor",
-            "com.merlab.signals.nn.processor.CapsuleNetworkProcessor");
+            "com.merlab.signals.nn.processor.CapsuleNetworkProcessor",
+            "com.merlab.signals.nn.processor.NeuralModuleNetworkProcessor");
 
     private DirectCompare() {
     }
@@ -82,6 +83,16 @@ final class DirectCompare {
             model.updateParameters(v(1, 0, 0, 1, 0, 1, 1, 0));
             results.add(model.predict(signal(1, 0.5)));
             return results;
+        });
+        // E28.5
+        calls.put("com.merlab.signals.nn.processor.NeuralModuleNetworkProcessor", () -> {
+            NeuralModuleNetworkProcessor model = new NeuralModuleNetworkProcessor(1, List.of(
+                    new NeuralModuleNetworkProcessor.Node(NeuralModuleNetworkProcessor.affine(new double[][] {{1},
+                            {-1}}, v(0, 0))),
+                    new NeuralModuleNetworkProcessor.Node(NeuralModuleNetworkProcessor.relu(), 0),
+                    new NeuralModuleNetworkProcessor.Node(NeuralModuleNetworkProcessor.sum(), 1)), 2);
+            return results(model.predict(signal(-2, 3)), model.predictVectors(signal(-2, 3)), model.forward(v(-2)),
+                    null, null, null, null);
         });
     }
 
