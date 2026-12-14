@@ -4919,3 +4919,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E31.7] …`, con push de `v2`
 - **Siguiente:** E31.8
+
+### [E31.8] EDO neuronal líquida · 14.12.2026
+- **Agente:** Claude.
+- Lo mismo como ecuación resuelta con RK4, 4 pasos pequeños por entrada.
+- Los mismos números que Java directo.
+- **Commit:** `[E31.8] …`, con push de `v2`
+- **Siguiente:** E31.9

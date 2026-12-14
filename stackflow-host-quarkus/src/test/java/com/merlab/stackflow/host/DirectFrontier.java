@@ -45,7 +45,8 @@ final class DirectFrontier {
             "com.merlab.signals.ml.GaussianNeuralRepresentationProcessor",
             "com.merlab.signals.ml.NeuralFieldProcessor",
             "com.merlab.signals.ml.LiquidNeuralNetworkProcessor",
-            "com.merlab.signals.ml.LiquidTimeConstantNetworkProcessor");
+            "com.merlab.signals.ml.LiquidTimeConstantNetworkProcessor",
+            "com.merlab.signals.ml.LiquidNeuralODEProcessor");
 
     private DirectFrontier() {
     }
@@ -96,6 +97,14 @@ final class DirectFrontier {
                     {0.5}}, new double[][] {{0, 0.1}, {0.1, 0}}, v(0, 0), v(1, 2), 0.1);
             return results(model.simulate(new double[][] {{1}, {0}, {1}}), model.simulateStateful(new double[][] {{1},
                     {0}}, v(0.5, 0)));
+        });
+        // E31.8
+        calls.put("com.merlab.signals.ml.LiquidNeuralODEProcessor", () -> {
+            LiquidNeuralODEProcessor model = new LiquidNeuralODEProcessor(new double[][] {{1}, {0.5}},
+                    new double[][] {{0, 0.1}, {0.1, 0}}, v(0, 0), v(1, 2), 0.1, 4,
+                    LiquidNeuralODEProcessor.IntegrationMethod.RK4);
+            return results(model.simulate(new double[][] {{1}, {0}}, v(0, 0)), model.finalState(new double[][] {{1},
+                    {0}}, v(0, 0)));
         });
     }
 

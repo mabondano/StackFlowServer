@@ -84,6 +84,16 @@ final class FrontierExamples {
                      "actions":[
                        {"name":"simulate","data":{"inputSequence":[[1],[0],[1]]}},
                        {"name":"simulateStateful","data":{"inputSequence":[[1],[0]],"initialState":[0.5,0]}}],
+                     "mode":"sync"}"""),
+            // E31.8
+            new Example(ML + "LiquidNeuralODEProcessor",
+                    "the same as an equation solved with RK4, 4 small steps for each input", """
+                    {"params":{"inputWeights":[[1],[0.5]],"recurrentWeights":[[0,0.1],[0.1,0]],"biases":[0,0],
+                      "timeConstants":[1,2],
+                       "stepSize":0.1,"internalSteps":4,"method":"RK4"},
+                     "actions":[
+                       {"name":"simulate","data":{"inputSequence":[[1],[0]],"initialState":[0,0]}},
+                       {"name":"finalState","data":{"inputSequence":[[1],[0]],"initialState":[0,0]}}],
                      "mode":"sync"}""")
     );
 

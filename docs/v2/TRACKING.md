@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **E31.8**  |
-| Último terminado     | E31.7      |
+| Siguiente micropaso  | **E31.9**  |
+| Último terminado     | E31.8      |
 | Última actualización | 14.12.2026 |
 
 ## Resumen por milestone
@@ -80,7 +80,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | E     | E28       | Comparar, componer y aprender a aprender             | 9/9   | Terminado  |
 | E     | E29       | Multimodal                                           | 12/12 | Terminado  |
 | E     | E30       | Modelos fundacionales y modelos del mundo            | 8/8   | Terminado  |
-| E     | E31       | Frontera                                             | 7/13  | En proceso |
+| E     | E31       | Frontera                                             | 8/13  | En proceso |
 | E     | E32       | Demos completas y cierre                             | 0/6   | Pendiente |
 | F     | F1        | Archivos                                             | 0/3   | Pendiente |
 | F     | F2        | Señales y datasets                                   | 0/4   | Pendiente |
@@ -875,7 +875,7 @@ Total: 70 milestones, 279 micropasos.
 | E31.5 | Campo neuronal. |  | Terminado | 14.12.2026 | [E31.5] | Field |
 | E31.6 | Red líquida. |  | Terminado | 14.12.2026 | [E31.6] | Liquid |
 | E31.7 | Red líquida de constante de tiempo (LTC). |  | Terminado | 14.12.2026 | [E31.7] | LTC |
-| E31.8 | EDO neuronal líquida. |  | Pendiente |  |  |  |
+| E31.8 | EDO neuronal líquida. |  | Terminado | 14.12.2026 | [E31.8] | Liquid ODE |
 | E31.9 | Razonamiento algorítmico. |  | Pendiente |  |  |  |
 | E31.10 | Red neurosimbólica. |  | Pendiente |  |  |  |
 | E31.11 | Razonamiento neuronal simbólico. |  | Pendiente |  |  |  |
