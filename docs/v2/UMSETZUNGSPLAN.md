@@ -4706,3 +4706,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E28.6] …`, con push de `v2`
 - **Siguiente:** E28.7
+
+### [E28.7] Meta-aprendizaje · 14.12.2026
+- **Agente:** Claude.
+- Se adapta en pocos pasos a una tarea nueva con 2 ejemplos (y = 2x) y responde para x = 3.
+- Los mismos números que Java directo.
+- **Commit:** `[E28.7] …`, con push de `v2`
+- **Siguiente:** E28.8

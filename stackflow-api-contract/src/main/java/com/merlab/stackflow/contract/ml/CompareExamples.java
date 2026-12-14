@@ -96,6 +96,16 @@ final class CompareExamples {
                        {"name":"predict","data":{"features":[1,1,2]}},
                        {"name":"updateParameters","data":{"values":[1,0,1,0,0,0]}},
                        {"name":"generateParameters","data":{"context":[2]}}],
+                     "mode":"sync"}"""),
+            // E28.7
+            new Example(NN + "MetaLearningNetworkProcessor",
+                    "it adapts in a few steps to a new task from 2 examples (y = 2x) and answers for x = 3", """
+                    {"params":{"featureWidth":1,"adaptationSteps":5,"innerLearningRate":0.1,"seed":7},
+                     "actions":[
+                       {"name":"predict","data":{"features":[1,2,3]}},
+                       {"name":"adaptAndPredict","data":{"supportX":[[1],[2]],"supportY":[2,4],"query":[3]}},
+                       {"name":"updateParameters","data":{"values":[1,0]}},
+                       {"name":"adaptAndPredict","data":{"supportX":[[1],[2]],"supportY":[2,4],"query":[3]}}],
                      "mode":"sync"}""")
     );
 

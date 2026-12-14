@@ -43,7 +43,8 @@ final class DirectCompare {
             "com.merlab.signals.nn.processor.RelationNetworkProcessor",
             "com.merlab.signals.nn.processor.CapsuleNetworkProcessor",
             "com.merlab.signals.nn.processor.NeuralModuleNetworkProcessor",
-            "com.merlab.signals.nn.processor.HypernetworkProcessor");
+            "com.merlab.signals.nn.processor.HypernetworkProcessor",
+            "com.merlab.signals.nn.processor.MetaLearningNetworkProcessor");
 
     private DirectCompare() {
     }
@@ -102,6 +103,16 @@ final class DirectCompare {
                     model.predict(signal(1, 1, 2)), null));
             model.updateParameters(v(1, 0, 1, 0, 0, 0));
             results.add(model.generateParameters(v(2)));
+            return results;
+        });
+        // E28.7
+        calls.put("com.merlab.signals.nn.processor.MetaLearningNetworkProcessor", () -> {
+            MetaLearningNetworkProcessor model = new MetaLearningNetworkProcessor(1, 5, 0.1, 7);
+            double[][] supportX = {{1}, {2}};
+            List<Object> results = new ArrayList<>(results(model.predict(signal(1, 2, 3)),
+                    model.adaptAndPredict(supportX, v(2, 4), v(3)), null));
+            model.updateParameters(v(1, 0));
+            results.add(model.adaptAndPredict(supportX, v(2, 4), v(3)));
             return results;
         });
     }
