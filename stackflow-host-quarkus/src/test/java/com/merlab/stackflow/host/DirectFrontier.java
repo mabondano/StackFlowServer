@@ -39,7 +39,8 @@ final class DirectFrontier {
 
     /** Classes whose examples use every method that calculates. */
     static final List<String> COMPLETE = List.of(
-            "com.merlab.signals.ml.NeuralCellularAutomataProcessor");
+            "com.merlab.signals.ml.NeuralCellularAutomataProcessor",
+            "com.merlab.signals.ml.ImplicitNeuralRepresentationProcessor");
 
     private DirectFrontier() {
     }
@@ -50,6 +51,12 @@ final class DirectFrontier {
             NeuralCellularAutomataProcessor model = new NeuralCellularAutomataProcessor(0.5, 0, 0.5, 0,
                     NeuralCellularAutomataProcessor.Boundary.WRAP);
             return results(model.step(v(0, 1, 0, 0)), model.evolve(v(0, 1, 0, 0), 2));
+        });
+        // E31.2
+        calls.put("com.merlab.signals.ml.ImplicitNeuralRepresentationProcessor", () -> {
+            ImplicitNeuralRepresentationProcessor model = new ImplicitNeuralRepresentationProcessor(v(1, -1), v(0, 0),
+                    v(1, 0.5), 0);
+            return results(model.evaluate(0.5), model.evaluate(List.of(0.0, 0.5, 1.0)));
         });
     }
 

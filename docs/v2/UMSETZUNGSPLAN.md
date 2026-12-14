@@ -4877,3 +4877,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los pasos E31.1 a E31.13 se desarrollaron y probaron juntos; el cambio del motor de E31.13 entró en este commit.
 - **Commit:** `[E31.1] …`, con push de `v2`
 - **Siguiente:** E31.2
+
+### [E31.2] Representación implícita · 14.12.2026
+- **Agente:** Claude.
+- Una señal guardada como una red pequeña: se le da una posición y devuelve el valor.
+- Los mismos números que Java directo.
+- **Commit:** `[E31.2] …`, con push de `v2`
+- **Siguiente:** E31.3

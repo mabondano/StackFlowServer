@@ -31,6 +31,14 @@ final class FrontierExamples {
                      "actions":[
                        {"name":"step","data":{"grid":[0,1,0,0]}},
                        {"name":"evolve","data":{"initialGrid":[0,1,0,0],"steps":2}}],
+                     "mode":"sync"}"""),
+            // E31.2
+            new Example(ML + "ImplicitNeuralRepresentationProcessor",
+                    "a signal stored as a small network: give it a position and it returns the value", """
+                    {"params":{"hiddenWeights":[1,-1],"hiddenBiases":[0,0],"outputWeights":[1,0.5],"outputBias":0},
+                     "actions":[
+                       {"name":"evaluate","data":{"coordinate":0.5}},
+                       {"name":"evaluate","data":{"coordinates":[0,0.5,1]}}],
                      "mode":"sync"}""")
     );
 
