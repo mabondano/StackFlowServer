@@ -100,6 +100,16 @@ final class MultimodalExamples {
                      "params":{},
                      "actions":[
                        {"name":"predict","data":{"features":[1,0,0.5,0.5]}}],
+                     "mode":"sync"}"""),
+            // E29.8
+            new Example(NN + "AudioLanguageProcessor",
+                    "the same alignment for a sound and a text", """
+                    {"params":{"audioScale":1,"languageScale":1,"fusionBias":0,"similarityTemperature":1,
+                      "transformer":{"temperature":1,"feedForwardScale":0.5,"feedForwardBias":0}},
+                     "actions":[
+                       {"name":"align","data":{"audioEmbedding":[1,0],"languageEmbedding":[1,0.1]}},
+                       {"name":"similarity","data":{"audioEmbedding":[1,0],"languageEmbedding":[1,0.1]}},
+                       {"name":"predict","data":{"features":[1,0,1,0.1]}}],
                      "mode":"sync"}""")
     );
 
