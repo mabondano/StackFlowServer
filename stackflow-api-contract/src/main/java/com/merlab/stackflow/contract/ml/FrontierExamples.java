@@ -94,6 +94,15 @@ final class FrontierExamples {
                      "actions":[
                        {"name":"simulate","data":{"inputSequence":[[1],[0]],"initialState":[0,0]}},
                        {"name":"finalState","data":{"inputSequence":[[1],[0]],"initialState":[0,0]}}],
+                     "mode":"sync"}"""),
+            // E31.9
+            new Example(ML + "NeuralAlgorithmicReasoningProcessor",
+                    "a network that runs a step of an algorithm each time: here it remembers the last value", """
+                    {"params":{"inputWeights":[[1],[0]],"recurrentWeights":[[0,0],[1,0]],"outputWeights":[[0,1]],
+                       "hiddenBiases":[0,0],"outputBiases":[0]},
+                     "actions":[
+                       {"name":"run","data":{"sequence":[[1],[0.5],[0]],"initialHiddenState":[0,0]}},
+                       {"name":"run","data":{"sequence":[[1],[0.5]]}}],
                      "mode":"sync"}""")
     );
 

@@ -4926,3 +4926,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E31.8] …`, con push de `v2`
 - **Siguiente:** E31.9
+
+### [E31.9] Razonamiento algorítmico · 14.12.2026
+- **Agente:** Claude.
+- Una red que hace un paso de un algoritmo cada vez: aquí recuerda el último valor.
+- Los mismos números que Java directo.
+- **Commit:** `[E31.9] …`, con push de `v2`
+- **Siguiente:** E31.10
