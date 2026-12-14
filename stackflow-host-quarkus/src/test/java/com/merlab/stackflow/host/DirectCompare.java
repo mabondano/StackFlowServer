@@ -39,7 +39,8 @@ final class DirectCompare {
     /** Classes whose examples use every method that calculates. */
     static final List<String> COMPLETE = List.of(
             "com.merlab.signals.nn.processor.SiameseNetworkProcessor",
-            "com.merlab.signals.nn.processor.TripletNetworkProcessor");
+            "com.merlab.signals.nn.processor.TripletNetworkProcessor",
+            "com.merlab.signals.nn.processor.RelationNetworkProcessor");
 
     private DirectCompare() {
     }
@@ -61,6 +62,15 @@ final class DirectCompare {
                     model.distance(v(1, 0), v(0, 1)), null));
             model.updateParameters(v(1, 0, 0, 1, 0, 0));
             results.add(model.loss(v(1, 0), v(1, 0.1), v(0, 1)));
+            return results;
+        });
+        // E28.3
+        calls.put("com.merlab.signals.nn.processor.RelationNetworkProcessor", () -> {
+            RelationNetworkProcessor model = new RelationNetworkProcessor(1, 3, 7);
+            double[][] objects = {{1}, {2}};
+            List<Object> results = new ArrayList<>(results(model.predict(signal(1, 2)), model.forward(objects), null));
+            model.updateParameters(v(1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0));
+            results.add(model.forward(objects));
             return results;
         });
     }

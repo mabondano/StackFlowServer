@@ -4678,3 +4678,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E28.2] …`, con push de `v2`
 - **Siguiente:** E28.3
+
+### [E28.3] Red de relaciones · 14.12.2026
+- **Agente:** Claude.
+- Compara cada par de objetos y suma lo que encuentra.
+- Los mismos números que Java directo.
+- **Commit:** `[E28.3] …`, con push de `v2`
+- **Siguiente:** E28.4

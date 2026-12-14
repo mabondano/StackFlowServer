@@ -46,6 +46,16 @@ final class CompareExamples {
                        {"name":"distance","data":{"left":[1,0],"right":[0,1]}},
                        {"name":"updateParameters","data":{"values":[1,0,0,1,0,0]}},
                        {"name":"loss","data":{"anchor":[1,0],"positive":[1,0.1],"negative":[0,1]}}],
+                     "mode":"sync"}"""),
+            // E28.3
+            new Example(NN + "RelationNetworkProcessor",
+                    "it compares every pair of objects and adds up what it finds", """
+                    {"params":{"featureWidth":1,"hiddenWidth":3,"seed":7},
+                     "actions":[
+                       {"name":"predict","data":{"features":[1,2]}},
+                       {"name":"forward","data":{"objects":[[1],[2]]}},
+                       {"name":"updateParameters","data":{"values":[1,0,0,1,0,0,0,0,0,1,1,1,0]}},
+                       {"name":"forward","data":{"objects":[[1],[2]]}}],
                      "mode":"sync"}""")
     );
 
