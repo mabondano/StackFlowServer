@@ -4713,3 +4713,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E28.7] …`, con push de `v2`
 - **Siguiente:** E28.8
+
+### [E28.8] Red generada por NAS · 14.12.2026
+- **Agente:** Claude.
+- Prueba capas ocultas de 1, 2 y 4 neuronas y se queda con la mejor.
+- Los mismos números que Java directo.
+- **Commit:** `[E28.8] …`, con push de `v2`
+- **Siguiente:** E28.9

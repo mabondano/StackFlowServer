@@ -106,6 +106,14 @@ final class CompareExamples {
                        {"name":"adaptAndPredict","data":{"supportX":[[1],[2]],"supportY":[2,4],"query":[3]}},
                        {"name":"updateParameters","data":{"values":[1,0]}},
                        {"name":"adaptAndPredict","data":{"supportX":[[1],[2]],"supportY":[2,4],"query":[3]}}],
+                     "mode":"sync"}"""),
+            // E28.8
+            new Example(NN + "NASGeneratedNetworkProcessor",
+                    "it tries hidden layers of 1, 2 and 4 neurons and keeps the best one", """
+                    {"params":{"candidateWidths":[1,2,4],"seed":7},
+                     "actions":[
+                       {"name":"search","data":{"inputs":[[0],[1],[2],[3]],"targets":[0,1,4,9]}},
+                       {"name":"predict","data":{"features":[2]}}],
                      "mode":"sync"}""")
     );
 
