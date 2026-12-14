@@ -132,6 +132,25 @@ final class MultimodalExamples {
                        {"name":"align","data":{"frames":[[1,0],[0.5,0.5]],"languageEmbedding":[1,0.1]}},
                        {"name":"similarity","data":{"frames":[[1,0],[0.5,0.5]],"languageEmbedding":[1,0.1]}},
                        {"name":"predict","data":{"features":[1,0,1,0.1]}}],
+                     "mode":"sync"}"""),
+            // E29.11
+            new Example(NN + "MultimodalLLMBoundaryProcessor",
+                    "it only prepares the context and the prompt for a language model; it calls none", """
+                    {"params":{"modelIdentifier":"llama3","contextEncoder":{"fusion":{"firstScale":1,"secondScale":1,
+                      "fusionBias":0,"temperature":1},"transformer":{"temperature":1,"feedForwardScale":0.5,
+                      "feedForwardBias":0}}},
+                     "actions":[
+                       {"name":"encodeContext","data":{"firstModality":[1,0],"secondModality":[0,1]}},
+                       {"name":"buildPrompt","data":{"instruction":"Describe the image","firstModality":[1,0],
+                         "secondModality":[0,1]}},
+                       {"name":"predict","data":{"features":[1,0,0,1]}}],
+                     "mode":"sync"}"""),
+            new Example(NN + "MultimodalLLMBoundaryProcessor defaults",
+                    "the same with the values that MerLabCore brings", """
+                    {"create":"defaults",
+                     "params":{"modelIdentifier":"llama3"},
+                     "actions":[
+                       {"name":"predict","data":{"features":[1,0,0,1]}}],
                      "mode":"sync"}""")
     );
 

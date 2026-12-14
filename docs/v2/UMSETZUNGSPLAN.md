@@ -4798,3 +4798,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E29.10] …`, con push de `v2`
 - **Siguiente:** E29.11
+
+### [E29.11] Frontera con un LLM · 14.12.2026
+- **Agente:** Claude.
+- Solo prepara el contexto y el prompt para un modelo de lenguaje; no llama a ninguno, así que es compatible con DA-013 (el PC no ejecuta LLM).
+- Los mismos números que Java directo.
+- **Commit:** `[E29.11] …`, con push de `v2`
+- **Siguiente:** E29.12

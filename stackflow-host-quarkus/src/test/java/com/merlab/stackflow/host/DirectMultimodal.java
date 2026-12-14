@@ -53,7 +53,8 @@ final class DirectMultimodal {
             "com.merlab.signals.nn.processor.ImageTextEncoderDecoderProcessor",
             "com.merlab.signals.nn.processor.AudioLanguageProcessor",
             "com.merlab.signals.nn.processor.SpeechLanguageProcessor",
-            "com.merlab.signals.nn.processor.VideoLanguageProcessor");
+            "com.merlab.signals.nn.processor.VideoLanguageProcessor",
+            "com.merlab.signals.nn.processor.MultimodalLLMBoundaryProcessor");
 
     private static final List<Signal> VISIONS = List.of(signal(1, 0), signal(0, 1));
     private static final List<Signal> TEXTS = List.of(signal(1, 0.1), signal(0.1, 1));
@@ -128,6 +129,16 @@ final class DirectMultimodal {
                     signal(1, 0.1)),
                     model.predict(signal(1, 0, 1, 0.1)));
         });
+        // E29.11
+        calls.put("com.merlab.signals.nn.processor.MultimodalLLMBoundaryProcessor", () -> {
+            MultimodalLLMBoundaryProcessor model = new MultimodalLLMBoundaryProcessor("llama3",
+                    new MultimodalTransformerProcessor(fusion(), transformer()));
+            return results(model.encodeContext(signal(1, 0), signal(0, 1)), model.buildPrompt("Describe the image",
+                    signal(1, 0), signal(0, 1)),
+                    model.predict(signal(1, 0, 0, 1)));
+        });
+        calls.put("com.merlab.signals.nn.processor.MultimodalLLMBoundaryProcessor defaults",
+                () -> results(MultimodalLLMBoundaryProcessor.defaults("llama3").predict(signal(1, 0, 0, 1))));
     }
 
     private static MultimodalProcessor fusion() {
