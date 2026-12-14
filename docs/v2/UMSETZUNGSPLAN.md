@@ -4813,3 +4813,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** 1331 en verde y 39 de integración contra el servidor empaquetado; log limpio. 379 ejemplos en Swagger.
 - **Commit:** `[E29.12] …`, con push de `v2`
 - **Siguiente:** E30.1
+
+### [E30.1] Modelo fundacional · 14.12.2026
+- **Agente:** Claude.
+- Un modelo de lenguaje detrás de una sola puerta; aquí el pequeño de MerLabCore, que aprende de un texto. `load` acepta `memory:` o un archivo de la carpeta.
+- Motor: `load` de `FoundationModelProcessor` sigue la regla de DA-013 punto 5. Los pasos E30.1 a E30.8 se desarrollaron y probaron juntos.
+- **Commit:** `[E30.1] …`, con push de `v2`
+- **Siguiente:** E30.2

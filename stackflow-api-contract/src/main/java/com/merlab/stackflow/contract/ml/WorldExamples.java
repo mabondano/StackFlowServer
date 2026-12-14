@@ -1,0 +1,43 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.contract.ml;
+
+import com.merlab.stackflow.contract.ml.AlgorithmExamples.Example;
+import java.util.List;
+
+/** The requests of {@link AlgorithmExamples} for foundation models and world models (E30). */
+final class WorldExamples {
+
+    private static final String ML = "com.merlab.signals.ml.";
+    private static final String NN = "com.merlab.signals.nn.processor.";
+    private static final String LLM = "com.merlab.signals.llm.";
+
+    static final List<Example> ALL = List.of(
+            // E30.1
+            new Example(LLM + "model.FoundationModelProcessor",
+                    "a language model behind one door: here the small one of MerLabCore, learnt from a text", """
+                    {"params":{"loader":{"class":"MiniLLMLoader"},"maxTokens":6,"temperature":0.5},
+                     "actions":[
+                       {"name":"load","data":{"modelSource":"memory:the cat sat on the mat. the dog sat on the cat."}},
+                       {"name":"generate","data":{"prompt":"the dog"}},
+                       {"name":"generateFromContext","data":{"instruction":"the cat","context":[1,2]}},
+                       {"name":"close"}],
+                     "mode":"sync"}""")
+    );
+
+    private WorldExamples() {
+    }
+}

@@ -456,6 +456,25 @@ class AlgorithmDataTest {
         }
     }
 
+    /** A foundation model inside the params is loaded when it is created, with the same rule for files (E30.2). */
+    @Test
+    void foundationModelLoadedWhenCreated(@TempDir Path folder) throws Exception {
+        Path inside = Files.createDirectory(folder.resolve("ml"));
+        Files.writeString(folder.resolve("secret.txt"), "secret words");
+        Files.writeString(inside.resolve("story.txt"), "the cat sat on the mat");
+        MerLabCoreAdapter merLabCore = new MerLabCoreAdapter(new ServerAccess(() -> inside, () -> "", NO_DATABASE));
+        for (String source : List.of("memory:the cat sat on the mat", "story.txt")) {
+            AlgorithmRun run = new AlgorithmRun(LLM + "model.RetrievalAugmentedProcessor", null, json("{'generator':{'loader':"
+                    + "{'class':'MiniLLMLoader'},'maxTokens':3,'temperature':0.7,'load':'" + source + "'},'topK':1}"), List.of(
+                    action("addDocument", "{'id':'a','text':'the cat'}"), action("answer", "{'query':'the'}")));
+            assertTrue(merLabCore.runAlgorithm(run).results().get(1).value() instanceof String, source);
+        }
+        AlgorithmRun outside = new AlgorithmRun(LLM + "model.RetrievalAugmentedProcessor", null, json("{'generator':{'loader':"
+                + "{'class':'MiniLLMLoader'},'maxTokens':3,'temperature':0.7,'load':'../secret.txt'},'topK':1}"), List.of());
+        assertEquals("must be a file inside the folder of stackflow.ml.filesDir", assertThrows(
+                ValidationFailedException.class, () -> merLabCore.runAlgorithm(outside)).details().get(0).message());
+    }
+
     /** llama.cpp runs a language model inside the server only where the configuration allows it (E16.8). */
     @Test
     void nativeModelsAreSwitchedOff(@TempDir Path folder) {

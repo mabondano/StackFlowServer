@@ -161,7 +161,8 @@ public final class AlgorithmExamples {
             PhysicsExamples.ALL,
             SpikingExamples.ALL,
             CompareExamples.ALL,
-            MultimodalExamples.ALL).flatMap(List::stream).toList();
+            MultimodalExamples.ALL,
+            WorldExamples.ALL).flatMap(List::stream).toList();
 
     private AlgorithmExamples() {
     }

@@ -23,6 +23,7 @@ import com.merlab.signals.data.DataSet;
 import com.merlab.signals.llm.loader.LLMModelLoader;
 import com.merlab.signals.llm.loader.LlamaCppLoader;
 import com.merlab.signals.llm.manager.LLMManager;
+import com.merlab.signals.llm.model.FoundationModelProcessor;
 import com.merlab.signals.ml.MixtureOfExpertsProcessor;
 import com.merlab.signals.ml.PhysicsResidualProcessor;
 import com.merlab.signals.nn.processor.ActivationFunctions;
@@ -71,6 +72,9 @@ final class JsonToJava {
 
     /** A language model learns from this text, or from a file of the folder (E16.7). */
     static final String MEMORY = "memory:";
+
+    /** A foundation model inside the params is loaded when it is created (E30.2). */
+    static final String LOAD = "load";
 
     /** Texts of MerLabCore that are the name of a file. */
     private static final Set<String> FILES = Set.of("filePath", "modelSource", "csvPath", "jsonPath", "hdf5Path");
@@ -207,8 +211,8 @@ final class JsonToJava {
                 arguments[i] = owned(name, type);
                 continue;
             }
-            if (modelSource(call) && value instanceof String text && !text.startsWith(MEMORY)) {
-                arguments[i] = files.resolve(text, at + "." + name).toString();
+            if (modelSource(call) && value instanceof String text) {
+                arguments[i] = source(text, at + "." + name);
                 continue;
             }
             arguments[i] = parameter(name, left ? List.of() : value, typeOf(owner, call, i),
@@ -253,7 +257,13 @@ final class JsonToJava {
     /** Where a language model reads its text: MerLabCore would read any file (E16.7, DA-013). */
     private static boolean modelSource(Executable call) {
         return Set.of("loadModel", "initModel").contains(call.getName()) && (LLMModelLoader.class.isAssignableFrom(call.getDeclaringClass())
-                || call.getDeclaringClass() == LLMManager.class);
+                || call.getDeclaringClass() == LLMManager.class)
+                || call.getName().equals(LOAD) && call.getDeclaringClass() == FoundationModelProcessor.class;
+    }
+
+    /** The text of a language model: in the request after memory:, or a file of the folder. */
+    private String source(String text, String at) {
+        return text.startsWith(MEMORY) ? text : files.resolve(text, at).toString();
     }
 
     /** One value by its name: some of them have a limit. */
@@ -468,6 +478,13 @@ final class JsonToJava {
     }
 
     private Object make(Class<?> type, Map<String, Object> fields, String at) {
+        if (type == FoundationModelProcessor.class && fields.containsKey(LOAD)) {
+            Object text = fields.remove(LOAD);
+            Object made = make(type, fields, at);
+            Calls.invoke(AlgorithmEngine.methods(type, LOAD, true).get(0), made,
+                    new Object[] {source(is(text, String.class, "a text", at + "." + LOAD), at + "." + LOAD)}, at);
+            return made;
+        }
         Map<String, Method> setters = setters(type);
         Object made = create(choose(Arrays.asList(type.getConstructors()), setters.isEmpty() ? fields : Map.of(), 0, at), at);
         if (!setters.isEmpty()) {
