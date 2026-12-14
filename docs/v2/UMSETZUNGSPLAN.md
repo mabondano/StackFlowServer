@@ -4699,3 +4699,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E28.5] …`, con push de `v2`
 - **Siguiente:** E28.6
+
+### [E28.6] Hiperred · 14.12.2026
+- **Agente:** Claude.
+- Una red que escribe los pesos de otra red a partir de un contexto.
+- Los mismos números que Java directo.
+- **Commit:** `[E28.6] …`, con push de `v2`
+- **Siguiente:** E28.7

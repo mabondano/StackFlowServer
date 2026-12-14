@@ -85,6 +85,17 @@ final class CompareExamples {
                        {"name":"relu"},
                        {"name":"tanh"},
                        {"name":"sum"}],
+                     "mode":"sync"}"""),
+            // E28.6
+            new Example(NN + "HypernetworkProcessor",
+                    "a network that writes the weights of another network from a context", """
+                    {"params":{"contextWidth":1,"targetInputWidth":2,"targetOutputWidth":1,"seed":7},
+                     "actions":[
+                       {"name":"generateParameters","data":{"context":[1]}},
+                       {"name":"apply","data":{"context":[1],"targetInput":[1,2]}},
+                       {"name":"predict","data":{"features":[1,1,2]}},
+                       {"name":"updateParameters","data":{"values":[1,0,1,0,0,0]}},
+                       {"name":"generateParameters","data":{"context":[2]}}],
                      "mode":"sync"}""")
     );
 
