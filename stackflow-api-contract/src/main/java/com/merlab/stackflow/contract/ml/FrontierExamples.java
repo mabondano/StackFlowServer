@@ -120,6 +120,21 @@ final class FrontierExamples {
                      "actions":[
                        {"name":"reason","data":{"neuralEvidence":[0.9,0.7,0],"initialFacts":[false,false,false]}},
                        {"name":"reason","data":{"neuralEvidence":[0.9,0.2,0],"initialFacts":[false,false,false]}}],
+                     "mode":"sync"}"""),
+            // E31.12
+            new Example(ML + "DifferentiableProgramProcessor",
+                    "a small program, tanh(a * b + 1), with its exact gradient", """
+                    {"params":{"inputSize":2,
+                       "program":[
+                         {"class":"DifferentiableProgramProcessor.Instruction.input","index":0},
+                         {"class":"DifferentiableProgramProcessor.Instruction.input","index":1},
+                         {"class":"DifferentiableProgramProcessor.Instruction.multiply","left":0,"right":1},
+                         {"class":"DifferentiableProgramProcessor.Instruction.constant","value":1},
+                         {"class":"DifferentiableProgramProcessor.Instruction.add","left":2,"right":3},
+                         {"class":"DifferentiableProgramProcessor.Instruction.tanh","operand":4}]},
+                     "actions":[
+                       {"name":"evaluate","data":{"inputs":[0.5,1]}},
+                       {"name":"gradient","data":{"inputs":[0.5,1]}}],
                      "mode":"sync"}""")
     );
 

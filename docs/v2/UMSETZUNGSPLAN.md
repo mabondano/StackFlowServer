@@ -4947,3 +4947,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los mismos números que Java directo.
 - **Commit:** `[E31.11] …`, con push de `v2`
 - **Siguiente:** E31.12
+
+### [E31.12] Programa diferenciable · 14.12.2026
+- **Agente:** Claude.
+- Un programa pequeño, tanh(a·b + 1), con su gradiente exacto.
+- Los mismos números que Java directo.
+- **Commit:** `[E31.12] …`, con push de `v2`
+- **Siguiente:** E31.13

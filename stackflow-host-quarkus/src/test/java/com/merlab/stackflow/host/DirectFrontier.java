@@ -49,7 +49,8 @@ final class DirectFrontier {
             "com.merlab.signals.ml.LiquidNeuralODEProcessor",
             "com.merlab.signals.ml.NeuralAlgorithmicReasoningProcessor",
             "com.merlab.signals.ml.NeuroSymbolicNetworkProcessor",
-            "com.merlab.signals.ml.NeuralSymbolicReasoningProcessor");
+            "com.merlab.signals.ml.NeuralSymbolicReasoningProcessor",
+            "com.merlab.signals.ml.DifferentiableProgramProcessor");
 
     private DirectFrontier() {
     }
@@ -127,6 +128,17 @@ final class DirectFrontier {
             NeuralSymbolicReasoningProcessor model = new NeuralSymbolicReasoningProcessor(3, 0.5,
                     List.of(new NeuralSymbolicReasoningProcessor.Rule(new int[] {0, 1}, 2)));
             return results(model.reason(v(0.9, 0.7, 0), new boolean[3]), model.reason(v(0.9, 0.2, 0), new boolean[3]));
+        });
+        // E31.12
+        calls.put("com.merlab.signals.ml.DifferentiableProgramProcessor", () -> {
+            DifferentiableProgramProcessor model = new DifferentiableProgramProcessor(2,
+                    List.of(DifferentiableProgramProcessor.Instruction.input(0),
+                    DifferentiableProgramProcessor.Instruction.input(1),
+                            DifferentiableProgramProcessor.Instruction.multiply(0, 1),
+                    DifferentiableProgramProcessor.Instruction.constant(1),
+                            DifferentiableProgramProcessor.Instruction.add(2, 3),
+                    DifferentiableProgramProcessor.Instruction.tanh(4)));
+            return results(model.evaluate(v(0.5, 1)), model.gradient(v(0.5, 1)));
         });
     }
 
