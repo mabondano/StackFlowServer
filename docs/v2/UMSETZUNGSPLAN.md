@@ -5113,3 +5113,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `DbConnectionResourceTest.aTestSaysWhetherTheDatabaseAnswers` (MariaDB de las pruebas: conecta; contraseña mala: «Access denied» sin la contraseña; PostgreSQL en el puerto 1: rechazada).
 - **Commit:** `[F4.3] …`, con push de `v2`
 - **Siguiente:** F4.4
+
+### [F4.4] Importar por consulta · 14.12.2026
+- **Agente:** Claude.
+- `QueryImportService`/`Bean`: solo `SELECT` o `WITH`; la consulta corre en una conexión de solo lectura sin auto-commit (y se hace rollback), 600 s como máximo, `maxRows`, filas por chunks de 1000 (`fetchSize`), cancelable entre chunks. Números, booleanos (1/0), fechas y horas (ms desde 1970, UTC), NULL (NaN); un texto que no es número para el job con 422. Dataset con los nombres de las columnas, origen `DB`, formato `SQL`. `DataImportJobHandler` acepta también `connectionId`, `query`, `datasetName`, `maxRows`. `POST /db-connections/{id}/import` responde 202 con el job.
+- **Pruebas:** `DbConnectionResourceTest.theRowsOfAQueryBecomeADataset` (2 filas, `maxRows` 1, texto → FAILED, `DELETE` → 400, otro usuario → 404); 1383 en verde y 41 de integración; log limpio. **F4 terminado.**
+- **Commit:** `[F4.4] …`, con push de `v2`
+- **Siguiente:** G1.1

@@ -138,6 +138,47 @@ class DbConnectionResourceTest {
         as(stranger).when().post(CONNECTIONS + "/" + good + "/test").then().statusCode(404);
     }
 
+    private String finished(String job) throws InterruptedException {
+        long end = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(20);
+        String status;
+        while (!java.util.List.of("COMPLETED", "FAILED").contains(status = as(owner).when().get(API + "/jobs/" + job)
+                .path("status"))) {
+            assertTrue(System.nanoTime() < end, "still " + status);
+            Thread.sleep(20);
+        }
+        return status;
+    }
+
+    @Test
+    void theRowsOfAQueryBecomeADataset() throws InterruptedException {
+        int connection = as(owner).body(testDatabase("tests", config("quarkus.datasource.password")))
+                .when().post(CONNECTIONS).then().statusCode(201).extract().path("id");
+        String query = "SELECT 1 AS a, 2.5 AS b, TRUE AS c, NULL AS d UNION ALL SELECT 3, 4.5, FALSE, NULL";
+        String job = as(owner).body("{\"query\":\"" + query + "\",\"datasetName\":\"two rows\",\"maxRows\":10}")
+                .when().post(CONNECTIONS + "/" + connection + "/import").then().statusCode(202)
+                .body("type", equalTo("DATA_IMPORT")).extract().path("jobId");
+        assertTrue("COMPLETED".equals(finished(job)));
+        int dataset = as(owner).when().get(API + "/jobs/" + job + "/result").then().statusCode(200)
+                .extract().path("result.id");
+        as(owner).when().get(API + "/datasets/" + dataset).then().statusCode(200).body("name", equalTo("two rows"))
+                .body("columns", org.hamcrest.Matchers.contains("a", "b", "c", "d")).body("rows", equalTo(2))
+                .body("origin", equalTo("DB")).body("format", equalTo("SQL"));
+        as(owner).when().get(API + "/datasets/" + dataset + "/data").then().statusCode(200)
+                .body("rows[1][0]", equalTo(3.0f)).body("rows[1][1]", equalTo(4.5f)).body("rows[1][2]", equalTo(0.0f));
+        String limited = as(owner).body("{\"query\":\"" + query + "\",\"datasetName\":\"one row\",\"maxRows\":1}")
+                .when().post(CONNECTIONS + "/" + connection + "/import").then().statusCode(202).extract().path("jobId");
+        finished(limited);
+        int one = as(owner).when().get(API + "/jobs/" + limited + "/result").then().extract().path("result.id");
+        as(owner).when().get(API + "/datasets/" + one).then().body("rows", equalTo(1));
+        String text = as(owner).body("{\"query\":\"SELECT 'EURUSD' AS symbol\",\"datasetName\":\"text\"}")
+                .when().post(CONNECTIONS + "/" + connection + "/import").then().statusCode(202).extract().path("jobId");
+        assertTrue("FAILED".equals(finished(text)));
+        as(owner).body("{\"query\":\"DELETE FROM users\",\"datasetName\":\"x\"}")
+                .when().post(CONNECTIONS + "/" + connection + "/import").then().statusCode(400);
+        as(stranger).body("{\"query\":\"SELECT 1\",\"datasetName\":\"x\"}")
+                .when().post(CONNECTIONS + "/" + connection + "/import").then().statusCode(404);
+    }
+
     @Test
     void aConnectionGoesWithItsUser() {
         int id = as(stranger).body(testDatabase("gone", "nothing")).when().post(CONNECTIONS).then().statusCode(201)

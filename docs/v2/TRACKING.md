@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **F4.4**   |
-| Último terminado     | F4.3       |
+| Siguiente micropaso  | **G1.1**   |
+| Último terminado     | F4.4       |
 | Última actualización | 14.12.2026 |
 
 ## Resumen por milestone
@@ -85,7 +85,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | F     | F1        | Archivos                                             | 3/3   | Terminado  |
 | F     | F2        | Señales y datasets                                   | 4/4   | Terminado  |
 | F     | F3        | Importadores                                         | 6/6   | Terminado  |
-| F     | F4        | BD externas (DBAdapter v1)                           | 3/4   | En proceso |
+| F     | F4        | BD externas (DBAdapter v1)                           | 4/4   | Terminado  |
 | G     | G1        | Pipelines                                            | 0/4   | Pendiente |
 | G     | G2        | Ejecución de pipelines                               | 0/3   | Pendiente |
 | G     | G3        | Batch (BatchProcessor + Worker v1)                   | 0/3   | Pendiente |
@@ -930,7 +930,7 @@ Total: 70 milestones, 279 micropasos.
 | F4.1 | SecretCipher (Java puro, AES-GCM, clave de la config). |  | Terminado | 14.12.2026 | [F4.1] | Cifrar secretos |
 | F4.2 | DbConnections: entidad, DAO, DbConnectionServiceBean, DbConnectionResource (sin devolver la contraseña). |  | Terminado | 14.12.2026 | [F4.2] | Conexiones a BD externas |
 | F4.3 | POST /db-connections/{id}/test (MariaDB, PostgreSQL). |  | Terminado | 14.12.2026 | [F4.3] | Probar conexiones |
-| F4.4 | Importación por consulta (SELECT solamente, por chunks) como job DATA_IMPORT. |  | Pendiente |  |  |  |
+| F4.4 | Importación por consulta (SELECT solamente, por chunks) como job DATA_IMPORT. |  | Terminado | 14.12.2026 | [F4.4] | Importar por consulta |
 
 ## Grupo G · Pipelines, batch, escenarios y archivo
 

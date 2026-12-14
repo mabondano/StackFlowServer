@@ -48,7 +48,20 @@ import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
+import com.merlab.stackflow.adapter.jakarta.filter.CorrelationIds;
+import com.merlab.stackflow.adapter.jakarta.job.JobMapper;
+import com.merlab.stackflow.application.data.DataImportJobHandler;
 import com.merlab.stackflow.application.data.DbConnectionService;
+import com.merlab.stackflow.contract.data.DataImportQueryDTO;
+import com.merlab.stackflow.contract.job.JobDTO;
+import com.merlab.stackflow.domain.job.JobId;
+import com.merlab.stackflow.domain.job.JobType;
+import com.merlab.stackflow.jobs.JobQueueService;
+import com.merlab.stackflow.jobs.OrchestratorService;
+import jakarta.ws.rs.core.HttpHeaders;
+import jakarta.ws.rs.core.UriInfo;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import com.merlab.stackflow.application.data.DbConnectionService.Settings;
 import com.merlab.stackflow.contract.data.DbConnectionDTO;
 import com.merlab.stackflow.contract.data.DbConnectionTestDTO;
@@ -81,10 +94,15 @@ public class DbConnectionResource {
     private static final String ID = "Id of the connection, from GET /db-connections";
 
     private final DbConnectionService connections;
+    private final OrchestratorService orchestrator;
+    private final JobQueueService jobs;
 
     @Inject
-    public DbConnectionResource(DbConnectionService connections) {
+    public DbConnectionResource(DbConnectionService connections, OrchestratorService orchestrator,
+            JobQueueService jobs) {
         this.connections = connections;
+        this.orchestrator = orchestrator;
+        this.jobs = jobs;
     }
 
     @GET
@@ -216,6 +234,48 @@ public class DbConnectionResource {
             @Context SecurityContext security) {
         DbConnectionService.TestResult result = connections.test(name(security), admin(security), id);
         return new DbConnectionTestDTO(result.success(), result.message(), result.latencyMs(), result.serverVersion());
+    }
+
+    @POST
+    @Path(ApiPaths.DbConnections.IMPORT)
+    @Operation(summary = "Import the rows of a query as a dataset", description = "Starts a DATA_IMPORT job: the "
+            + "answer is 202 with the job, whose result has the id of the dataset. Only SELECT or WITH; the query runs "
+            + "read-only, at most 600 seconds, and its rows are read in chunks of 1000. Numbers stay, true and false "
+            + "become 1 and 0, dates and times milliseconds since 1970, NULL NaN; a text that is no number stops it.")
+    @RequestBody(required = true, content = @Content(mediaType = MediaType.APPLICATION_JSON,
+            schema = @Schema(implementation = DataImportQueryDTO.class),
+            examples = @ExampleObject(name = "houses", summary = "The demo table of E32.3",
+                    value = DataExamples.QUERY_IMPORT)))
+    @APIResponse(responseCode = "202", description = "The job that imports the rows",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = JobDTO.class),
+                    examples = @ExampleObject(name = "job", summary = "The job", value = DataExamples.IMPORT_JOB)))
+    @APIResponse(responseCode = "400", description = "A query that does not start with SELECT or WITH, or a wrong "
+            + "field",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "invalid", summary = "No name",
+                            value = DataExamples.ERROR_VALIDATION)))
+    @APIResponse(responseCode = "404", description = "No such connection, or not yours",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "notFound", summary = "Unknown id",
+                            value = DataExamples.ERROR_CONNECTION_NOT_FOUND)))
+    public Response importQuery(@Parameter(description = ID) @PathParam(ApiPaths.Params.ID) long id,
+            @Valid @NotNull DataImportQueryDTO body, @Context SecurityContext security, @Context HttpHeaders headers,
+            @Context UriInfo uri) {
+        String user = name(security);
+        boolean admin = admin(security);
+        connections.get(user, admin, id);
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put(DataImportJobHandler.CONNECTION_ID, id);
+        payload.put(DataImportJobHandler.QUERY, body.query());
+        payload.put(DataImportJobHandler.DATASET_NAME, body.datasetName().strip());
+        payload.put(DataImportJobHandler.MAX_ROWS, body.maxRowsOrDefault());
+        JobId job = orchestrator.scheduleJob(JobType.DATA_IMPORT, payload,
+                headers.getHeaderString(CorrelationIds.HEADER), user);
+        return Response.accepted(JobMapper.toDTO(jobs.get(user, admin, job)))
+                .location(uri.getBaseUriBuilder().path(ApiPaths.Jobs.RESOURCE).path(job.toString()).build()).build();
     }
 
     private static Settings settings(DbConnectionDTO body) {
