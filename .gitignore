@@ -24,6 +24,8 @@ out/
 
 # Files of the algorithms (E4.8, stackflow.ml.filesDir)
 **/data/ml-files/
+# Stored files of POST /files (F1.2), where the server runs
+**/data/files/
 
 # Local configuration and secrets (never commit)
 *.local.properties
