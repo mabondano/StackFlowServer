@@ -29,6 +29,26 @@ public interface ScenarioRunService {
     ScenarioReadiness check(String username, boolean admin, long scenarioId, Revision revision);
 
     /**
+     * Before the job is created, for one scenario (GSM6.2).
+     *
+     * @throws com.merlab.stackflow.domain.error.NotFoundException (404) if there is none for the user
+     * @throws com.merlab.stackflow.domain.error.ForbiddenException (403) if the user is no longer a member of the project
+     * @throws com.merlab.stackflow.domain.error.ConflictException (409) if something is missing; one detail for each
+     */
+    void checkOne(String username, boolean admin, long scenarioId, Revision revision);
+
+    /**
+     * Before the job is created, for many scenarios (GSM6.2): what cannot run is left out.
+     *
+     * @throws com.merlab.stackflow.domain.error.ConflictException (409) if none can run; one detail for each
+     */
+    Batch checkMany(String username, boolean admin, ScenarioRunOrder order);
+
+    /** The scenarios that run, in their order, and the others with the reason. */
+    record Batch(List<Long> accepted, List<ScenarioReadiness> skipped) {
+    }
+
+    /**
      * Checks again and stores the run as {@code RUNNING}. If the user sees the scenario but cannot run it, the run is
      * stored as {@code FAILED}; if the user does not see it, nothing is stored.
      */

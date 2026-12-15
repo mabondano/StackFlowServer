@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **GSM6.2** |
-| Último terminado     | GSM6.1     |
+| Siguiente micropaso  | **GSM6.3** |
+| Último terminado     | GSM6.2     |
 | Última actualización | 15.12.2026 |
 
 ## Resumen por milestone
@@ -91,7 +91,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | GSM   | GSM3      | Ejecución del pipeline                               | 3/3   | Terminado  |
 | GSM   | GSM4      | Workspaces                                           | 3/3   | Terminado  |
 | GSM   | GSM5      | Escenarios                                           | 4/4   | Terminado  |
-| GSM   | GSM6      | Ejecutar escenarios                                  | 1/3   | En proceso |
+| GSM   | GSM6      | Ejecutar escenarios                                  | 2/3   | En proceso |
 | GSM   | GSM7      | Comparar, regresión y horarios                       | 0/4   | Pendiente |
 | GSM   | GSM8      | Use cases: guardar y componer                        | 0/3   | Pendiente |
 | GSM   | GSM9      | Volver al diseño: escenarios y use cases             | 0/3   | Pendiente |
@@ -989,7 +989,7 @@ Total: 104 milestones, 566 micropasos.
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | GSM6.1 | ScenarioJobHandler (ML_SCENARIO): versión fija o la última; cada ejecución guarda la versión usada, la config… |  | Terminado | 15.12.2026 | [GSM6.1] |  |
-| GSM6.2 | Ejecutar muchos escenarios con una petición: los que no están listos se omiten y se dice cuáles; un fallo no … |  | Pendiente |  |  |  |
+| GSM6.2 | Ejecutar muchos escenarios con una petición: los que no están listos se omiten y se dice cuáles; un fallo no … |  | Terminado | 15.12.2026 | [GSM6.2] |  |
 | GSM6.3 | POST /scenarios/{id}/runs, POST /scenarios/runs y el historial de ejecuciones. |  | Pendiente |  |  |  |
 
 ### GSM7 · Comparar, regresión y horarios

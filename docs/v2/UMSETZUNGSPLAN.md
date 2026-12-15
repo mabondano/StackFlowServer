@@ -5290,3 +5290,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `ScenarioJobHandlerTest`, `ScenarioRunOrderTest` y `ScenarioRunTest`, en verde.
 - **Commit:** `[GSM6.1] …`, con push de `v2`
 - **Siguiente:** GSM6.2
+
+### [GSM6.2] Ejecutar muchos escenarios · 15.12.2026
+- **Agente:** Claude.
+- Un job ejecuta hasta 500, uno tras otro. Los que no están listos se omiten con su motivo (`NOT_READY`, `NOT_FOUND`, `FORBIDDEN`); si no queda ninguno, 409. Un fallo no detiene los demás.
+- **Pruebas:** `ScenarioRunTest` y `ScenarioJobHandlerTest`, en verde. La prueba por HTTP va con los endpoints, en GSM6.3.
+- **Commit:** `[GSM6.2] …`, con push de `v2`
+- **Siguiente:** GSM6.3

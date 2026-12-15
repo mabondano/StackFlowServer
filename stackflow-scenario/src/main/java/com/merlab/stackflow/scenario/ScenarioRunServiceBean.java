@@ -16,8 +16,11 @@
 package com.merlab.stackflow.scenario;
 
 import com.merlab.stackflow.application.project.ProjectService;
+import com.merlab.stackflow.domain.error.ConflictException;
 import com.merlab.stackflow.domain.error.ErrorCode;
 import com.merlab.stackflow.domain.error.ErrorDetail;
+import com.merlab.stackflow.domain.error.ForbiddenException;
+import com.merlab.stackflow.domain.error.NotFoundException;
 import com.merlab.stackflow.domain.pipeline.PipelineDefinition;
 import com.merlab.stackflow.pipeline.LentData;
 import com.merlab.stackflow.pipeline.PipelineExecutor;
@@ -35,9 +38,11 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /** {@link ScenarioRunService}. {@link ScenarioManager} decides who sees a scenario, {@link ScenarioCheck} what it needs. */
 @ApplicationScoped
@@ -89,6 +94,37 @@ public class ScenarioRunServiceBean implements ScenarioRunService {
         }
         return new ScenarioReadiness(id, ScenarioReadiness.State.READY, List.of(), toRun,
                 request.withVersion(toRun.pipeline().version()));
+    }
+
+    @Override
+    public void checkOne(String username, boolean admin, long id, Revision revision) {
+        ScenarioReadiness readiness = check(username, admin, id, revision);
+        switch (readiness.state()) {
+            case READY -> { }
+            case NOT_FOUND -> throw new NotFoundException(readiness.message());
+            case FORBIDDEN -> throw new ForbiddenException(readiness.message());
+            case NOT_READY -> throw new ConflictException(readiness.message(), readiness.missing());
+        }
+    }
+
+    @Override
+    public Batch checkMany(String username, boolean admin, ScenarioRunOrder order) {
+        List<Long> accepted = new ArrayList<>();
+        List<ScenarioReadiness> skipped = new ArrayList<>();
+        for (long id : order.scenarioIds()) {
+            ScenarioReadiness readiness = check(username, admin, id, order.revision());
+            if (readiness.ready()) {
+                accepted.add(id);
+            } else {
+                skipped.add(readiness);
+            }
+        }
+        if (accepted.isEmpty()) {
+            throw new ConflictException("None of the scenarios can run", skipped.stream().map(one -> new ErrorDetail(
+                    "scenario:" + one.scenarioId(), one.state() + (one.missing().isEmpty() ? "" : ": " + one.missing()
+                            .stream().map(ErrorDetail::field).collect(Collectors.joining(", "))))).toList());
+        }
+        return new Batch(accepted, skipped);
     }
 
     @Override

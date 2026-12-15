@@ -19,9 +19,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.merlab.stackflow.application.project.ProjectService;
+import com.merlab.stackflow.domain.error.ConflictException;
 import com.merlab.stackflow.domain.job.Job;
 import com.merlab.stackflow.domain.job.JobId;
 import com.merlab.stackflow.domain.job.JobResult;
@@ -38,6 +40,7 @@ import com.merlab.stackflow.scenario.Revision;
 import com.merlab.stackflow.scenario.ScenarioContent;
 import com.merlab.stackflow.scenario.ScenarioManager;
 import com.merlab.stackflow.scenario.ScenarioReadiness;
+import com.merlab.stackflow.scenario.ScenarioRunOrder;
 import com.merlab.stackflow.scenario.ScenarioRunService;
 import com.merlab.stackflow.storage.dao.JobQueueDao;
 import com.merlab.stackflow.storage.dao.ScenarioDao;
@@ -173,6 +176,21 @@ class ScenarioRunTest {
         scenarios.update(MEMBER, false, id,
                 new ScenarioContent("Voice", null, null, null, List.of(), Map.of(), List.of()));
         assertEquals("projectId", runs.check(MEMBER, false, id, Revision.LATEST).missing().get(0).field());
+    }
+
+    @Test
+    @TestTransaction
+    void manyAtOnce() {
+        long id = scenario();
+        long draft = scenarios.create(MEMBER, false,
+                new ScenarioContent("Draft", null, null, null, List.of(), Map.of(), List.of())).id();
+        ScenarioRunService.Batch batch = runs.checkMany(MEMBER, false,
+                new ScenarioRunOrder(List.of(draft, id, 999_999_999L, id), Revision.FIXED));
+        assertEquals(List.of(id), batch.accepted());
+        assertEquals(List.of("NOT_READY", "NOT_FOUND"), batch.skipped().stream().map(one -> one.state().name()).toList());
+        ConflictException e = assertThrows(ConflictException.class,
+                () -> runs.checkMany(OWNER, false, new ScenarioRunOrder(List.of(draft), Revision.FIXED)));
+        assertEquals("scenario:" + draft + " NOT_FOUND", e.details().get(0).field() + " " + e.details().get(0).message());
     }
 
     /** A restart, a timeout or a cancellation: the run gets the end of its job. */
