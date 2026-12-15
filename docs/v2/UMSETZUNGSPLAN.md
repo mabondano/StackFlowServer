@@ -5499,3 +5499,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `ArchiveResourceTest` (dueño, miembro y extraño; 56 cambios, de ocho en ocho, dejan 50 versiones). Completo: 1604 en verde, 48 de integración.
 - **Commit:** `[G5.3] …`, con push de `v2`
 - **Siguiente:** U1.1 (espera ROGER)
+
+### [U1.1] Qué audio ofrece MerLabCore · 15.12.2026
+- **Agente:** Claude.
+- Tabla completa en `design/ACOMODO_MERLABCORE.md` §11, comprobada ejecutando MerLabCore 0.5.0.
+- **Hay:** normalizar, filtros, FFT y estadística. **Falta para el ejemplo:** magnitud, picos y ajustar la longitud a 2ⁿ. **Opcional:** ventanas, espectrograma, `ifft`, MFCC.
+- Fallo anotado en MerLabCore: `decimate` da un resultado falso con valores repetidos.
+- 👤 El usuario decide qué se añade a MerLabCore.
+- **Commit:** `[U1.1] …`, con push de `v2`
+- **Siguiente:** U1.2 (espera la decisión del usuario)

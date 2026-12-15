@@ -528,3 +528,22 @@ Marcado lo que trae la `0.5.0-SNAPSHOT` (`d279cda`), comprobado desde StackFlow 
 **Fase 6 · Separar módulos (opcional)**
 - [ ] `merlab-plot`
 - [ ] `merlab-examples`
+
+## 11. Audio: qué hay y qué falta (U1.1, 15.12.2026)
+
+Comprobado con `merlab-core` 0.5.0. El ejemplo acordado es `voice.wav → normalize → lowpass → FFT → picos → guardar`.
+
+| Paso | En MerLabCore | Estado |
+|---|---|---|
+| Leer el WAV | lo hace el REST (`WavImporter`): valores de -1 a 1, con `sampleRate` | ✅ |
+| Normalizar | `norm` | ✅ Lleva la señal a 0…1, no a -1…1: añade una parte constante, que en el espectro es un valor muy grande en la frecuencia 0 |
+| Filtros | `lpf`, `hpf`, `bpf` | ✅ Filtro sencillo con un factor de 0 a 1, no con Hz. Para una frecuencia `f`: factor ≈ `1 - exp(-2π·f/sampleRate)` (`lpf`) |
+| FFT | `fft` | ✅ Solo con 2, 4, 8… 1024… valores; devuelve números complejos |
+| **Magnitud** | no existe | ❌ Sin ella el espectro no se puede guardar ni pasar a otra operación |
+| **Picos** | no existe (`FeatureExtractor.extractPeaks` y `extractSpectrum` están solo como comentario) | ❌ |
+| Cortar o rellenar a 2ⁿ | no existe | ❌ Una voz real casi nunca tiene esa longitud |
+| Ventana (Hann, Hamming) | no existe como operación | ❌ Opcional: el espectro sale más limpio |
+| Espectrograma, `ifft`, MFCC | no existen | ❌ Opcional, para más adelante |
+| Volumen y estadística | `rms`, `energy`, `crestFactor`, `zcr`… | ✅ |
+
+**Fallo encontrado:** `SignalProcessor.decimate` y `decimateByTwo` buscan cada valor por su contenido (`indexOf`), no por su posición. Con valores repetidos el resultado es falso: `[5,1,2,1,5,3]` con factor 3 da `[5,5]` y debe dar `[5,1]`. Además, con señales largas es muy lento. En audio hay siempre valores repetidos, así que no sirve para bajar la frecuencia de muestreo.
