@@ -90,15 +90,21 @@ final class JobSocketClient implements WebSocket.Listener {
 
     /** The next message; waits up to 20 seconds. */
     JobEventsDTO next() throws InterruptedException {
-        String text = messages.poll(20, TimeUnit.SECONDS);
-        if (text == null) {
-            throw new AssertionError("No message within 20 seconds; closed: " + closed.getNow("no"));
-        }
+        String text = nextText();
         try {
             return JSON.readValue(text, JobEventsDTO.class);
         } catch (JsonProcessingException e) {
             throw new AssertionError("Not a JobEventsDTO: " + text, e);
         }
+    }
+
+    /** The next message as it is; waits up to 20 seconds. */
+    String nextText() throws InterruptedException {
+        String text = messages.poll(20, TimeUnit.SECONDS);
+        if (text == null) {
+            throw new AssertionError("No message within 20 seconds; closed: " + closed.getNow("no"));
+        }
+        return text;
     }
 
     /** Code and reason with which the server closed the connection; waits up to 20 seconds. */

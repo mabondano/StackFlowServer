@@ -34,6 +34,7 @@ import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.history.EntityChangedEvent;
 import com.merlab.stackflow.storage.dao.ProjectDao;
 import com.merlab.stackflow.storage.dao.ScenarioDao;
+import com.merlab.stackflow.storage.dao.StreamDao;
 import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.entity.Projects;
 import com.merlab.stackflow.storage.entity.Users;
@@ -71,7 +72,7 @@ class ProjectServiceBeanTest {
         when(projects.findById(4L)).thenReturn(project);
         changes = mock();
         scenarios = mock(ScenarioDao.class);
-        service = new ProjectServiceBean(projects, users, scenarios, changes);
+        service = new ProjectServiceBean(projects, users, scenarios, mock(StreamDao.class), changes);
     }
 
     @Test

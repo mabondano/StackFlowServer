@@ -55,7 +55,7 @@ class StreamProcessorServiceBeanTest {
         when(limits.bufferPoints()).thenReturn(3);
         when(pipeline.run(eq("ada"), any(), any())).thenReturn(new PipelineRun(4, 1, new PipelineDefinition(List.of()),
                 Map.of(), List.of(), new PipelineOutcome(List.of(), Map.of(), List.of())));
-        processor = new StreamProcessorServiceBean(streams, dao, pipeline, limits, waiting::add);
+        processor = new StreamProcessorServiceBean(streams, dao, pipeline, limits, new StreamResultBus(), waiting::add);
         processor.resume();
     }
 

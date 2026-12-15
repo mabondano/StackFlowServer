@@ -24,6 +24,7 @@ import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.history.EntityChangedEvent;
 import com.merlab.stackflow.storage.dao.ProjectDao;
 import com.merlab.stackflow.storage.dao.ScenarioDao;
+import com.merlab.stackflow.storage.dao.StreamDao;
 import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.entity.Projects;
 import com.merlab.stackflow.storage.entity.Users;
@@ -48,14 +49,16 @@ public class ProjectServiceBean implements ProjectService {
     private final ProjectDao projects;
     private final UserDao users;
     private final ScenarioDao scenarios;
+    private final StreamDao streams;
     private final Event<EntityChangedEvent> changes;
 
     @Inject
-    public ProjectServiceBean(ProjectDao projects, UserDao users, ScenarioDao scenarios,
+    public ProjectServiceBean(ProjectDao projects, UserDao users, ScenarioDao scenarios, StreamDao streams,
             Event<EntityChangedEvent> changes) {
         this.projects = projects;
         this.users = users;
         this.scenarios = scenarios;
+        this.streams = streams;
         this.changes = changes;
     }
 
@@ -97,6 +100,7 @@ public class ProjectServiceBean implements ProjectService {
 
     @Override
     public void delete(String username, boolean admin, long id) {
+        streams.lockOfProject(id); // I1.3: before anything is read; they go with the project, also while they run
         Projects project = owned(user(username), admin, id, "delete");
         if (projects.hasSignals(id)) {
             throw new ConflictException("Project " + id + " still has signals");

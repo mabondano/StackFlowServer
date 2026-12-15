@@ -26,6 +26,7 @@ import com.merlab.stackflow.storage.dao.RoleDao;
 import com.merlab.stackflow.storage.dao.DatasetDao;
 import com.merlab.stackflow.storage.dao.DbConnectionDao;
 import com.merlab.stackflow.storage.dao.ScenarioDao;
+import com.merlab.stackflow.storage.dao.StreamDao;
 import com.merlab.stackflow.storage.dao.SignalDao;
 import com.merlab.stackflow.storage.dao.SignalGroupDao;
 import com.merlab.stackflow.storage.dao.StoredFileDao;
@@ -67,13 +68,14 @@ public class UserServiceBean implements UserService {
     private final DbConnectionDao connectionDao;
     private final JobQueueDao jobDao;
     private final ScenarioDao scenarioDao;
+    private final StreamDao streamDao;
     private final Event<EntityChangedEvent> changes;
 
     @Inject
     public UserServiceBean(UserDao userDao, RoleDao roleDao, ApiKeyDao apiKeyDao,
             UserSettingDao settingDao, ProjectDao projectDao, SignalDao signalDao, StoredFileDao fileDao,
             SignalGroupDao groupDao, DatasetDao datasetDao, DbConnectionDao connectionDao, JobQueueDao jobDao,
-            ScenarioDao scenarioDao, Event<EntityChangedEvent> changes) {
+            ScenarioDao scenarioDao, StreamDao streamDao, Event<EntityChangedEvent> changes) {
         this.userDao = userDao;
         this.roleDao = roleDao;
         this.apiKeyDao = apiKeyDao;
@@ -86,6 +88,7 @@ public class UserServiceBean implements UserService {
         this.connectionDao = connectionDao;
         this.jobDao = jobDao;
         this.scenarioDao = scenarioDao;
+        this.streamDao = streamDao;
         this.changes = changes;
     }
 
@@ -167,6 +170,7 @@ public class UserServiceBean implements UserService {
 
     @Override
     public void deleteUser(String by, Long id) {
+        streamDao.lockOfCreator(id); // I1.3: the streams go with the user, also while they run
         jobDao.keepWithoutOwner(id); // before reading anything: a job may be ending now, and MariaDB would refuse the rest
         Users existing = userDao.findById(id);
         if (existing != null) {

@@ -156,6 +156,12 @@ public class StreamServiceBean implements StreamService {
     }
 
     @Override
+    public List<StreamResult> resultsAfter(String username, boolean admin, long id, long windowIndex, int limit) {
+        visible(username, admin, id);
+        return streams.findResultsAfter(id, windowIndex, limit).stream().map(StreamServiceBean::result).toList();
+    }
+
+    @Override
     public long countResults(String username, boolean admin, long id) {
         visible(username, admin, id);
         return streams.countResults(id);

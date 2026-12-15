@@ -18,16 +18,14 @@ package com.merlab.stackflow.adapter.jakarta.job;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.merlab.stackflow.adapter.jakarta.auth.SocketLogin;
+import com.merlab.stackflow.adapter.jakarta.common.Sockets;
 import com.merlab.stackflow.contract.common.ApiPaths;
 import com.merlab.stackflow.contract.job.JobEventsDTO;
-import com.merlab.stackflow.domain.error.StackflowException;
-import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.job.JobId;
 import com.merlab.stackflow.jobs.JobEventBus;
 import com.merlab.stackflow.jobs.JobEventBusBean;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import jakarta.websocket.CloseReason;
 import jakarta.websocket.CloseReason.CloseCodes;
 import jakarta.websocket.OnClose;
 import jakarta.websocket.OnError;
@@ -35,9 +33,7 @@ import jakarta.websocket.OnOpen;
 import jakarta.websocket.Session;
 import jakarta.websocket.server.PathParam;
 import jakarta.websocket.server.ServerEndpoint;
-import java.io.IOException;
 import java.security.Principal;
-import java.util.List;
 import java.util.concurrent.Executor;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -85,7 +81,7 @@ public class JobSocketEndpoint {
             try {
                 follow(session, jobId);
             } catch (RuntimeException e) {
-                refuse(session, e);
+                Sockets.refuse(session, e);
             }
         });
     }
@@ -96,8 +92,8 @@ public class JobSocketEndpoint {
         boolean admin = reader.isAdmin(name);
         JobId id = JobMapper.toId(jobId);
         session.getAsyncRemote().setSendTimeout(SEND_TIMEOUT_MS);
-        JobEventStream stream = new JobEventStream(after(session), after -> reader.read(name, admin, id, after),
-                new SessionChannel(session), executor);
+        JobEventStream stream = new JobEventStream(Sockets.after(session, 0, 0),
+                after -> reader.read(name, admin, id, after), new SessionChannel(session), executor);
         // first subscribe, then read: a change in between is heard
         session.getUserProperties().put(SUBSCRIPTION, bus.subscribe(id, stream::signal));
         if (!session.isOpen()) {
@@ -105,19 +101,6 @@ public class JobSocketEndpoint {
             return;
         }
         stream.signal();
-    }
-
-    private static long after(Session session) {
-        List<String> values = session.getRequestParameterMap().getOrDefault("after", List.of());
-        try {
-            long after = values.isEmpty() || values.get(0).isBlank() ? 0 : Long.parseLong(values.get(0).trim());
-            if (after >= 0) {
-                return after;
-            }
-        } catch (NumberFormatException e) {
-            // same answer as for a negative number
-        }
-        throw new ValidationFailedException("after must be a whole number from 0 on");
     }
 
     @OnClose
@@ -131,24 +114,6 @@ public class JobSocketEndpoint {
     @OnError
     public void onError(Session session, Throwable error) {
         LOG.log(Level.FINE, "Connection of a job lost", error);
-    }
-
-    private static void refuse(Session session, RuntimeException error) {
-        if (error instanceof StackflowException expected) {
-            close(session, CloseCodes.VIOLATED_POLICY, expected.getMessage());
-        } else if (session.isOpen()) {
-            LOG.log(Level.SEVERE, "The events of a job could not be sent", error);
-            close(session, CloseCodes.UNEXPECTED_CONDITION, "Unexpected error. The server log has the cause.");
-        }
-    }
-
-    private static void close(Session session, CloseCodes code, String reason) {
-        try {
-            // the protocol allows 123 bytes; a wrong id in the message may be longer
-            session.close(new CloseReason(code, reason.length() <= 100 ? reason : reason.substring(0, 100)));
-        } catch (IOException e) {
-            LOG.log(Level.FINE, "The client was already gone", e);
-        }
     }
 
     private final class SessionChannel implements JobEventStream.Channel {
@@ -173,19 +138,19 @@ public class JobSocketEndpoint {
                     sent.run();
                 } else {
                     LOG.log(Level.FINE, "Connection of a job lost", result.getException());
-                    close(session, CloseCodes.GOING_AWAY, "The client does not take the messages");
+                    Sockets.close(session, CloseCodes.GOING_AWAY, "The client does not take the messages");
                 }
             });
         }
 
         @Override
         public void end() {
-            close(session, CloseCodes.NORMAL_CLOSURE, "The job has ended");
+            Sockets.close(session, CloseCodes.NORMAL_CLOSURE, "The job has ended");
         }
 
         @Override
         public void fail(RuntimeException error) {
-            refuse(session, error);
+            Sockets.refuse(session, error);
         }
     }
 }

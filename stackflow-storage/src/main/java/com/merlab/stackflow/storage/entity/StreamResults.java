@@ -32,6 +32,8 @@ import java.time.Instant;
 @NamedQueries({
     @NamedQuery(name = "StreamResults.findByStream",
             query = "SELECT r FROM StreamResults r WHERE r.streamId = :stream ORDER BY r.windowIndex DESC"),
+    @NamedQuery(name = "StreamResults.findAfter", query = "SELECT r FROM StreamResults r "
+            + "WHERE r.streamId = :stream AND r.windowIndex > :after ORDER BY r.windowIndex"),
     @NamedQuery(name = "StreamResults.countByStream",
             query = "SELECT COUNT(r) FROM StreamResults r WHERE r.streamId = :stream")})
 public class StreamResults implements Serializable {

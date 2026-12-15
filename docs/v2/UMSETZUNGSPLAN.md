@@ -5602,3 +5602,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Un stream solo acepta puntos de su `sourceType` y solo en marcha (409). Los envía su creador o un ADMIN.
 - **Commit:** `[I2.1] …`, con push de `v2`
 - **Siguiente:** I2.2
+
+### [I2.2] Streams por WebSocket · 16.12.2026
+- **Agente:** Claude.
+- `/ws/streams/{id}/ingest`: cada mensaje es un lote de puntos; solo contesta si hay un error, y la conexión sigue abierta.
+- `/ws/streams/{id}/results`: un mensaje por ventana, en orden y sin perder ninguno. Con `?after=` empieza después de esa ventana.
+- **Dos fallos de I1 corregidos:** borrar un proyecto (o a un usuario) mientras su stream calculaba daba 500; y al apagar el servidor un stream podía quedar en `FAILED` en vez de seguir después.
+- **Commit:** `[I2.2] …`, con push de `v2`
+- **Siguiente:** I2.3

@@ -27,7 +27,6 @@ import com.merlab.stackflow.ports.MerLabCorePort;
 import com.merlab.stackflow.storage.dao.StreamDao;
 import com.merlab.stackflow.storage.data.DataManagerServiceBean;
 import com.merlab.stackflow.storage.entity.StreamResults;
-import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Duration;
@@ -58,22 +57,24 @@ public class StreamProcessorServiceBean implements StreamProcessorService {
     private final StreamDao dao;
     private final PipelineExecutor pipeline;
     private final StreamLimitsBean limits;
+    private final StreamResultBus bus;
     private final Executor threads;
     private final Map<Long, Running> running = new ConcurrentHashMap<>();
     private Instant cleaned = Instant.EPOCH;
 
     @Inject
     public StreamProcessorServiceBean(StreamServiceBean streams, StreamDao dao, PipelineExecutor pipeline,
-            StreamLimitsBean limits) {
-        this(streams, dao, pipeline, limits, WorkerServiceBean.ownThreads(limits.parallelism()));
+            StreamLimitsBean limits, StreamResultBus bus) {
+        this(streams, dao, pipeline, limits, bus, WorkerServiceBean.ownThreads(limits.parallelism()));
     }
 
     StreamProcessorServiceBean(StreamServiceBean streams, StreamDao dao, PipelineExecutor pipeline,
-            StreamLimitsBean limits, Executor threads) {
+            StreamLimitsBean limits, StreamResultBus bus, Executor threads) {
         this.streams = streams;
         this.dao = dao;
         this.pipeline = pipeline;
         this.limits = limits;
+        this.bus = bus;
         this.threads = threads;
     }
 
@@ -112,9 +113,8 @@ public class StreamProcessorServiceBean implements StreamProcessorService {
         clean();
     }
 
-    /** The streams go on with the next start of the server. */
-    @PreDestroy
-    void close() {
+    @Override
+    public void close() {
         running.values().forEach(Running::end);
     }
 
@@ -196,6 +196,7 @@ public class StreamProcessorServiceBean implements StreamProcessorService {
             }
             one.windowIndex++;
         }
+        bus.publish(one.id);
         clean();
     }
 

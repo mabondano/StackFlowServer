@@ -55,4 +55,7 @@ public interface StreamProcessorService {
 
     /** At the start of the server: goes on with those that were running (DA-019). */
     void resume();
+
+    /** Before the server ends: no stream calculates any more, and each one goes on with the next start. */
+    void close();
 }

@@ -66,5 +66,8 @@ public interface StreamService {
     /** One page of the results, the newest first. */
     List<StreamResult> results(String username, boolean admin, long id, int offset, int limit);
 
+    /** The results behind a window, the oldest first; {@code -1} for all that are stored. */
+    List<StreamResult> resultsAfter(String username, boolean admin, long id, long windowIndex, int limit);
+
     long countResults(String username, boolean admin, long id);
 }

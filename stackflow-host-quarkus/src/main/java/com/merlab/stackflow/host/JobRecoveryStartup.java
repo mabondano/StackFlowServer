@@ -20,6 +20,7 @@ import com.merlab.stackflow.jobs.PostProcessService;
 import com.merlab.stackflow.jobs.ScheduleService;
 import com.merlab.stackflow.pipeline.StreamProcessorService;
 import com.merlab.stackflow.scenario.ScenarioRunCloser;
+import io.quarkus.runtime.ShutdownEvent;
 import io.quarkus.runtime.StartupEvent;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
@@ -38,5 +39,10 @@ public class JobRecoveryStartup {
         followUps.startLeftBehind();
         schedules.startTimers();
         streams.resume();
+    }
+
+    /** While the database is still there; otherwise the streams would fail (I1.3). */
+    void onStop(@Observes ShutdownEvent event, StreamProcessorService streams) {
+        streams.close();
     }
 }

@@ -15,18 +15,15 @@
  */
 package com.merlab.stackflow.adapter.jakarta.job;
 
-import com.merlab.stackflow.adapter.jakarta.auth.RoleHierarchy;
+import com.merlab.stackflow.adapter.jakarta.auth.SocketUsers;
 import com.merlab.stackflow.contract.auth.Roles;
 import com.merlab.stackflow.contract.job.JobEventsDTO;
-import com.merlab.stackflow.domain.error.ForbiddenException;
 import com.merlab.stackflow.domain.job.Job;
 import com.merlab.stackflow.domain.job.JobId;
 import com.merlab.stackflow.jobs.JobQueueService;
-import com.merlab.stackflow.security.AuthService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.context.control.ActivateRequestContext;
 import jakarta.inject.Inject;
-import java.util.List;
 
 /**
  * Database access for {@link JobSocketEndpoint} (D5.1). Its threads belong to no HTTP request, so every call gets a
@@ -36,12 +33,12 @@ import java.util.List;
 @ActivateRequestContext
 public class JobSocketReader {
 
-    private final AuthService auth;
+    private final SocketUsers users;
     private final JobQueueService jobs;
 
     @Inject
-    public JobSocketReader(AuthService auth, JobQueueService jobs) {
-        this.auth = auth;
+    public JobSocketReader(SocketUsers users, JobQueueService jobs) {
+        this.users = users;
         this.jobs = jobs;
     }
 
@@ -50,15 +47,10 @@ public class JobSocketReader {
      *
      * @return whether the user is an ADMIN
      * @throws com.merlab.stackflow.domain.error.UnauthorizedException if the user does not exist (any more)
-     * @throws ForbiddenException                                      without the role VIEWER
+     * @throws com.merlab.stackflow.domain.error.ForbiddenException    without the role VIEWER
      */
     public boolean isAdmin(String username) {
-        List<String> roles = auth.currentUser(username).getRolesList().stream()
-                .map(com.merlab.stackflow.storage.entity.Roles::getName).toList();
-        if (!RoleHierarchy.allows(roles, Roles.VIEWER)) {
-            throw new ForbiddenException("Your role does not allow this call");
-        }
-        return RoleHierarchy.allows(roles, Roles.ADMIN);
+        return users.isAdmin(username, Roles.VIEWER);
     }
 
     /** The state first: if it is final, the events read afterwards are complete. */

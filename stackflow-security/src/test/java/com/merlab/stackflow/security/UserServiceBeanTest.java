@@ -39,6 +39,7 @@ import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.dao.DatasetDao;
 import com.merlab.stackflow.storage.dao.DbConnectionDao;
 import com.merlab.stackflow.storage.dao.ScenarioDao;
+import com.merlab.stackflow.storage.dao.StreamDao;
 import com.merlab.stackflow.storage.dao.SignalDao;
 import com.merlab.stackflow.storage.dao.SignalGroupDao;
 import com.merlab.stackflow.storage.dao.StoredFileDao;
@@ -94,6 +95,9 @@ class UserServiceBeanTest {
     ScenarioDao scenarioDao;
 
     @Mock
+    StreamDao streamDao;
+
+    @Mock
     ProjectDao projectDao;
 
     @Mock
@@ -104,7 +108,7 @@ class UserServiceBeanTest {
     @BeforeEach
     void setUp() {
         service = new UserServiceBean(userDao, roleDao, apiKeyDao, settingDao, projectDao, signalDao, fileDao,
-                groupDao, datasetDao, connectionDao, jobDao, scenarioDao, changes);
+                groupDao, datasetDao, connectionDao, jobDao, scenarioDao, streamDao, changes);
     }
 
     private Roles role(long id, String name) {

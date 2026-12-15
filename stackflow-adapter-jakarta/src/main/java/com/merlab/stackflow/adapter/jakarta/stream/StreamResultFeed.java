@@ -1,0 +1,95 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.adapter.jakarta.stream;
+
+import com.merlab.stackflow.contract.stream.StreamResultDTO;
+import java.util.Iterator;
+import java.util.List;
+import java.util.concurrent.Executor;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.LongFunction;
+
+/**
+ * What one client of {@code /ws/streams/{id}/results} gets (I2.2): one message for each window, in order. Pure Java (R8).
+ *
+ * <p>The next message goes out when the client has taken the last one. So a slow client holds up neither the stream nor a
+ * thread, and it misses nothing that is still stored.</p>
+ */
+final class StreamResultFeed {
+
+    /** The connection to the client. */
+    interface Channel {
+
+        /** @param sent called once, when the client has taken the message; never if it is gone */
+        void send(StreamResultDTO result, Runnable sent);
+
+        /** The results could not be read. */
+        void fail(RuntimeException error);
+    }
+
+    private final LongFunction<List<StreamResultDTO>> reader;
+    private final Channel channel;
+    private final Executor executor;
+
+    /** Signals not worked off yet; above 0 somebody is busy with them, so there is never a second one. */
+    private final AtomicInteger signals = new AtomicInteger();
+
+    private long after;
+
+    /**
+     * @param after  the client gets the windows behind this one
+     * @param reader some results behind a window, the oldest first; none if there is nothing new
+     */
+    StreamResultFeed(long after, LongFunction<List<StreamResultDTO>> reader, Channel channel, Executor executor) {
+        this.after = after;
+        this.reader = reader;
+        this.channel = channel;
+        this.executor = executor;
+    }
+
+    /** There may be something new. Never waits; any thread may call it. */
+    void signal() {
+        if (signals.getAndIncrement() == 0) {
+            executor.execute(this::read);
+        }
+    }
+
+    private void read() {
+        int seen = signals.get();
+        List<StreamResultDTO> news;
+        try {
+            news = reader.apply(after);
+        } catch (RuntimeException e) {
+            channel.fail(e); // signals stays above 0: nothing more is sent
+            return;
+        }
+        if (!news.isEmpty()) {
+            send(news.iterator());
+        } else if (signals.addAndGet(-seen) > 0) {
+            executor.execute(this::read);
+        }
+    }
+
+    private void send(Iterator<StreamResultDTO> rest) {
+        if (!rest.hasNext()) {
+            executor.execute(this::read); // perhaps there are more
+            return;
+        }
+        StreamResultDTO result = rest.next();
+        after = result.windowIndex();
+        channel.send(result, () -> send(rest));
+    }
+}

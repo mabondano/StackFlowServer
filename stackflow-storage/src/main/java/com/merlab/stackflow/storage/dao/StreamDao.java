@@ -29,6 +29,15 @@ public interface StreamDao {
     void lock(long id);
 
     /**
+     * Locks all streams of a project, before it is deleted: one may be storing a result now. Call it before anything is
+     * read, or MariaDB refuses the rest.
+     */
+    void lockOfProject(long projectId);
+
+    /** As {@link #lockOfProject}, for the user who created them. */
+    void lockOfCreator(long userId);
+
+    /**
      * One page, ordered by id.
      *
      * @param userId who created it or sees its project; {@code null} for all
@@ -63,6 +72,9 @@ public interface StreamDao {
 
     /** One page, the newest first. */
     List<StreamResults> findResults(long streamId, int offset, int limit);
+
+    /** The results behind a window, the oldest first. */
+    List<StreamResults> findResultsAfter(long streamId, long windowIndex, int limit);
 
     long countResults(long streamId);
 

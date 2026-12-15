@@ -47,6 +47,18 @@ public class StreamDaoBean implements StreamDao {
     }
 
     @Override
+    public void lockOfProject(long projectId) {
+        em.createNativeQuery("SELECT id FROM streams WHERE project_id = ?1 FOR UPDATE").setParameter(1, projectId)
+                .getResultList();
+    }
+
+    @Override
+    public void lockOfCreator(long userId) {
+        em.createNativeQuery("SELECT id FROM streams WHERE creator_id = ?1 FOR UPDATE").setParameter(1, userId)
+                .getResultList();
+    }
+
+    @Override
     public List<Streams> find(Long userId, int offset, int limit) {
         TypedQuery<Streams> query = userId == null ? em.createNamedQuery("Streams.findAll", Streams.class)
                 : em.createNamedQuery("Streams.findVisible", Streams.class).setParameter(USER, userId);
@@ -115,6 +127,12 @@ public class StreamDaoBean implements StreamDao {
     public List<StreamResults> findResults(long streamId, int offset, int limit) {
         return em.createNamedQuery("StreamResults.findByStream", StreamResults.class).setParameter(STREAM, streamId)
                 .setFirstResult(offset).setMaxResults(limit).getResultList();
+    }
+
+    @Override
+    public List<StreamResults> findResultsAfter(long streamId, long windowIndex, int limit) {
+        return em.createNamedQuery("StreamResults.findAfter", StreamResults.class).setParameter(STREAM, streamId)
+                .setParameter("after", windowIndex).setMaxResults(limit).getResultList();
     }
 
     @Override
