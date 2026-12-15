@@ -17,6 +17,7 @@ package com.merlab.stackflow.contract.scenario;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
@@ -35,13 +36,15 @@ import java.util.List;
  * {@code differenceCount} says how many there are in total. {@code equal} is {@code differenceCount == 0}.</p>
  *
  * <p>Example: {@code {"runA":17,"runB":23,"equal":false,"differenceCount":1,
- * "differences":[{"path":"metrics.inertia","a":12.4,"b":12.9,"delta":0.5}],"tolerance":1.0E-9}}</p>
+ * "differences":[{"path":"metrics.inertia","a":12.4,"b":12.9,"delta":0.5}],"changed":["config"],"tolerance":1.0E-9}}</p>
  *
  * @param runA            first run (the reference in a regression)
  * @param runB            second run
  * @param equal           whether no difference was found within the tolerance
  * @param differenceCount how many differences there are in total
  * @param differences     the first {@value #MAX_DIFFERENCES} differences
+ * @param changed         what was not the same before they ran: {@code program}, {@code config}, {@code data};
+ *                        then different results may be right
  * @param tolerance       absolute tolerance used for numbers
  */
 public record ScenarioCompareDTO(
@@ -50,6 +53,7 @@ public record ScenarioCompareDTO(
         boolean equal,
         @PositiveOrZero int differenceCount,
         @NotNull @Size(max = MAX_DIFFERENCES) List<@NotNull @Valid ScenarioDifferenceDTO> differences,
+        @NotNull List<@NotNull @Pattern(regexp = CHANGED_PATTERN) String> changed,
         @NotNull @PositiveOrZero Double tolerance) {
 
     /** Tolerance when the query does not give one. */
@@ -57,6 +61,9 @@ public record ScenarioCompareDTO(
 
     /** Most differences listed in one comparison. */
     public static final int MAX_DIFFERENCES = 100;
+
+    /** Accepts exactly one of {@code changed}. */
+    public static final String CHANGED_PATTERN = "program|config|data";
 
     /** Whether there are more differences than the ones listed. */
     public boolean truncated() {

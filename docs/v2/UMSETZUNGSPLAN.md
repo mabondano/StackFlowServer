@@ -5330,3 +5330,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** dos casos nuevos en `ScenarioRunResourceTest`, con horarios reales y MerLabCore, en verde.
 - **Commit:** `[GSM7.3] …`, con push de `v2`
 - **Siguiente:** GSM7.4
+
+### [GSM7.4] Endpoints para comparar · 15.12.2026
+- **Agente:** Claude.
+- `GET /scenarios/{id}/runs/{a}/compare/{b}`, `PUT /scenarios/{id}/golden` y `POST /scenarios/golden/runs`.
+- `ScenarioCompareDTO` tiene ahora `changed`. Nuevos: `ScenarioGoldenDTO` y `ScenarioRegressionRequestDTO`.
+- **Pruebas:** `ScenarioRunResourceTest`, `ScenarioRunMapperTest` y `ScenariosIT`. Build completo: 1533 en verde; integración: 45; log limpio.
+- **Commit:** `[GSM7.4] …`, con push de `v2`
+- **Siguiente:** GSM8.1 (espera ROGER)

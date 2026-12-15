@@ -20,11 +20,14 @@ import com.merlab.stackflow.adapter.jakarta.pipeline.PipelineMapper;
 import com.merlab.stackflow.contract.job.JobDTO;
 import com.merlab.stackflow.contract.pipeline.RunDataDTO;
 import com.merlab.stackflow.contract.scenario.ScenarioBatchRunDTO;
+import com.merlab.stackflow.contract.scenario.ScenarioCompareDTO;
+import com.merlab.stackflow.contract.scenario.ScenarioDifferenceDTO;
 import com.merlab.stackflow.contract.scenario.ScenarioRunDTO;
 import com.merlab.stackflow.contract.scenario.ScenarioRunRequestDTO;
 import com.merlab.stackflow.contract.scenario.ScenarioSkippedDTO;
 import com.merlab.stackflow.contract.stack.StackElementDTO;
 import com.merlab.stackflow.domain.error.ErrorDetail;
+import com.merlab.stackflow.scenario.Comparison;
 import com.merlab.stackflow.scenario.Revision;
 import com.merlab.stackflow.scenario.SavedRun;
 import com.merlab.stackflow.scenario.ScenarioRunService.Batch;
@@ -65,6 +68,13 @@ public final class ScenarioRunMapper {
     private static StackElementDTO toElement(Map<String, Object> element) {
         return new StackElementDTO((String) element.get("type"), (String) element.get("ref"), element.get("value"),
                 (Map<String, Object>) element.get("meta"));
+    }
+
+    public static ScenarioCompareDTO toDTO(Comparison comparison) {
+        return new ScenarioCompareDTO(comparison.runA(), comparison.runB(), comparison.equal(),
+                comparison.differenceCount(), comparison.differences().stream()
+                        .map(one -> new ScenarioDifferenceDTO(one.path(), one.a(), one.b(), one.delta())).toList(),
+                comparison.changed(), comparison.tolerance());
     }
 
     private static String text(Instant time) {

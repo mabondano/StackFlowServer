@@ -18,12 +18,14 @@ package com.merlab.stackflow.contract.scenario;
 import static com.merlab.stackflow.contract.support.JsonTestSupport.fromJson;
 import static com.merlab.stackflow.contract.support.JsonTestSupport.mapper;
 import static com.merlab.stackflow.contract.support.ValidationTestSupport.assertValid;
+import static com.merlab.stackflow.contract.support.ValidationTestSupport.violatedFields;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.merlab.stackflow.contract.common.ErrorDTO;
 import com.merlab.stackflow.contract.job.JobDTO;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /** Every example of {@link ScenarioExamples} fits its DTO and is valid. */
@@ -48,9 +50,28 @@ class ScenarioExamplesTest {
         for (String json : new String[] {ScenarioExamples.ERROR_DATA, ScenarioExamples.ERROR_REF,
             ScenarioExamples.ERROR_NOT_CREATOR, ScenarioExamples.ERROR_DELETE, ScenarioExamples.ERROR_NOT_FOUND,
             ScenarioExamples.ERROR_NO_DATA, ScenarioExamples.ERROR_NOT_READY, ScenarioExamples.ERROR_NONE_READY,
-            ScenarioExamples.ERROR_NOT_MEMBER}) {
+            ScenarioExamples.ERROR_NOT_MEMBER, ScenarioExamples.ERROR_WRONG_RUN, ScenarioExamples.ERROR_NO_RESULT,
+            ScenarioExamples.ERROR_NO_RUN, ScenarioExamples.ERROR_NO_GOLDEN}) {
             assertValid(fromJson(json, ErrorDTO.class));
         }
+    }
+
+    @Test
+    void theExamplesOfTheReferenceAreValid() {
+        ScenarioCompareDTO compare = fromJson(ScenarioExamples.COMPARE, ScenarioCompareDTO.class);
+        assertValid(compare);
+        assertEquals(compare.differenceCount(), compare.differences().size());
+        ScenarioGoldenDTO golden = fromJson(ScenarioExamples.GOLDEN, ScenarioGoldenDTO.class);
+        assertValid(golden);
+        ScenarioDTO scenario = fromJson(ScenarioExamples.GOLDEN_SCENARIO, ScenarioDTO.class);
+        assertValid(scenario);
+        assertEquals(golden.runId(), scenario.goldenRunId());
+        assertValid(fromJson(ScenarioExamples.REGRESSION, ScenarioRegressionRequestDTO.class));
+        assertValid(fromJson(ScenarioExamples.REGRESSION_ANSWER, ScenarioBatchRunDTO.class));
+        assertEquals(Set.of("runId"), violatedFields(new ScenarioGoldenDTO(null)));
+        assertEquals(Set.of("revision", "tolerance"), violatedFields(new ScenarioRegressionRequestDTO("OLD", -1.0)));
+        assertEquals(Set.of("tolerance"),
+                violatedFields(new ScenarioRegressionRequestDTO(null, Double.POSITIVE_INFINITY)));
     }
 
     @Test

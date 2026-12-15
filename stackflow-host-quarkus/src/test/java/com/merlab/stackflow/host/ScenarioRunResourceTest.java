@@ -45,7 +45,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** The runs of {@code /scenarios} (GSM6.3) in the running application, with the real MerLabCore. */
+/** The runs of {@code /scenarios} (GSM6.3, GSM7) in the running application, with the real MerLabCore. */
 @QuarkusTest
 class ScenarioRunResourceTest {
 
@@ -260,6 +260,54 @@ class ScenarioRunResourceTest {
         scheduled(owner, ScheduleExamples.CREATE_REGRESSION).body("status", equalTo("COMPLETED"))
                 .body("result.passed", equalTo(false)).body("result.runs[0].comparison.changed", contains("program"))
                 .body("result.runs[0].comparison.differences[0].path", equalTo("outputs[0].type"));
+    }
+
+    private static int completed(String token, int scenario, String body) {
+        return result(token, run(token, scenario, body)).body("status", equalTo("COMPLETED")).extract()
+                .path("result.runs[0].runId");
+    }
+
+    @Test
+    void compareAndReference() {
+        int id = scenario(member);
+        String one = SCENARIOS + "/" + id;
+        int first = completed(member, id, "{}");
+        int second = completed(owner, id, "{}");
+        as(owner).when().get(one + "/runs/" + first + "/compare/" + second).then().statusCode(200)
+                .body("equal", equalTo(true)).body("changed", hasSize(0)).body("tolerance", equalTo(1.0E-9f));
+        as(member).body(ScenarioExamples.UPDATE.replace("\"projectId\":4", "\"projectId\":" + project)
+                .replace("\"cutoff\":0.3", "\"cutoff\":0.1")).when().put(one).then().statusCode(200);
+        int third = completed(member, id, "{}");
+        String compare = one + "/runs/" + first + "/compare/" + third;
+        as(owner).when().get(compare).then().statusCode(200).body("equal", equalTo(false))
+                .body("changed", contains("config")).body("differences[0].path", startsWith("outputs[0].value"));
+        as(owner).when().get(compare + "?tolerance=1000").then().statusCode(200).body("equal", equalTo(true));
+        for (String wrong : List.of("-1", "NaN", "Infinity")) {
+            as(owner).when().get(compare + "?tolerance=" + wrong).then().statusCode(400);
+        }
+        as(owner).when().get(one + "/runs/" + first + "/compare/999999999").then().statusCode(404);
+
+        String golden = "{\"runId\":" + first + "}";
+        as(owner).body(golden).when().put(one + "/golden").then().statusCode(403);
+        as(member).body("{\"runId\":999999999}").when().put(one + "/golden").then().statusCode(400)
+                .body("details[0].field", equalTo("runId"));
+        as(member).body("{}").when().put(one + "/golden").then().statusCode(400);
+        as(owner).when().post(SCENARIOS + "/golden/runs").then().statusCode(409)
+                .body("message", equalTo("No scenario has a reference run"));
+        as(member).body(golden).when().put(one + "/golden").then().statusCode(200).body("golden", equalTo(true))
+                .body("goldenRunId", equalTo(first));
+
+        result(owner, regression(owner, id, ScenarioExamples.REGRESSION)).body("result.passed", equalTo(false))
+                .body("result.runs[0].comparison.runA", equalTo(first))
+                .body("result.runs[0].comparison.changed", contains("config"));
+        result(owner, regression(owner, id, "{\"tolerance\":1000}")).body("result.passed", equalTo(true));
+        as(owner).body("{\"tolerance\":-1}").when().post(SCENARIOS + "/golden/runs").then().statusCode(400);
+    }
+
+    private static String regression(String token, int scenario, String body) {
+        return as(token).body(body).when().post(SCENARIOS + "/golden/runs").then().statusCode(202)
+                .body("job.type", equalTo("SCENARIO_REGRESSION")).body("accepted", contains(scenario))
+                .body("skipped", hasSize(0)).header("Location", containsString("/jobs/")).extract().path("job.jobId");
     }
 
     /** The fingerprint tells whether the data was the same. */

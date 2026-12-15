@@ -18,14 +18,19 @@ package com.merlab.stackflow.adapter.jakarta.scenario;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.merlab.stackflow.contract.scenario.ScenarioBatchRunDTO;
 import com.merlab.stackflow.contract.scenario.ScenarioBatchRunRequestDTO;
+import com.merlab.stackflow.contract.scenario.ScenarioCompareDTO;
+import com.merlab.stackflow.contract.scenario.ScenarioDifferenceDTO;
 import com.merlab.stackflow.contract.scenario.ScenarioRunDTO;
 import com.merlab.stackflow.contract.scenario.ScenarioSkippedDTO;
 import com.merlab.stackflow.domain.error.ErrorDetail;
 import com.merlab.stackflow.domain.pipeline.PipelineStep;
 import com.merlab.stackflow.domain.pipeline.StepKind;
 import com.merlab.stackflow.pipeline.PipelineRun.UsedData;
+import com.merlab.stackflow.scenario.Comparison;
+import com.merlab.stackflow.scenario.Comparison.Difference;
 import com.merlab.stackflow.scenario.Revision;
 import com.merlab.stackflow.scenario.SavedRun;
 import com.merlab.stackflow.scenario.ScenarioReadiness;
@@ -76,7 +81,20 @@ class ScenarioRunMapperTest {
     }
 
     @Test
+    void aComparison() {
+        Comparison comparison = new Comparison(17, 23, 1, List.of(new Difference("metrics.mse", 1.0, 1.5, 0.5)),
+                List.of("config"), 0.1);
+        ScenarioCompareDTO answer = ScenarioRunMapper.toDTO(comparison);
+        assertEquals(new ScenarioCompareDTO(17L, 23L, false, 1, List.of(new ScenarioDifferenceDTO("metrics.mse", 1.0, 1.5,
+                0.5)), List.of("config"), 0.1), answer);
+        assertEquals(answer, new ObjectMapper().convertValue(comparison.toMap(), ScenarioCompareDTO.class),
+                "a job stores the same");
+    }
+
+    @Test
     void bothSidesAgree() {
+        assertEquals(ScenarioCompareDTO.MAX_DIFFERENCES, Comparison.MAX_DIFFERENCES);
+        assertEquals(ScenarioCompareDTO.DEFAULT_TOLERANCE, Comparison.DEFAULT_TOLERANCE);
         assertEquals(Revision.FIXED, ScenarioRunMapper.toRevision(null));
         assertEquals(Revision.LATEST, ScenarioRunMapper.toRevision("LATEST"));
         assertEquals(ScenarioBatchRunRequestDTO.MAX_SCENARIOS, ScenarioRunOrder.MAX_SCENARIOS);

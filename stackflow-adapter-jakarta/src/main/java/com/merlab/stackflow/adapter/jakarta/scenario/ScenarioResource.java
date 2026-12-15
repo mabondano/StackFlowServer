@@ -27,9 +27,12 @@ import com.merlab.stackflow.contract.common.PageRequestParams;
 import com.merlab.stackflow.contract.job.JobDTO;
 import com.merlab.stackflow.contract.scenario.ScenarioBatchRunDTO;
 import com.merlab.stackflow.contract.scenario.ScenarioBatchRunRequestDTO;
+import com.merlab.stackflow.contract.scenario.ScenarioCompareDTO;
 import com.merlab.stackflow.contract.scenario.ScenarioDTO;
 import com.merlab.stackflow.contract.scenario.ScenarioEntityDTO;
 import com.merlab.stackflow.contract.scenario.ScenarioExamples;
+import com.merlab.stackflow.contract.scenario.ScenarioGoldenDTO;
+import com.merlab.stackflow.contract.scenario.ScenarioRegressionRequestDTO;
 import com.merlab.stackflow.contract.scenario.ScenarioRunDTO;
 import com.merlab.stackflow.contract.scenario.ScenarioRunRequestDTO;
 import com.merlab.stackflow.domain.job.JobId;
@@ -38,11 +41,13 @@ import com.merlab.stackflow.jobs.JobQueueService;
 import com.merlab.stackflow.jobs.OrchestratorService;
 import com.merlab.stackflow.scenario.Revision;
 import com.merlab.stackflow.scenario.ScenarioManager;
+import com.merlab.stackflow.scenario.ScenarioRegressionOrder;
 import com.merlab.stackflow.scenario.ScenarioRunOrder;
 import com.merlab.stackflow.scenario.ScenarioRunService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -65,6 +70,7 @@ import jakarta.ws.rs.core.SecurityContext;
 import jakarta.ws.rs.core.UriInfo;
 import java.net.URI;
 import java.util.List;
+import java.util.Map;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
 import org.eclipse.microprofile.openapi.annotations.headers.Header;
@@ -79,8 +85,8 @@ import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 /**
- * {@code /scenarios} with their data (GSM5.4, DISENO_GSM §4) and their runs (GSM6.3, §6). Thin: {@link ScenarioMapper}
- * and {@link ScenarioRunMapper} convert.
+ * {@code /scenarios} with their data (GSM5.4, DISENO_GSM §4) and their runs (GSM6.3 and GSM7.4, §6). Thin:
+ * {@link ScenarioMapper} and {@link ScenarioRunMapper} convert.
  */
 @Path(ApiPaths.Scenarios.RESOURCE)
 @Produces(MediaType.APPLICATION_JSON)
@@ -360,7 +366,8 @@ public class ScenarioResource {
             @Context UriInfo uri) {
         Revision revision = ScenarioRunMapper.toRevision(body == null ? null : body.revision());
         runs.checkOne(name(security), admin(security), id, revision);
-        JobDTO job = start(new ScenarioRunOrder(List.of(id), revision), security, headers);
+        JobDTO job = start(JobType.ML_SCENARIO, new ScenarioRunOrder(List.of(id), revision).toPayload(), security,
+                headers);
         return Response.accepted(job).location(location(job, uri)).build();
     }
 
@@ -389,12 +396,13 @@ public class ScenarioResource {
         Revision revision = ScenarioRunMapper.toRevision(body.revision());
         ScenarioRunService.Batch batch = runs.checkMany(name(security), admin(security),
                 new ScenarioRunOrder(body.scenarioIds(), revision));
-        JobDTO job = start(new ScenarioRunOrder(batch.accepted(), revision), security, headers);
+        JobDTO job = start(JobType.ML_SCENARIO, new ScenarioRunOrder(batch.accepted(), revision).toPayload(), security,
+                headers);
         return Response.accepted(ScenarioRunMapper.toDTO(job, batch)).location(location(job, uri)).build();
     }
 
-    private JobDTO start(ScenarioRunOrder order, SecurityContext security, HttpHeaders headers) {
-        JobId job = orchestrator.scheduleJob(JobType.ML_SCENARIO, order.toPayload(),
+    private JobDTO start(JobType type, Map<String, Object> payload, SecurityContext security, HttpHeaders headers) {
+        JobId job = orchestrator.scheduleJob(type, payload,
                 headers.getHeaderString(CorrelationIds.HEADER), name(security));
         return JobMapper.toDTO(jobs.get(name(security), admin(security), job));
     }
@@ -431,6 +439,106 @@ public class ScenarioResource {
         boolean admin = admin(security);
         return new PageDTO<>(ScenarioRunMapper.toDTOs(runs.history(name, admin, id, offset, limit)),
                 runs.countHistory(name, admin, id), offset, limit);
+    }
+
+    @GET
+    @Path(ApiPaths.Scenarios.COMPARE)
+    @Operation(summary = "Compare two runs", description = "Type and value of the outputs, and the metrics. Two numbers are "
+            + "equal if they are not further apart than tolerance. changed names what was not the same before they ran: "
+            + "program, config or data.")
+    @APIResponse(responseCode = "200", description = "How b differs from a; the first 100 differences, and their number",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ScenarioCompareDTO.class),
+                    examples = @ExampleObject(name = "compare", summary = "Another configuration",
+                            value = ScenarioExamples.COMPARE)))
+    @APIResponse(responseCode = "404", description = "No such scenario for you, or it has no such run",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "notFound", summary = "Unknown run",
+                            value = ScenarioExamples.ERROR_NO_RUN)))
+    @APIResponse(responseCode = "409", description = "A run has no result",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "noResult", summary = "It failed",
+                            value = ScenarioExamples.ERROR_NO_RESULT)))
+    public ScenarioCompareDTO compare(@Parameter(description = ID) @PathParam(ApiPaths.Params.ID) long id,
+            @Parameter(description = "Id of the first run, from GET /scenarios/{id}/runs") @PathParam("a") long a,
+            @Parameter(description = "Id of the second run") @PathParam("b") long b,
+            @Parameter(description = "0 or more")
+            @QueryParam("tolerance") @DefaultValue("" + ScenarioCompareDTO.DEFAULT_TOLERANCE)
+            @PositiveOrZero @DecimalMax(ScenarioRegressionRequestDTO.MAX_TOLERANCE) double tolerance,
+            @Context SecurityContext security) {
+        return ScenarioRunMapper.toDTO(runs.compare(name(security), admin(security), id, a, b, tolerance));
+    }
+
+    @PUT
+    @Path(ApiPaths.Scenarios.GOLDEN)
+    @Operation(summary = "Choose the reference run", description = "A completed run becomes the reference (golden) of its "
+            + "scenario. A regression compares with it. Who may change the scenario may do it.")
+    @RequestBody(required = true, content = @Content(mediaType = MediaType.APPLICATION_JSON,
+            schema = @Schema(implementation = ScenarioGoldenDTO.class),
+            examples = @ExampleObject(name = "golden", summary = "Use the id of one of your runs",
+                    value = ScenarioExamples.GOLDEN)))
+    @APIResponse(responseCode = "200", description = "The scenario with its reference",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ScenarioDTO.class),
+                    examples = @ExampleObject(name = "scenario", summary = "golden is true",
+                            value = ScenarioExamples.GOLDEN_SCENARIO)))
+    @APIResponse(responseCode = "400", description = "The scenario has no such run",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "wrongRun", summary = "Unknown run",
+                            value = ScenarioExamples.ERROR_WRONG_RUN)))
+    @APIResponse(responseCode = "403", description = "It belongs to somebody else",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "foreign", summary = "You are a member, but not its creator",
+                            value = ScenarioExamples.PAGE)))
+    @APIResponse(responseCode = "404", description = "No such scenario, or you may not see it",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "notFound", summary = "Unknown id",
+                            value = ScenarioExamples.ERROR_NOT_FOUND)))
+    @APIResponse(responseCode = "409", description = "The run has no result",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "noResult", summary = "It failed",
+                            value = ScenarioExamples.ERROR_NO_RESULT)))
+    public ScenarioDTO setGolden(@Parameter(description = ID) @PathParam(ApiPaths.Params.ID) long id,
+            @Valid @NotNull ScenarioGoldenDTO body, @Context SecurityContext security) {
+        return ScenarioMapper.toDTO(scenarios.setReference(name(security), admin(security), id, body.runId()));
+    }
+
+    @POST
+    @Path(ApiPaths.Scenarios.GOLDEN_RUNS)
+    @Operation(summary = "Run the regression", description = "Runs all your scenarios with a reference run, in one job, "
+            + "and compares each result with it. The result of the job says passed, and for each scenario the comparison. A "
+            + "difference is no error: the job is COMPLETED. The body is optional: FIXED and 1e-9.")
+    @RequestBody(content = @Content(mediaType = MediaType.APPLICATION_JSON,
+            schema = @Schema(implementation = ScenarioRegressionRequestDTO.class),
+            examples = @ExampleObject(name = "latest", summary = "The program in use in each project",
+                    value = ScenarioExamples.REGRESSION)))
+    @APIResponse(responseCode = "202", description = "It runs in the background; Location is the address of the job",
+            headers = @Header(name = "Location", description = "GET it to see the state of the job",
+                    schema = @Schema(type = SchemaType.STRING)),
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ScenarioBatchRunDTO.class),
+                    examples = @ExampleObject(name = "one", summary = "One scenario has a reference",
+                            value = ScenarioExamples.REGRESSION_ANSWER)))
+    @APIResponse(responseCode = "409", description = "No scenario has a reference, or none of them can run; there is no job",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "none", summary = "No reference yet",
+                            value = ScenarioExamples.ERROR_NO_GOLDEN)))
+    public Response runGolden(@Valid ScenarioRegressionRequestDTO body, @Context SecurityContext security,
+            @Context HttpHeaders headers, @Context UriInfo uri) {
+        Revision revision = ScenarioRunMapper.toRevision(body == null ? null : body.revision());
+        double tolerance = body == null ? ScenarioCompareDTO.DEFAULT_TOLERANCE : body.toleranceOrDefault();
+        ScenarioRunService.Batch batch = runs.checkMany(name(security), admin(security),
+                new ScenarioRunOrder(runs.withReference(name(security), admin(security)), revision));
+        JobDTO job = start(JobType.SCENARIO_REGRESSION,
+                new ScenarioRegressionOrder(batch.accepted(), revision, tolerance).toPayload(), security, headers);
+        return Response.accepted(ScenarioRunMapper.toDTO(job, batch)).location(location(job, uri)).build();
     }
 
     private static String name(SecurityContext security) {

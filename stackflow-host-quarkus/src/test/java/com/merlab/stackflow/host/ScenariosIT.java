@@ -16,6 +16,7 @@
 package com.merlab.stackflow.host;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -23,6 +24,8 @@ import com.merlab.stackflow.contract.common.ApiPaths;
 import com.merlab.stackflow.contract.common.PageDTO;
 import com.merlab.stackflow.contract.pipeline.PipelineExamples;
 import com.merlab.stackflow.contract.project.ProjectDTO;
+import com.merlab.stackflow.contract.scenario.ScenarioBatchRunDTO;
+import com.merlab.stackflow.contract.scenario.ScenarioCompareDTO;
 import com.merlab.stackflow.contract.scenario.ScenarioDTO;
 import com.merlab.stackflow.contract.scenario.ScenarioExamples;
 import com.merlab.stackflow.contract.scenario.ScenarioRunDTO;
@@ -54,6 +57,21 @@ class ScenariosIT extends AbstractStackflowIT {
         throw new AssertionError("the run does not end");
     }
 
+    /** Other scenarios of the admin may have a reference too. */
+    private static void regression(Long scenario) throws Exception {
+        HttpResponse<String> started = sendJson("POST", SCENARIOS + "/golden/runs", ScenarioExamples.REGRESSION);
+        assertEquals(202, started.statusCode(), started.body());
+        ScenarioBatchRunDTO batch = JSON.readValue(started.body(), ScenarioBatchRunDTO.class);
+        assertTrue(batch.accepted().contains(scenario), started.body());
+        String result = ApiPaths.API_BASE + ApiPaths.Jobs.RESOURCE + "/" + batch.job().jobId() + "/result";
+        HttpResponse<String> answer = get(result);
+        for (int i = 0; answer.statusCode() == 409 && i < 300; i++) {
+            Thread.sleep(100);
+            answer = get(result);
+        }
+        assertEquals("COMPLETED", JSON.readTree(answer.body()).get("status").asText(), answer.body());
+    }
+
     @Test
     void aDraftGetsItsProjectAndLosesIt() throws Exception {
         HttpResponse<String> created = sendJson("POST", SCENARIOS, ScenarioExamples.CREATE_DRAFT);
@@ -73,7 +91,14 @@ class ScenariosIT extends AbstractStackflowIT {
                 ScenarioDTO ready = JSON.readValue(changed.body(), ScenarioDTO.class);
                 assertEquals("READY", ready.status(), changed.body());
                 assertEquals(ready, JSON.readValue(get(path).body(), ScenarioDTO.class));
-                assertEquals("COMPLETED", run(path).status());
+                ScenarioRunDTO run = run(path);
+                assertEquals("COMPLETED", run.status());
+                HttpResponse<String> golden = sendJson("PUT", path + "/golden",
+                        ScenarioExamples.GOLDEN.replace("17", run.id().toString()));
+                assertEquals(run.id(), JSON.readValue(golden.body(), ScenarioDTO.class).goldenRunId());
+                assertTrue(JSON.readValue(get(path + "/runs/" + run.id() + "/compare/" + run.id()).body(),
+                        ScenarioCompareDTO.class).equal());
+                regression(draft.id());
                 PageDTO<ScenarioDTO> page = JSON.readValue(get(SCENARIOS + "?limit=1").body(), new TypeReference<>() {
                 });
                 assertEquals(1, page.items().size());

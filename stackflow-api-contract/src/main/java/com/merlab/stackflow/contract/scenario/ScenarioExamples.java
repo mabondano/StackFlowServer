@@ -111,6 +111,55 @@ public final class ScenarioExamples {
                        "startedAt":"2026-12-15T12:00:00Z","finishedAt":"2026-12-15T12:00:01Z"}],
              "total":2,"offset":0,"limit":50}""";
 
+    /** {@code GET /scenarios/{id}/runs/{a}/compare/{b}}: the configuration was not the same. */
+    public static final String COMPARE = """
+            {"runA":17,"runB":23,"equal":false,"differenceCount":2,
+             "differences":[{"path":"outputs[0].value[0]","a":0.5,"b":0.55,"delta":0.05},
+                            {"path":"outputs[0].value[1]","a":0.6,"b":0.61,"delta":0.01}],
+             "changed":["config"],"tolerance":0.001}""";
+
+    /** {@code PUT /scenarios/{id}/golden}. */
+    public static final String GOLDEN = """
+            {"runId":17}""";
+
+    /** The scenario with its reference. */
+    public static final String GOLDEN_SCENARIO = """
+            {"id":5,"name":"Noisy voice","projectId":4,"pipelineVersion":3,
+             "data":[{"id":21,"ref":"signal:12","role":"input","available":true}],"config":{"cutoff":0.2},
+             "status":"READY","missing":[],"golden":true,"goldenRunId":17,"createdBy":1,
+             "createdAt":"2026-12-15T12:00:00Z","updatedAt":"2026-12-15T12:30:00Z"}""";
+
+    /** {@code POST /scenarios/golden/runs}: does the program in use still give the same? */
+    public static final String REGRESSION = """
+            {"revision":"LATEST","tolerance":0.001}""";
+
+    /** Answer of {@code POST /scenarios/golden/runs}. */
+    public static final String REGRESSION_ANSWER = """
+            {"job":{"jobId":"b8f3d2a6-417e-4c95-a0d8-63e9c1f7b524","type":"SCENARIO_REGRESSION","status":"PENDING",
+                    "createdAt":"2026-12-15T12:40:00Z"},
+             "accepted":[5],"skipped":[]}""";
+
+    /** 400: the run belongs to another scenario, or there is none. */
+    public static final String ERROR_WRONG_RUN = """
+            {"code":"VALIDATION_FAILED","status":400,"message":"Request is invalid",
+             "correlationId":"6e2b90c4-d8f1-4a37-b5e6-c70a3f9d1842",
+             "details":[{"field":"runId","message":"scenario 5 has no run 99"}]}""";
+
+    /** 409: only a completed run can be compared or be the reference. */
+    public static final String ERROR_NO_RESULT = """
+            {"code":"CONFLICT","status":409,"message":"Run 18 has no result: it is FAILED",
+             "correlationId":"f04a7d1e-3b62-4985-9ce7-28d5b6a0e3f9","details":[]}""";
+
+    /** 404: the run. */
+    public static final String ERROR_NO_RUN = """
+            {"code":"NOT_FOUND","status":404,"message":"Scenario 5 has no run 99",
+             "correlationId":"a9c5e7f2-0d48-4b1a-8637-e1f4d2b09c5a","details":[]}""";
+
+    /** 409: nothing to compare with. */
+    public static final String ERROR_NO_GOLDEN = """
+            {"code":"CONFLICT","status":409,"message":"No scenario has a reference run",
+             "correlationId":"37d1b8e5-a6f0-4c29-91d4-5b0e8c7f2a63","details":[]}""";
+
     /** 409: the scenario is a draft. */
     public static final String ERROR_NOT_READY = """
             {"code":"CONFLICT","status":409,"message":"Scenario 6 is not ready; missing: projectId",

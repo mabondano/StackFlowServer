@@ -36,10 +36,10 @@ class ScenarioCompareDTOTest {
 
     @Test
     void readsTheDocumentedJson() {
-        ScenarioCompareDTO compare = new ScenarioCompareDTO(17L, 23L, false, 1, List.of(INERTIA),
+        ScenarioCompareDTO compare = new ScenarioCompareDTO(17L, 23L, false, 1, List.of(INERTIA), List.of("config"),
                 ScenarioCompareDTO.DEFAULT_TOLERANCE);
         String json = "{\"runA\":17,\"runB\":23,\"equal\":false,\"differenceCount\":1,\"differences\":[{\"path\":"
-                + "\"metrics.inertia\",\"a\":12.4,\"b\":12.9,\"delta\":0.5}],\"tolerance\":1.0E-9}";
+                + "\"metrics.inertia\",\"a\":12.4,\"b\":12.9,\"delta\":0.5}],\"changed\":[\"config\"],\"tolerance\":1.0E-9}";
         assertEquals(compare, fromJson(json, ScenarioCompareDTO.class));
         assertEquals(json, toJson(compare));
         assertValid(compare);
@@ -48,10 +48,10 @@ class ScenarioCompareDTOTest {
 
     @Test
     void equalRunsHaveNoDifferences() {
-        ScenarioCompareDTO equal = new ScenarioCompareDTO(17L, 23L, true, 0, List.of(), 0.001);
+        ScenarioCompareDTO equal = new ScenarioCompareDTO(17L, 23L, true, 0, List.of(), List.of(), 0.001);
         assertEquals(equal, roundTrip(equal, ScenarioCompareDTO.class));
         assertEquals("{\"runA\":17,\"runB\":23,\"equal\":true,\"differenceCount\":0,\"differences\":[],"
-                + "\"tolerance\":0.001}", toJson(equal));
+                + "\"changed\":[],\"tolerance\":0.001}", toJson(equal));
         assertValid(equal);
     }
 
@@ -62,7 +62,8 @@ class ScenarioCompareDTOTest {
                 new ScenarioDifferenceDTO("outputs[0].type", "VECTOR", "SIGNAL", null),
                 new ScenarioDifferenceDTO("outputs[0].value[3]", 0.25, 0.75, 0.5),
                 new ScenarioDifferenceDTO("metrics.sharpe", null, 1.3, null));
-        ScenarioCompareDTO compare = new ScenarioCompareDTO(1L, 2L, false, 4, differences, 0.0);
+        ScenarioCompareDTO compare = new ScenarioCompareDTO(1L, 2L, false, 4, differences,
+                List.of("program", "config", "data"), 0.0);
         assertEquals(compare, roundTrip(compare, ScenarioCompareDTO.class));
         assertValid(compare);
     }
@@ -70,18 +71,18 @@ class ScenarioCompareDTOTest {
     @Test
     void longListsAreTruncated() {
         ScenarioCompareDTO many = new ScenarioCompareDTO(1L, 2L, false, 5_000,
-                Collections.nCopies(ScenarioCompareDTO.MAX_DIFFERENCES, INERTIA), 0.0);
+                Collections.nCopies(ScenarioCompareDTO.MAX_DIFFERENCES, INERTIA), List.of(), 0.0);
         assertValid(many);
         assertTrue(many.truncated());
         assertEquals(Set.of("differences"), violatedFields(new ScenarioCompareDTO(1L, 2L, false, 101,
-                Collections.nCopies(ScenarioCompareDTO.MAX_DIFFERENCES + 1, INERTIA), 0.0)));
+                Collections.nCopies(ScenarioCompareDTO.MAX_DIFFERENCES + 1, INERTIA), List.of(), 0.0)));
     }
 
     @Test
     void fieldsAreChecked() {
-        assertEquals(Set.of("runA", "runB", "differenceCount", "differences", "tolerance"),
-                violatedFields(new ScenarioCompareDTO(null, 0L, true, -1, null, -0.1)));
+        assertEquals(Set.of("runA", "runB", "differenceCount", "differences", "changed", "tolerance"),
+                violatedFields(new ScenarioCompareDTO(null, 0L, true, -1, null, null, -0.1)));
         assertEquals(Set.of("differences[0].path", "differences[0].delta"), violatedFields(new ScenarioCompareDTO(
-                1L, 2L, false, 1, List.of(new ScenarioDifferenceDTO(" ", 1, 2, -1.0)), 0.0)));
+                1L, 2L, false, 1, List.of(new ScenarioDifferenceDTO(" ", 1, 2, -1.0)), List.of(), 0.0)));
     }
 }
