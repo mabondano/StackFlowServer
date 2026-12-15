@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -29,24 +30,35 @@ import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.merlab.stackflow.application.ml.MLCoreService;
 import com.merlab.stackflow.application.project.ProjectService;
+import com.merlab.stackflow.domain.error.ErrorDetail;
 import com.merlab.stackflow.domain.error.NotFoundException;
 import com.merlab.stackflow.domain.error.UnauthorizedException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
+import com.merlab.stackflow.domain.operation.OperationDescriptor;
+import com.merlab.stackflow.domain.pipeline.PipelineDefinition;
+import com.merlab.stackflow.pipeline.PipelineExecutor;
+import com.merlab.stackflow.pipeline.PipelineService;
+import com.merlab.stackflow.pipeline.ProgramToRun;
+import com.merlab.stackflow.pipeline.SavedPipeline;
+import com.merlab.stackflow.ports.MerLabCorePort;
 import com.merlab.stackflow.scenario.UseCaseContent.Operation;
 import com.merlab.stackflow.scenario.UseCaseContent.Reference;
+import com.merlab.stackflow.scenario.UseCaseStep.Kind;
 import com.merlab.stackflow.storage.dao.UseCaseDao;
 import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.entity.UseCases;
 import com.merlab.stackflow.storage.entity.Users;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 
-/** {@link UseCaseServiceBean} (GSM8.2): ada sees project 4 and scenario 6; use case 2 is hers. */
+/** {@link UseCaseServiceBean} (GSM8.2, steps GSM10.2): ada sees project 4 and scenario 6; use case 2 is hers. */
 class UseCaseServiceBeanTest {
 
     private static final Reference PROJECT = new Reference("PROJECT", 4, "indicators");
@@ -57,6 +69,8 @@ class UseCaseServiceBeanTest {
     private final UseCaseDao dao = mock(UseCaseDao.class);
     private final ProjectService projects = mock(ProjectService.class);
     private final ScenarioManager scenarios = mock(ScenarioManager.class);
+    private final PipelineService pipelines = mock(PipelineService.class);
+    private final PipelineExecutor executor = mock(PipelineExecutor.class);
     private UseCases stored;
     private UseCaseServiceBean service;
 
@@ -73,7 +87,16 @@ class UseCaseServiceBeanTest {
         stored.addReference("PROJECT", 4, null);
         stored.addReference("SCENARIO", 99, "deleted");
         when(dao.findById(2)).thenReturn(stored);
-        service = new UseCaseServiceBean(dao, users, projects, scenarios);
+        MerLabCorePort merLabCore = mock(MerLabCorePort.class);
+        OperationDescriptor minus = mock(OperationDescriptor.class);
+        when(minus.token()).thenReturn("-");
+        when(minus.arity()).thenReturn(2);
+        when(merLabCore.listRpnOperations()).thenReturn(List.of(minus));
+        when(pipelines.find(4, null)).thenReturn(program(3));
+        when(pipelines.find(4, 3)).thenReturn(program(3));
+        scenarioNeeds();
+        service = new UseCaseServiceBean(dao, users, projects, scenarios, pipelines, executor, merLabCore,
+                mock(MLCoreService.class));
     }
 
     private static UseCases useCase(Users user) {
@@ -82,8 +105,26 @@ class UseCaseServiceBeanTest {
         return useCase;
     }
 
+    private static ProgramToRun program(int version) {
+        return new ProgramToRun(new SavedPipeline(4, version, true, new PipelineDefinition(List.of()), 1L, null), "ada",
+                Set.of());
+    }
+
+    private void scenarioNeeds(String... missing) {
+        when(scenarios.get("ada", false, 6)).thenReturn(new SavedScenario(6, "calm", null, 4L, 3, List.of(), Map.of(),
+                List.of(), List.of(missing), null, 1L, null, null));
+    }
+
     private static UseCaseContent content(Reference... references) {
-        return new UseCaseContent("Markets", "Two markets", List.of(references), OPERATIONS);
+        return new UseCaseContent("Markets", "Two markets", List.of(references), OPERATIONS, Map.of(), List.of(), null);
+    }
+
+    private static UseCaseContent steps(UseCaseStep... steps) {
+        return new UseCaseContent("Markets", null, List.of(), List.of(), Map.of("k", 3), List.of(steps), steps[0].name());
+    }
+
+    private static UseCaseStep step(String name, Kind kind, Long id, Integer version, String operation, String... input) {
+        return new UseCaseStep(name, kind, id, version, List.of(input), operation, null);
     }
 
     @Test
@@ -119,9 +160,51 @@ class UseCaseServiceBeanTest {
         order.verify(dao).lock(2);
         order.verify(dao).findById(2);
         order.verify(dao).update(stored);
-        assertNull(service.update("ada", false, 2, new UseCaseContent("Empty", null, List.of(), List.of())).content()
-                .description());
+        assertNull(service.update("ada", false, 2, new UseCaseContent("Empty", null, List.of(), List.of(),
+                Map.of(), List.of(), null)).content().description());
         assertNull(stored.getOperationsJson());
+    }
+
+    @Test
+    void theStepsAreStoredWithTheirVersion() {
+        UseCaseStep calm = step("calm", Kind.SCENARIO, 6L, null, null);
+        UseCaseStep minus = step("minus", Kind.RPN, null, null, "-", "calm", "calm");
+        SavedUseCase saved = service.update("ada", false, 2,
+                steps(calm, step("filtered", Kind.PROJECT, 4L, null, null, "calm"), minus));
+        assertEquals(steps(calm, step("filtered", Kind.PROJECT, 4L, 3, null, "calm"), minus), saved.content());
+        assertEquals("{\"k\":3}|calm", stored.getConfigJson() + "|" + stored.getOutputStep());
+        assertEquals("[{\"name\":\"calm\",\"kind\":\"SCENARIO\",\"id\":6},{\"name\":\"filtered\",\"kind\":\"PROJECT\","
+                + "\"id\":4,\"pipelineVersion\":3,\"input\":[\"calm\"]},{\"name\":\"minus\",\"kind\":\"RPN\","
+                + "\"input\":[\"calm\",\"calm\"],\"operation\":\"-\"}]", stored.getStepsJson());
+        assertTrue(saved.ready());
+    }
+
+    @Test
+    void itSaysWhatIsMissing() {
+        assertEquals(List.of("steps"), service.get("ada", false, 2).missing());
+        when(executor.missing(eq("ada"), eq(false), any(), any())).thenReturn(List.of(new ErrorDetail("data", "more"),
+                new ErrorDetail("config.window", "needed"), new ErrorDetail("signal:12", "gone")));
+        scenarioNeeds("projectId");
+        UseCaseStep[] steps = {step("calm", Kind.SCENARIO, 6L, null, null), step("a", Kind.PROJECT, 4L, 3, null, "calm"),
+            step("b", Kind.PROJECT, 4L, 3, null), step("c", Kind.RPN, null, null, "-")};
+        assertEquals(List.of("steps[0].scenario.projectId", "config.window", "steps[1].project.signal:12", "steps[2].input",
+                "steps[2].project.signal:12", "steps[3].input", "steps[3].signal:12"),
+                service.update("ada", false, 2, steps(steps)).missing());
+        when(scenarios.isVisible("ada", false, 6)).thenReturn(false);
+        assertEquals(List.of("steps[0].id"), service.update("ada", false, 2, steps(steps[0])).missing(),
+                "what was there may stay");
+    }
+
+    @Test
+    void aStepOnlyRunsWhatTheUserSees() {
+        for (UseCaseStep wrong : List.of(step("x", Kind.SCENARIO, 4L, null, null),
+                step("x", Kind.PROJECT, 5L, null, null))) {
+            assertEquals("steps[0].id", assertThrows(ValidationFailedException.class,
+                    () -> service.create("ada", false, steps(wrong))).details().get(0).field());
+        }
+        assertEquals("steps[0].pipelineVersion", assertThrows(ValidationFailedException.class, () -> service.create("ada",
+                false, steps(step("x", Kind.PROJECT, 4L, 9, null)))).details().get(0).field());
+        verify(dao, never()).save(any());
     }
 
     @Test

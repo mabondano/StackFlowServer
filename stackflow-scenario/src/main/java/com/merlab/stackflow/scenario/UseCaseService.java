@@ -19,7 +19,7 @@ import java.util.List;
 
 /**
  * Use cases of MerLabCore (GSM8.2, DISENO_GSM §7): applications that use projects, scenarios and operations of their own.
- * They are only stored; how they run is decided in GSM9. They are personal: only their user and an ADMIN see and change
+ * Their steps say what runs, one after the other (DA-016). They are personal: only their user and an ADMIN see and change
  * them.
  *
  * <p>In every method {@code username} is the logged-in user and {@code admin} tells whether the user has the role ADMIN.
@@ -37,12 +37,12 @@ public interface UseCaseService {
 
     /**
      * @throws com.merlab.stackflow.domain.error.ValidationFailedException (400) if the user does not see a project or a
-     *         scenario; the detail names the reference
+     *         scenario, or if a step is wrong; the detail names the reference or the step
      */
     SavedUseCase create(String username, boolean admin, UseCaseContent content);
 
     /**
-     * Replaces everything. References that were already there may stay, also if their object is gone.
+     * Replaces everything. References and steps that were already there may stay, also if their object is gone.
      *
      * @throws com.merlab.stackflow.domain.error.ValidationFailedException (400) as in {@link #create}
      */

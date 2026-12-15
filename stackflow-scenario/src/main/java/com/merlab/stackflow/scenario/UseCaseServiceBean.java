@@ -15,13 +15,20 @@
  */
 package com.merlab.stackflow.scenario;
 
+import com.merlab.stackflow.application.ml.MLCoreService;
 import com.merlab.stackflow.application.project.ProjectService;
 import com.merlab.stackflow.domain.error.ErrorDetail;
 import com.merlab.stackflow.domain.error.NotFoundException;
 import com.merlab.stackflow.domain.error.UnauthorizedException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
+import com.merlab.stackflow.pipeline.PipelineExecutor;
+import com.merlab.stackflow.pipeline.PipelineService;
+import com.merlab.stackflow.pipeline.PipelineValidator;
+import com.merlab.stackflow.pipeline.ProgramToRun;
+import com.merlab.stackflow.ports.MerLabCorePort;
 import com.merlab.stackflow.scenario.UseCaseContent.Operation;
 import com.merlab.stackflow.scenario.UseCaseContent.Reference;
+import com.merlab.stackflow.scenario.UseCaseStep.Kind;
 import com.merlab.stackflow.storage.dao.UseCaseDao;
 import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.data.DataManagerServiceBean;
@@ -32,31 +39,40 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/** {@link UseCaseService}. */
+/** {@link UseCaseService}. {@link UseCaseCheck} decides which steps are correct and what they need. */
 @ApplicationScoped
 @Transactional
 public class UseCaseServiceBean implements UseCaseService {
 
     private static final String NAME = "name";
     private static final String PARAMS = "params";
+    private static final String PROJECT = "PROJECT";
+    private static final String SCENARIO = "SCENARIO";
 
     private final UseCaseDao useCases;
     private final UserDao users;
     private final ProjectService projects;
     private final ScenarioManager scenarios;
+    private final PipelineService pipelines;
+    private final UseCaseCheck check;
 
     @Inject
-    public UseCaseServiceBean(UseCaseDao useCases, UserDao users, ProjectService projects, ScenarioManager scenarios) {
+    public UseCaseServiceBean(UseCaseDao useCases, UserDao users, ProjectService projects, ScenarioManager scenarios,
+            PipelineService pipelines, PipelineExecutor executor, MerLabCorePort merLabCore, MLCoreService mlCore) {
         this.useCases = useCases;
         this.users = users;
         this.projects = projects;
         this.scenarios = scenarios;
+        this.pipelines = pipelines;
+        this.check = new UseCaseCheck(new PipelineValidator(merLabCore.listRpnOperations(), mlCore), executor);
     }
 
     @Override
@@ -100,17 +116,87 @@ public class UseCaseServiceBean implements UseCaseService {
     }
 
     private void fill(UseCases useCase, String username, boolean admin, UseCaseContent content) {
+        check.validate(content);
         Set<String> old = references(useCase).stream().map(UseCaseServiceBean::key).collect(Collectors.toSet());
+        steps(useCase).stream().filter(step -> step.id() != null).map(step -> key(object(step))).forEach(old::add);
         for (int i = 0; i < content.references().size(); i++) {
-            Reference reference = content.references().get(i);
-            if (!old.contains(key(reference)) && !isAvailable(username, admin, reference)) {
-                throw new ValidationFailedException("Request is invalid", List.of(new ErrorDetail("references[" + i
-                        + "].id", "there is no " + reference.type() + " " + reference.id() + " that you can use")));
+            checkObject(content.references().get(i), "references[" + i + "].", old, username, admin);
+        }
+        List<UseCaseStep> steps = new ArrayList<>();
+        for (UseCaseStep step : content.steps()) {
+            String at = UseCaseCheck.at(steps.size());
+            if (step.id() != null) {
+                checkObject(object(step), at, old, username, admin);
             }
+            steps.add(step.kind() == Kind.PROJECT ? withVersion(step, at, username, admin) : step);
         }
         useCase.change(content.name(), content.description(), json(content.operations()));
+        useCase.changeSteps(content.config().isEmpty() ? null : DataManagerServiceBean.write(content.config()),
+                steps.isEmpty() ? null : DataManagerServiceBean.write(steps.stream().map(UseCaseStep::toMap).toList()),
+                content.output());
         useCase.getReferences().clear();
         content.references().forEach(one -> useCase.addReference(one.type(), one.id(), one.role()));
+    }
+
+    /** @param old keys of what was already there; it may stay, also if it is gone */
+    private void checkObject(Reference object, String at, Set<String> old, String username, boolean admin) {
+        if (!old.contains(key(object)) && !isAvailable(username, admin, object)) {
+            throw invalid(at + "id", "there is no " + object.type() + " " + object.id() + " that you can use");
+        }
+    }
+
+    /** Without a version, the one in use now; none if the pipeline has no version yet, or the project is gone. */
+    private UseCaseStep withVersion(UseCaseStep step, String at, String username, boolean admin) {
+        if (!isAvailable(username, admin, object(step))) {
+            return step;
+        }
+        ProgramToRun toRun = pipelines.find(step.id(), step.pipelineVersion());
+        if (toRun == null) {
+            throw invalid(at + "pipelineVersion", "the pipeline of project " + step.id() + " has no version "
+                    + step.pipelineVersion());
+        }
+        return step.withVersion(toRun.pipeline().version());
+    }
+
+    private static ValidationFailedException invalid(String field, String message) {
+        return new ValidationFailedException("Request is invalid", List.of(new ErrorDetail(field, message)));
+    }
+
+    /** What a step {@code SCENARIO} or {@code PROJECT} runs. */
+    private static Reference object(UseCaseStep step) {
+        return new Reference(step.kind().name(), step.id(), null);
+    }
+
+    private static List<UseCaseStep> steps(UseCases useCase) {
+        return DataManagerServiceBean.list(useCase.getStepsJson()).stream().map(UseCaseStep::of).toList();
+    }
+
+    private List<String> missing(String username, boolean admin, UseCaseContent content) {
+        if (content.steps().isEmpty()) {
+            return List.of("steps");
+        }
+        Set<String> missing = new LinkedHashSet<>();
+        for (int i = 0; i < content.steps().size(); i++) {
+            missing.addAll(missing(username, admin, i, content.steps().get(i), content.config()));
+        }
+        return List.copyOf(missing);
+    }
+
+    private Set<String> missing(String username, boolean admin, int index, UseCaseStep step, Map<String, Object> config) {
+        if (step.id() == null) {
+            return check.missing(index, step, config, username, admin);
+        }
+        Set<String> gone = Set.of(UseCaseCheck.at(index) + "id");
+        if (!isAvailable(username, admin, object(step))) {
+            return gone;
+        }
+        if (step.kind() == Kind.SCENARIO) {
+            return scenarios.get(username, admin, step.id()).missing().stream()
+                    .map(field -> UseCaseCheck.at(index) + "scenario." + field)
+                    .collect(Collectors.toCollection(LinkedHashSet::new));
+        }
+        ProgramToRun toRun = pipelines.find(step.id(), step.pipelineVersion());
+        return toRun == null ? gone : check.missing(index, step, config, username, admin, toRun);
     }
 
     private static String key(Reference reference) {
@@ -119,8 +205,8 @@ public class UseCaseServiceBean implements UseCaseService {
 
     private boolean isAvailable(String username, boolean admin, Reference reference) {
         return switch (reference.type()) {
-            case "PROJECT" -> projects.isVisible(username, admin, reference.id());
-            case "SCENARIO" -> scenarios.isVisible(username, admin, reference.id());
+            case PROJECT -> projects.isVisible(username, admin, reference.id());
+            case SCENARIO -> scenarios.isVisible(username, admin, reference.id());
             default -> false;
         };
     }
@@ -147,10 +233,13 @@ public class UseCaseServiceBean implements UseCaseService {
 
     private SavedUseCase saved(String username, boolean admin, UseCases useCase) {
         List<Reference> references = references(useCase);
-        return new SavedUseCase(useCase.getId(), new UseCaseContent(useCase.getName(), useCase.getDescription(),
-                references, operations(useCase.getOperationsJson())),
-                references.stream().map(one -> isAvailable(username, admin, one)).toList(), useCase.getUser().getId(),
-                useCase.getCreatedAt(), useCase.getUpdatedAt());
+        UseCaseContent content = new UseCaseContent(useCase.getName(), useCase.getDescription(), references,
+                operations(useCase.getOperationsJson()), DataManagerServiceBean.object(useCase.getConfigJson()),
+                steps(useCase), useCase.getOutputStep());
+        return new SavedUseCase(useCase.getId(), content,
+                references.stream().map(one -> isAvailable(username, admin, one)).toList(),
+                missing(username, admin, content), useCase.getUser().getId(), useCase.getCreatedAt(),
+                useCase.getUpdatedAt());
     }
 
     private static List<Reference> references(UseCases useCase) {

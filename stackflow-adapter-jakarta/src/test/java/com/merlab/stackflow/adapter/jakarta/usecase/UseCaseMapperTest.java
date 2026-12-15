@@ -39,7 +39,8 @@ class UseCaseMapperTest {
                 List.of(new UseCaseOperationDTO("Compare", Map.of("tolerance", 0.1)),
                         new UseCaseOperationDTO("Tell", null)));
         UseCaseContent content = UseCaseMapper.toContent(request);
-        MerLabUseCaseDTO answer = UseCaseMapper.toDTO(new SavedUseCase(2, content, List.of(true, false), 1, NOON, NOON));
+        MerLabUseCaseDTO answer = UseCaseMapper.toDTO(new SavedUseCase(2, content, List.of(true, false), List.of(), 1,
+                NOON, NOON));
         assertEquals(new MerLabUseCaseDTO(2L, "Markets", "Two",
                 List.of(new UseCaseReferenceDTO("PROJECT", 4L, "indicators", true),
                         new UseCaseReferenceDTO("SCENARIO", 6L, null, false)),
@@ -49,7 +50,7 @@ class UseCaseMapperTest {
 
     @Test
     void theListsAreOptional() {
-        assertEquals(new UseCaseContent("Idea", null, List.of(), List.of()),
+        assertEquals(new UseCaseContent("Idea", null, List.of(), List.of(), Map.of(), List.of(), null),
                 UseCaseMapper.toContent(MerLabUseCaseDTO.request("Idea", null, null, null)));
     }
 }

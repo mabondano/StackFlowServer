@@ -5392,3 +5392,13 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `UseCaseDaoTest` y las de migración, en verde.
 - **Commit:** `[GSM10.1] …`, con push de `v2`
 - **Siguiente:** GSM10.2
+
+### [GSM10.2] Comprobar los pasos de un use case · 15.12.2026
+- **Agente:** Claude.
+- `UseCaseStep` y `UseCaseCheck`: nombres únicos, `input` solo de pasos anteriores, nada en `SCENARIO`, dos en `COMPARE`. Las operaciones se comprueban con el mismo `PipelineValidator` que un pipeline.
+- Una comparación no da datos: no puede ser `input` de otro paso.
+- `missing` usa estos nombres: `steps`, `config.k`, `steps[0].id` (borrado o no visible), `steps[0].input`, `steps[0].scenario.projectId` y `steps[1].project.signal:12`.
+- Con `input`, solo se sabe si los datos bastan al ejecutar: depende de lo que dé el paso anterior.
+- **Pruebas:** `UseCaseCheckTest` y `UseCaseServiceBeanTest`.
+- **Commit:** `[GSM10.2] …`, con push de `v2`
+- **Siguiente:** GSM10.3

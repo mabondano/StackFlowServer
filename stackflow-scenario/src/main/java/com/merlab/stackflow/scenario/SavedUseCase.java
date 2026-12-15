@@ -23,7 +23,14 @@ import java.util.List;
  *
  * @param available for each reference of the content, {@code false} if the object was deleted or the user may no longer
  *                  see it
+ * @param missing   what is missing before it can run, such as {@code steps}, {@code config.k}, {@code steps[0].id} or
+ *                  {@code steps[1].scenario.projectId}
  */
-public record SavedUseCase(long id, UseCaseContent content, List<Boolean> available, long createdBy, Instant createdAt,
-        Instant updatedAt) {
+public record SavedUseCase(long id, UseCaseContent content, List<Boolean> available, List<String> missing, long createdBy,
+        Instant createdAt, Instant updatedAt) {
+
+    /** It can be started; that does not promise that the calculation works. */
+    public boolean ready() {
+        return missing.isEmpty();
+    }
 }

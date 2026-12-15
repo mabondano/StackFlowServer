@@ -23,6 +23,7 @@ import com.merlab.stackflow.scenario.UseCaseContent;
 import com.merlab.stackflow.scenario.UseCaseContent.Operation;
 import com.merlab.stackflow.scenario.UseCaseContent.Reference;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.IntStream;
 
 /** {@code /usecases} (GSM8.3): {@link SavedUseCase} ↔ {@link MerLabUseCaseDTO}. Pure Java (R8). */
@@ -37,7 +38,8 @@ public final class UseCaseMapper {
                 body.references() == null ? List.of() : body.references().stream()
                         .map(one -> new Reference(one.type(), one.id(), one.role())).toList(),
                 body.operations() == null ? List.of() : body.operations().stream()
-                        .map(one -> new Operation(one.name(), one.params())).toList());
+                        .map(one -> new Operation(one.name(), one.params())).toList(),
+                Map.of(), List.of(), null);
     }
 
     public static MerLabUseCaseDTO toDTO(SavedUseCase useCase) {

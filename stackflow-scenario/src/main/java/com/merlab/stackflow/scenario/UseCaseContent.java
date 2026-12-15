@@ -15,19 +15,27 @@
  */
 package com.merlab.stackflow.scenario;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * What a user sets in a use case (GSM8.2).
+ * What a user sets in a use case (GSM8.2, steps GSM10.2).
  *
  * @param description may be {@code null}
+ * @param config      named values for the steps; a scenario has its own
+ * @param steps       what runs, one after the other; none in a draft
+ * @param output      name of the step that gives the result; {@code null} for the last one
  */
-public record UseCaseContent(String name, String description, List<Reference> references, List<Operation> operations) {
+public record UseCaseContent(String name, String description, List<Reference> references, List<Operation> operations,
+        Map<String, Object> config, List<UseCaseStep> steps, String output) {
 
     public UseCaseContent {
         references = List.copyOf(references);
         operations = List.copyOf(operations);
+        config = Collections.unmodifiableMap(new LinkedHashMap<>(config));
+        steps = List.copyOf(steps);
     }
 
     /**
@@ -40,7 +48,7 @@ public record UseCaseContent(String name, String description, List<Reference> re
     }
 
     /**
-     * An operation of its own. Nobody checks that it exists.
+     * An idea of the user, such as a note. It never runs; what runs is in {@link #steps}.
      *
      * @param params {@code null} without any
      */
