@@ -5156,3 +5156,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** ida y vuelta de cada ejemplo del diseño; 406 del contrato en verde.
 - **Commit:** `[GSM1.3] …`, con push de `v2`
 - **Siguiente:** GSM1.4
+
+### [GSM1.4] Módulos `stackflow-pipeline` y `stackflow-scenario` · 15.12.2026
+- **Agente:** Claude.
+- Dos módulos nuevos, todavía sin clases: el motor del programa, y escenarios, workspaces y use cases. Están en el host y en las pruebas de arquitectura.
+- Reglas ArchUnit nuevas: el pipeline no conoce los escenarios; ninguno de los dos usa los DTO; `PipelineRunner` es Java puro. Vigilan en cuanto haya clases.
+- **Pruebas:** build completo, 1393 en verde.
+- **Commit:** `[GSM1.4] …`, con push de `v2`
+- **Siguiente:** GSM1.5

@@ -51,6 +51,8 @@
         <module>stackflow-adapter-merlabcore</module>
         <module>stackflow-rpn</module>
         <module>stackflow-registry</module>
+        <module>stackflow-pipeline</module>
+        <module>stackflow-scenario</module>
         <module>stackflow-api-contract</module>
         <module>stackflow-adapter-jakarta</module>
         <module>stackflow-host-quarkus</module>

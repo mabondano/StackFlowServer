@@ -67,6 +67,17 @@
             <artifactId>stackflow-registry</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- Pipelines, scenarios, workspaces and use cases (step GSM1.4) -->
+        <dependency>
+            <groupId>com.merlab</groupId>
+            <artifactId>stackflow-pipeline</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.merlab</groupId>
+            <artifactId>stackflow-scenario</artifactId>
+            <version>${project.version}</version>
+        </dependency>
 
         <!-- Jakarta REST (Quarkus REST): the API under /stackflow/api/v1 (StackflowApplication, step B1.1) -->
         <dependency>

@@ -45,6 +45,10 @@ class ArchitectureTest {
     static final String ADAPTER_PEGASUS = "com.merlab.stackflow.adapter.pegasus..";
     static final String ADAPTER_MODELFORGE = "com.merlab.stackflow.adapter.modelforge..";
     static final String RPN = "com.merlab.stackflow.rpn..";
+    static final String STORAGE = "com.merlab.stackflow.storage..";
+    static final String JOBS = "com.merlab.stackflow.jobs..";
+    static final String PIPELINE = "com.merlab.stackflow.pipeline..";
+    static final String SCENARIO = "com.merlab.stackflow.scenario..";
     static final String STACKFLOW = "com.merlab.stackflow..";
 
     /** R1: domain and ports are pure Java. */
@@ -115,6 +119,27 @@ class ArchitectureTest {
                     .because("pure Java code uses java.util.logging or SLF4J (R7)")
                     .allowEmptyShould(true);
 
+    /** DA-015: a scenario runs a pipeline; the pipeline does not know who runs it. */
+    static final ArchRule PIPELINE_DOES_NOT_KNOW_SCENARIOS =
+            noClasses().that().resideInAnyPackage(DOMAIN, PORTS, RPN, STORAGE, JOBS, PIPELINE)
+                    .should().dependOnClassesThat().resideInAPackage(SCENARIO)
+                    .because("stackflow-scenario uses stackflow-pipeline, never the other way round (DA-015)")
+                    .allowEmptyShould(true);
+
+    /** DA-015: both modules work with the domain; the DTOs stay in the adapter. */
+    static final ArchRule PIPELINES_AND_SCENARIOS_DO_NOT_USE_THE_CONTRACT =
+            noClasses().that().resideInAnyPackage(PIPELINE, SCENARIO)
+                    .should().dependOnClassesThat().resideInAPackage(CONTRACT)
+                    .because("only stackflow-adapter-jakarta translates DTOs (DA-015)")
+                    .allowEmptyShould(true);
+
+    /** GSM3.1: the engine itself is plain Java; a bean creates it with {@code new}. */
+    static final ArchRule PIPELINE_RUNNER_IS_PLAIN_JAVA =
+            noClasses().that().resideInAPackage(PIPELINE).and().haveSimpleNameStartingWith("PipelineRunner")
+                    .should().dependOnClassesThat().resideInAnyPackage("jakarta..", STORAGE, JOBS)
+                    .because("the pipeline engine is plain Java (DISENO_REVISION_3 §2)")
+                    .allowEmptyShould(true);
+
     private static JavaClasses stackflowClasses;
 
     @BeforeAll
@@ -162,6 +187,21 @@ class ArchitectureTest {
     @Test
     void onlyDaoBeansUseEntityManager() {
         ONLY_DAO_BEANS_USE_ENTITY_MANAGER.check(stackflowClasses);
+    }
+
+    @Test
+    void pipelineDoesNotKnowScenarios() {
+        PIPELINE_DOES_NOT_KNOW_SCENARIOS.check(stackflowClasses);
+    }
+
+    @Test
+    void pipelinesAndScenariosDoNotUseTheContract() {
+        PIPELINES_AND_SCENARIOS_DO_NOT_USE_THE_CONTRACT.check(stackflowClasses);
+    }
+
+    @Test
+    void pipelineRunnerIsPlainJava() {
+        PIPELINE_RUNNER_IS_PLAIN_JAVA.check(stackflowClasses);
     }
 
     @Test
