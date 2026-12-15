@@ -5212,3 +5212,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `PipelineRunnerTest`; 22 del módulo en verde.
 - **Commit:** `[GSM3.1] …`, con push de `v2`
 - **Siguiente:** GSM3.2
+
+### [GSM3.2] Datos, permisos y job `ML_PIPELINE` · 15.12.2026
+- **Agente:** Claude.
+- `PipelineExecutorBean` comprueba qué falta (`ProgramCheck`), carga los datos y calcula su huella SHA-256. `PipelineJobHandler` lo ejecuta como job, con eventos por paso.
+- Un miembro usa sus datos y los `LOAD` de la versión **en uso**. Los roles se leen de la base al ejecutar. Los préstamos por escenario llegan en GSM5.
+- **Pruebas:** `PipelineExecutorBeanTest`, `ProgramCheckTest`, `DataFingerprintTest`; 35 del módulo en verde.
+- **Commit:** `[GSM3.2] …`, con push de `v2`
+- **Siguiente:** GSM3.3

@@ -185,7 +185,7 @@ class JobResourceTest {
         as(owner).body("{\"type\":\"SLEEP\"}").when().post(JOBS).then().statusCode(400)
                 .body("details[0].field", equalTo("type"));
         as(owner).body("{\"type\":\"TEST_ECHO\",\"payload\":{\"wrong\":1}}").when().post(JOBS).then().statusCode(400);
-        as(owner).body("{\"type\":\"ML_PIPELINE\"}").when().post(JOBS).then().statusCode(409)
+        as(owner).body("{\"type\":\"ML_PREDICT\"}").when().post(JOBS).then().statusCode(409)
                 .body("code", equalTo("CAPABILITY_NOT_SUPPORTED"));
         as(owner).when().get(JOBS).then().statusCode(200).body("total", equalTo(0));
         for (String unknown : List.of("42", UUID.randomUUID().toString())) {

@@ -134,7 +134,7 @@ public class JobResource {
     @APIResponse(responseCode = "409", description = "This server cannot do this kind of work; there is no job",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
                     schema = @Schema(implementation = ErrorDTO.class),
-                    examples = @ExampleObject(name = "type", summary = "No pipelines here",
+                    examples = @ExampleObject(name = "type", summary = "No predictions here",
                             value = JobExamples.ERROR_TYPE)))
     public Response create(@Valid @NotNull CreateJobDTO body, @Context SecurityContext security,
             @Context HttpHeaders headers, @Context UriInfo uri) {

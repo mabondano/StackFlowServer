@@ -51,4 +51,12 @@ public interface PipelineService {
      * @throws com.merlab.stackflow.domain.error.ValidationFailedException (400) if there is no such version
      */
     SavedPipeline use(String username, boolean admin, long projectId, int version);
+
+    /**
+     * A version with what its run must know (GSM3.2); who sees the project may run it.
+     *
+     * @param version {@code null} for the one in use
+     * @throws com.merlab.stackflow.domain.error.ValidationFailedException (400) if there is no such version
+     */
+    ProgramToRun toRun(String username, boolean admin, long projectId, Integer version);
 }

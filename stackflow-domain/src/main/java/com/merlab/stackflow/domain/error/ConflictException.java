@@ -15,6 +15,8 @@
  */
 package com.merlab.stackflow.domain.error;
 
+import java.util.List;
+
 /**
  * The request conflicts with the current state (409). Without a more precise code it is
  * {@code CONFLICT}; the subclasses use {@code JOB_NOT_FINISHED}, {@code ALGORITHM_NOT_EXECUTABLE} and
@@ -26,6 +28,11 @@ public class ConflictException extends StackflowException {
 
     public ConflictException(String message) {
         this(ErrorCode.CONFLICT, message);
+    }
+
+    /** With one detail for each thing that is missing (GSM3.2). */
+    public ConflictException(String message, List<ErrorDetail> details) {
+        super(ErrorCode.CONFLICT, message, details, null);
     }
 
     /** For subclasses and for other 409 codes, such as {@code OPERATION_NOT_ALLOWED}. */

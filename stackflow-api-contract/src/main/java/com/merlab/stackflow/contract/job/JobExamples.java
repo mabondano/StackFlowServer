@@ -99,7 +99,7 @@ public final class JobExamples {
 
     /** 409: nothing on this server can do this kind of work. */
     public static final String ERROR_TYPE = """
-            {"code":"CAPABILITY_NOT_SUPPORTED","status":409,"message":"This server cannot run jobs of type ML_PIPELINE",
+            {"code":"CAPABILITY_NOT_SUPPORTED","status":409,"message":"This server cannot run jobs of type ML_PREDICT",
              "correlationId":"5b9e03d7-61fa-4c8b-92d4-e7a1f0c35d26","details":[]}""";
 
     /** 409: no result yet. */

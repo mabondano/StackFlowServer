@@ -245,6 +245,10 @@ El resultado queda **en el job**: `GET /jobs/{jobId}/result`. No crea ningún es
 
 Se ejecuta lo guardado: el frontend guarda el pipeline antes de Run. `saved` tiene las referencias que creó `SAVE`. Si falta algo para ejecutar, la respuesta es 409 y no hay job.
 
+**Qué puede faltar (409, GSM3.2).** Hay un detalle por cada cosa: `steps`, `config.cutoff`, `data` o la referencia, por ejemplo `signal:12`. Son los mismos nombres que usará `missing` en el escenario.
+
+**Eventos.** Cada paso da `STARTED` y `COMPLETED`, o `FAILED`, con el nodo `steps[0]`, `steps[1]`… `COMPLETED` dice qué queda arriba del stack y qué se guardó. Si se cancela el job, se detiene antes del paso siguiente.
+
 ### Un escenario
 
 `POST /scenarios/{id}/runs`

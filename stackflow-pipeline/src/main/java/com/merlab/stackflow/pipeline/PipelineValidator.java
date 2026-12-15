@@ -81,6 +81,11 @@ public class PipelineValidator {
         }
     }
 
+    /** Whether it looks like {@code signal:12}, {@code dataset:3} or {@code file:7}. */
+    static boolean isStoredData(String ref) {
+        return LOAD.matcher(ref).matches();
+    }
+
     private void check(PipelineStep step) {
         switch (step.kind()) {
             case LOAD -> {

@@ -40,7 +40,10 @@ import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * {@link PipelineService}. {@link ProjectService} decides who sees the project, {@link PipelineValidator} which program is
@@ -125,9 +128,7 @@ public class PipelineServiceBean implements PipelineService {
         Pipelines pipeline = pipelines.findByProject(projectId);
         PipelineVersions version = pipeline == null ? null : pipelines.findVersion(pipeline.getId(), number);
         if (version == null) {
-            throw new ValidationFailedException("Request is invalid",
-                    List.of(new ErrorDetail("version",
-                            "the pipeline of project " + projectId + " has no version " + number)));
+            throw noVersion(projectId, number);
         }
         if (pipeline.getCurrentVersion() != number) {
             pipeline.setCurrentVersion(number);
@@ -135,6 +136,33 @@ public class PipelineServiceBean implements PipelineService {
             changed(username, projectId, "pipeline version " + number + " in use");
         }
         return saved(projectId, pipeline, version);
+    }
+
+    @Override
+    public ProgramToRun toRun(String username, boolean admin, long projectId, Integer number) {
+        String owner = projects.get(username, admin, projectId).getOwner().getUsername();
+        SavedPipeline current = get(username, admin, projectId);
+        SavedPipeline program = current;
+        if (number != null && !number.equals(current.version())) {
+            Pipelines pipeline = pipelines.findByProject(projectId);
+            PipelineVersions version = pipeline == null ? null : pipelines.findVersion(pipeline.getId(), number);
+            if (version == null) {
+                throw noVersion(projectId, number);
+            }
+            program = saved(projectId, pipeline, version);
+        }
+        return new ProgramToRun(program, owner, loads(current.program()));
+    }
+
+    /** The data that a program loads. */
+    static Set<String> loads(PipelineDefinition program) {
+        return program.steps().stream().filter(step -> step.kind() == StepKind.LOAD).map(PipelineStep::operation)
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+    }
+
+    private static ValidationFailedException noVersion(long projectId, int number) {
+        return new ValidationFailedException("Request is invalid", List.of(new ErrorDetail("version",
+                "the pipeline of project " + projectId + " has no version " + number)));
     }
 
     /** The user, if it may change the pipeline. */

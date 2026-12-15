@@ -52,6 +52,7 @@ import com.merlab.stackflow.storage.entity.Users;
 import jakarta.enterprise.event.Event;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -172,6 +173,21 @@ class PipelineServiceBeanTest {
                         PipelineStep.of(StepKind.LOAD, "signal:3"), PipelineStep.of(StepKind.LOAD, "signal:4"))));
         assertEquals(List.of("steps[1].operation", "steps[2].operation", "steps[3].operation"),
                 e.details().stream().map(ErrorDetail::field).toList());
+    }
+
+    @Test
+    void onlyTheVersionInUseLends() {
+        when(data.owner(any())).thenReturn("grace");
+        assertNull(service.toRun("ada", false, PROJECT, null).pipeline().version());
+        service.save("grace", false, PROJECT, program(PipelineStep.of(StepKind.LOAD, "signal:1")));
+        service.save("grace", false, PROJECT, program(PipelineStep.of(StepKind.LOAD, "signal:2")));
+        ProgramToRun old = service.toRun("ada", false, PROJECT, 1);
+        assertEquals(1, old.pipeline().version());
+        assertEquals("grace", old.owner());
+        assertEquals(Set.of("signal:2"), old.lent());
+        assertEquals(2, service.toRun("ada", false, PROJECT, null).pipeline().version());
+        assertThrows(ValidationFailedException.class, () -> service.toRun("ada", false, PROJECT, 3));
+        assertThrows(NotFoundException.class, () -> service.toRun("linus", false, PROJECT, null));
     }
 
     @Test
