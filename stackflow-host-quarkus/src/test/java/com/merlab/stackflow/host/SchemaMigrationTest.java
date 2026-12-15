@@ -67,6 +67,10 @@ class SchemaMigrationTest {
     void allTwentySevenV1TablesExistAsInnoDbUtf8mb4() throws Exception {
         Set<String> expected = names("CREATE TABLE (\\w+)");
         assertEquals(27, expected.size(), "V001 has the 27 tables of v1");
+        // V015 (GSM1.5) keeps the pipelines of v1 under another name; three of the names are in use again
+        expected.remove("pipeline_current_version");
+        expected.addAll(Set.of("v1_pipelines", "v1_pipeline_steps", "v1_pipeline_versions",
+                "v1_pipeline_current_version"));
 
         Set<String> found = new TreeSet<>();
         try (Connection c = dataSource.getConnection();
@@ -92,6 +96,8 @@ class SchemaMigrationTest {
         assertEquals(29, expected.size(), "V001 has the 29 foreign keys of v1");
         // V002 (C1.3) recreates job_queue: its creator column is created_by now (fk_job_queue_created_by)
         expected.remove("fk_job_queue_user_id");
+        // V015 (GSM1.5): the pipelines of v1 no longer depend on their user
+        expected.remove("fk_pipelines_user_id");
 
         Set<String> found = new TreeSet<>();
         try (Connection c = dataSource.getConnection();

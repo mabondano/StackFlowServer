@@ -5164,3 +5164,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** build completo, 1393 en verde.
 - **Commit:** `[GSM1.4] …`, con push de `v2`
 - **Siguiente:** GSM1.5
+
+### [GSM1.5] Migración `V015__workflow.sql` · 15.12.2026
+- **Agente:** Claude.
+- Un pipeline por proyecto, con versiones y pasos; escenarios con proyecto opcional, datos en orden y ejecuciones completas; tablas `workspaces`, `use_cases` y `use_case_references`. La versión en uso es una columna de `pipelines`, así que GSM2.2 tiene tres entidades, no cuatro (ROADMAP corregido).
+- Las cuatro tablas de pipelines de v1 conservan sus filas con el nombre `v1_…` (P6). Un estado de v1 que v2 no conoce pasa a `FAILED`. Las reglas de borrado de `DISENO_GSM` §9 que caben en la base están en sus claves foráneas.
+- **Pruebas:** `WorkflowMigrationTest`, sobre base vacía y sobre tablas de v1 con filas y nombres de claves de MariaDB. Build completo: 1395 en verde; 41 de integración; log limpio. Aplicada también a `stackflowdb`.
+- **Commit:** `[GSM1.5] …`, con push de `v2`
+- **Siguiente:** GSM2.1 (espera ROGER)

@@ -1078,7 +1078,7 @@ Sustituye a G1, G2 y G4 (DA-015). Base: los documentos `FlowScope_M00_Design_Dis
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
 | GSM2.1 | `PipelineDefinition`, `PipelineStep`, `StepKind` (domain) + `PipelineValidator` (Java puro: operaciones y algoritmos existentes). | `domain`, `pipeline` | unit tests |
-| GSM2.2 | Entidades y DAOs `Pipelines`, `PipelineSteps`, `PipelineVersions`, `PipelineCurrentVersion`. | `storage` | IT |
+| GSM2.2 | Entidades y DAOs `Pipelines` (con la versión en uso), `PipelineVersions` y `PipelineSteps`. | `storage` | IT |
 | GSM2.3 | `PipelineServiceBean`: leer, guardar como versión nueva, listar versiones, volver a una anterior. Lo cambia el dueño o un ADMIN; un miembro lo ve. Borrar un proyecto: según `DISENO_GSM` §9 (`ProjectServiceBean`). | `pipeline` | JUnit + Mockito |
 | GSM2.4 | Endpoints `/projects/{id}/pipeline`, `…/versions`, `…/current-version`. | `adapter-jakarta` | IT |
 
