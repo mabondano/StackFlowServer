@@ -5188,3 +5188,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `PipelineDaoTest` y `DataManagerTest`, en verde.
 - **Commit:** `[GSM2.2] …`, con push de `v2`
 - **Siguiente:** GSM2.3
+
+### [GSM2.3] Servicio del pipeline · 15.12.2026
+- **Agente:** Claude.
+- `PipelineService`: leer, guardar como versión nueva, listar versiones y poner en uso otra. El dueño y un ADMIN lo cambian; un miembro lo ve. Cada cambio queda en el historial.
+- Un `LOAD` solo acepta datos del dueño del proyecto (P4). Borrar un proyecto borra su pipeline en la base (V015), así que `ProjectServiceBean` no cambia. `stackflow-pipeline` usa `stackflow-application`, donde están las reglas de acceso y los algoritmos.
+- **Pruebas:** `PipelineServiceBeanTest`; 14 del módulo en verde.
+- **Commit:** `[GSM2.3] …`, con push de `v2`
+- **Siguiente:** GSM2.4

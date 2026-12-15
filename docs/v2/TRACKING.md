@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **GSM2.3** |
-| Último terminado     | GSM2.2     |
+| Siguiente micropaso  | **GSM2.4** |
+| Último terminado     | GSM2.3     |
 | Última actualización | 15.12.2026 |
 
 ## Resumen por milestone
@@ -87,7 +87,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | F     | F3        | Importadores                                         | 6/6   | Terminado  |
 | F     | F4        | BD externas (DBAdapter v1)                           | 4/4   | Terminado  |
 | GSM   | GSM1      | Formatos y base                                      | 5/5   | Terminado  |
-| GSM   | GSM2      | Pipeline dentro del proyecto                         | 2/4   | En proceso |
+| GSM   | GSM2      | Pipeline dentro del proyecto                         | 3/4   | En proceso |
 | GSM   | GSM3      | Ejecución del pipeline                               | 0/3   | Pendiente |
 | GSM   | GSM4      | Workspaces                                           | 0/3   | Pendiente |
 | GSM   | GSM5      | Escenarios                                           | 0/4   | Pendiente |
@@ -956,7 +956,7 @@ Total: 104 milestones, 566 micropasos.
 |---|---|---|---|---|---|---|
 | GSM2.1 | PipelineDefinition, PipelineStep, StepKind (domain) + PipelineValidator (Java puro: operaciones y algoritmos … |  | Terminado | 15.12.2026 | [GSM2.1] |  |
 | GSM2.2 | Entidades y DAOs Pipelines, PipelineSteps, PipelineVersions, PipelineCurrentVersion. |  | Terminado | 15.12.2026 | [GSM2.2] |  |
-| GSM2.3 | PipelineServiceBean: leer, guardar como versión nueva, listar versiones, volver a una anterior. Lo cambia el … |  | Pendiente |  |  |  |
+| GSM2.3 | PipelineServiceBean: leer, guardar como versión nueva, listar versiones, volver a una anterior. Lo cambia el … |  | Terminado | 15.12.2026 | [GSM2.3] |  |
 | GSM2.4 | Endpoints /projects/{id}/pipeline, …/versions, …/current-version. |  | Pendiente |  |  |  |
 
 ### GSM3 · Ejecución del pipeline
