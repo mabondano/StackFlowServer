@@ -50,6 +50,11 @@ public record JobStepEvents(JobContext context, String prefix) implements StepLi
         emit(index, "FAILED", message);
     }
 
+    @Override
+    public void part(Integer index, String status, String message) {
+        emit(context, prefix + (index == null ? "parts" : "parts[" + index + "]"), status, message);
+    }
+
     private void emit(int index, String status, String message) {
         emit(context, prefix + "steps[" + index + "]", status, message);
     }

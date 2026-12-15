@@ -27,6 +27,13 @@ public class StepFailedException extends StackflowException {
         super(cause.code(), "steps[" + index + "] " + step.operation() + ": " + reason(cause), cause.details(), cause);
     }
 
+    /** One part of long data has failed (G3.2). */
+    StepFailedException(Chunk part, int parts, StackflowException cause) {
+        super(cause.code(), "part " + (part.index() + 1) + " of " + parts + " (values " + part.start() + " to "
+                + (part.end() - 1) + "): " + (cause instanceof StepFailedException ? cause.getMessage() : reason(cause)),
+                cause.details(), cause);
+    }
+
     /** "Request is invalid" says nothing here; the details do. */
     static String reason(StackflowException cause) {
         return cause.details().isEmpty() ? String.valueOf(cause.getMessage()) : cause.details().get(0).message();

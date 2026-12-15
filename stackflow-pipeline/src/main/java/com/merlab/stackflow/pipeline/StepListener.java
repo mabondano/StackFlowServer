@@ -33,6 +33,15 @@ public interface StepListener {
     /** The program ends here. */
     void failed(int index, PipelineStep step, String message);
 
+    /**
+     * With {@code batch}, how far the parts are (G3.2); it may come from several threads.
+     *
+     * @param index the part, from 0; {@code null} for all together
+     */
+    default void part(Integer index, String status, String message) {
+        // only for who wants to know
+    }
+
     /** Asked before each step; {@code true} ends the program without an error. */
     boolean isStopped();
 }

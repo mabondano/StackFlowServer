@@ -5453,3 +5453,14 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `ChunkPlannerTest`.
 - **Commit:** `[G3.1] …`, con push de `v2`
 - **Siguiente:** G3.2
+
+### [G3.2] Calcular las partes y unirlas · 15.12.2026
+- **Agente:** Claude.
+- `BatchProcessorService`: corta los datos más largos, calcula las partes en varios hilos con el mismo `PipelineRunner` y une los resultados.
+- Los datos cortos, como los pesos de un filtro, van enteros a cada parte. Dos señales se cortan juntas si tienen el mismo largo.
+- Una operación que da menos valores (`deriv`, `gsmooth`) sale exacta con un `overlap` suficiente; si falta, el error dice cuánto.
+- `BatchCheck` rechaza lo que necesita la señal entera o cambia su largo, los generadores, `save` dentro de una expresión y los algoritmos.
+- Un resultado guardado con más de 1 000 000 de valores vuelve como referencia.
+- **Pruebas:** `ChunkDataTest`, `BatchProcessorServiceBeanTest` y `BatchProcessorTest` (MerLabCore real, 1 000 000 de valores).
+- **Commit:** `[G3.2] …`, con push de `v2`
+- **Siguiente:** G3.3
