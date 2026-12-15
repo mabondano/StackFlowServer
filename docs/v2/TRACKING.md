@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **GSM5.4** |
-| Último terminado     | GSM5.3     |
+| Siguiente micropaso  | **GSM6.1** |
+| Último terminado     | GSM5.4     |
 | Última actualización | 15.12.2026 |
 
 ## Resumen por milestone
@@ -90,7 +90,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | GSM   | GSM2      | Pipeline dentro del proyecto                         | 4/4   | Terminado  |
 | GSM   | GSM3      | Ejecución del pipeline                               | 3/3   | Terminado  |
 | GSM   | GSM4      | Workspaces                                           | 3/3   | Terminado  |
-| GSM   | GSM5      | Escenarios                                           | 3/4   | En proceso |
+| GSM   | GSM5      | Escenarios                                           | 4/4   | Terminado  |
 | GSM   | GSM6      | Ejecutar escenarios                                  | 0/3   | Pendiente |
 | GSM   | GSM7      | Comparar, regresión y horarios                       | 0/4   | Pendiente |
 | GSM   | GSM8      | Use cases: guardar y componer                        | 0/3   | Pendiente |
@@ -982,7 +982,7 @@ Total: 104 milestones, 566 micropasos.
 | GSM5.1 | Entidades y DAOs Scenarios, ScenarioEntities, ScenarioRuns. |  | Terminado | 15.12.2026 | [GSM5.1] |  |
 | GSM5.2 | ScenarioManagerBean: CRUD, asignar el proyecto después, versión fija del pipeline, estado «en preparación» o … |  | Terminado | 15.12.2026 | [GSM5.2] |  |
 | GSM5.3 | Permisos: un miembro ve, crea escenarios propios en el proyecto y puede usar, sin cambiarlos, los datos de lo… |  | Terminado | 15.12.2026 | [GSM5.3] |  |
-| GSM5.4 | Endpoints /scenarios y /scenarios/{id}/entities. |  | Pendiente |  |  |  |
+| GSM5.4 | Endpoints /scenarios y /scenarios/{id}/entities. |  | Terminado | 15.12.2026 | [GSM5.4] | Los escenarios se guardan |
 
 ### GSM6 · Ejecutar escenarios
 

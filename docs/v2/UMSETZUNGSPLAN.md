@@ -5274,3 +5274,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `LentDataTest` y `ScenarioAccessTest` (dueño, miembro y ajeno), en verde.
 - **Commit:** `[GSM5.3] …`, con push de `v2`
 - **Siguiente:** GSM5.4
+
+### [GSM5.4] Endpoints de los escenarios · 15.12.2026
+- **Agente:** Claude.
+- `/scenarios` (por páginas), `/scenarios/{id}`, `/scenarios/{id}/entities` y `/scenarios/{id}/entities/{entityId}`, con ejemplos en Swagger. `status` dice si se puede lanzar y `missing`, qué falta.
+- **Pruebas:** `ScenarioResourceTest`, `ScenariosIT`, `ScenarioMapperTest`, `ScenarioExamplesTest`. Build completo: 1492 en verde; 45 de integración; log limpio.
+- **Commit:** `[GSM5.4] …`, con push de `v2`
+- **Siguiente:** GSM6.1 (espera ROGER)
