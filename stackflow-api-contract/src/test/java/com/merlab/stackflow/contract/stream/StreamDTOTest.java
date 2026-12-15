@@ -24,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -34,11 +35,12 @@ class StreamDTOTest {
 
     @Test
     void readsTheDocumentedJson() {
-        StreamDTO stream = new StreamDTO(3L, "EURUSD ticks", null, "WEBSOCKET", HOURLY, 9L, 30, "RUNNING",
-                "2026-12-05T12:00:00Z");
+        StreamDTO stream = new StreamDTO(3L, "EURUSD ticks", null, "WEBSOCKET", HOURLY, 4L, 1,
+                Map.of("window", 5), 30, "RUNNING", null, 0L, 1L, "2026-12-05T12:00:00Z");
         String json = "{\"id\":3,\"name\":\"EURUSD ticks\",\"sourceType\":\"WEBSOCKET\",\"window\":{\"type\":\"SLIDING\","
-                + "\"unit\":\"MILLISECONDS\",\"size\":3600000,\"slide\":60000},\"pipelineId\":9,\"retentionDays\":30,"
-                + "\"state\":\"RUNNING\",\"createdAt\":\"2026-12-05T12:00:00Z\"}";
+                + "\"unit\":\"MILLISECONDS\",\"size\":3600000,\"slide\":60000},\"projectId\":4,\"pipelineVersion\":1,"
+                + "\"config\":{\"window\":5},\"retentionDays\":30,\"state\":\"RUNNING\",\"droppedPoints\":0,\"createdBy\":1,"
+                + "\"createdAt\":\"2026-12-05T12:00:00Z\"}";
         assertEquals(stream, fromJson(json, StreamDTO.class));
         assertEquals(json, toJson(stream));
         assertValid(stream);
@@ -60,18 +62,19 @@ class StreamDTOTest {
     @Test
     void everyStateIsAccepted() {
         for (String state : StreamDTO.STATE_PATTERN.split("[|]")) {
-            assertValid(new StreamDTO(3L, "s", null, "REST", HOURLY, 9L, null, state, "2026-12-05T12:00:00Z"));
+            assertValid(new StreamDTO(3L, "s", null, "REST", HOURLY, 9L, null, null, null, state, null, null, null, null));
         }
         assertEquals(Set.of("state"),
-                violatedFields(new StreamDTO(3L, "s", null, "REST", HOURLY, 9L, null, "PAUSED", null)));
+                violatedFields(new StreamDTO(3L, "s", null, "REST", HOURLY, 9L, null, null, null, "PAUSED", null, null, null,
+                        null)));
     }
 
     @Test
     void fieldsAreChecked() {
-        assertEquals(Set.of("id", "name", "sourceType", "window", "pipelineId", "retentionDays"),
-                violatedFields(new StreamDTO(0L, " ", null, "KAFKA", null, null, 0, null, null)));
+        assertEquals(Set.of("id", "name", "sourceType", "window", "projectId", "pipelineVersion", "retentionDays"),
+                violatedFields(new StreamDTO(0L, " ", null, "KAFKA", null, null, 0, null, 0, null, null, null, null, null)));
         assertEquals(Set.of("description", "retentionDays"), violatedFields(new StreamDTO(null, "s", "d".repeat(4_001),
-                "REST", HOURLY, 9L, StreamDTO.MAX_RETENTION_DAYS + 1, null, null)));
+                "REST", HOURLY, 9L, null, null, StreamDTO.MAX_RETENTION_DAYS + 1, null, null, null, null, null)));
     }
 
     @Test

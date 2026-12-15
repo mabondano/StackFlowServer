@@ -5588,3 +5588,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Estados y diagrama en `design/DISENO_STREAMS.md`.
 - **Commit:** `[I1.3] …`, con push de `v2`
 - **Siguiente:** I1.4
+
+### [I1.4] Endpoints de streams · 16.12.2026
+- **Agente:** Claude.
+- `/streams`: crear, ver, cambiar, borrar, `start`, `stop` y `results`, con ejemplos en Swagger.
+- **Pruebas:** completo, 1629 en verde y 51 de integración; reinicio real del servidor con un stream en marcha: siguió solo.
+- **Commit:** `[I1.4] …`, con push de `v2`
+- **Siguiente:** I2.1 (espera ROGER)

@@ -344,6 +344,7 @@ public final class ApiPaths {
         public static final String START = "/{id}/start";
         public static final String STOP = "/{id}/stop";
         public static final String EVENTS = "/{id}/events";
+        public static final String RESULTS = "/{id}/results";
 
         private Streams() {
         }
