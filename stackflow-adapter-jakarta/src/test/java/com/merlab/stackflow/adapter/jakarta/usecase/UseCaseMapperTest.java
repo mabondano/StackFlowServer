@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.merlab.stackflow.contract.usecase.MerLabUseCaseDTO;
 import com.merlab.stackflow.contract.usecase.UseCaseOperationDTO;
 import com.merlab.stackflow.contract.usecase.UseCaseReferenceDTO;
+import com.merlab.stackflow.contract.usecase.UseCaseStepDTO;
 import com.merlab.stackflow.scenario.SavedUseCase;
 import com.merlab.stackflow.scenario.UseCaseContent;
 import java.time.Instant;
@@ -44,8 +45,24 @@ class UseCaseMapperTest {
         assertEquals(new MerLabUseCaseDTO(2L, "Markets", "Two",
                 List.of(new UseCaseReferenceDTO("PROJECT", 4L, "indicators", true),
                         new UseCaseReferenceDTO("SCENARIO", 6L, null, false)),
-                request.operations(), 1L, "2026-12-15T12:00:00Z", "2026-12-15T12:00:00Z"), answer);
+                request.operations(), Map.of(), List.of(), null, "READY", List.of(), 1L,
+                "2026-12-15T12:00:00Z", "2026-12-15T12:00:00Z"), answer);
         assertEquals(content, UseCaseMapper.toContent(answer), "what GET gives, PUT takes");
+    }
+
+    @Test
+    void theStepsThereAndBack() {
+        List<UseCaseStepDTO> steps = List.of(new UseCaseStepDTO("calm", "SCENARIO", 6L, null, null, null, null),
+                new UseCaseStepDTO("wild", "PROJECT", 4L, 3, List.of("calm"), null, null),
+                new UseCaseStepDTO("same", "COMPARE", null, null, List.of("calm", "wild"), null,
+                        Map.of("tolerance", 0.1)));
+        UseCaseContent content = UseCaseMapper.toContent(new MerLabUseCaseDTO(null, "Markets", null, null, null,
+                Map.of("k", 3), steps, "wild", "READY", List.of(), null, null, null));
+        MerLabUseCaseDTO answer = UseCaseMapper.toDTO(new SavedUseCase(2, content, List.of(), List.of("steps[0].id"), 1,
+                NOON, NOON));
+        assertEquals(steps, answer.steps());
+        assertEquals(Map.of("k", 3), answer.config());
+        assertEquals("wild DRAFT [steps[0].id]", answer.output() + " " + answer.status() + " " + answer.missing());
     }
 
     @Test

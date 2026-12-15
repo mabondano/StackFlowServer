@@ -34,7 +34,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** {@code /usecases} (GSM8.3) in the running application, with an owner and a member of a project, and an ADMIN. */
+/** {@code /usecases} (GSM8.3, steps GSM10.3) in the running application, with an owner, a member and an ADMIN. */
 @QuarkusTest
 class UseCaseResourceTest {
 
@@ -86,7 +86,7 @@ class UseCaseResourceTest {
     }
 
     private String withIds(String example) {
-        return example.replace("\"id\":4", "\"id\":" + project).replaceAll("\"id\":[67],", "\"id\":" + scenario + ",");
+        return example.replace("\"id\":4", "\"id\":" + project).replaceAll("\"id\":[67]\\b", "\"id\":" + scenario);
     }
 
     @Test
@@ -110,6 +110,32 @@ class UseCaseResourceTest {
         as(owner).when().delete(path).then().statusCode(204);
         as(owner).when().get(path).then().statusCode(404);
         as(owner).when().get(SCENARIOS + "/" + scenario).then().statusCode(200);
+    }
+
+    /** Every example with steps is stored, and says whether it could run. */
+    @Test
+    void theStepsAreCheckedAndStored() {
+        String ready = USE_CASES + "/" + created(owner, USE_CASES, UseCaseExamples.CREATE_STEPS);
+        String answer = as(owner).when().get(ready).then().statusCode(200).body("status", equalTo("READY"))
+                .body("missing", hasSize(0)).body("steps.name", contains("wave", "smooth", "normalized", "changed"))
+                .body("steps[1].input", contains("wave")).body("config.window", equalTo(3))
+                .body("output", equalTo("normalized")).extract().asString();
+        as(owner).body(answer).when().put(ready).then().statusCode(200).body("status", equalTo("READY"));
+        as(owner).body(answer.replace("\"window\":3", "\"size\":3")).when().put(ready).then().statusCode(200)
+                .body("status", equalTo("DRAFT")).body("missing", contains("config.window"));
+
+        as(owner).body(withIds(UseCaseExamples.CREATE_TRADING)).when().post(USE_CASES).then().statusCode(201)
+                .body("missing", contains("steps[0].scenario.projectId", "steps[1].scenario.projectId"));
+        String audio = withIds(UseCaseExamples.CREATE_AUDIO).replace("\"id\":5", "\"id\":" + scenario);
+        as(owner).body(audio).when().post(USE_CASES).then().statusCode(201)
+                .body("missing", contains("steps[0].scenario.projectId", "steps[1].project.steps"));
+        as(owner).body("{\"steps\":[{\"kind\":\"RPN\",\"operation\":\"norm\"}]}")
+                .when().put(PROJECTS + "/" + project + "/pipeline").then().statusCode(200);
+        String path = USE_CASES + "/" + as(owner).body(audio).when().post(USE_CASES).then().statusCode(201)
+                .body("steps[1].pipelineVersion", equalTo(1)).body("missing", contains("steps[0].scenario.projectId"))
+                .extract().path("id");
+        as(owner).when().delete(SCENARIOS + "/" + scenario).then().statusCode(204);
+        as(owner).when().get(path).then().statusCode(200).body("missing", contains("steps[0].id"));
     }
 
     @Test
@@ -157,6 +183,14 @@ class UseCaseResourceTest {
                 .statusCode(400).body("details[0].field", equalTo("type"));
         as(owner).body("{\"name\":\"x\",\"operations\":[{\"params\":{}}]}").when().post(USE_CASES).then().statusCode(400)
                 .body("details[0].field", equalTo("name"));
-        as(owner).when().get(USE_CASES).then().body("$", hasSize(0));
+        as(owner).body(UseCaseExamples.CREATE_STEPS.replace("[\"wave\"]", "[\"normalized\"]")).when().post(USE_CASES).then()
+                .statusCode(400).body("details[0].field", equalTo("steps[1].input"));
+        as(owner).body(UseCaseExamples.CREATE_STEPS.replace("window movavg", "window movavgg -")).when().post(USE_CASES)
+                .then().statusCode(201).body("missing", contains("config.movavgg"));
+        as(owner).body(UseCaseExamples.CREATE_STEPS.replace("window movavg", "window #")).when().post(USE_CASES).then()
+                .statusCode(400).body("details[0].field", equalTo("steps[1].operation"));
+        as(owner).body(withIds(UseCaseExamples.CREATE_AUDIO).replace("\"id\":5", "\"id\":999999")).when().post(USE_CASES)
+                .then().statusCode(400).body("details[0].field", equalTo("steps[0].id"));
+        as(owner).when().get(USE_CASES).then().body("$", hasSize(1));
     }
 }

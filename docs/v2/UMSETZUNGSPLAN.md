@@ -5402,3 +5402,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `UseCaseCheckTest` y `UseCaseServiceBeanTest`.
 - **Commit:** `[GSM10.2] …`, con push de `v2`
 - **Siguiente:** GSM10.3
+
+### [GSM10.3] Endpoints de use cases con pasos · 15.12.2026
+- **Agente:** Claude.
+- `/usecases` acepta y devuelve `config`, `steps`, `output`, `status` y `missing`.
+- En Swagger, «Ready to run» funciona sin proyectos ni escenarios; los de trading y audio necesitan ids propios.
+- **Pruebas:** build completo, 1559 en verde; integración, 47; log limpio.
+- **Commit:** `[GSM10.3] …`, con push de `v2`
+- **Siguiente:** GSM11.1 (espera ROGER)

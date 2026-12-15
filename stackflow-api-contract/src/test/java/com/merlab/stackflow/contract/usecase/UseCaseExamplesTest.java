@@ -33,13 +33,17 @@ class UseCaseExamplesTest {
         assertNull(useCase(UseCaseExamples.CREATE_IDEA).references());
         assertEquals(2, useCase(UseCaseExamples.CREATE).references().size());
         assertEquals(3, useCase(UseCaseExamples.UPDATE).references().size());
+        assertEquals(4, useCase(UseCaseExamples.CREATE_STEPS).steps().size());
+        assertEquals(4, useCase(UseCaseExamples.CREATE_TRADING).steps().size());
+        assertEquals(3, useCase(UseCaseExamples.CREATE_AUDIO).steps().size());
         assertEquals(2, useCase(UseCaseExamples.USE_CASE).id());
         JsonNode list = mapper().readTree(UseCaseExamples.LIST);
         assertEquals(2, list.size());
         for (JsonNode one : list) {
             useCase(one.toString());
         }
-        for (String json : new String[] {UseCaseExamples.ERROR_REFERENCE, UseCaseExamples.ERROR_NOT_FOUND}) {
+        for (String json : new String[] {UseCaseExamples.ERROR_REFERENCE, UseCaseExamples.ERROR_STEP,
+            UseCaseExamples.ERROR_NOT_FOUND}) {
             assertValid(fromJson(json, ErrorDTO.class));
         }
     }

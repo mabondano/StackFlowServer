@@ -18,10 +18,12 @@ package com.merlab.stackflow.adapter.jakarta.usecase;
 import com.merlab.stackflow.contract.usecase.MerLabUseCaseDTO;
 import com.merlab.stackflow.contract.usecase.UseCaseOperationDTO;
 import com.merlab.stackflow.contract.usecase.UseCaseReferenceDTO;
+import com.merlab.stackflow.contract.usecase.UseCaseStepDTO;
 import com.merlab.stackflow.scenario.SavedUseCase;
 import com.merlab.stackflow.scenario.UseCaseContent;
 import com.merlab.stackflow.scenario.UseCaseContent.Operation;
 import com.merlab.stackflow.scenario.UseCaseContent.Reference;
+import com.merlab.stackflow.scenario.UseCaseStep;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
@@ -39,7 +41,20 @@ public final class UseCaseMapper {
                         .map(one -> new Reference(one.type(), one.id(), one.role())).toList(),
                 body.operations() == null ? List.of() : body.operations().stream()
                         .map(one -> new Operation(one.name(), one.params())).toList(),
-                Map.of(), List.of(), null);
+                body.config() == null ? Map.of() : body.config(),
+                body.steps() == null ? List.of() : body.steps().stream().map(UseCaseMapper::toStep).toList(),
+                body.output());
+    }
+
+    private static UseCaseStep toStep(UseCaseStepDTO step) {
+        return new UseCaseStep(step.name(), UseCaseStep.Kind.valueOf(step.kind()), step.id(), step.pipelineVersion(),
+                step.input(), step.operation(), step.params());
+    }
+
+    private static UseCaseStepDTO toDTO(UseCaseStep step) {
+        return new UseCaseStepDTO(step.name(), step.kind().name(), step.id(), step.pipelineVersion(),
+                step.input().isEmpty() ? null : step.input(), step.operation(),
+                step.params().isEmpty() ? null : step.params());
     }
 
     public static MerLabUseCaseDTO toDTO(SavedUseCase useCase) {
@@ -48,6 +63,8 @@ public final class UseCaseMapper {
                 IntStream.range(0, content.references().size()).mapToObj(i -> toDTO(content.references().get(i),
                         useCase.available().get(i))).toList(),
                 content.operations().stream().map(one -> new UseCaseOperationDTO(one.name(), one.params())).toList(),
+                content.config(), content.steps().stream().map(UseCaseMapper::toDTO).toList(), content.output(),
+                useCase.ready() ? "READY" : "DRAFT", useCase.missing(),
                 useCase.createdBy(), useCase.createdAt().toString(), useCase.updatedAt().toString());
     }
 

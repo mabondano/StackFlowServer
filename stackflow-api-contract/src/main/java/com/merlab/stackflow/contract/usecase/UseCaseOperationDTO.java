@@ -20,8 +20,8 @@ import jakarta.validation.constraints.Size;
 import java.util.Map;
 
 /**
- * An operation of the use case itself, an item of {@link MerLabUseCaseDTO#operations()}. The server stores it and does not
- * check that it exists; what it can do is decided in GSM9.
+ * An idea for the use case, an item of {@link MerLabUseCaseDTO#operations()}. The server stores it as it is and never runs
+ * it; what runs is a {@link UseCaseStepDTO}.
  *
  * <p>Example: {@code {"name":"Compare results","params":{"tolerance":0.001}}}</p>
  *

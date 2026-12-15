@@ -340,6 +340,8 @@ En Java se llama `MerLabUseCaseDTO`, porque `UseCaseDTO` ya es de Pegasus. Lo ve
 | `output` | nombre del paso cuyo resultado es el del use case; sin él, el último | opcional | sí |
 | `status`, `missing` | `DRAFT` o `READY`, y qué falta | no | sí |
 
+**Nombres de `missing` (GSM10.2):** `steps` (no hay pasos), `config.window` (falta un valor), `steps[0].id` (se borró o no lo puedes ver), `steps[0].input` (la operación necesita datos), `steps[0].scenario.projectId` (lo que le falta a ese escenario) y `steps[1].project.signal:12` (lo que le falta a ese proyecto). Si un paso tiene `input`, solo al ejecutar se sabe si los datos bastan. Una comparación no puede ser `input` de otro paso, porque no da datos.
+
 **Qué hace cada paso**
 
 | `kind` | Qué hace | `input` |

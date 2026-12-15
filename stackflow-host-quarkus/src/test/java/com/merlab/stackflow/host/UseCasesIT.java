@@ -28,7 +28,7 @@ import java.net.http.HttpResponse;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** {@code /usecases} (GSM8.3) as a black box against the running server (R5). */
+/** {@code /usecases} (GSM8.3, steps GSM10.3) as a black box against the running server (R5). */
 class UseCasesIT extends AbstractStackflowIT {
 
     private static final String PROJECTS = ApiPaths.API_BASE + ApiPaths.Projects.RESOURCE;
@@ -40,6 +40,16 @@ class UseCasesIT extends AbstractStackflowIT {
     private static MerLabUseCaseDTO useCase(int status, HttpResponse<String> answer) throws Exception {
         assertEquals(status, answer.statusCode(), answer.body());
         return JSON.readValue(answer.body(), MerLabUseCaseDTO.class);
+    }
+
+    @Test
+    void theStepsSayWhetherItIsReady() throws Exception {
+        MerLabUseCaseDTO ready = useCase(201, sendJson("POST", USE_CASES, UseCaseExamples.CREATE_STEPS));
+        assertEquals(204, send("DELETE", USE_CASES + "/" + ready.id()).statusCode());
+        assertEquals("READY", ready.status());
+        assertEquals(List.of(), ready.missing());
+        String wrong = UseCaseExamples.CREATE_STEPS.replace("\"output\":\"", "\"output\":\"no ");
+        assertEquals(400, sendJson("POST", USE_CASES, wrong).statusCode());
     }
 
     @Test
