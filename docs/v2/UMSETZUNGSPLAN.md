@@ -5522,3 +5522,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** 1604 en verde, 49 de integración.
 - **Commit:** `[U1.3] …`, con push de `v2`
 - **Siguiente:** U1.4
+
+### [U1.4] Guía de audio · 15.12.2026
+- **Agente:** Claude.
+- `docs/v2/guides/AUDIO.md`: seis pasos con `curl` para cmd, cómo leer el espectro, cómo usar una voz propia, Postman y Swagger.
+- **Pruebas:** todas las órdenes con `curl` ejecutadas en cmd contra un servidor de pruebas; la de `ffmpeg`, con un WAV propio. Postman no se abrió.
+- **Commit:** `[U1.4] …`, con push de `v2`
+- **Siguiente:** U2.1 (espera ROGER)
