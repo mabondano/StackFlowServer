@@ -42,7 +42,8 @@ public interface PipelineExecutor {
      * @param admin whether the user has the role ADMIN
      * @return the same request with the version that would run
      * @throws com.merlab.stackflow.domain.error.NotFoundException (404) if there is no such project for the user
-     * @throws com.merlab.stackflow.domain.error.ValidationFailedException (400) for a wrong configuration or version
+     * @throws com.merlab.stackflow.domain.error.ValidationFailedException (400) for a wrong configuration or version, or a
+     *         program that cannot run in parts
      * @throws com.merlab.stackflow.domain.error.ConflictException (409) if something is missing; one detail for each
      */
     PipelineRunRequest check(String username, boolean admin, PipelineRunRequest request);

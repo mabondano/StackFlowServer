@@ -226,6 +226,7 @@ Las tres peticiones responden **202**: el trabajo sigue en un job, con sus event
 |---|---|
 | `version` | versión del pipeline; sin ella, la que está en uso |
 | `data`, `config`, `stackSnapshot` | como en el escenario; todos opcionales |
+| `batch` | calcular datos largos por partes (G3, DA-017); opcional |
 
 ```json
 { "version": 3,
@@ -254,6 +255,14 @@ Se ejecuta lo guardado: el frontend guarda el pipeline antes de Run. `saved` tie
 **Qué puede faltar (409, GSM3.2).** Hay un detalle por cada cosa: `steps`, `config.cutoff`, `data` o la referencia, por ejemplo `signal:12`. Son los mismos nombres que usará `missing` en el escenario.
 
 **Eventos.** Cada paso da `STARTED` y `COMPLETED`, o `FAILED`, con el nodo `steps[0]`, `steps[1]`… `COMPLETED` dice qué queda arriba del stack y qué se guardó. Si se cancela el job, se detiene antes del paso siguiente.
+
+**Por partes (`batch`, G3).** `{ "chunkSize": 10000, "overlap": 19, "parallelism": 4 }`; los tres campos son opcionales (10000, 0 y 1).
+
+- Se corta el dato más largo, y los que tienen el mismo largo. Lo corto, como los pesos de un filtro, va entero a cada parte.
+- `overlap` son valores de antes del corte que la parte recibe otra vez: `ventana - 1` para `movavg`, 1 para `deriv`, 6 veces sigma para `gsmooth`. Con eso el resultado es igual que entero. `lpf`, `hpf` y `bpf` recuerdan todo lo anterior, cada vez menos: cuanto mayor es `overlap`, menor es la diferencia.
+- No van por partes (400, con el paso): `norm`, `fft`, `intg`, las estadísticas, `lqr`, lo que cambia el largo (`dec`, `ip`, `conv…`), los generadores y los algoritmos. Sin `batch` funcionan como siempre.
+- Eventos: `parts` al empezar y `parts[3]` con `4 of 12`; como mucho unos 100.
+- Un resultado guardado con más de 1 000 000 de valores vuelve como referencia (`signal:40`) en `outputs`.
 
 ### Un escenario
 

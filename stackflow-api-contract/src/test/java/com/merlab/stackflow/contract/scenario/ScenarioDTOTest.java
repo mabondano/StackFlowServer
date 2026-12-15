@@ -171,11 +171,11 @@ class ScenarioDTOTest {
     void aPipelineRunsWithoutAScenario() {
         PipelineRunRequestDTO request = fromJson("{\"version\":3,\"data\":[{\"ref\":\"signal:12\",\"role\":\"input\"}],"
                 + "\"config\":{\"cutoff\":0.2}}", PipelineRunRequestDTO.class);
-        assertEquals(new PipelineRunRequestDTO(3, List.of(VOICE), Map.of("cutoff", 0.2), null), request);
+        assertEquals(new PipelineRunRequestDTO(3, List.of(VOICE), Map.of("cutoff", 0.2), null, null), request);
         assertValid(request);
         assertValid(fromJson("{}", PipelineRunRequestDTO.class));
         assertEquals(Set.of("version", "data[0].ref"), violatedFields(
-                new PipelineRunRequestDTO(0, List.of(ScenarioEntityDTO.of("x", null)), null, null)));
+                new PipelineRunRequestDTO(0, List.of(ScenarioEntityDTO.of("x", null)), null, null, null)));
 
         PipelineRunResultDTO result = new PipelineRunResultDTO(4L, 3, Map.of("cutoff", 0.2),
                 List.of(new RunDataDTO("signal:12", SHA)), List.of(OUTPUT), Map.of(), List.of("signal:40"));

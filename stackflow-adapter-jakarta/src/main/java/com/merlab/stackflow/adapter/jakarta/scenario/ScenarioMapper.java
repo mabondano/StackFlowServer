@@ -38,7 +38,7 @@ public final class ScenarioMapper {
      */
     public static ScenarioContent toContent(ScenarioDTO body) {
         PipelineRunRequest checked = PipelineMapper.toRequest(1,
-                new PipelineRunRequestDTO(null, body.data(), body.config(), body.stackSnapshot()));
+                new PipelineRunRequestDTO(null, body.data(), body.config(), body.stackSnapshot(), null));
         return new ScenarioContent(body.name(), body.description(), body.projectId(), body.pipelineVersion(),
                 body.data() == null ? List.of() : body.data().stream().map(ScenarioMapper::toData).toList(),
                 checked.config(), checked.stackSnapshot());

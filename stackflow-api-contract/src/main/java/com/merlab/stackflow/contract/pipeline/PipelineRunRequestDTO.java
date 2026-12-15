@@ -39,10 +39,12 @@ import java.util.Map;
  * @param data          stored data for the stack, in order; the last one is on top
  * @param config        named values for the program, see {@link ScenarioDTO#config()}
  * @param stackSnapshot values written here, below {@code data}; references go into {@code data}
+ * @param batch         to calculate long data in parts; without it, everything at once
  */
 public record PipelineRunRequestDTO(
         @Min(1) Integer version,
         @Size(max = ScenarioDTO.MAX_DATA) List<@NotNull @Valid ScenarioEntityDTO> data,
         Map<@Pattern(regexp = ScenarioDTO.CONFIG_NAME_PATTERN) String, @NotNull Object> config,
-        @Size(max = ScenarioDTO.MAX_SNAPSHOT_ELEMENTS) List<@NotNull @Valid StackElementDTO> stackSnapshot) {
+        @Size(max = ScenarioDTO.MAX_SNAPSHOT_ELEMENTS) List<@NotNull @Valid StackElementDTO> stackSnapshot,
+        @Valid BatchConfigDTO batch) {
 }

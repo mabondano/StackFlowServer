@@ -35,9 +35,10 @@ import java.util.Set;
  * @param data          references of stored data for the stack, the last one on top
  * @param config        named values for the program
  * @param stackSnapshot values below {@code data}, bottom first
+ * @param batch         how to calculate in parts (G3.3); {@code null} for everything at once
  */
 public record PipelineRunRequest(long projectId, Integer version, List<String> data, Map<String, Object> config,
-        List<StackElement> stackSnapshot) {
+        List<StackElement> stackSnapshot, BatchConfig batch) {
 
     public static final String PROJECT_ID = "projectId";
     public static final String VERSION = "version";
@@ -46,6 +47,10 @@ public record PipelineRunRequest(long projectId, Integer version, List<String> d
     public static final String ROLE = "role";
     public static final String CONFIG = "config";
     public static final String STACK_SNAPSHOT = "stackSnapshot";
+    public static final String BATCH = "batch";
+    public static final String CHUNK_SIZE = "chunkSize";
+    public static final String OVERLAP = "overlap";
+    public static final String PARALLELISM = "parallelism";
     public static final String TYPE = "type";
     public static final String VALUE = "value";
     public static final String META = "meta";
@@ -56,14 +61,20 @@ public record PipelineRunRequest(long projectId, Integer version, List<String> d
         stackSnapshot = List.copyOf(stackSnapshot);
     }
 
+    /** Everything at once. */
+    public PipelineRunRequest(long projectId, Integer version, List<String> data, Map<String, Object> config,
+            List<StackElement> stackSnapshot) {
+        this(projectId, version, data, config, stackSnapshot, null);
+    }
+
     /** The same run with a fixed version. */
     public PipelineRunRequest withVersion(Integer fixed) {
-        return new PipelineRunRequest(projectId, fixed, data, config, stackSnapshot);
+        return new PipelineRunRequest(projectId, fixed, data, config, stackSnapshot, batch);
     }
 
     /** @throws ValidationFailedException (400) if a field is wrong; the detail names it */
     public static PipelineRunRequest of(Map<String, Object> payload) {
-        onlyKnown(payload, Set.of(PROJECT_ID, VERSION, DATA, CONFIG, STACK_SNAPSHOT), "");
+        onlyKnown(payload, Set.of(PROJECT_ID, VERSION, DATA, CONFIG, STACK_SNAPSHOT, BATCH), "");
         Long project = number(payload, PROJECT_ID, Long.MAX_VALUE);
         if (project == null) {
             throw invalid(PROJECT_ID, "must not be empty");
@@ -78,7 +89,35 @@ public record PipelineRunRequest(long projectId, Integer version, List<String> d
             snapshot.add(element(one, STACK_SNAPSHOT + "[" + snapshot.size() + "]"));
         }
         return new PipelineRunRequest(project, version == null ? null : version.intValue(), data,
-                map(payload, CONFIG, ""), snapshot);
+                map(payload, CONFIG, ""), snapshot, batch(payload.get(BATCH)));
+    }
+
+    private static BatchConfig batch(Object value) {
+        if (value == null) {
+            return null;
+        }
+        Map<?, ?> fields = object(value, BATCH);
+        String at = BATCH + ".";
+        onlyKnown(fields, Set.of(CHUNK_SIZE, OVERLAP, PARALLELISM), at);
+        int size = between(fields, CHUNK_SIZE, BatchConfig.DEFAULT_CHUNK_SIZE, 1, BatchConfig.MAX_CHUNK_SIZE);
+        int overlap = between(fields, OVERLAP, BatchConfig.DEFAULT_OVERLAP, 0, BatchConfig.MAX_CHUNK_SIZE);
+        if (overlap >= size) {
+            throw invalid(at + OVERLAP, "must be less than chunkSize, which is " + size);
+        }
+        return new BatchConfig(size, overlap,
+                between(fields, PARALLELISM, BatchConfig.DEFAULT_PARALLELISM, 1, BatchConfig.MAX_PARALLELISM));
+    }
+
+    private static int between(Map<?, ?> fields, String name, int missing, int least, int most) {
+        Object value = fields.get(name);
+        if (value == null) {
+            return missing;
+        }
+        if ((value instanceof Integer || value instanceof Long) && ((Number) value).longValue() >= least
+                && ((Number) value).longValue() <= most) {
+            return ((Number) value).intValue();
+        }
+        throw invalid(BATCH + "." + name, "must be a whole number from " + least + " to " + most);
     }
 
     /** The payload of the job. */
@@ -91,6 +130,10 @@ public record PipelineRunRequest(long projectId, Integer version, List<String> d
         payload.put(DATA, data.stream().map(ref -> Map.of(REF, ref)).toList());
         payload.put(CONFIG, config);
         payload.put(STACK_SNAPSHOT, stackSnapshot.stream().map(PipelineRunRequest::toMap).toList());
+        if (batch != null) {
+            payload.put(BATCH, Map.of(CHUNK_SIZE, batch.chunkSize(), OVERLAP, batch.overlap(),
+                    PARALLELISM, batch.parallelism()));
+        }
         return payload;
     }
 

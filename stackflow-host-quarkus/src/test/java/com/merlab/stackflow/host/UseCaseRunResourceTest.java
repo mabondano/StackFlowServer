@@ -120,8 +120,8 @@ class UseCaseRunResourceTest {
     @Test
     void theExampleOfTrading() throws Exception {
         int fast = scenario(2);
-        int useCase = created("/usecases", UseCaseExamples.CREATE_TRADING.replace("\"id\":6", "\"id\":" + fast)
-                .replace("\"id\":7", "\"id\":" + scenario(4)));
+        int useCase = created("/usecases", UseCaseExamples.CREATE_TRADING.replace("\"id\":6}", "\"id\":" + fast + "}")
+                .replace("\"id\":7}", "\"id\":" + scenario(4) + "}"));
         ValidatableResponse run = run(useCase).body("status", equalTo("COMPLETED")).body("output", equalTo("difference"))
                 .body("userId", equalTo(users.get("usecase-trader")))
                 .body("steps.status", contains("COMPLETED", "COMPLETED", "COMPLETED", "COMPLETED"))
@@ -145,8 +145,8 @@ class UseCaseRunResourceTest {
     void theExampleOfAudio() throws Exception {
         int clean = scenario(2);
         pipeline("fft");
-        int useCase = created("/usecases", UseCaseExamples.CREATE_AUDIO.replace("\"id\":5", "\"id\":" + clean)
-                .replace("\"id\":4", "\"id\":" + project));
+        int useCase = created("/usecases", UseCaseExamples.CREATE_AUDIO.replace("\"id\":5}", "\"id\":" + clean + "}")
+                .replace("\"id\":4,", "\"id\":" + project + ","));
         pipeline("norm"); // the step keeps its version
         JsonPath run = run(useCase).body("status", equalTo("COMPLETED")).body("output", equalTo("spectrum"))
                 .body("steps[1].step.pipelineVersion", equalTo(2))

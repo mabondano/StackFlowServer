@@ -51,6 +51,7 @@ import com.merlab.stackflow.storage.data.DataManagerService;
 import com.merlab.stackflow.storage.data.DataOwner;
 import com.merlab.stackflow.storage.entity.Roles;
 import com.merlab.stackflow.storage.entity.Users;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -97,7 +98,8 @@ class PipelineExecutorBeanTest {
         StackLimitsBean limits = mock(StackLimitsBean.class);
         when(limits.maxDepth()).thenReturn(10);
         executor = new PipelineExecutorBean(pipelines, users, data, new LentData(data, mock(ScenarioDao.class)),
-                mock(SignalStore.class), limits, merLabCore, mock(MLCoreService.class));
+                mock(SignalStore.class), limits, merLabCore, mock(MLCoreService.class),
+                new BatchProcessorServiceBean(merLabCore, mock(MLCoreService.class), limits, Runnable::run));
         handler = new PipelineJobHandler(executor);
         program(PipelineStep.of(StepKind.LOAD, "signal:1"), PipelineStep.of(StepKind.RPN, "cutoff lpf"),
                 PipelineStep.of(StepKind.SAVE, "signal:quiet"));
@@ -208,6 +210,11 @@ class PipelineExecutorBeanTest {
         refused("data", Map.of("projectId", 4, "data", "signal:1"));
         refused("data[0].ref", Map.of("projectId", 4, "data", List.of(Map.of("ref", "model:1"))));
         refused("config", Map.of("projectId", 4, "config", 1));
+        refused("batch", Map.of("projectId", 4, "batch", true));
+        refused("batch.size", Map.of("projectId", 4, "batch", Map.of("size", 1)));
+        refused("batch.chunkSize", Map.of("projectId", 4, "batch", Map.of("chunkSize", 0)));
+        refused("batch.overlap", Map.of("projectId", 4, "batch", Map.of("chunkSize", 5, "overlap", 5)));
+        refused("batch.parallelism", Map.of("projectId", 4, "batch", Map.of("parallelism", 17)));
         refused("config.lpf", Map.of("projectId", 4, "config", Map.of("lpf", 1)));
         refused("stackSnapshot[0].ref", Map.of("projectId", 4, "stackSnapshot",
                 List.of(Map.of("type", "SIGNAL", "ref", "signal:1"))));
@@ -221,5 +228,32 @@ class PipelineExecutorBeanTest {
         PipelineRunRequest request = new PipelineRunRequest(4, 2, List.of("signal:1"), Map.of("cutoff", 1),
                 List.of(StackElement.scalar(7).withMeta("unit", "V")));
         assertEquals(request, PipelineRunRequest.of(request.toPayload()));
+        PipelineRunRequest parts = new PipelineRunRequest(4, 2, List.of(), Map.of(), List.of(), new BatchConfig(9, 2, 3));
+        assertEquals(parts, PipelineRunRequest.of(parts.toPayload()));
+        assertEquals(parts.batch(), parts.withVersion(7).batch());
+        assertEquals(new BatchConfig(10_000, 0, 1),
+                PipelineRunRequest.of(Map.of("projectId", 4, "batch", Map.of())).batch());
+    }
+
+    /** Both data of two values are cut; the result is the same as at once, and it is stored once. */
+    @Test
+    void longDataRunsInParts() {
+        Map<String, Object> payload = new HashMap<>(payload(Map.of("cutoff", 0.2)));
+        Object whole = run("ada", payload).get("outputs");
+        payload.put("batch", Map.of("chunkSize", 1));
+        Map<?, ?> result = run("ada", payload);
+        assertEquals(whole, result.get("outputs"));
+        assertEquals(1, ((List<?>) result.get("data")).size());
+        assertEquals(List.of("signal:40"), result.get("saved"));
+        verify(data, times(2)).save("ada", LENT, "signal:quiet");
+        ArgumentCaptor<JobEvent> events = ArgumentCaptor.forClass(JobEvent.class);
+        verify(context, times(11)).emit(events.capture());
+        assertEquals(List.of("parts STARTED 2 parts, 2 values", "parts[0] COMPLETED 1 of 2", "parts[1] COMPLETED 2 of 2",
+                "steps[2] STARTED signal:quiet", "steps[2] COMPLETED SIGNAL, 2 values; saved signal:40"),
+                events.getAllValues().subList(6, 11).stream()
+                        .map(event -> event.node() + " " + event.status() + " " + event.message()).toList());
+        program(PipelineStep.of(StepKind.LOAD, "signal:1"), PipelineStep.of(StepKind.RPN, "fft"));
+        assertEquals("steps[1].operation", assertThrows(ValidationFailedException.class,
+                () -> executor.check("ada", false, PipelineRunRequest.of(payload))).details().get(0).field());
     }
 }

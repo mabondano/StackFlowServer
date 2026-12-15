@@ -15,6 +15,7 @@
  */
 package com.merlab.stackflow.adapter.jakarta.pipeline;
 
+import com.merlab.stackflow.contract.pipeline.BatchConfigDTO;
 import com.merlab.stackflow.contract.pipeline.PipelineDTO;
 import com.merlab.stackflow.contract.pipeline.PipelineRunRequestDTO;
 import com.merlab.stackflow.contract.pipeline.PipelineStepDTO;
@@ -62,8 +63,17 @@ public final class PipelineMapper {
             payload.put(PipelineRunRequest.CONFIG, body.config());
             payload.put(PipelineRunRequest.STACK_SNAPSHOT, body.stackSnapshot() == null ? null
                     : body.stackSnapshot().stream().map(PipelineMapper::toMap).toList());
+            payload.put(PipelineRunRequest.BATCH, body.batch() == null ? null : toMap(body.batch()));
         }
         return PipelineRunRequest.of(payload);
+    }
+
+    private static Map<String, Object> toMap(BatchConfigDTO batch) {
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put(PipelineRunRequest.CHUNK_SIZE, batch.chunkSize());
+        map.put(PipelineRunRequest.OVERLAP, batch.overlap());
+        map.put(PipelineRunRequest.PARALLELISM, batch.parallelism());
+        return map;
     }
 
     private static Map<String, Object> toMap(StackElementDTO element) {

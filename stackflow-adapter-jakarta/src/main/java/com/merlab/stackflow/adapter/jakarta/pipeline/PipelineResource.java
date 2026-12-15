@@ -224,7 +224,8 @@ public class PipelineResource {
     @Path(ApiPaths.Projects.PIPELINE_RUNS)
     @Operation(summary = "Run the pipeline", description = "Runs what is saved, in the background. Every field is "
             + "optional: version is the one in use, data are stored signals, datasets and files for the stack, config has "
-            + "the names that the program uses, and stackSnapshot are values written here. Follow the job with GET "
+            + "the names that the program uses, and stackSnapshot are values written here. batch "
+            + "calculates long data in parts; not every operation allows it. Follow the job with GET "
             + "/jobs/{jobId}/events or by WebSocket; GET /jobs/{jobId}/result has the final stack. A member may run it, "
             + "too, and what a SAVE step stores belongs to the one who runs it.")
     @RequestBody(content = @Content(mediaType = MediaType.APPLICATION_JSON,
@@ -233,6 +234,8 @@ public class PipelineResource {
                 @ExampleObject(name = "voice", summary = "For the pipeline voice", value = PipelineExamples.RUN_VOICE),
                 @ExampleObject(name = "prices", summary = "For the pipeline prices",
                         value = PipelineExamples.RUN_PRICES),
+                @ExampleObject(name = "parts", summary = "For the pipeline prices, in three parts",
+                        value = PipelineExamples.RUN_PARTS),
                 @ExampleObject(name = "clusters", summary = "For the pipeline clusters",
                         value = PipelineExamples.RUN_CLUSTERS),
                 @ExampleObject(name = "stored", summary = "Version 1 with a stored signal; write your own id",
@@ -244,11 +247,14 @@ public class PipelineResource {
                     schema = @Schema(implementation = JobDTO.class),
                     examples = @ExampleObject(name = "job", summary = "It starts now",
                             value = PipelineExamples.RUN_JOB)))
-    @APIResponse(responseCode = "400", description = "No such version, or a wrong value; there is no job",
+    @APIResponse(responseCode = "400", description = "No such version, a wrong value, or a pipeline that cannot run "
+            + "in parts; there is no job",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
                     schema = @Schema(implementation = ErrorDTO.class),
-                    examples = @ExampleObject(name = "version", summary = "Unknown version",
-                            value = PipelineExamples.ERROR_VERSION)))
+                    examples = {
+                        @ExampleObject(name = "version", summary = "Unknown version",
+                                value = PipelineExamples.ERROR_VERSION),
+                        @ExampleObject(name = "batch", summary = "fft in parts", value = PipelineExamples.ERROR_BATCH)}))
     @APIResponse(responseCode = "409", description = "Something is missing, named in the details; there is no job",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
                     schema = @Schema(implementation = ErrorDTO.class),

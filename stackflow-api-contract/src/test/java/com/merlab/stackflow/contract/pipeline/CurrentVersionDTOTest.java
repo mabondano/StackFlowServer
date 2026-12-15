@@ -42,25 +42,27 @@ class CurrentVersionDTOTest {
 
     @Test
     void batchConfigRoundTripsAndHasDefaults() {
-        BatchConfigDTO config = fromJson("{\"chunkSize\":65536,\"parallelism\":4}", BatchConfigDTO.class);
-        assertEquals(new BatchConfigDTO(65_536, 4), config);
+        BatchConfigDTO config = fromJson("{\"chunkSize\":65536,\"overlap\":19,\"parallelism\":4}", BatchConfigDTO.class);
+        assertEquals(new BatchConfigDTO(65_536, 19, 4), config);
         assertEquals(config, roundTrip(config, BatchConfigDTO.class));
-        assertEquals("{\"chunkSize\":65536,\"parallelism\":4}", toJson(config));
+        assertEquals("{\"chunkSize\":65536,\"overlap\":19,\"parallelism\":4}", toJson(config));
         assertValid(config);
         assertEquals(65_536, config.chunkSizeOrDefault());
+        assertEquals(19, config.overlapOrDefault());
         assertEquals(4, config.parallelismOrDefault());
         BatchConfigDTO empty = fromJson("{}", BatchConfigDTO.class);
         assertValid(empty);
         assertEquals(BatchConfigDTO.DEFAULT_CHUNK_SIZE, empty.chunkSizeOrDefault());
+        assertEquals(BatchConfigDTO.DEFAULT_OVERLAP, empty.overlapOrDefault());
         assertEquals(BatchConfigDTO.DEFAULT_PARALLELISM, empty.parallelismOrDefault());
         assertEquals("{}", toJson(empty));
     }
 
     @Test
     void batchConfigLimitsAreChecked() {
-        assertEquals(Set.of("chunkSize", "parallelism"), violatedFields(new BatchConfigDTO(0, 0)));
+        assertEquals(Set.of("chunkSize", "overlap", "parallelism"), violatedFields(new BatchConfigDTO(0, -1, 0)));
         assertEquals(Set.of("chunkSize", "parallelism"), violatedFields(new BatchConfigDTO(
-                BatchConfigDTO.MAX_CHUNK_SIZE + 1, BatchConfigDTO.MAX_PARALLELISM + 1)));
-        assertValid(new BatchConfigDTO(BatchConfigDTO.MAX_CHUNK_SIZE, BatchConfigDTO.MAX_PARALLELISM));
+                BatchConfigDTO.MAX_CHUNK_SIZE + 1, null, BatchConfigDTO.MAX_PARALLELISM + 1)));
+        assertValid(new BatchConfigDTO(BatchConfigDTO.MAX_CHUNK_SIZE, 0, BatchConfigDTO.MAX_PARALLELISM));
     }
 }

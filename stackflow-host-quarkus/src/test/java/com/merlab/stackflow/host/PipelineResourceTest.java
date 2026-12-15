@@ -26,15 +26,19 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import com.merlab.stackflow.contract.pipeline.PipelineExamples;
 import com.merlab.stackflow.contract.project.ProjectExamples;
+import com.merlab.stackflow.domain.stack.StackElement;
+import com.merlab.stackflow.ports.SignalStore;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import io.restassured.response.ValidatableResponse;
 import io.restassured.specification.RequestSpecification;
+import jakarta.inject.Inject;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.TreeSet;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.IntStream;
@@ -49,6 +53,9 @@ class PipelineResourceTest {
     private static final String PROJECTS = "/api/v1/projects";
     private static final String USERS = "/api/v1/users";
     private static final String PASSWORD = "Pipeline-Test-2026";
+
+    @Inject
+    SignalStore signals;
 
     private final Map<String, Integer> users = new LinkedHashMap<>();
     private String owner;
@@ -163,6 +170,34 @@ class PipelineResourceTest {
         IntStream.rangeClosed(1, 8).mapToObj(i -> CompletableFuture.runAsync(() -> as(owner).body("{\"version\":" + i + "}")
                 .when().put(pipeline + "/current-version").then().statusCode(200))).toList()
                 .forEach(CompletableFuture::join);
+    }
+
+    /** The example of Swagger gives the same in parts as at once; a stored result can be longer than a stack. */
+    @Test
+    void longDataRunsInParts() {
+        as(owner).body(PipelineExamples.SAVE_PRICES).when().put(pipeline).then().statusCode(200);
+        ValidatableResponse parts = result(owner, run(owner, PipelineExamples.RUN_PARTS))
+                .body("result.saved.size()", equalTo(1));
+        ValidatableResponse whole = result(owner, run(owner, PipelineExamples.RUN_PARTS.replaceFirst("\"batch\".*?},", "")));
+        assertEquals(whole.extract().<Object>path("result.outputs"), parts.extract().path("result.outputs"));
+
+        String stored = signals.save("pipeline-owner",
+                StackElement.signal(new Random(1).doubles(1_200_000).boxed().toList()));
+        String run = "{\"data\":[{\"ref\":\"" + stored + "\"}],\"config\":{\"window\":20}";
+        String job = run(owner, run + ",\"batch\":{\"chunkSize\":100000,\"overlap\":19,\"parallelism\":4}}");
+        ValidatableResponse large = result(owner, job).body("result.outputs.size()", equalTo(1));
+        String saved = large.extract().path("result.saved[0]");
+        large.body("result.outputs[0].ref", equalTo(saved)).body("result.outputs[0].type", equalTo("SIGNAL"));
+        as(owner).when().get("/api/v1/signals/" + saved.substring("signal:".length())).then().statusCode(200)
+                .body("length", equalTo(1_200_000)).body("name", equalTo("EURUSD smoothed"));
+        as(owner).when().get("/api/v1/signals?limit=50").then().extract().<List<Integer>>path("items.id")
+                .forEach(id -> as(owner).when().delete("/api/v1/signals/" + id).then().statusCode(204));
+
+        as(owner).body(PipelineExamples.SAVE_VOICE).when().put(pipeline).then().statusCode(200);
+        as(owner).body(PipelineExamples.RUN_VOICE.replaceFirst("\\{", "{\"batch\":{},")).when().post(pipeline + "/runs")
+                .then().statusCode(400).body("details.field", contains("steps[0].operation", "steps[2].operation"));
+        as(owner).body("{\"batch\":{\"chunkSize\":0}}").when().post(pipeline + "/runs").then().statusCode(400)
+                .body("details[0].field", equalTo("chunkSize"));
     }
 
     private String run(String token, String body) {

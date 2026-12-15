@@ -48,7 +48,7 @@ class PipelineExamplesTest {
             assertValid(version);
             assertEquals(1, version.version());
         }
-        for (String json : new String[] {PipelineExamples.RUN_VOICE, PipelineExamples.RUN_PRICES,
+        for (String json : new String[] {PipelineExamples.RUN_VOICE, PipelineExamples.RUN_PRICES, PipelineExamples.RUN_PARTS,
             PipelineExamples.RUN_CLUSTERS, PipelineExamples.RUN_STORED}) {
             PipelineRunRequestDTO run = fromJson(json, PipelineRunRequestDTO.class);
             assertValid(run);
@@ -59,6 +59,7 @@ class PipelineExamplesTest {
         assertEquals(JobTypes.ML_PIPELINE, job.type());
         assertEquals(409, error(PipelineExamples.ERROR_MISSING));
         assertEquals(400, error(PipelineExamples.ERROR_STEPS));
+        assertEquals(400, error(PipelineExamples.ERROR_BATCH));
         assertEquals(400, error(PipelineExamples.ERROR_VERSION));
         assertEquals(403, error(PipelineExamples.ERROR_NOT_OWNER));
     }

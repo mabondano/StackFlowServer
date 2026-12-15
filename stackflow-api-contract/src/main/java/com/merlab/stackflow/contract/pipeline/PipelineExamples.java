@@ -103,6 +103,12 @@ public final class PipelineExamples {
             {"config":{"window":3},
              "stackSnapshot":[{"type":"SIGNAL","value":[1.0842,1.0851,1.0847,1.0863,1.0871,1.0866]}]}""";
 
+    /** {@code POST …/runs} for {@link #SAVE_PRICES} in parts (G3.3): the overlap is the window less one. */
+    public static final String RUN_PARTS = """
+            {"config":{"window":3},"batch":{"chunkSize":4,"overlap":2,"parallelism":2},
+             "stackSnapshot":[{"type":"SIGNAL","value":[1.0842,1.0851,1.0847,1.0863,1.0871,1.0866,1.0859,1.0868,
+                                                        1.0874,1.0881]}]}""";
+
     /** {@code POST …/runs} for {@link #SAVE_CLUSTERS}: two groups of points. */
     public static final String RUN_CLUSTERS = """
             {"config":{"k":2},
@@ -117,6 +123,14 @@ public final class PipelineExamples {
     public static final String RUN_JOB = """
             {"jobId":"5e1f0a52-8c1b-4c57-9d0a-3c1f5f0f2b11","type":"ML_PIPELINE","status":"PENDING",
              "createdAt":"2026-12-15T12:00:00Z","correlationId":"c27f5b1e-4a90-4d3c-8b6e-91d0f7a2e358"}""";
+
+    /** 400: a program with {@code norm} and {@code fft} cannot run in parts. */
+    public static final String ERROR_BATCH = """
+            {"code":"VALIDATION_FAILED","status":400,
+             "message":"This pipeline cannot run in parts: steps[0].operation norm needs the whole signal",
+             "correlationId":"c27f5b1e-4a90-4d3c-8b6e-91d0f7a2e358",
+             "details":[{"field":"steps[0].operation","message":"norm needs the whole signal"},
+                        {"field":"steps[2].operation","message":"fft needs the whole signal"}]}""";
 
     /** 409: a name of the configuration and the data are missing. */
     public static final String ERROR_MISSING = """

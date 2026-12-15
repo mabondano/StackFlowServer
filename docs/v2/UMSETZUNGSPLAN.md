@@ -5464,3 +5464,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `ChunkDataTest`, `BatchProcessorServiceBeanTest` y `BatchProcessorTest` (MerLabCore real, 1 000 000 de valores).
 - **Commit:** `[G3.2] …`, con push de `v2`
 - **Siguiente:** G3.3
+
+### [G3.3] Pipelines por partes desde el REST · 15.12.2026
+- **Agente:** Claude.
+- `POST /projects/{id}/pipeline/runs` acepta `batch` (`chunkSize`, `overlap`, `parallelism`). Es el mismo job `ML_PIPELINE`; sustituye a `runBatch` de los diseños anteriores.
+- Lo que no puede ir por partes se rechaza con 400 antes de crear el job (DA-017).
+- `UseCaseRunResourceTest` (GSM11.4): corregido un fallo de la prueba, que dependía del número de los ids.
+- **Pruebas:** `PipelineResourceTest.longDataRunsInParts`, con una señal guardada de 1 200 000 valores. Completo: 1595 en verde, 48 de integración.
+- **Commit:** `[G3.3] …`, con push de `v2`
+- **Siguiente:** G5.1 (espera ROGER)

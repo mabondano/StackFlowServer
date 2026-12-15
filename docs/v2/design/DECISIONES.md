@@ -325,3 +325,14 @@ Workspace, Scenario y Use Case **apuntan** a otros objetos; no son sus dueños.
 4. **Si una parte falla, se para.** Lo calculado se conserva, las siguientes quedan omitidas y se ve cuál falló y por qué.
 
 **Detalle:** `DISENO_GSM.md` §7.
+
+## DA-017 · Datos largos por partes
+
+**Fecha:** 15.12.2026 · **Estado:** decidido por el usuario en G3.
+
+1. **Si una parte falla, se para todo.** El job dice qué parte fue, y no se guarda nada.
+2. **`overlap`:** un campo opcional dice cuántos valores se repiten entre partes; al unir no salen dos veces.
+3. **Lo que se sabe que necesita la señal entera se rechaza** (400, con el paso), por ejemplo `norm` y `fft`. El resto se puede usar y la documentación avisa.
+4. **`SAVE` solo va al final** y guarda una vez el resultado unido.
+
+**Detalle:** `DISENO_GSM.md` §6. `runBatch` de los diseños anteriores es el job `ML_PIPELINE` con `batch`.

@@ -28,7 +28,8 @@ import java.util.Map;
 /**
  * {@code ML_PIPELINE} (GSM3.2): runs the program of a project. Payload: {@link PipelineRunRequest}. Result: the fields of
  * {@code PipelineRunResultDTO}. Each step gives the events {@code STARTED} and {@code COMPLETED}, or {@code FAILED}, with
- * the node {@code steps[0]}. A cancelled job stops before its next step.
+ * the node {@code steps[0]}; with {@code batch}, the parts are told instead,
+ * with the node {@code parts[0]}. A cancelled job stops before its next step.
  */
 @ApplicationScoped
 public class PipelineJobHandler implements JobHandler {

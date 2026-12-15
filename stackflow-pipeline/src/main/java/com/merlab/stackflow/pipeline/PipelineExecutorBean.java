@@ -60,10 +60,12 @@ public class PipelineExecutorBean implements PipelineExecutor {
     private final StackLimitsBean limits;
     private final ProgramCheck program;
     private final PipelineRunner runner;
+    private final BatchProcessorService batch;
 
     @Inject
     public PipelineExecutorBean(PipelineService pipelines, UserDao users, DataManagerService data, LentData lent,
-            SignalStore signals, StackLimitsBean limits, MerLabCorePort merLabCore, MLCoreService mlCore) {
+            SignalStore signals, StackLimitsBean limits, MerLabCorePort merLabCore, MLCoreService mlCore,
+            BatchProcessorService batch) {
         this.pipelines = pipelines;
         this.users = users;
         this.data = data;
@@ -72,6 +74,7 @@ public class PipelineExecutorBean implements PipelineExecutor {
         this.limits = limits;
         this.program = new ProgramCheck(merLabCore.listRpnOperations());
         this.runner = new PipelineRunner(merLabCore, mlCore);
+        this.batch = batch;
     }
 
     @Override
@@ -87,6 +90,9 @@ public class PipelineExecutorBean implements PipelineExecutor {
     private ProgramToRun ready(String username, boolean admin, PipelineRunRequest request) {
         ProgramToRun toRun = pipelines.toRun(username, admin, request.projectId(), request.version());
         validate(request);
+        if (request.batch() != null) {
+            batch.check(toRun.pipeline().program());
+        }
         nothingMissing("The pipeline of project " + request.projectId(), missing(username, admin, toRun, request));
         return toRun;
     }
@@ -155,6 +161,11 @@ public class PipelineExecutorBean implements PipelineExecutor {
     private PipelineOutcome calculate(String username, boolean admin, ProgramToRun toRun, PipelineRunRequest request,
             List<UsedData> used, StepListener listener) {
         StepStorage storage = new Storage(username, admin, toRun, used);
+        if (request.batch() != null) {
+            List<StackElement> all = new ArrayList<>(request.stackSnapshot());
+            request.data().forEach(ref -> all.add(storage.load(ref)));
+            return batch.run(toRun.pipeline().program(), all, request.config(), request.batch(), storage, listener);
+        }
         StackSession stack = new StackSession(UUID.randomUUID().toString(), limits.maxDepth(), MerLabCorePort.MAX_VALUES);
         stack.push(request.stackSnapshot());
         for (String ref : request.data()) {
