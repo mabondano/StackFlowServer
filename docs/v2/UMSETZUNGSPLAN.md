@@ -5551,3 +5551,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - `AbstractExampleIT`: lo que comparten las pruebas de audio y de trading.
 - **Commit:** `[U2.3] …`, con push de `v2`
 - **Siguiente:** U2.4
+
+### [U2.4] Escenario de referencia · 15.12.2026
+- **Agente:** Claude.
+- `TradingPipelineIT` crea un escenario, guarda una ejecución como referencia y lanza `SCENARIO_REGRESSION`: sale exactamente lo mismo.
+- **Pruebas:** completo, 1604 en verde y 50 de integración.
+- **Commit:** `[U2.4] …`, con push de `v2`
+- **Siguiente:** U2.5
