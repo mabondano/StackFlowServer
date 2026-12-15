@@ -5508,3 +5508,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - 👤 El usuario decide qué se añade a MerLabCore.
 - **Commit:** `[U1.1] …`, con push de `v2`
 - **Siguiente:** U1.2 (espera la decisión del usuario)
+
+### [U1.2] Pipeline de ejemplo y WAV de prueba · 15.12.2026
+- **Agente:** Claude.
+- **Decidido por el usuario (15.12.2026):** seguir con lo que MerLabCore ya tiene. El ejemplo normaliza, filtra, guarda la voz limpia y calcula la FFT; magnitud y picos se añaden cuando existan.
+- `docs/v2/examples/audio-spectrum.json` y `voice.wav`: una «a» artificial, 8192 valores a 8000 Hz, 16 bits, 16 KB. Su frecuencia más fuerte es 750 Hz.
+- **Commit:** `[U1.2] …`, con push de `v2`
+- **Siguiente:** U1.3

@@ -18,6 +18,7 @@
 8. [Demos que quedan fuera de la lista del REST](#8-demos-que-quedan-fuera-de-la-lista-del-rest)
 9. [Reglas para este trabajo](#9-reglas-para-este-trabajo)
 10. [Lista de control](#10-lista-de-control)
+11. [Audio: qué hay y qué falta](#11-audio-qué-hay-y-qué-falta-u11-15122026)
 
 ---
 

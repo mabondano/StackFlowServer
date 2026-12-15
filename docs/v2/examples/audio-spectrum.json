@@ -1,0 +1,4 @@
+{"steps":[{"kind":"RPN","operation":"norm"},
+          {"kind":"RPN","operation":"cutoff lpf"},
+          {"kind":"SAVE","operation":"signal:clean voice"},
+          {"kind":"RPN","operation":"fft"}]}
