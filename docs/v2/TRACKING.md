@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **GSM11.1** |
-| Último terminado     | GSM10.3    |
+| Siguiente micropaso  | **GSM11.2** |
+| Último terminado     | GSM11.1    |
 | Última actualización | 15.12.2026 |
 
 ## Resumen por milestone
@@ -96,7 +96,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | GSM   | GSM8      | Use cases: guardar y componer                        | 3/3   | Terminado  |
 | GSM   | GSM9      | Volver al diseño: escenarios y use cases             | 3/3   | Terminado  |
 | GSM   | GSM10     | Use cases: guardar los pasos                         | 3/3   | Terminado  |
-| GSM   | GSM11     | Use cases: ejecutar                                  | 0/4   | Pendiente |
+| GSM   | GSM11     | Use cases: ejecutar                                  | 1/4   | En proceso |
 | G     | G3        | Batch (BatchProcessor + Worker v1)                   | 0/3   | Pendiente |
 | G     | G5        | Archivo (Archiving v1)                               | 0/3   | Pendiente |
 | U     | U1        | Audio                                                | 0/4   | Pendiente |
@@ -1031,7 +1031,7 @@ Total: 106 milestones, 573 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| GSM11.1 | Ejecuciones de use cases: tabla, entidad y DAO, con un resultado por paso. |  | Pendiente |  |  |  |
+| GSM11.1 | Ejecuciones de use cases: tabla, entidad y DAO, con un resultado por paso. |  | Terminado | 15.12.2026 | [GSM11.1] | Cada paso tiene su resultado |
 | GSM11.2 | UseCaseRunner (Java puro): un paso tras otro, input al stack, COMPARE, y parar si uno falla. |  | Pendiente |  |  |  |
 | GSM11.3 | Job ML_USE_CASE: crear la ejecución, cancelar, límite de tiempo y reinicio del servidor. |  | Pendiente |  |  |  |
 | GSM11.4 | POST y GET /usecases/{id}/runs, GET …/runs/{runId}, con los ejemplos de audio y trading probados. |  | Pendiente |  |  |  |

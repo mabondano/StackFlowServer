@@ -5410,3 +5410,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** build completo, 1559 en verde; integración, 47; log limpio.
 - **Commit:** `[GSM10.3] …`, con push de `v2`
 - **Siguiente:** GSM11.1 (espera ROGER)
+
+### [GSM11.1] Las ejecuciones de un use case en la base · 15.12.2026
+- **Agente:** Claude.
+- `V017__use_case_runs.sql`: `use_case_runs` y `use_case_run_steps`, una fila por paso con su copia, su estado y su resultado.
+- Al acabar el job, lo que seguía en `RUNNING` recibe su estado final y los pasos que esperaban quedan en `SKIPPED`.
+- **Pruebas:** `UseCaseDaoTest`.
+- **Commit:** `[GSM11.1] …`, con push de `v2`
+- **Siguiente:** GSM11.2

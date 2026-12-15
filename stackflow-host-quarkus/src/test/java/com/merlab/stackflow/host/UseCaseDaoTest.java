@@ -21,6 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.merlab.stackflow.storage.dao.UseCaseDao;
 import com.merlab.stackflow.storage.dao.UserDao;
+import com.merlab.stackflow.storage.entity.UseCaseRuns;
 import com.merlab.stackflow.storage.entity.UseCases;
 import com.merlab.stackflow.storage.entity.Users;
 import io.quarkus.test.TestTransaction;
@@ -29,10 +30,11 @@ import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** {@code UseCaseDaoBean} (GSM8.1, steps GSM10.1) on stackflowdb_test; every test is rolled back. */
+/** {@code UseCaseDaoBean} (GSM8.1, steps GSM10.1, runs GSM11.1) on stackflowdb_test; every test is rolled back. */
 @QuarkusTest
 class UseCaseDaoTest {
 
@@ -132,6 +134,81 @@ class UseCaseDaoTest {
 
     private static String steps(UseCases useCase) {
         return useCase.getConfigJson() + "|" + useCase.getStepsJson() + "|" + useCase.getOutputStep();
+    }
+
+    /** Three steps: one is done, one runs and one waits. */
+    private UseCaseRuns run(UseCases useCase, String job, String jobStatus, Instant now) {
+        em.createNativeQuery("INSERT INTO job_queue (id, type, status, error_code, error_message) VALUES (?1, 'TEST_ECHO',"
+                + " ?2, IF(?2 = 'FAILED', 'SERVER_RESTART', NULL), IF(?2 = 'FAILED', 'restarted', NULL))")
+                .setParameter(1, job).setParameter(2, jobStatus).executeUpdate();
+        UseCaseRuns run = new UseCaseRuns(useCase, job, useCase.getUser(), "{\"k\":3}", "two", now);
+        for (String name : List.of("one", "two", "three")) {
+            run.addStep(name, "{\"name\":\"" + name + "\"}");
+        }
+        run.getSteps().get(0).start(now);
+        run.getSteps().get(0).setResult("[1]", "{}", "[\"signal:1\"]");
+        run.getSteps().get(0).setScenarioRunId(900_001L);
+        run.getSteps().get(0).complete(now);
+        run.getSteps().get(1).start(now);
+        useCases.save(run);
+        return run;
+    }
+
+    private String states(UseCaseRuns run) {
+        UseCaseRuns stored = useCases.findRun(run.getId());
+        return stored.getStatus() + " " + stored.getErrorCode() + " " + stored.getSteps().stream()
+                .map(step -> step.getName() + " " + step.getStatus() + " " + step.getErrorCode()).toList();
+    }
+
+    @Test
+    @TestTransaction
+    void aRunIsStoredStepByStep() {
+        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        UseCases useCase = useCase(user("usecase-owner"), "EURUSD");
+        UseCaseRuns first = run(useCase, "gsm11-1", "PROCESSING", now);
+        UseCaseRuns second = run(useCase, "gsm11-2", "PROCESSING", now);
+        clear();
+        assertEquals(2, useCases.countRuns(useCase.getId()));
+        assertEquals(List.of(second.getId(), first.getId()),
+                useCases.findRuns(useCase.getId(), 0, 5).stream().map(UseCaseRuns::getId).toList());
+        assertEquals(1, useCases.findRuns(useCase.getId(), 1, 5).size());
+
+        useCases.lockRun(first.getId());
+        UseCaseRuns stored = useCases.findRun(first.getId());
+        assertEquals("[1]|{}|[\"signal:1\"]|900001|{\"k\":3}|two", stored.getSteps().get(0).getOutputsJson() + "|"
+                + stored.getSteps().get(0).getMetricsJson() + "|" + stored.getSteps().get(0).getSavedJson() + "|"
+                + stored.getSteps().get(0).getScenarioRunId() + "|" + stored.getConfigJson() + "|"
+                + stored.getOutputStep());
+        stored.getSteps().get(1).fail("CONFLICT", "no", now);
+        stored.fail("CONFLICT", "two: no", now);
+        useCases.update(stored);
+        clear();
+        assertEquals("FAILED CONFLICT [one COMPLETED null, two FAILED CONFLICT, three SKIPPED null]", states(first));
+        assertEquals(now, useCases.findRun(first.getId()).getFinishedAt());
+        clear();
+
+        useCases.delete(useCases.findById(useCase.getId()));
+        clear();
+        assertNull(useCases.findRun(first.getId()));
+    }
+
+    @Test
+    @TestTransaction
+    void theEndOfTheJobClosesItsRuns() {
+        Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        UseCases useCase = useCase(user("usecase-owner"), "EURUSD");
+        UseCaseRuns running = run(useCase, "gsm11-1", "PROCESSING", now);
+        UseCaseRuns cancelled = run(useCase, "gsm11-2", "CANCELLED", now);
+        UseCaseRuns failed = run(useCase, "gsm11-3", "FAILED", now);
+        useCases.closeRuns("gsm11-2", now);
+        clear();
+        assertEquals("CANCELLED null [one COMPLETED null, two CANCELLED null, three SKIPPED null]", states(cancelled));
+        assertEquals("RUNNING null [one COMPLETED null, two RUNNING null, three PENDING null]", states(failed));
+        useCases.closeRuns(null, now);
+        clear();
+        assertEquals("FAILED SERVER_RESTART [one COMPLETED null, two FAILED SERVER_RESTART, three SKIPPED null]",
+                states(failed));
+        assertEquals("RUNNING null [one COMPLETED null, two RUNNING null, three PENDING null]", states(running));
     }
 
     /** P2. */

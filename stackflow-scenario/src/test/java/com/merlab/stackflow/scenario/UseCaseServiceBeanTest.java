@@ -204,7 +204,7 @@ class UseCaseServiceBeanTest {
         }
         assertEquals("steps[0].pipelineVersion", assertThrows(ValidationFailedException.class, () -> service.create("ada",
                 false, steps(step("x", Kind.PROJECT, 4L, 9, null)))).details().get(0).field());
-        verify(dao, never()).save(any());
+        verify(dao, never()).save(any(UseCases.class));
     }
 
     @Test
@@ -215,7 +215,7 @@ class UseCaseServiceBeanTest {
                     () -> service.create("ada", false, content(PROJECT, wrong)));
             assertEquals("references[1].id", e.details().get(0).field());
         }
-        verify(dao, never()).save(any());
+        verify(dao, never()).save(any(UseCases.class));
     }
 
     @Test

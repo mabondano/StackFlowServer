@@ -15,10 +15,12 @@
  */
 package com.merlab.stackflow.storage.dao;
 
+import com.merlab.stackflow.storage.entity.UseCaseRuns;
 import com.merlab.stackflow.storage.entity.UseCases;
+import java.time.Instant;
 import java.util.List;
 
-/** Data access to the use cases with their references (GSM8.1). Lists are ordered by id. */
+/** Data access to the use cases with their references (GSM8.1), and to their runs (GSM11.1). Lists are ordered by id. */
 public interface UseCaseDao {
 
     /** @return {@code null} if there is none */
@@ -36,6 +38,30 @@ public interface UseCaseDao {
 
     void update(UseCases useCase);
 
-    /** Its references go too; the objects stay. */
+    /** Its references and its runs go too; the objects stay. */
     void delete(UseCases useCase);
+
+    /** @return {@code null} if there is none */
+    UseCaseRuns findRun(long id);
+
+    /** One page of the runs, the newest first. */
+    List<UseCaseRuns> findRuns(long useCaseId, int offset, int limit);
+
+    long countRuns(long useCaseId);
+
+    /** The first statement of every transaction that changes a run. */
+    void lockRun(long id);
+
+    /**
+     * Gives the final state of the job to its runs that are still {@code RUNNING}, with its error if it failed. The step
+     * that was running gets the same state, and the ones that wait are {@code SKIPPED}.
+     *
+     * @param jobId the job; {@code null} for all. Nothing changes while the job runs.
+     */
+    void closeRuns(String jobId, Instant now);
+
+    /** Inserts it with its steps. */
+    void save(UseCaseRuns run);
+
+    void update(UseCaseRuns run);
 }
