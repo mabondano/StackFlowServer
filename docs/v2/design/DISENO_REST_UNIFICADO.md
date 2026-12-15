@@ -711,8 +711,8 @@ Las 27 tablas originales se mantienen (migración base `V001`). Se añaden: `job
 | Escenarios | GET | `/scenarios/{id}/runs/{a}/compare/{b}` | ANALYST |
 | Escenarios | PUT | `/scenarios/{id}/golden` | ANALYST |
 | Escenarios | POST | `/scenarios/golden/runs` → job `SCENARIO_REGRESSION` | ANALYST |
-| Archivo | GET | `/archives?entityType=&entityId=` | VIEWER |
-| Archivo | GET | `/archives/{id}` | VIEWER |
+| Archivo | GET | `/archives?entityType=&entityId=` (`SCENARIO` o `USE_CASE`, DA-018) | ANALYST, como `/scenarios` |
+| Archivo | GET | `/archives/{id}` | ANALYST |
 | Archivo | POST | `/archives/{id}/rollback` | ANALYST |
 | Modelos | GET, POST | `/models/{id}/files` | ANALYST |
 | Modelos | GET | `/models/{id}/files/{fileId}` (descarga) | ANALYST |

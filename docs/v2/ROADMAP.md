@@ -1189,7 +1189,7 @@ G1 (pipelines) y G2 (su ejecución) se hacen en **GSM2** y **GSM3**; G4 (escenar
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
 | G5.1 | `V0xx__archives.sql`, entidad `Archives`, DAO. | `storage` | IT |
-| G5.2 | `ArchivingServiceBean` (versiones de resultados, escenarios y pipelines; retención). | `pipeline` | JUnit + Mockito |
+| G5.2 | `ArchivingServiceBean` (versiones de escenarios y use cases, las últimas 50; DA-018). | `scenario` | JUnit + Mockito |
 | G5.3 | `ArchiveResource` (list, get, rollback). | `adapter-jakarta` | IT |
 
 **DoD del grupo G:** pipelines de MerLabCore también con datos grandes, y resultados archivados con versiones.

@@ -5490,3 +5490,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `ArchivingServiceBeanTest`.
 - **Commit:** `[G5.2] …`, con push de `v2`
 - **Siguiente:** G5.3
+
+### [G5.3] Ver versiones y volver atrás desde el REST · 15.12.2026
+- **Agente:** Claude.
+- `GET /archives?entityType=&entityId=`, `GET /archives/{id}` y `POST /archives/{id}/rollback`, con ejemplos para Swagger.
+- Rol `ANALYST` también para leer (el diseño decía `VIEWER`): un `VIEWER` tampoco ve `/scenarios` ni `/usecases`.
+- Volver atrás guarda antes el estado actual (`backupArchiveId`), así que se puede deshacer. Si falta un dato de la versión antigua, 400 y nada cambia.
+- **Pruebas:** `ArchiveResourceTest` (dueño, miembro y extraño; 56 cambios, de ocho en ocho, dejan 50 versiones). Completo: 1604 en verde, 48 de integración.
+- **Commit:** `[G5.3] …`, con push de `v2`
+- **Siguiente:** U1.1 (espera ROGER)

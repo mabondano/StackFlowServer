@@ -20,36 +20,32 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 /**
- * Body and response of {@code POST /archives/{id}/rollback}: puts a pipeline or a scenario back to an archived
- * version.
+ * Body and response of {@code POST /archives/{id}/rollback}: gives a scenario or a use case its old content again.
  *
- * <p>A rollback never deletes anything. The server first archives the current state ({@code backupArchiveId}),
- * so the rollback can itself be undone; then it saves the archived content as the entity's new state (for a
- * pipeline, a new version that becomes the current one). An archive of a job result gives 409.</p>
+ * <p>A rollback loses nothing. The server first keeps the current state ({@code backupArchiveId}), so the rollback can
+ * itself be taken back. The runs stay.</p>
  *
  * <p>In the body only {@code reason} is read, and the body is optional. Example response:
- * {@code {"reason":"bad cutoff","archiveId":40,"entityType":"PIPELINE","entityId":9,"backupArchiveId":41,
- * "newVersion":5,"rolledBackAt":"2026-12-05T13:00:00Z"}}</p>
+ * {@code {"reason":"bad window","archiveId":40,"entityType":"SCENARIO","entityId":6,"backupArchiveId":41,
+ * "rolledBackAt":"2026-12-15T13:00:00Z"}}</p>
  *
- * @param reason          why, at most 500 characters; optional, kept in the history
- * @param archiveId       archive restored; only in responses (it is in the path)
- * @param entityType      {@code PIPELINE} or {@code SCENARIO}; only in responses
- * @param entityId        entity restored; only in responses
- * @param backupArchiveId archive of the state before the rollback; only in responses
- * @param newVersion      for a pipeline, the version created and now current; otherwise {@code null}
+ * @param reason          why, at most 400 characters; optional, kept in the description of the backup
+ * @param archiveId       version that is back; only in responses (it is in the path)
+ * @param entityType      {@code SCENARIO} or {@code USE_CASE}; only in responses
+ * @param entityId        id of the scenario or the use case; only in responses
+ * @param backupArchiveId version with the state before the rollback; only in responses, {@code null} if it was the same
  * @param rolledBackAt    when (ISO-8601); only in responses
  */
 public record RollbackDTO(
-        @Size(max = 500) String reason,
+        @Size(max = 400) String reason,
         @Positive Long archiveId,
-        @Pattern(regexp = "PIPELINE|SCENARIO") String entityType,
+        @Pattern(regexp = ArchiveDTO.ENTITY_TYPE_PATTERN) String entityType,
         @Positive Long entityId,
         @Positive Long backupArchiveId,
-        @Positive Integer newVersion,
         String rolledBackAt) {
 
     /** A request body. */
     public static RollbackDTO request(String reason) {
-        return new RollbackDTO(reason, null, null, null, null, null, null);
+        return new RollbackDTO(reason, null, null, null, null, null);
     }
 }

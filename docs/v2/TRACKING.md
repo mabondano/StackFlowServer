@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **G5.3**    |
-| Último terminado     | G5.2       |
+| Siguiente micropaso  | **U1.1**    |
+| Último terminado     | G5.3       |
 | Última actualización | 15.12.2026 |
 
 ## Resumen por milestone
@@ -98,7 +98,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | GSM   | GSM10     | Use cases: guardar los pasos                         | 3/3   | Terminado  |
 | GSM   | GSM11     | Use cases: ejecutar                                  | 4/4   | Terminado  |
 | G     | G3        | Batch (BatchProcessor + Worker v1)                   | 3/3   | Terminado  |
-| G     | G5        | Archivo (Archiving v1)                               | 2/3   | En proceso |
+| G     | G5        | Archivo (Archiving v1)                               | 3/3   | Terminado  |
 | U     | U1        | Audio                                                | 0/4   | Pendiente |
 | U     | U2        | Trading                                              | 0/5   | Pendiente |
 | I     | I1        | Streams                                              | 0/4   | Pendiente |
@@ -1053,8 +1053,8 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | G5.1 | V0xx__archives.sql, entidad Archives, DAO. |  | Terminado | 15.12.2026 | [G5.1] | Solo escenarios y use cases |
-| G5.2 | ArchivingServiceBean (versiones de resultados, escenarios y pipelines; retención). |  | Terminado | 15.12.2026 | [G5.2] | Las últimas 50 de cada objeto |
-| G5.3 | ArchiveResource (list, get, rollback). |  | Pendiente |  |  |  |
+| G5.2 | ArchivingServiceBean (versiones de escenarios y use cases, las últimas 50; DA-018). |  | Terminado | 15.12.2026 | [G5.2] | Las últimas 50 de cada objeto |
+| G5.3 | ArchiveResource (list, get, rollback). |  | Terminado | 15.12.2026 | [G5.3] | GET /archives y rollback |
 
 ## Grupo U · Primeras aplicaciones: audio y trading
 

@@ -232,7 +232,8 @@ public class ScenarioResource {
 
     @DELETE
     @Path(ApiPaths.Scenarios.BY_ID)
-    @Operation(summary = "Delete a scenario", description = "Its runs go too; the data and the project stay. The owner of "
+    @Operation(summary = "Delete a scenario", description = "Its runs and old versions go too; the data and the project "
+            + "stay. The owner of "
             + "the project may delete every scenario of it.")
     @APIResponse(responseCode = "204", description = "Deleted")
     @APIResponse(responseCode = "403", description = "Somebody else created it, and the project is not yours",

@@ -218,7 +218,8 @@ public class UseCaseResource {
 
     @DELETE
     @Path(ApiPaths.UseCases.BY_ID)
-    @Operation(summary = "Delete a use case", description = "Its runs go too; its projects and scenarios stay.")
+    @Operation(summary = "Delete a use case", description = "Its runs and old versions go too; its projects and "
+            + "scenarios stay.")
     @APIResponse(responseCode = "204", description = "Deleted")
     @APIResponse(responseCode = "404", description = "No such use case, or it belongs to somebody else",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
