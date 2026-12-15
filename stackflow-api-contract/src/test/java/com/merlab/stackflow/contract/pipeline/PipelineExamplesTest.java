@@ -23,6 +23,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.merlab.stackflow.contract.common.ErrorDTO;
+import com.merlab.stackflow.contract.job.JobDTO;
+import com.merlab.stackflow.contract.job.JobTypes;
 import org.junit.jupiter.api.Test;
 
 /** Every example of {@link PipelineExamples} fits its DTO and is valid. */
@@ -46,6 +48,16 @@ class PipelineExamplesTest {
             assertValid(version);
             assertEquals(1, version.version());
         }
+        for (String json : new String[] {PipelineExamples.RUN_VOICE, PipelineExamples.RUN_PRICES,
+            PipelineExamples.RUN_CLUSTERS, PipelineExamples.RUN_STORED}) {
+            PipelineRunRequestDTO run = fromJson(json, PipelineRunRequestDTO.class);
+            assertValid(run);
+            assertEquals(1, run.config().size());
+        }
+        JobDTO job = fromJson(PipelineExamples.RUN_JOB, JobDTO.class);
+        assertValid(job);
+        assertEquals(JobTypes.ML_PIPELINE, job.type());
+        assertEquals(409, error(PipelineExamples.ERROR_MISSING));
         assertEquals(400, error(PipelineExamples.ERROR_STEPS));
         assertEquals(400, error(PipelineExamples.ERROR_VERSION));
         assertEquals(403, error(PipelineExamples.ERROR_NOT_OWNER));

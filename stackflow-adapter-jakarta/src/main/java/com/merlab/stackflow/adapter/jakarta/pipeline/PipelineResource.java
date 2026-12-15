@@ -16,16 +16,26 @@
 package com.merlab.stackflow.adapter.jakarta.pipeline;
 
 import com.merlab.stackflow.adapter.jakarta.auth.AuthResource;
+import com.merlab.stackflow.adapter.jakarta.filter.CorrelationIds;
+import com.merlab.stackflow.adapter.jakarta.job.JobMapper;
 import com.merlab.stackflow.contract.auth.AuthExamples;
 import com.merlab.stackflow.contract.auth.Roles;
 import com.merlab.stackflow.contract.common.ApiPaths;
 import com.merlab.stackflow.contract.common.ErrorDTO;
 import com.merlab.stackflow.contract.common.PageDTO;
 import com.merlab.stackflow.contract.common.PageRequestParams;
+import com.merlab.stackflow.contract.job.JobDTO;
 import com.merlab.stackflow.contract.pipeline.CurrentVersionDTO;
 import com.merlab.stackflow.contract.pipeline.PipelineDTO;
 import com.merlab.stackflow.contract.pipeline.PipelineExamples;
+import com.merlab.stackflow.contract.pipeline.PipelineRunRequestDTO;
 import com.merlab.stackflow.contract.project.ProjectExamples;
+import com.merlab.stackflow.domain.job.JobId;
+import com.merlab.stackflow.domain.job.JobType;
+import com.merlab.stackflow.jobs.JobQueueService;
+import com.merlab.stackflow.jobs.OrchestratorService;
+import com.merlab.stackflow.pipeline.PipelineExecutor;
+import com.merlab.stackflow.pipeline.PipelineRunRequest;
 import com.merlab.stackflow.pipeline.PipelineService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
@@ -37,16 +47,21 @@ import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
+import jakarta.ws.rs.core.UriInfo;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
+import org.eclipse.microprofile.openapi.annotations.headers.Header;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.ExampleObject;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -86,10 +101,17 @@ public class PipelineResource {
     private static final String ID = "Id of the project, from GET /projects or the answer of POST /projects";
 
     private final PipelineService pipelines;
+    private final PipelineExecutor executor;
+    private final OrchestratorService orchestrator;
+    private final JobQueueService jobs;
 
     @Inject
-    public PipelineResource(PipelineService pipelines) {
+    public PipelineResource(PipelineService pipelines, PipelineExecutor executor, OrchestratorService orchestrator,
+            JobQueueService jobs) {
         this.pipelines = pipelines;
+        this.executor = executor;
+        this.orchestrator = orchestrator;
+        this.jobs = jobs;
     }
 
     @GET
@@ -196,6 +218,52 @@ public class PipelineResource {
             @Valid @NotNull CurrentVersionDTO body, @Context SecurityContext security) {
         return new CurrentVersionDTO(id,
                 pipelines.use(name(security), admin(security), id, body.version()).version());
+    }
+
+    @POST
+    @Path(ApiPaths.Projects.PIPELINE_RUNS)
+    @Operation(summary = "Run the pipeline", description = "Runs what is saved, in the background. Every field is "
+            + "optional: version is the one in use, data are stored signals, datasets and files for the stack, config has "
+            + "the names that the program uses, and stackSnapshot are values written here. Follow the job with GET "
+            + "/jobs/{jobId}/events or by WebSocket; GET /jobs/{jobId}/result has the final stack. A member may run it, "
+            + "too, and what a SAVE step stores belongs to the one who runs it.")
+    @RequestBody(content = @Content(mediaType = MediaType.APPLICATION_JSON,
+            schema = @Schema(implementation = PipelineRunRequestDTO.class),
+            examples = {
+                @ExampleObject(name = "voice", summary = "For the pipeline voice", value = PipelineExamples.RUN_VOICE),
+                @ExampleObject(name = "prices", summary = "For the pipeline prices",
+                        value = PipelineExamples.RUN_PRICES),
+                @ExampleObject(name = "clusters", summary = "For the pipeline clusters",
+                        value = PipelineExamples.RUN_CLUSTERS),
+                @ExampleObject(name = "stored", summary = "Version 1 with a stored signal; write your own id",
+                        value = PipelineExamples.RUN_STORED)}))
+    @APIResponse(responseCode = "202", description = "It runs in the background; Location is the address of the job",
+            headers = @Header(name = "Location", description = "GET it to see the state of the job",
+                    schema = @Schema(type = SchemaType.STRING)),
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = JobDTO.class),
+                    examples = @ExampleObject(name = "job", summary = "It starts now",
+                            value = PipelineExamples.RUN_JOB)))
+    @APIResponse(responseCode = "400", description = "No such version, or a wrong value; there is no job",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "version", summary = "Unknown version",
+                            value = PipelineExamples.ERROR_VERSION)))
+    @APIResponse(responseCode = "409", description = "Something is missing, named in the details; there is no job",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "missing", summary = "No cut-off frequency and no data",
+                            value = PipelineExamples.ERROR_MISSING)))
+    public Response run(@Parameter(description = ID) @PathParam(ApiPaths.Params.ID) long id,
+            @Valid PipelineRunRequestDTO body, @Context SecurityContext security, @Context HttpHeaders headers,
+            @Context UriInfo uri) {
+        String name = name(security);
+        boolean admin = admin(security);
+        PipelineRunRequest request = executor.check(name, admin, PipelineMapper.toRequest(id, body));
+        JobId job = orchestrator.scheduleJob(JobType.ML_PIPELINE, request.toPayload(),
+                headers.getHeaderString(CorrelationIds.HEADER), name);
+        return Response.accepted(JobMapper.toDTO(jobs.get(name, admin, job)))
+                .location(uri.getBaseUriBuilder().path(ApiPaths.Jobs.RESOURCE).path(job.toString()).build()).build();
     }
 
     private static String name(SecurityContext security) {

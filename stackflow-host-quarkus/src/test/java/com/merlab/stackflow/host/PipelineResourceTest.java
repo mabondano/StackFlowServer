@@ -19,14 +19,18 @@ import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasKey;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import com.merlab.stackflow.contract.pipeline.PipelineExamples;
 import com.merlab.stackflow.contract.project.ProjectExamples;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
+import io.restassured.response.Response;
+import io.restassured.response.ValidatableResponse;
 import io.restassured.specification.RequestSpecification;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -159,6 +163,98 @@ class PipelineResourceTest {
         IntStream.rangeClosed(1, 8).mapToObj(i -> CompletableFuture.runAsync(() -> as(owner).body("{\"version\":" + i + "}")
                 .when().put(pipeline + "/current-version").then().statusCode(200))).toList()
                 .forEach(CompletableFuture::join);
+    }
+
+    private String run(String token, String body) {
+        return as(token).body(body).when().post(pipeline + "/runs").then().statusCode(202)
+                .body("type", equalTo("ML_PIPELINE")).extract().path("jobId");
+    }
+
+    /** Waits for the end of the job. */
+    private static ValidatableResponse result(String token, String job) {
+        for (int i = 0; i < 300; i++) {
+            Response answer = as(token).when().get("/api/v1/jobs/" + job + "/result");
+            if (answer.statusCode() != 409) {
+                return answer.then().statusCode(200);
+            }
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+        throw new AssertionError("job " + job + " does not end");
+    }
+
+    /** The programs of Swagger give the same numbers as the expression and the algorithm alone. */
+    @Test
+    void everyExampleRuns() {
+        as(owner).body(PipelineExamples.SAVE_VOICE).when().put(pipeline).then().statusCode(200);
+        List<List<Float>> alone = as(owner).body("""
+                {"expression":"norm 0.2 lpf fft","inputs":[{"type":"SIGNAL",
+                 "value":[0.0,0.7,1.0,0.7,0.0,-0.7,-1.0,-0.7]}]}""").when().post("/api/v1/stack/evaluate").then()
+                .statusCode(200).extract().path("stack[0].value");
+        String job = run(member, PipelineExamples.RUN_VOICE);
+        result(member, job).body("status", equalTo("COMPLETED")).body("result.projectId", equalTo(project))
+                .body("result.pipelineVersion", equalTo(1)).body("result.config.cutoff", equalTo(0.2f))
+                .body("result.outputs.type", contains("COMPLEX_VECTOR")).body("result.outputs[0].value", equalTo(alone))
+                .body("result.data.size()", equalTo(0)).body("result.saved.size()", equalTo(0));
+        as(member).when().get("/api/v1/jobs/" + job + "/events").then().statusCode(200)
+                .body("events.findAll { it.node != null }.collect { it.node + ' ' + it.status }", contains(
+                        "steps[0] STARTED", "steps[0] COMPLETED", "steps[1] STARTED", "steps[1] COMPLETED",
+                        "steps[2] STARTED", "steps[2] COMPLETED"));
+
+        as(owner).body(PipelineExamples.SAVE_PRICES).when().put(pipeline).then().statusCode(200);
+        String saved = result(owner, run(owner, PipelineExamples.RUN_PRICES)).body("result.pipelineVersion", equalTo(2))
+                .body("result.outputs.type", contains("SIGNAL")).extract().path("result.saved[0]");
+        as(owner).when().get("/api/v1/signals/" + saved.substring("signal:".length())).then().statusCode(200)
+                .body("name", equalTo("EURUSD smoothed")).body("length", equalTo(6));
+
+        as(owner).body(PipelineExamples.SAVE_CLUSTERS).when().put(pipeline).then().statusCode(200);
+        List<Float> groups = result(owner, run(owner, PipelineExamples.RUN_CLUSTERS))
+                .body("result.outputs.type", contains("VECTOR")).extract().path("result.outputs[0].value");
+        assertEquals(groups.get(0), groups.get(1));
+        assertEquals(groups.get(2), groups.get(3));
+        assertNotEquals(groups.get(0), groups.get(2));
+    }
+
+    @Test
+    void whatCannotRunGivesNoJob() {
+        as(owner).when().post(pipeline + "/runs").then().statusCode(409).body("details.field", contains("steps"));
+        as(owner).body(PipelineExamples.SAVE_VOICE).when().put(pipeline).then().statusCode(200);
+        as(owner).body("{}").when().post(pipeline + "/runs").then().statusCode(409)
+                .body("details.field", contains("config.cutoff", "data"));
+        as(owner).body("{\"data\":[{\"ref\":\"signal:999999999\"}],\"config\":{\"cutoff\":0.2}}").when()
+                .post(pipeline + "/runs").then().statusCode(409).body("details.field", contains("signal:999999999"));
+        as(owner).body("{\"version\":9}").when().post(pipeline + "/runs").then().statusCode(400)
+                .body("details[0].field", equalTo("version"));
+        as(owner).body("{\"config\":{\"mean\":1}}").when().post(pipeline + "/runs").then().statusCode(400)
+                .body("details[0].field", equalTo("config.mean"));
+        as(stranger).body(PipelineExamples.RUN_VOICE).when().post(pipeline + "/runs").then().statusCode(404);
+        as(owner).when().get("/api/v1/jobs").then().statusCode(200).body("total", equalTo(0));
+    }
+
+    /** DISENO_GSM §8: lent to run, not to read; and {@code /jobs} is no way around it. */
+    @Test
+    void theOwnerLendsTheDataOfThePipeline() {
+        String lent = as(owner).body("""
+                {"expression":"save","inputs":[{"type":"SIGNAL","value":[1.0,2.0,4.0]}]}""").when()
+                .post("/api/v1/stack/evaluate").then().statusCode(200).extract().path("saved[0]");
+        String signal = "/api/v1/signals/" + lent.substring("signal:".length());
+        as(owner).body("{\"steps\":[{\"kind\":\"LOAD\",\"operation\":\"" + lent + "\"},"
+                + "{\"kind\":\"RPN\",\"operation\":\"mean\"}]}").when().put(pipeline).then().statusCode(200);
+        result(member, run(member, "{}")).body("result.data[0].ref", equalTo(lent))
+                .body("result.data[0].sha256", matchesPattern("[0-9a-f]{64}"))
+                .body("result.outputs.type", contains("SCALAR"));
+        as(member).when().get(signal).then().statusCode(404);
+
+        String job = as(stranger).body("{\"type\":\"ML_PIPELINE\",\"payload\":{\"projectId\":" + project + "}}").when()
+                .post("/api/v1/jobs").then().statusCode(202).extract().path("jobId");
+        result(stranger, job).body("status", equalTo("FAILED")).body("error.code", equalTo("NOT_FOUND"));
+
+        as(owner).body(PipelineExamples.SAVE_VOICE).when().put(pipeline).then().statusCode(200);
+        as(member).body("{\"version\":1}").when().post(pipeline + "/runs").then().statusCode(409)
+                .body("details.field", contains(lent));
     }
 
     @Test

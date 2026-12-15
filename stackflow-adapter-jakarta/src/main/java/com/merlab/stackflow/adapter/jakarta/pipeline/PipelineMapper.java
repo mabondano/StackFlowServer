@@ -16,11 +16,16 @@
 package com.merlab.stackflow.adapter.jakarta.pipeline;
 
 import com.merlab.stackflow.contract.pipeline.PipelineDTO;
+import com.merlab.stackflow.contract.pipeline.PipelineRunRequestDTO;
 import com.merlab.stackflow.contract.pipeline.PipelineStepDTO;
+import com.merlab.stackflow.contract.stack.StackElementDTO;
 import com.merlab.stackflow.domain.pipeline.PipelineDefinition;
 import com.merlab.stackflow.domain.pipeline.PipelineStep;
 import com.merlab.stackflow.domain.pipeline.StepKind;
+import com.merlab.stackflow.pipeline.PipelineRunRequest;
 import com.merlab.stackflow.pipeline.SavedPipeline;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /** {@code /projects/{id}/pipeline} (GSM2.4): {@link PipelineDTO} ↔ domain. Pure Java (R8). */
 public final class PipelineMapper {
@@ -39,6 +44,35 @@ public final class PipelineMapper {
         return new PipelineDTO(saved.projectId(), saved.version(), saved.version() == null ? null : saved.current(),
                 saved.program().steps().stream().map(PipelineMapper::toDTO).toList(), saved.createdBy(),
                 saved.createdAt() == null ? null : saved.createdAt().toString());
+    }
+
+    /**
+     * The job checks the same fields, so both go the same way.
+     *
+     * @param body {@code null} if the request has none; every field is optional
+     * @throws com.merlab.stackflow.domain.error.ValidationFailedException (400) if a value does not fit its type
+     */
+    public static PipelineRunRequest toRequest(long projectId, PipelineRunRequestDTO body) {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put(PipelineRunRequest.PROJECT_ID, projectId);
+        if (body != null) {
+            payload.put(PipelineRunRequest.VERSION, body.version());
+            payload.put(PipelineRunRequest.DATA, body.data() == null ? null
+                    : body.data().stream().map(data -> Map.of(PipelineRunRequest.REF, data.ref())).toList());
+            payload.put(PipelineRunRequest.CONFIG, body.config());
+            payload.put(PipelineRunRequest.STACK_SNAPSHOT, body.stackSnapshot() == null ? null
+                    : body.stackSnapshot().stream().map(PipelineMapper::toMap).toList());
+        }
+        return PipelineRunRequest.of(payload);
+    }
+
+    private static Map<String, Object> toMap(StackElementDTO element) {
+        Map<String, Object> map = new LinkedHashMap<>();
+        map.put(PipelineRunRequest.TYPE, element.type());
+        map.put(PipelineRunRequest.REF, element.ref());
+        map.put(PipelineRunRequest.VALUE, element.value());
+        map.put(PipelineRunRequest.META, element.meta());
+        return map;
     }
 
     public static PipelineStepDTO toDTO(PipelineStep step) {

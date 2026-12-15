@@ -92,6 +92,40 @@ public final class PipelineExamples {
              "message":"Only the owner or an ADMIN may change the pipeline of project 4",
              "correlationId":"1f6a3d8b-90c4-47e2-b5d1-8a3e7c2f9b64","details":[]}""";
 
+    /** {@code POST …/runs} for {@link #SAVE_VOICE}: a short signal written here. */
+    public static final String RUN_VOICE = """
+            {"config":{"cutoff":0.2},
+             "stackSnapshot":[{"type":"SIGNAL","value":[0.0,0.7,1.0,0.7,0.0,-0.7,-1.0,-0.7],
+                               "meta":{"sampleRate":8000}}]}""";
+
+    /** {@code POST …/runs} for {@link #SAVE_PRICES}: the mean of three prices each time. */
+    public static final String RUN_PRICES = """
+            {"config":{"window":3},
+             "stackSnapshot":[{"type":"SIGNAL","value":[1.0842,1.0851,1.0847,1.0863,1.0871,1.0866]}]}""";
+
+    /** {@code POST …/runs} for {@link #SAVE_CLUSTERS}: two groups of points. */
+    public static final String RUN_CLUSTERS = """
+            {"config":{"k":2},
+             "stackSnapshot":[{"type":"DATASET","value":{"inputs":[[1.0,2.0],[1.1,1.9],[8.0,9.0],[8.2,9.1]],
+                                                         "targets":[[0],[0],[1],[1]]}}]}""";
+
+    /** {@code POST …/runs} of another version with stored data. */
+    public static final String RUN_STORED = """
+            {"version":1,"data":[{"ref":"signal:12","role":"input"}],"config":{"cutoff":0.2}}""";
+
+    /** 202: the job of a run. */
+    public static final String RUN_JOB = """
+            {"jobId":"5e1f0a52-8c1b-4c57-9d0a-3c1f5f0f2b11","type":"ML_PIPELINE","status":"PENDING",
+             "createdAt":"2026-12-15T12:00:00Z","correlationId":"c27f5b1e-4a90-4d3c-8b6e-91d0f7a2e358"}""";
+
+    /** 409: a name of the configuration and the data are missing. */
+    public static final String ERROR_MISSING = """
+            {"code":"CONFLICT","status":409,
+             "message":"The pipeline of project 4 cannot run; missing: config.cutoff, data",
+             "correlationId":"c27f5b1e-4a90-4d3c-8b6e-91d0f7a2e358",
+             "details":[{"field":"config.cutoff","message":"the program uses this name"},
+                        {"field":"data","message":"the first operation needs more on the stack"}]}""";
+
     private PipelineExamples() {
     }
 }

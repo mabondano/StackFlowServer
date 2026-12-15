@@ -17,14 +17,21 @@ package com.merlab.stackflow.adapter.jakarta.pipeline;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.merlab.stackflow.contract.pipeline.PipelineDTO;
+import com.merlab.stackflow.contract.pipeline.PipelineRunRequestDTO;
 import com.merlab.stackflow.contract.pipeline.PipelineStepDTO;
 import com.merlab.stackflow.contract.scenario.ScenarioDTO;
+import com.merlab.stackflow.contract.scenario.ScenarioEntityDTO;
+import com.merlab.stackflow.contract.stack.StackElementDTO;
+import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.pipeline.ConfigNames;
 import com.merlab.stackflow.domain.pipeline.PipelineDefinition;
 import com.merlab.stackflow.domain.pipeline.PipelineStep;
 import com.merlab.stackflow.domain.pipeline.StepKind;
+import com.merlab.stackflow.domain.stack.StackElement;
+import com.merlab.stackflow.pipeline.PipelineRunRequest;
 import com.merlab.stackflow.pipeline.SavedPipeline;
 import java.time.Instant;
 import java.util.List;
@@ -54,6 +61,19 @@ class PipelineMapperTest {
                 new SavedPipeline(4, null, false, new PipelineDefinition(List.of()), null, null));
         assertNull(empty.version());
         assertNull(empty.current());
+    }
+
+    @Test
+    void aRunIsOptionalInEveryField() {
+        PipelineRunRequest empty = new PipelineRunRequest(4, null, List.of(), Map.of(), List.of());
+        assertEquals(empty, PipelineMapper.toRequest(4, null));
+        assertEquals(empty, PipelineMapper.toRequest(4, new PipelineRunRequestDTO(null, null, null, null)));
+        assertEquals(new PipelineRunRequest(4, 2, List.of("signal:12"), Map.of("k", 2),
+                List.of(StackElement.scalar(7).withMeta("unit", "V"))), PipelineMapper.toRequest(4,
+                new PipelineRunRequestDTO(2, List.of(ScenarioEntityDTO.of("signal:12", "input")), Map.of("k", 2),
+                        List.of(new StackElementDTO("SCALAR", null, 7, Map.of("unit", "V"))))));
+        assertThrows(ValidationFailedException.class, () -> PipelineMapper.toRequest(4, new PipelineRunRequestDTO(null,
+                List.of(ScenarioEntityDTO.of("model:5", null)), null, null)));
     }
 
     /** The contract and the domain each have the rule; they cannot share it (DA-015). */

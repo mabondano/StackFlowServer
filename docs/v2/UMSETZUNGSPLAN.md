@@ -5220,3 +5220,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `PipelineExecutorBeanTest`, `ProgramCheckTest`, `DataFingerprintTest`; 35 del módulo en verde.
 - **Commit:** `[GSM3.2] …`, con push de `v2`
 - **Siguiente:** GSM3.3
+
+### [GSM3.3] Endpoint para ejecutar el pipeline · 15.12.2026
+- **Agente:** Claude.
+- `POST /projects/{id}/pipeline/runs` responde 202 con el job; los pasos llegan por WebSocket y el resultado queda en `GET /jobs/{jobId}/result`. Swagger trae una ejecución lista para cada programa de ejemplo.
+- `JobExamples.ERROR_TYPE` y tres pruebas usaban `ML_PIPELINE` como tipo sin soporte; ahora usan `ML_PREDICT` (grupo H).
+- **Pruebas:** con el MerLabCore real, `PipelineResourceTest` y `PipelineIT` (WebSocket). Build completo: 1445 en verde; 43 de integración; log limpio.
+- **Commit:** `[GSM3.3] …`, con push de `v2`
+- **Siguiente:** GSM4.1 (espera ROGER)
