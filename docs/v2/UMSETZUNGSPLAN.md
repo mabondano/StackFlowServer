@@ -5363,3 +5363,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `UseCaseResourceTest`, `UseCaseMapperTest`, `UseCaseExamplesTest` y `UseCasesIT`. Build completo: 1548 en verde; integración: 46; log limpio.
 - **Commit:** `[GSM8.3] …`, con push de `v2`
 - **Siguiente:** GSM9.1 (espera ROGER)
+
+### [GSM9.1] Revisión de escenarios y use cases · 15.12.2026
+- **Agente:** Claude.
+- Revisados con FlowScope V004 y con un ejemplo de audio y otro de trading (`DISENO_GSM.md` §7).
+- Faltan en el use case: una lista ordenada de pasos (`steps`), `config`, `output`, `status` y `missing`. No sobra nada. En los escenarios no cambia nada.
+- **Aprobado por el usuario.** Los ejemplos todavía no se han ejecutado; se prueban en GSM11.4.
+- **Commit:** `[GSM9.1] …`, con push de `v2`
+- **Siguiente:** GSM9.2

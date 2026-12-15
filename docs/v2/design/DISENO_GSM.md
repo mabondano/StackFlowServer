@@ -295,7 +295,7 @@ Respuesta, con los que se ejecutan y los omitidos con su motivo:
 
 ## 7. Use case
 
-Por ahora solo se guarda. El orden y la ejecución se deciden en GSM9.
+Desde GSM8 se guarda. Cómo se ejecuta está al final de esta sección.
 
 | Campo | Qué es | Petición | Respuesta |
 |---|---|---|---|
@@ -318,6 +318,76 @@ Por ahora solo se guarda. El orden y la ejecución se deciden en GSM9.
 ```
 
 En Java se llama `MerLabUseCaseDTO`, porque `UseCaseDTO` ya es de Pegasus. Lo ven su dueño y un ADMIN.
+
+### Cómo se ejecuta (GSM9, DA-016)
+
+> **Estado:** aprobado por el usuario el 15.12.2026. Se hace en GSM10 (guardar) y GSM11 (ejecutar).
+
+**Qué faltaba.** `references` y `operations` son dos listas separadas, así que no se puede decir que una operación va entre dos escenarios. FlowScope V004 muestra además entradas (`inputs`), pasos (`steps`) y salidas (`outputs`), que no se guardan. No sobra nada: `references` y `operations` se quedan como están, para apuntar ideas.
+
+**Campos nuevos del use case**
+
+| Campo | Qué es | Petición | Respuesta |
+|---|---|---|---|
+| `config` | valores con nombre, como en un escenario; los usan los pasos que no son `SCENARIO` | opcional | sí |
+| `steps` | lo que se ejecuta, en orden, uno tras otro | opcional | sí |
+| `steps[].name` | nombre único del paso, para usar su resultado después | sí | sí |
+| `steps[].kind` | `SCENARIO`, `PROJECT`, `RPN`, `ALGORITHM`, `SAVE` o `COMPARE` | sí | sí |
+| `steps[].id` | el escenario o el proyecto; solo en esos dos | según `kind` | sí |
+| `steps[].pipelineVersion` | versión fija del proyecto; sin ella, la que está en uso al guardar | opcional | sí |
+| `steps[].input` | nombres de pasos anteriores; sus resultados entran en el stack en ese orden | opcional | sí |
+| `steps[].operation`, `steps[].params` | lo mismo que en un paso de pipeline; en `COMPARE`, `params.tolerance` | según `kind` | sí |
+| `output` | nombre del paso cuyo resultado es el del use case; sin él, el último | opcional | sí |
+| `status`, `missing` | `DRAFT` o `READY`, y qué falta | no | sí |
+
+**Qué hace cada paso**
+
+| `kind` | Qué hace | `input` |
+|---|---|---|
+| `SCENARIO` | ejecuta el escenario con **sus propios** datos y configuración | no se permite |
+| `PROJECT` | ejecuta el pipeline del proyecto sobre los resultados anteriores | de 0 a varios |
+| `RPN`, `ALGORITHM`, `SAVE` | como un paso de pipeline | de 0 a varios |
+| `COMPARE` | compara dos resultados, como `/scenarios/{id}/runs/{a}/compare/{b}` | exactamente dos |
+
+**Ejemplo de audio:** limpiar una voz, calcular su espectro y guardarlo.
+
+```json
+{ "name": "Limpiar y analizar una voz", "config": {},
+  "steps": [
+    { "name": "limpia",   "kind": "SCENARIO", "id": 5 },
+    { "name": "espectro", "kind": "PROJECT",  "id": 8, "pipelineVersion": 2, "input": ["limpia"] },
+    { "name": "guardado", "kind": "SAVE",     "operation": "signal:Espectro de voz", "input": ["espectro"] } ],
+  "output": "espectro" }
+```
+
+**Ejemplo de trading:** dos medias de EURUSD, la diferencia entre ellas y una comprobación. Solo calcula; no envía órdenes.
+
+```json
+{ "name": "Dos medias de EURUSD", "config": {},
+  "steps": [
+    { "name": "rapida",     "kind": "SCENARIO", "id": 6 },
+    { "name": "lenta",      "kind": "SCENARIO", "id": 7 },
+    { "name": "diferencia", "kind": "RPN",      "operation": "-", "input": ["rapida", "lenta"] },
+    { "name": "iguales",    "kind": "COMPARE",  "params": { "tolerance": 0.001 }, "input": ["rapida", "lenta"] } ],
+  "output": "diferencia" }
+```
+
+Los dos ejemplos se prueban de verdad en GSM11.4, y van a Swagger con datos que funcionan.
+
+**La ejecución de un use case**
+
+- `POST /usecases/{id}/runs` crea **un job** (`ML_USE_CASE`) y una ejecución. Si el use case no está listo, 409 con lo que falta.
+- La ejecución guarda una copia de los pasos y de `config`, y para cada paso: `status`, `outputs`, `metrics`, `error`, cuándo empezó y cuándo acabó.
+- Un paso `SCENARIO` crea una ejecución normal de ese escenario, que se ve en su historial; el use case guarda su `runId`.
+- **Si un paso falla, se para:** ese paso queda en `FAILED` con su motivo, los siguientes en `SKIPPED`, y el use case en `FAILED`. Lo ya calculado se conserva, también lo guardado con `SAVE`.
+- Un `COMPARE` con diferencias **no es un fallo**: el resultado dice si son iguales y en qué se diferencian. Es lo mismo que en la regresión.
+- Cancelar, límite de tiempo y reinicio del servidor: como en un escenario (§5).
+- Lo ejecutan su dueño y un ADMIN. Los permisos sobre escenarios y proyectos se comprueban otra vez al ejecutar.
+- Los use cases ya guardados siguen siendo válidos: sin `steps` quedan en `DRAFT`.
+
+**Un grafo, más adelante:** se puede añadir sin romper nada. `name` e `input` ya dicen qué paso usa el resultado de cuál; faltaría ejecutar a la vez los pasos independientes y, si hace falta, un campo opcional para esperar a otro paso. Los use cases guardados se ejecutarían igual.
+
+**Fuera de este diseño:** partes a la vez y condiciones, horarios de use cases y una referencia (`golden`) del use case. Se deciden aparte si hacen falta.
 
 ## 8. Quién puede hacer qué
 
@@ -389,4 +459,6 @@ Un ADMIN puede todo. Un escenario sin proyecto lo ven solo su creador y un ADMIN
 | `/scenarios/{id}/runs` | GET, POST | GSM6.3 |
 | `/scenarios/runs` | POST | GSM6.3 |
 | `/scenarios/{id}/runs/{a}/compare/{b}`, `/scenarios/{id}/golden`, `/scenarios/golden/runs` | GET, PUT, POST | GSM7.4 |
-| `/usecases`, `/usecases/{id}` | GET, POST, PUT, DELETE | GSM8.3 |
+| `/usecases`, `/usecases/{id}` | GET, POST, PUT, DELETE | GSM8.3; con `steps`, GSM10.3 |
+| `/usecases/{id}/runs` | GET, POST | GSM11.4 |
+| `/usecases/{id}/runs/{runId}` | GET | GSM11.4 |
