@@ -5346,3 +5346,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `UseCaseDaoTest` contra MariaDB, en verde.
 - **Commit:** `[GSM8.1] …`, con push de `v2`
 - **Siguiente:** GSM8.2
+
+### [GSM8.2] Servicio de use cases · 15.12.2026
+- **Agente:** Claude.
+- `UseCaseServiceBean`: crear, leer, cambiar y borrar. Solo se aceptan proyectos y escenarios que el usuario ve. Una referencia cuyo objeto se borró puede quedarse, con `available: false`.
+- Las operaciones propias se guardan tal cual, sin comprobarlas.
+- `OpenableUseCase`: un workspace ya puede abrir un use case.
+- **Pruebas:** `UseCaseServiceBeanTest`, en verde.
+- **Commit:** `[GSM8.2] …`, con push de `v2`
+- **Siguiente:** GSM8.3
