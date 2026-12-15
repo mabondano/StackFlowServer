@@ -35,6 +35,12 @@
             <artifactId>stackflow-pipeline</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- ProjectService: who sees a project -->
+        <dependency>
+            <groupId>com.merlab</groupId>
+            <artifactId>stackflow-application</artifactId>
+            <version>${project.version}</version>
+        </dependency>
         <!-- Entities and XDao of scenarios, workspaces and use cases (R4) -->
         <dependency>
             <groupId>com.merlab</groupId>
@@ -51,6 +57,12 @@
         <dependency>
             <groupId>jakarta.platform</groupId>
             <artifactId>jakarta.jakartaee-api</artifactId>
+        </dependency>
+        <!-- The state of the screen is stored as JSON; the host provides Jackson -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <scope>provided</scope>
         </dependency>
 
         <dependency>

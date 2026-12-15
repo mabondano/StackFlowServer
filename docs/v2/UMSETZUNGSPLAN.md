@@ -5235,3 +5235,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `WorkspaceDaoTest`, en verde.
 - **Commit:** `[GSM4.1] …`, con push de `v2`
 - **Siguiente:** GSM4.2
+
+### [GSM4.2] Servicio de los workspaces · 15.12.2026
+- **Agente:** Claude.
+- `WorkspaceService`: crear, leer, cambiar y borrar. Es personal; un ADMIN los ve todos. Solo se abre lo que el usuario puede ver.
+- Cada tipo de objeto es un `OpenableObject`. Hoy hay uno, `OpenableProject`; GSM5 añade los escenarios y GSM8 los use cases. Hasta entonces abrir uno da 400, porque no existe ninguno.
+- **Pruebas:** `WorkspaceServiceBeanTest`, en verde.
+- **Commit:** `[GSM4.2] …`, con push de `v2`
+- **Siguiente:** GSM4.3

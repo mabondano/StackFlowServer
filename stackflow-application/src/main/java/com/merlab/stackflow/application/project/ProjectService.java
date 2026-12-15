@@ -34,6 +34,9 @@ public interface ProjectService {
     /** @throws com.merlab.stackflow.domain.error.NotFoundException (404) if there is no such project for the user */
     Projects get(String username, boolean admin, long id);
 
+    /** Whether {@link #get} would find it, for a caller that goes on without it (GSM4.2). */
+    boolean isVisible(String username, boolean admin, long id);
+
     /**
      * Creates a project; the user becomes its owner. Two projects may have the same name.
      *

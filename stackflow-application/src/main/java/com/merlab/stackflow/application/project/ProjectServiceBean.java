@@ -66,6 +66,11 @@ public class ProjectServiceBean implements ProjectService {
     }
 
     @Override
+    public boolean isVisible(String username, boolean admin, long id) {
+        return maySee(user(username), admin, projects.findById(id));
+    }
+
+    @Override
     public Projects create(String username, String name, String description) {
         Users owner = user(username);
         checkSize(description);
@@ -139,11 +144,15 @@ public class ProjectServiceBean implements ProjectService {
 
     private Projects visible(Users user, boolean admin, long id) {
         Projects project = projects.findById(id);
-        if (project == null || !ProjectAccessPolicy.maySee(admin, user.getId(), project.getOwner().getId(),
-                userId -> project.getUsersList().stream().anyMatch(member -> member.getId() == userId))) {
+        if (!maySee(user, admin, project)) {
             throw new NotFoundException("Project not found: " + id);
         }
         return project;
+    }
+
+    private static boolean maySee(Users user, boolean admin, Projects project) {
+        return project != null && ProjectAccessPolicy.maySee(admin, user.getId(), project.getOwner().getId(),
+                userId -> project.getUsersList().stream().anyMatch(member -> member.getId() == userId));
     }
 
     /** The project, if the user may do with it what only the owner and an ADMIN may. */
