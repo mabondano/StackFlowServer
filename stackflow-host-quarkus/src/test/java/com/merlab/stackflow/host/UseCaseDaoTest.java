@@ -32,7 +32,7 @@ import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** {@code UseCaseDaoBean} (GSM8.1) on stackflowdb_test; every test is rolled back. */
+/** {@code UseCaseDaoBean} (GSM8.1, steps GSM10.1) on stackflowdb_test; every test is rolled back. */
 @QuarkusTest
 class UseCaseDaoTest {
 
@@ -115,6 +115,23 @@ class UseCaseDaoTest {
         clear();
         assertNull(useCases.findById(first.getId()));
         assertEquals(0, rows(first.getId()));
+    }
+
+    @Test
+    @TestTransaction
+    void theStepsAreStoredToo() {
+        UseCases useCase = useCase(user("usecase-owner"), "EURUSD");
+        clear();
+        UseCases stored = useCases.findById(useCase.getId());
+        assertEquals("null|null|null", steps(stored), "a use case of GSM8 has none");
+        stored.changeSteps("{\"k\":3}", "[{\"name\":\"fast\"}]", "fast");
+        useCases.update(stored);
+        clear();
+        assertEquals("{\"k\":3}|[{\"name\":\"fast\"}]|fast", steps(useCases.findById(useCase.getId())));
+    }
+
+    private static String steps(UseCases useCase) {
+        return useCase.getConfigJson() + "|" + useCase.getStepsJson() + "|" + useCase.getOutputStep();
     }
 
     /** P2. */

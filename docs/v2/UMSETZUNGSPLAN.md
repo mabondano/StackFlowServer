@@ -5384,3 +5384,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Un grafo se puede añadir después; anotado en el diseño.
 - **Commit:** `[GSM9.3] …`, con push de `v2`
 - **Siguiente:** GSM10.1 (espera ROGER)
+
+### [GSM10.1] Los pasos de un use case en la base · 15.12.2026
+- **Agente:** Claude.
+- `V016__use_case_steps.sql`: `config_json`, `steps_json` y `output_step` en `use_cases`. Los use cases que ya había no cambian: no tienen pasos.
+- Los pasos van en JSON, como las operaciones: apuntan a escenarios y proyectos que se pueden borrar.
+- **Pruebas:** `UseCaseDaoTest` y las de migración, en verde.
+- **Commit:** `[GSM10.1] …`, con push de `v2`
+- **Siguiente:** GSM10.2

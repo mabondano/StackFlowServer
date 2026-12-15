@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **GSM10.1** |
-| Último terminado     | GSM9.3     |
+| Siguiente micropaso  | **GSM10.2** |
+| Último terminado     | GSM10.1    |
 | Última actualización | 15.12.2026 |
 
 ## Resumen por milestone
@@ -95,7 +95,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | GSM   | GSM7      | Comparar, regresión y horarios                       | 4/4   | Terminado  |
 | GSM   | GSM8      | Use cases: guardar y componer                        | 3/3   | Terminado  |
 | GSM   | GSM9      | Volver al diseño: escenarios y use cases             | 3/3   | Terminado  |
-| GSM   | GSM10     | Use cases: guardar los pasos                         | 0/3   | Pendiente |
+| GSM   | GSM10     | Use cases: guardar los pasos                         | 1/3   | En proceso |
 | GSM   | GSM11     | Use cases: ejecutar                                  | 0/4   | Pendiente |
 | G     | G3        | Batch (BatchProcessor + Worker v1)                   | 0/3   | Pendiente |
 | G     | G5        | Archivo (Archiving v1)                               | 0/3   | Pendiente |
@@ -1023,7 +1023,7 @@ Total: 106 milestones, 573 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| GSM10.1 | Migración: pasos, config y output del use case; entidad y DAO. Los use cases guardados no cambian. |  | Pendiente |  |  |  |
+| GSM10.1 | Migración: pasos, config y output del use case; entidad y DAO. Los use cases guardados no cambian. |  | Terminado | 15.12.2026 | [GSM10.1] | Los pasos caben en la base |
 | GSM10.2 | UseCaseServiceBean: comprueba los pasos (nombres, input solo de pasos anteriores, nada en SCENARIO, dos en COMPARE) y calcula status y missing. |  | Pendiente |  |  |  |
 | GSM10.3 | DTOs y ejemplos de /usecases con steps. |  | Pendiente |  |  |  |
 

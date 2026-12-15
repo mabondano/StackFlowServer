@@ -37,8 +37,8 @@ import java.util.Objects;
 
 /**
  * Table {@code use_cases} (GSM8.1, DISENO_GSM §7): an application that uses projects, scenarios and operations of its own.
- * It is only stored; how it runs is decided in GSM9. The database deletes the use cases together with their user
- * ({@code V015}) and sets both dates when a row is created.
+ * Its steps say what runs, in which order (GSM10.1, {@code V016}). The database deletes the use cases together with their
+ * user ({@code V015}) and sets both dates when a row is created.
  */
 @Entity
 @Table(name = "use_cases")
@@ -68,6 +68,18 @@ public class UseCases implements Serializable {
     @Column(name = "operations_json", length = Integer.MAX_VALUE)
     private String operationsJson;
 
+    /** JSON object with the named values for the steps; {@code null} without one. */
+    @Column(name = "config_json", length = Integer.MAX_VALUE)
+    private String configJson;
+
+    /** JSON list of the steps, in the order in which they run; {@code null} without one. */
+    @Column(name = "steps_json", length = Integer.MAX_VALUE)
+    private String stepsJson;
+
+    /** Name of the step that gives the result; {@code null} for the last one. */
+    @Column(name = "output_step")
+    private String outputStep;
+
     @Column(name = "created_at", insertable = false, updatable = false)
     private Instant createdAt;
 
@@ -85,11 +97,18 @@ public class UseCases implements Serializable {
         this.user = user;
     }
 
-    /** Sets everything but the user and the references. */
+    /** Sets what describes it; the user never changes. */
     public void change(String newName, String newDescription, String newOperations) {
         this.name = newName;
         this.description = newDescription;
         this.operationsJson = newOperations;
+    }
+
+    /** Sets what runs. */
+    public void changeSteps(String newConfig, String newSteps, String newOutput) {
+        this.configJson = newConfig;
+        this.stepsJson = newSteps;
+        this.outputStep = newOutput;
     }
 
     /** Puts a reference at the end. */
@@ -115,6 +134,18 @@ public class UseCases implements Serializable {
 
     public String getOperationsJson() {
         return operationsJson;
+    }
+
+    public String getConfigJson() {
+        return configJson;
+    }
+
+    public String getStepsJson() {
+        return stepsJson;
+    }
+
+    public String getOutputStep() {
+        return outputStep;
     }
 
     public Instant getCreatedAt() {
