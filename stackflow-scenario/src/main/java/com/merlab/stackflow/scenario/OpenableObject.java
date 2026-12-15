@@ -16,8 +16,8 @@
 package com.merlab.stackflow.scenario;
 
 /**
- * One kind of object that a workspace can open (GSM4.2). Each kind is a bean of its own: projects today, scenarios with
- * GSM5 and use cases with GSM8. {@code AGENT} and {@code MCP_SERVER} are names for the future.
+ * One kind of object that a workspace can open (GSM4.2). Each kind is a bean of its own: projects, scenarios and, with
+ * GSM8, use cases. {@code AGENT} and {@code MCP_SERVER} are names for the future.
  */
 public interface OpenableObject {
 

@@ -15,23 +15,28 @@
  */
 package com.merlab.stackflow.pipeline;
 
+import com.merlab.stackflow.storage.dao.ScenarioDao;
 import com.merlab.stackflow.storage.data.DataManagerService;
 import com.merlab.stackflow.storage.data.DataOwner;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import java.util.Locale;
 
 /**
  * Who may calculate with which stored data (DISENO_GSM §8, GSM5.2): everybody with their own, and in a project with what
- * its owner keeps there. The one place with this rule; it never allows to read the data itself.
+ * its owner keeps there: in a scenario of their own, or, for the owner of the project, in a {@code LOAD} of the version in
+ * use. The one place with this rule; it never allows to read the data itself.
  */
 @ApplicationScoped
 public class LentData {
 
     private final DataManagerService data;
+    private final ScenarioDao scenarios;
 
     @Inject
-    public LentData(DataManagerService data) {
+    public LentData(DataManagerService data, ScenarioDao scenarios) {
         this.data = data;
+        this.scenarios = scenarios;
     }
 
     /**
@@ -49,7 +54,11 @@ public class LentData {
                 || toRun != null && isLent(ref, owner.username(), toRun);
     }
 
-    private static boolean isLent(String ref, String owner, ProgramToRun toRun) {
-        return toRun.lent().contains(ref) && toRun.owner().equals(owner);
+    /** Only what the owner of the data keeps counts: a borrower cannot lend it again. */
+    private boolean isLent(String ref, String owner, ProgramToRun toRun) {
+        int colon = ref.indexOf(':');
+        return toRun.lent().contains(ref) && toRun.owner().equals(owner)
+                || scenarios.isKept(toRun.pipeline().projectId(), ref.substring(0, colon).toUpperCase(Locale.ROOT),
+                        Long.parseLong(ref.substring(colon + 1)), owner);
     }
 }

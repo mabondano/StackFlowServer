@@ -45,6 +45,7 @@ import com.merlab.stackflow.domain.stack.StackElement;
 import com.merlab.stackflow.ports.MerLabCorePort;
 import com.merlab.stackflow.ports.SignalStore;
 import com.merlab.stackflow.rpn.StackLimitsBean;
+import com.merlab.stackflow.storage.dao.ScenarioDao;
 import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.data.DataManagerService;
 import com.merlab.stackflow.storage.data.DataOwner;
@@ -95,7 +96,7 @@ class PipelineExecutorBeanTest {
         when(data.save(any(), any(), eq("signal:quiet"))).thenReturn("signal:40");
         StackLimitsBean limits = mock(StackLimitsBean.class);
         when(limits.maxDepth()).thenReturn(10);
-        executor = new PipelineExecutorBean(pipelines, users, data, new LentData(data),
+        executor = new PipelineExecutorBean(pipelines, users, data, new LentData(data, mock(ScenarioDao.class)),
                 mock(SignalStore.class), limits, merLabCore, mock(MLCoreService.class));
         handler = new PipelineJobHandler(executor);
         program(PipelineStep.of(StepKind.LOAD, "signal:1"), PipelineStep.of(StepKind.RPN, "cutoff lpf"),

@@ -21,8 +21,7 @@ import java.util.List;
 /**
  * Runs the program of a project with the data of a user (GSM3.2, DISENO_GSM §6), for the Run button and for the scenarios.
  *
- * <p>A user runs with their own data, and with what the owner of the project lends by a {@code LOAD} of the version in use
- * (P4); an ADMIN with all data. What the program stores belongs to the one who runs it.</p>
+ * <p>A user runs with their own data and with what is lent in the project ({@link LentData}); an ADMIN with all data. What the program stores belongs to the one who runs it.</p>
  */
 public interface PipelineExecutor {
 

@@ -5266,3 +5266,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `ScenarioManagerBeanTest`, `PipelineExecutorBeanTest`, `ProjectServiceBeanTest`, `UserServiceBeanTest`, en verde.
 - **Commit:** `[GSM5.2] …`, con push de `v2`
 - **Siguiente:** GSM5.3
+
+### [GSM5.3] Permisos y datos prestados · 15.12.2026
+- **Agente:** Claude.
+- `LentData` es el único sitio con la regla del préstamo: un dato ajeno se usa en un proyecto mientras su dueño lo mantiene allí, en un escenario suyo o en un `LOAD` de la versión en uso. Vale igual para el botón Run. El préstamo sirve para calcular, no para leer el dato.
+- Los workspaces ya pueden abrir escenarios (`OpenableScenario`).
+- **Pruebas:** `LentDataTest` y `ScenarioAccessTest` (dueño, miembro y ajeno), en verde.
+- **Commit:** `[GSM5.3] …`, con push de `v2`
+- **Siguiente:** GSM5.4
