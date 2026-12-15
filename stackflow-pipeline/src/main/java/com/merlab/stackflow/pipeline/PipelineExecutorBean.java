@@ -20,6 +20,7 @@ import com.merlab.stackflow.domain.error.ConflictException;
 import com.merlab.stackflow.domain.error.ErrorDetail;
 import com.merlab.stackflow.domain.error.ForbiddenException;
 import com.merlab.stackflow.domain.error.NotFoundException;
+import com.merlab.stackflow.domain.pipeline.PipelineDefinition;
 import com.merlab.stackflow.domain.stack.StackElement;
 import com.merlab.stackflow.pipeline.PipelineRun.UsedData;
 import com.merlab.stackflow.ports.MerLabCorePort;
@@ -35,6 +36,7 @@ import jakarta.inject.Inject;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -85,12 +87,15 @@ public class PipelineExecutorBean implements PipelineExecutor {
     private ProgramToRun ready(String username, boolean admin, PipelineRunRequest request) {
         ProgramToRun toRun = pipelines.toRun(username, admin, request.projectId(), request.version());
         validate(request);
-        List<ErrorDetail> missing = missing(username, admin, toRun, request);
+        nothingMissing("The pipeline of project " + request.projectId(), missing(username, admin, toRun, request));
+        return toRun;
+    }
+
+    private static void nothingMissing(String what, List<ErrorDetail> missing) {
         if (!missing.isEmpty()) {
-            throw new ConflictException("The pipeline of project " + request.projectId() + " cannot run; missing: "
+            throw new ConflictException(what + " cannot run; missing: "
                     + missing.stream().map(ErrorDetail::field).collect(Collectors.joining(", ")), missing);
         }
-        return toRun;
     }
 
     @Override
@@ -116,6 +121,27 @@ public class PipelineExecutorBean implements PipelineExecutor {
 
     @Override
     public PipelineRun run(String username, PipelineRunRequest request, StepListener listener) {
+        boolean admin = isAdmin(username);
+        ProgramToRun toRun = ready(username, admin, request);
+        List<UsedData> used = new ArrayList<>();
+        PipelineOutcome outcome = calculate(username, admin, toRun, request, used, listener);
+        return new PipelineRun(request.projectId(), toRun.pipeline().version(), toRun.pipeline().program(),
+                request.config(), used, outcome);
+    }
+
+    @Override
+    public PipelineOutcome runSteps(String username, PipelineDefinition steps, List<StackElement> stack,
+            Map<String, Object> config, StepListener listener) {
+        boolean admin = isAdmin(username);
+        PipelineRunRequest request = new PipelineRunRequest(0, null, List.of(), config, stack);
+        validate(request);
+        ProgramToRun toRun = new ProgramToRun(new SavedPipeline(0, null, false, steps, null, null), username, Set.of());
+        nothingMissing("The step", missing(username, admin, toRun, request));
+        return calculate(username, admin, toRun, request, new ArrayList<>(), listener);
+    }
+
+    /** With the roles of today. */
+    private boolean isAdmin(String username) {
         Users user = username == null ? null : users.findByUsername(username);
         Set<String> roles = user == null ? Set.of()
                 : user.getRolesList().stream().map(Roles::getName).collect(Collectors.toSet());
@@ -123,17 +149,18 @@ public class PipelineExecutorBean implements PipelineExecutor {
         if (!admin && !roles.contains(ANALYST)) {
             throw new ForbiddenException("Only an ANALYST or an ADMIN may run a pipeline");
         }
-        ProgramToRun toRun = ready(username, admin, request);
-        List<UsedData> used = new ArrayList<>();
+        return admin;
+    }
+
+    private PipelineOutcome calculate(String username, boolean admin, ProgramToRun toRun, PipelineRunRequest request,
+            List<UsedData> used, StepListener listener) {
         StepStorage storage = new Storage(username, admin, toRun, used);
         StackSession stack = new StackSession(UUID.randomUUID().toString(), limits.maxDepth(), MerLabCorePort.MAX_VALUES);
         stack.push(request.stackSnapshot());
         for (String ref : request.data()) {
             stack.push(List.of(storage.load(ref)));
         }
-        PipelineOutcome outcome = runner.run(toRun.pipeline().program(), stack, request.config(), storage, listener);
-        return new PipelineRun(request.projectId(), toRun.pipeline().version(), toRun.pipeline().program(),
-                request.config(), used, outcome);
+        return runner.run(toRun.pipeline().program(), stack, request.config(), storage, listener);
     }
 
     /** The data of one run. */

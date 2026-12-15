@@ -5418,3 +5418,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `UseCaseDaoTest`.
 - **Commit:** `[GSM11.1] …`, con push de `v2`
 - **Siguiente:** GSM11.2
+
+### [GSM11.2] El motor de los use cases · 15.12.2026
+- **Agente:** Claude.
+- `UseCaseRunner` (Java puro): un paso tras otro, todo el resultado de `input` al stack, comparar, y parar en el primer fallo.
+- Calcula con lo que ya había: `PipelineExecutor` (con `runSteps`, para pasos sin proyecto) y `ScenarioComparator`.
+- **Pruebas:** `UseCaseRunnerTest` y `PipelineExecutorBeanTest`.
+- **Commit:** `[GSM11.2] …`, con push de `v2`
+- **Siguiente:** GSM11.3

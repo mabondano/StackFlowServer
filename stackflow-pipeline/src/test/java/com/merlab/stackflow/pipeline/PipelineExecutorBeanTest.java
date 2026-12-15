@@ -166,6 +166,23 @@ class PipelineExecutorBeanTest {
         assertEquals(3, executor.check("grace", false, PipelineRunRequest.of(payload(Map.of()))).version());
     }
 
+    @Test
+    void stepsWithoutAProject() {
+        StepListener silent = mock(StepListener.class);
+        PipelineDefinition steps = new PipelineDefinition(List.of(PipelineStep.of(StepKind.RPN, "cutoff lpf"),
+                PipelineStep.of(StepKind.SAVE, "signal:quiet")));
+        PipelineOutcome outcome = executor.runSteps("ada", steps, List.of(OWN), Map.of("cutoff", 1), silent);
+        assertEquals(List.of(OWN), outcome.stack());
+        assertEquals(List.of("signal:40"), outcome.saved());
+        verify(data).save("ada", OWN, "signal:quiet");
+        ConflictException e = assertThrows(ConflictException.class,
+                () -> executor.runSteps("ada", steps, List.of(), Map.of(), silent));
+        assertEquals("The step cannot run; missing: config.cutoff, data", e.getMessage());
+        assertThrows(ForbiddenException.class,
+                () -> executor.runSteps("victor", steps, List.of(OWN), Map.of("cutoff", 1), silent));
+        verify(pipelines, never()).toRun(any(), anyBoolean(), anyLong(), any());
+    }
+
     /** The order may be old: the roles of today count. */
     @Test
     void onlyWhoMayRunRuns() {

@@ -53,6 +53,19 @@ public final class ScenarioComparator {
         return new Comparison(a.id(), b.id(), results.count, List.copyOf(results.differences), changed(a, b), tolerance);
     }
 
+    /**
+     * Compares two results that are no runs of a scenario (GSM11.2); the ids of the runs are 0.
+     *
+     * @param outputsA a stack in JSON, as in {@link SavedRun#outputs()}
+     */
+    static Comparison compare(List<Map<String, Object>> outputsA, Map<String, Double> metricsA,
+            List<Map<String, Object>> outputsB, Map<String, Double> metricsB, double tolerance) {
+        ScenarioComparator results = new ScenarioComparator(tolerance);
+        results.outputs(outputsA, outputsB);
+        results.maps("metrics", metricsA, metricsB);
+        return new Comparison(0, 0, results.count, List.copyOf(results.differences), List.of(), tolerance);
+    }
+
     private static List<String> changed(SavedRun a, SavedRun b) {
         List<String> changed = new ArrayList<>();
         if (!same(program(a), program(b))) {

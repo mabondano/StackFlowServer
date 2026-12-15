@@ -16,7 +16,10 @@
 package com.merlab.stackflow.pipeline;
 
 import com.merlab.stackflow.domain.error.ErrorDetail;
+import com.merlab.stackflow.domain.pipeline.PipelineDefinition;
+import com.merlab.stackflow.domain.stack.StackElement;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Runs the program of a project with the data of a user (GSM3.2, DISENO_GSM §6), for the Run button and for the scenarios.
@@ -59,4 +62,13 @@ public interface PipelineExecutor {
      * @throws StepFailedException if a step cannot be done
      */
     PipelineRun run(String username, PipelineRunRequest request, StepListener listener);
+
+    /**
+     * As {@link #run}, for steps that belong to no project (GSM11.2), with the data of the user.
+     *
+     * @param stack what lies on the stack at the beginning, bottom first
+     * @throws com.merlab.stackflow.domain.error.ConflictException if something is missing; one detail for each
+     */
+    PipelineOutcome runSteps(String username, PipelineDefinition steps, List<StackElement> stack,
+            Map<String, Object> config, StepListener listener);
 }
