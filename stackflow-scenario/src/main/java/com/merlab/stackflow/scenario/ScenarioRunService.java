@@ -49,6 +49,15 @@ public interface ScenarioRunService {
     }
 
     /**
+     * The history of a scenario, one page, the newest first (GSM6.3). Who sees the scenario sees its runs.
+     *
+     * @throws com.merlab.stackflow.domain.error.NotFoundException (404) if there is no such scenario for the user
+     */
+    List<SavedRun> history(String username, boolean admin, long scenarioId, int offset, int limit);
+
+    long countHistory(String username, boolean admin, long scenarioId);
+
+    /**
      * Checks again and stores the run as {@code RUNNING}. If the user sees the scenario but cannot run it, the run is
      * stored as {@code FAILED}; if the user does not see it, nothing is stored.
      */

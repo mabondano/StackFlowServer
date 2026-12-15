@@ -23,6 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.merlab.stackflow.contract.common.ErrorDTO;
+import com.merlab.stackflow.contract.job.JobDTO;
 import org.junit.jupiter.api.Test;
 
 /** Every example of {@link ScenarioExamples} fits its DTO and is valid. */
@@ -46,8 +47,23 @@ class ScenarioExamplesTest {
         }
         for (String json : new String[] {ScenarioExamples.ERROR_DATA, ScenarioExamples.ERROR_REF,
             ScenarioExamples.ERROR_NOT_CREATOR, ScenarioExamples.ERROR_DELETE, ScenarioExamples.ERROR_NOT_FOUND,
-            ScenarioExamples.ERROR_NO_DATA}) {
+            ScenarioExamples.ERROR_NO_DATA, ScenarioExamples.ERROR_NOT_READY, ScenarioExamples.ERROR_NONE_READY,
+            ScenarioExamples.ERROR_NOT_MEMBER}) {
             assertValid(fromJson(json, ErrorDTO.class));
+        }
+    }
+
+    @Test
+    void theExamplesOfTheRunsAreValid() throws Exception {
+        assertValid(fromJson(ScenarioExamples.RUN_FIXED, ScenarioRunRequestDTO.class));
+        assertEquals("LATEST", fromJson(ScenarioExamples.RUN_LATEST, ScenarioRunRequestDTO.class).revision());
+        assertValid(fromJson(ScenarioExamples.RUN_JOB, JobDTO.class));
+        assertValid(fromJson(ScenarioExamples.RUN_MANY, ScenarioBatchRunRequestDTO.class));
+        assertValid(fromJson(ScenarioExamples.RUN_MANY_ANSWER, ScenarioBatchRunDTO.class));
+        JsonNode runs = mapper().readTree(ScenarioExamples.RUNS).get("items");
+        assertEquals(2, runs.size());
+        for (JsonNode run : runs) {
+            assertValid(fromJson(run.toString(), ScenarioRunDTO.class));
         }
     }
 

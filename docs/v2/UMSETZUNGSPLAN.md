@@ -5297,3 +5297,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `ScenarioRunTest` y `ScenarioJobHandlerTest`, en verde. La prueba por HTTP va con los endpoints, en GSM6.3.
 - **Commit:** `[GSM6.2] …`, con push de `v2`
 - **Siguiente:** GSM6.3
+
+### [GSM6.3] Endpoints de las ejecuciones · 15.12.2026
+- **Agente:** Claude.
+- `POST /scenarios/{id}/runs` (uno), `POST /scenarios/runs` (muchos) y `GET /scenarios/{id}/runs` (historial, lo más nuevo primero).
+- Lo que no puede ejecutarse no crea ningún job: 403, 404 o 409 con lo que falta.
+- **Pruebas:** `ScenarioRunResourceTest`, `ScenarioRunMapperTest` y `ScenariosIT`. Build completo: 1515 en verde; integración: 45; log limpio.
+- **Commit:** `[GSM6.3] …`, con push de `v2`
+- **Siguiente:** GSM7.1 (espera ROGER)

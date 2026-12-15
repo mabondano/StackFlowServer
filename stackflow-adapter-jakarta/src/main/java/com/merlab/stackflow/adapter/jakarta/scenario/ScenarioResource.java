@@ -16,16 +16,30 @@
 package com.merlab.stackflow.adapter.jakarta.scenario;
 
 import com.merlab.stackflow.adapter.jakarta.auth.AuthResource;
+import com.merlab.stackflow.adapter.jakarta.filter.CorrelationIds;
+import com.merlab.stackflow.adapter.jakarta.job.JobMapper;
 import com.merlab.stackflow.contract.auth.AuthExamples;
 import com.merlab.stackflow.contract.auth.Roles;
 import com.merlab.stackflow.contract.common.ApiPaths;
 import com.merlab.stackflow.contract.common.ErrorDTO;
 import com.merlab.stackflow.contract.common.PageDTO;
 import com.merlab.stackflow.contract.common.PageRequestParams;
+import com.merlab.stackflow.contract.job.JobDTO;
+import com.merlab.stackflow.contract.scenario.ScenarioBatchRunDTO;
+import com.merlab.stackflow.contract.scenario.ScenarioBatchRunRequestDTO;
 import com.merlab.stackflow.contract.scenario.ScenarioDTO;
 import com.merlab.stackflow.contract.scenario.ScenarioEntityDTO;
 import com.merlab.stackflow.contract.scenario.ScenarioExamples;
+import com.merlab.stackflow.contract.scenario.ScenarioRunDTO;
+import com.merlab.stackflow.contract.scenario.ScenarioRunRequestDTO;
+import com.merlab.stackflow.domain.job.JobId;
+import com.merlab.stackflow.domain.job.JobType;
+import com.merlab.stackflow.jobs.JobQueueService;
+import com.merlab.stackflow.jobs.OrchestratorService;
+import com.merlab.stackflow.scenario.Revision;
 import com.merlab.stackflow.scenario.ScenarioManager;
+import com.merlab.stackflow.scenario.ScenarioRunOrder;
+import com.merlab.stackflow.scenario.ScenarioRunService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -44,12 +58,16 @@ import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
+import jakarta.ws.rs.core.UriInfo;
+import java.net.URI;
 import java.util.List;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
+import org.eclipse.microprofile.openapi.annotations.headers.Header;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.ExampleObject;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
@@ -60,7 +78,10 @@ import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
-/** {@code /scenarios} and their data (GSM5.4, DISENO_GSM §4). Thin: {@link ScenarioMapper} converts. */
+/**
+ * {@code /scenarios} with their data (GSM5.4, DISENO_GSM §4) and their runs (GSM6.3, §6). Thin: {@link ScenarioMapper}
+ * and {@link ScenarioRunMapper} convert.
+ */
 @Path(ApiPaths.Scenarios.RESOURCE)
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
@@ -84,10 +105,17 @@ public class ScenarioResource {
     private static final String ID = "Id of the scenario, from GET /scenarios or the answer of POST /scenarios";
 
     private final ScenarioManager scenarios;
+    private final ScenarioRunService runs;
+    private final OrchestratorService orchestrator;
+    private final JobQueueService jobs;
 
     @Inject
-    public ScenarioResource(ScenarioManager scenarios) {
+    public ScenarioResource(ScenarioManager scenarios, ScenarioRunService runs, OrchestratorService orchestrator,
+            JobQueueService jobs) {
         this.scenarios = scenarios;
+        this.runs = runs;
+        this.orchestrator = orchestrator;
+        this.jobs = jobs;
     }
 
     @GET
@@ -290,6 +318,119 @@ public class ScenarioResource {
             @PathParam(ApiPaths.Params.ENTITY_ID) long entityId, @Context SecurityContext security) {
         scenarios.removeData(name(security), admin(security), id, entityId);
         return Response.noContent().build();
+    }
+
+    @POST
+    @Path(ApiPaths.Scenarios.RUNS)
+    @Operation(summary = "Run a scenario", description = "In the background. FIXED, also without a body, runs the version "
+            + "that the scenario keeps; LATEST the one in use in the project. Follow the job with GET "
+            + "/jobs/{jobId}/events or by WebSocket; the result is in GET /scenarios/{id}/runs. Every member of the "
+            + "project may run it.")
+    @RequestBody(content = @Content(mediaType = MediaType.APPLICATION_JSON,
+            schema = @Schema(implementation = ScenarioRunRequestDTO.class),
+            examples = {
+                @ExampleObject(name = "fixed", summary = "The version of the scenario",
+                        value = ScenarioExamples.RUN_FIXED),
+                @ExampleObject(name = "latest", summary = "The version in use in the project",
+                        value = ScenarioExamples.RUN_LATEST)}))
+    @APIResponse(responseCode = "202", description = "It runs in the background; Location is the address of the job",
+            headers = @Header(name = "Location", description = "GET it to see the state of the job",
+                    schema = @Schema(type = SchemaType.STRING)),
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = JobDTO.class),
+                    examples = @ExampleObject(name = "job", summary = "It starts now",
+                            value = ScenarioExamples.RUN_JOB)))
+    @APIResponse(responseCode = "403", description = "You are no longer a member of the project",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "notMember", summary = "You left the project",
+                            value = ScenarioExamples.ERROR_NOT_MEMBER)))
+    @APIResponse(responseCode = "404", description = "No such scenario, or you may not see it",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "notFound", summary = "Unknown id",
+                            value = ScenarioExamples.ERROR_NOT_FOUND)))
+    @APIResponse(responseCode = "409", description = "Something is missing, named in the details; there is no job",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "notReady", summary = "A draft",
+                            value = ScenarioExamples.ERROR_NOT_READY)))
+    public Response run(@Parameter(description = ID) @PathParam(ApiPaths.Params.ID) long id,
+            @Valid ScenarioRunRequestDTO body, @Context SecurityContext security, @Context HttpHeaders headers,
+            @Context UriInfo uri) {
+        Revision revision = ScenarioRunMapper.toRevision(body == null ? null : body.revision());
+        runs.checkOne(name(security), admin(security), id, revision);
+        JobDTO job = start(new ScenarioRunOrder(List.of(id), revision), security, headers);
+        return Response.accepted(job).location(location(job, uri)).build();
+    }
+
+    @POST
+    @Path(ApiPaths.Scenarios.BATCH_RUNS)
+    @Operation(summary = "Run many scenarios", description = "1 to 500 in one job, one after the other. What cannot run is "
+            + "left out and named in skipped; a failure does not stop the others. Each scenario gets a run of its own.")
+    @RequestBody(required = true, content = @Content(mediaType = MediaType.APPLICATION_JSON,
+            schema = @Schema(implementation = ScenarioBatchRunRequestDTO.class),
+            examples = @ExampleObject(name = "many", summary = "Three scenarios; use your own ids",
+                    value = ScenarioExamples.RUN_MANY)))
+    @APIResponse(responseCode = "202", description = "It runs in the background; Location is the address of the job",
+            headers = @Header(name = "Location", description = "GET it to see the state of the job",
+                    schema = @Schema(type = SchemaType.STRING)),
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ScenarioBatchRunDTO.class),
+                    examples = @ExampleObject(name = "one", summary = "One runs, two are left out",
+                            value = ScenarioExamples.RUN_MANY_ANSWER)))
+    @APIResponse(responseCode = "409", description = "None can run; there is no job",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "none", summary = "A draft and an unknown id",
+                            value = ScenarioExamples.ERROR_NONE_READY)))
+    public Response runMany(@Valid @NotNull ScenarioBatchRunRequestDTO body, @Context SecurityContext security,
+            @Context HttpHeaders headers, @Context UriInfo uri) {
+        Revision revision = ScenarioRunMapper.toRevision(body.revision());
+        ScenarioRunService.Batch batch = runs.checkMany(name(security), admin(security),
+                new ScenarioRunOrder(body.scenarioIds(), revision));
+        JobDTO job = start(new ScenarioRunOrder(batch.accepted(), revision), security, headers);
+        return Response.accepted(ScenarioRunMapper.toDTO(job, batch)).location(location(job, uri)).build();
+    }
+
+    private JobDTO start(ScenarioRunOrder order, SecurityContext security, HttpHeaders headers) {
+        JobId job = orchestrator.scheduleJob(JobType.ML_SCENARIO, order.toPayload(),
+                headers.getHeaderString(CorrelationIds.HEADER), name(security));
+        return JobMapper.toDTO(jobs.get(name(security), admin(security), job));
+    }
+
+    private static URI location(JobDTO job, UriInfo uri) {
+        return uri.getBaseUriBuilder().path(ApiPaths.Jobs.RESOURCE).path(job.jobId()).build();
+    }
+
+    @GET
+    @Path(ApiPaths.Scenarios.RUNS)
+    @Operation(summary = "List the runs", description = "The history, the newest first: what ran (version, steps, "
+            + "configuration, data with fingerprints) and what came out. A run appears when its job starts.")
+    @APIResponse(responseCode = "200", description = "One page of the runs, possibly none",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(type = SchemaType.OBJECT, properties = {
+                        @SchemaProperty(name = "items", type = SchemaType.ARRAY, implementation = ScenarioRunDTO.class),
+                        @SchemaProperty(name = "total", type = SchemaType.INTEGER, format = "int64"),
+                        @SchemaProperty(name = "offset", type = SchemaType.INTEGER, format = "int32"),
+                        @SchemaProperty(name = "limit", type = SchemaType.INTEGER, format = "int32")}),
+                    examples = @ExampleObject(name = "runs", summary = "One failed, one completed",
+                            value = ScenarioExamples.RUNS)))
+    @APIResponse(responseCode = "404", description = "No such scenario, or you may not see it",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "notFound", summary = "Unknown id",
+                            value = ScenarioExamples.ERROR_NOT_FOUND)))
+    public PageDTO<ScenarioRunDTO> runs(@Parameter(description = ID) @PathParam(ApiPaths.Params.ID) long id,
+            @Parameter(description = "Position of the first run, starting at 0")
+            @QueryParam("offset") @DefaultValue("" + PageRequestParams.DEFAULT_OFFSET) @PositiveOrZero int offset,
+            @Parameter(description = "Runs per page, 1 to " + PageRequestParams.MAX_LIMIT)
+            @QueryParam("limit") @DefaultValue("" + PageRequestParams.DEFAULT_LIMIT)
+            @Min(1) @Max(PageRequestParams.MAX_LIMIT) int limit, @Context SecurityContext security) {
+        String name = name(security);
+        boolean admin = admin(security);
+        return new PageDTO<>(ScenarioRunMapper.toDTOs(runs.history(name, admin, id, offset, limit)),
+                runs.countHistory(name, admin, id), offset, limit);
     }
 
     private static String name(SecurityContext security) {

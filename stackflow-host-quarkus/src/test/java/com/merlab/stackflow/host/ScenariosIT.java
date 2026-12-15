@@ -25,6 +25,7 @@ import com.merlab.stackflow.contract.pipeline.PipelineExamples;
 import com.merlab.stackflow.contract.project.ProjectDTO;
 import com.merlab.stackflow.contract.scenario.ScenarioDTO;
 import com.merlab.stackflow.contract.scenario.ScenarioExamples;
+import com.merlab.stackflow.contract.scenario.ScenarioRunDTO;
 import java.net.http.HttpResponse;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -37,6 +38,21 @@ class ScenariosIT extends AbstractStackflowIT {
 
     /** Default Jackson: an unknown field is an error, so extra fields in the response fail the test. */
     private static final ObjectMapper JSON = new ObjectMapper();
+
+    /** Runs it and waits for the end. */
+    private static ScenarioRunDTO run(String path) throws Exception {
+        HttpResponse<String> started = sendJson("POST", path + "/runs", ScenarioExamples.RUN_LATEST);
+        assertEquals(202, started.statusCode(), started.body());
+        for (int i = 0; i < 300; i++) {
+            PageDTO<ScenarioRunDTO> page = JSON.readValue(get(path + "/runs").body(), new TypeReference<>() {
+            });
+            if (page.total() == 1 && page.items().get(0).finishedAt() != null) {
+                return page.items().get(0);
+            }
+            Thread.sleep(100);
+        }
+        throw new AssertionError("the run does not end");
+    }
 
     @Test
     void aDraftGetsItsProjectAndLosesIt() throws Exception {
@@ -57,6 +73,7 @@ class ScenariosIT extends AbstractStackflowIT {
                 ScenarioDTO ready = JSON.readValue(changed.body(), ScenarioDTO.class);
                 assertEquals("READY", ready.status(), changed.body());
                 assertEquals(ready, JSON.readValue(get(path).body(), ScenarioDTO.class));
+                assertEquals("COMPLETED", run(path).status());
                 PageDTO<ScenarioDTO> page = JSON.readValue(get(SCENARIOS + "?limit=1").body(), new TypeReference<>() {
                 });
                 assertEquals(1, page.items().size());

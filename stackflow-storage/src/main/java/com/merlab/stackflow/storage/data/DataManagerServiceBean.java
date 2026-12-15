@@ -281,6 +281,17 @@ public class DataManagerServiceBean implements DataManagerService {
         }
     }
 
+    /** A list of JSON objects; empty without one. */
+    public static List<Map<String, Object>> list(String json) {
+        try {
+            return json == null || json.isBlank() ? List.of()
+                    : JSON.readValue(json, new TypeReference<List<Map<String, Object>>>() {
+                    });
+        } catch (JsonProcessingException ex) {
+            throw new IllegalStateException("not a JSON list of objects: " + json, ex);
+        }
+    }
+
     /** The value as JSON text. */
     public static String write(Object value) {
         try {

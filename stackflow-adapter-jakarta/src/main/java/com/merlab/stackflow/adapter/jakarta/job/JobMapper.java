@@ -112,11 +112,15 @@ public final class JobMapper {
 
     /** The HTTP status is the one a direct call would have had; 500 for codes that only jobs have. */
     private static ErrorDTO toErrorDTO(Job job, JobResult failure) {
-        int status = Arrays.stream(ErrorCode.values()).filter(code -> code.name().equals(failure.errorCode()))
+        return toErrorDTO(failure.errorCode(), failure.errorMessage(), job.correlationId());
+    }
+
+    /** Why a job or a run of a scenario failed. */
+    public static ErrorDTO toErrorDTO(String errorCode, String errorMessage, String correlationId) {
+        int status = Arrays.stream(ErrorCode.values()).filter(code -> code.name().equals(errorCode))
                 .findFirst().orElse(ErrorCode.INTERNAL_ERROR).httpStatus();
-        String message = failure.errorMessage() == null || failure.errorMessage().isBlank() ? failure.errorCode()
-                : failure.errorMessage();
-        return new ErrorDTO(failure.errorCode(), status, message, job.correlationId(), List.of());
+        String message = errorMessage == null || errorMessage.isBlank() ? errorCode : errorMessage;
+        return new ErrorDTO(errorCode, status, message, correlationId, List.of());
     }
 
     private static <E extends Enum<E>> E value(Class<E> type, String field, String text) {

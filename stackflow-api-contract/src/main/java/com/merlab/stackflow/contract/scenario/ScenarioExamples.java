@@ -68,6 +68,67 @@ public final class ScenarioExamples {
             [{"id":21,"ref":"signal:12","role":"input","available":true},
              {"id":23,"ref":"dataset:3","available":false}]""";
 
+    /** {@code POST /scenarios/{id}/runs}: the version that the scenario keeps. */
+    public static final String RUN_FIXED = """
+            {"revision":"FIXED"}""";
+
+    /** {@code POST /scenarios/{id}/runs}: the version in use in the project. */
+    public static final String RUN_LATEST = """
+            {"revision":"LATEST"}""";
+
+    /** The job that runs scenarios. */
+    public static final String RUN_JOB = """
+            {"jobId":"0c7d52e1-9a34-4f6b-8e20-b1f7c93a5d48","type":"ML_SCENARIO","status":"PENDING",
+             "createdAt":"2026-12-15T12:00:00Z"}""";
+
+    /** {@code POST /scenarios/runs}. */
+    public static final String RUN_MANY = """
+            {"scenarioIds":[5,6,99],"revision":"FIXED"}""";
+
+    /** Answer of {@code POST /scenarios/runs}. */
+    public static final String RUN_MANY_ANSWER = """
+            {"job":{"jobId":"0c7d52e1-9a34-4f6b-8e20-b1f7c93a5d48","type":"ML_SCENARIO","status":"PENDING",
+                    "createdAt":"2026-12-15T12:00:00Z"},
+             "accepted":[5],
+             "skipped":[{"scenarioId":6,"reason":"NOT_READY","missing":["projectId"]},
+                        {"scenarioId":99,"reason":"NOT_FOUND","missing":[]}]}""";
+
+    /** {@code GET /scenarios/{id}/runs}: the newest first; it failed. */
+    public static final String RUNS = """
+            {"items":[{"id":18,"scenarioId":5,"jobId":"7a1e4c90-52bd-4e8f-a3c6-0d9b7f2e1845","status":"FAILED","userId":1,
+                       "projectId":4,"pipelineVersion":4,"revision":"LATEST",
+                       "steps":[{"kind":"RPN","operation":"window movavg"}],"config":{"window":0},"data":[],"metrics":{},
+                       "error":{"code":"UNPROCESSABLE_RESULT","status":422,
+                                "message":"steps[0] window movavg: the window must be at least 1","details":[]},
+                       "startedAt":"2026-12-15T12:10:00Z","finishedAt":"2026-12-15T12:10:00Z"},
+                      {"id":17,"scenarioId":5,"jobId":"0c7d52e1-9a34-4f6b-8e20-b1f7c93a5d48","status":"COMPLETED",
+                       "userId":1,"projectId":4,"pipelineVersion":3,"revision":"FIXED",
+                       "steps":[{"kind":"RPN","operation":"norm"},{"kind":"RPN","operation":"cutoff lpf"}],
+                       "config":{"cutoff":0.2},
+                       "data":[{"ref":"signal:12",
+                                "sha256":"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"}],
+                       "outputs":[{"type":"SIGNAL","value":[0.5,0.6,0.58,0.464]}],"metrics":{},
+                       "startedAt":"2026-12-15T12:00:00Z","finishedAt":"2026-12-15T12:00:01Z"}],
+             "total":2,"offset":0,"limit":50}""";
+
+    /** 409: the scenario is a draft. */
+    public static final String ERROR_NOT_READY = """
+            {"code":"CONFLICT","status":409,"message":"Scenario 6 is not ready; missing: projectId",
+             "correlationId":"82c5f0d7-e149-4b36-a8f2-6d3b9e7c1a50",
+             "details":[{"field":"projectId","message":"the scenario has no project"}]}""";
+
+    /** 409: none of many scenarios can run. */
+    public static final String ERROR_NONE_READY = """
+            {"code":"CONFLICT","status":409,"message":"None of the scenarios can run",
+             "correlationId":"1b94e6a3-70cf-4d58-92b1-f5e8a0d7c362",
+             "details":[{"field":"scenario:6","message":"NOT_READY: projectId"},
+                        {"field":"scenario:99","message":"NOT_FOUND"}]}""";
+
+    /** 403: the creator has left the project. */
+    public static final String ERROR_NOT_MEMBER = """
+            {"code":"FORBIDDEN","status":403,"message":"Only a member of its project or an ADMIN may run scenario 5",
+             "correlationId":"d5a7c3f8-164e-4b09-8d2a-9e0f7b6c5143","details":[]}""";
+
     /** 400: the signal does not exist, or nobody lends it. */
     public static final String ERROR_DATA = """
             {"code":"VALIDATION_FAILED","status":400,"message":"Request is invalid",

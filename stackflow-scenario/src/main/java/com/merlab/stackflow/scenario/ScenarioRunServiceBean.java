@@ -22,9 +22,12 @@ import com.merlab.stackflow.domain.error.ErrorDetail;
 import com.merlab.stackflow.domain.error.ForbiddenException;
 import com.merlab.stackflow.domain.error.NotFoundException;
 import com.merlab.stackflow.domain.pipeline.PipelineDefinition;
+import com.merlab.stackflow.domain.pipeline.PipelineStep;
+import com.merlab.stackflow.domain.pipeline.StepKind;
 import com.merlab.stackflow.pipeline.LentData;
 import com.merlab.stackflow.pipeline.PipelineExecutor;
 import com.merlab.stackflow.pipeline.PipelineRun;
+import com.merlab.stackflow.pipeline.PipelineRun.UsedData;
 import com.merlab.stackflow.pipeline.PipelineRunRequest;
 import com.merlab.stackflow.pipeline.PipelineService;
 import com.merlab.stackflow.pipeline.ProgramToRun;
@@ -190,6 +193,58 @@ public class ScenarioRunServiceBean implements ScenarioRunService {
     @Override
     public void closeLeftBehind(String jobId) {
         scenarios.closeRuns(jobId, now());
+    }
+
+    @Override
+    public List<SavedRun> history(String username, boolean admin, long id, int offset, int limit) {
+        mustSee(username, admin, id);
+        return scenarios.findRuns(id, offset, limit).stream().map(ScenarioRunServiceBean::saved).toList();
+    }
+
+    @Override
+    public long countHistory(String username, boolean admin, long id) {
+        mustSee(username, admin, id);
+        return scenarios.countRuns(id);
+    }
+
+    private void mustSee(String username, boolean admin, long id) {
+        if (!manager.isVisible(username, admin, id)) {
+            throw new NotFoundException("Scenario not found: " + id);
+        }
+    }
+
+    private static SavedRun saved(ScenarioRuns run) {
+        return new SavedRun(run.getId(), run.getScenario().getId(), run.getJobId(), run.getStatus(),
+                run.getUser() == null ? null : run.getUser().getId(), run.getProjectId(), run.getPipelineVersion(),
+                run.getRevision(), DataManagerServiceBean.list(run.getStepsJson()).stream()
+                        .map(ScenarioRunServiceBean::step).toList(),
+                DataManagerServiceBean.object(run.getConfigJson()),
+                DataManagerServiceBean.list(run.getDataJson()).stream()
+                        .map(used -> new UsedData((String) used.get("ref"), (String) used.get("sha256"))).toList(),
+                outputs(run), metrics(run.getMetricsJson()), run.getErrorCode(), run.getErrorMessage(),
+                run.getStartedAt(), run.getFinishedAt());
+    }
+
+    @SuppressWarnings("unchecked") // written by steps()
+    private static PipelineStep step(Map<String, Object> step) {
+        return new PipelineStep(StepKind.valueOf((String) step.get("kind")), (String) step.get("operation"),
+                (Map<String, Object>) step.get("params"));
+    }
+
+    /** v1 stored only a text. */
+    private static List<Map<String, Object>> outputs(ScenarioRuns run) {
+        if (run.getOutputsJson() != null) {
+            return DataManagerServiceBean.list(run.getOutputsJson());
+        }
+        return run.getResult() == null ? null : List.of(Map.of("type", "TEXT", "value", run.getResult()));
+    }
+
+    /** NaN is a text in JSON. */
+    private static Map<String, Double> metrics(String json) {
+        Map<String, Double> metrics = new LinkedHashMap<>();
+        DataManagerServiceBean.object(json).forEach((name, value) -> metrics.put(name,
+                Double.valueOf(String.valueOf(value))));
+        return metrics;
     }
 
     private static String steps(PipelineDefinition program) {
