@@ -49,6 +49,9 @@ public interface DataManagerService extends StoredData {
      */
     String owner(String ref);
 
+    /** As {@link #owner}, but {@code null} if there is no such data, for a caller that goes on without it (GSM5.2). */
+    DataOwner findOwner(String ref);
+
     /**
      * Stores a stack element: {@code SIGNAL} or {@code VECTOR} as a signal, {@code DATASET} as a dataset.
      *

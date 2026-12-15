@@ -33,6 +33,7 @@ import com.merlab.stackflow.domain.error.UnauthorizedException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.history.EntityChangedEvent;
 import com.merlab.stackflow.storage.dao.ProjectDao;
+import com.merlab.stackflow.storage.dao.ScenarioDao;
 import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.entity.Projects;
 import com.merlab.stackflow.storage.entity.Users;
@@ -49,6 +50,7 @@ class ProjectServiceBeanTest {
     private final Users linus = user(8, "linus");
     private final Projects project = new Projects("Audio filters", "FFT experiments", grace);
     private ProjectDao projects;
+    private ScenarioDao scenarios;
     private UserDao users;
     private Event<EntityChangedEvent> changes;
     private ProjectServiceBean service;
@@ -68,7 +70,8 @@ class ProjectServiceBeanTest {
         project.getUsersList().add(ada);
         when(projects.findById(4L)).thenReturn(project);
         changes = mock();
-        service = new ProjectServiceBean(projects, users, changes);
+        scenarios = mock(ScenarioDao.class);
+        service = new ProjectServiceBean(projects, users, scenarios, changes);
     }
 
     @Test
@@ -118,6 +121,7 @@ class ProjectServiceBeanTest {
         service.delete("grace", false, 4);
         service.delete("linus", true, 4);
         verify(projects, times(2)).delete(project);
+        verify(scenarios, times(2)).leaveProject(4);
     }
 
     @Test

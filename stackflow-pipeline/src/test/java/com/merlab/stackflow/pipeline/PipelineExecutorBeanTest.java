@@ -32,7 +32,6 @@ import com.merlab.stackflow.application.ml.MLCoreService;
 import com.merlab.stackflow.domain.error.ConflictException;
 import com.merlab.stackflow.domain.error.ErrorDetail;
 import com.merlab.stackflow.domain.error.ForbiddenException;
-import com.merlab.stackflow.domain.error.NotFoundException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.job.JobContext;
 import com.merlab.stackflow.domain.job.JobEvent;
@@ -48,6 +47,7 @@ import com.merlab.stackflow.ports.SignalStore;
 import com.merlab.stackflow.rpn.StackLimitsBean;
 import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.data.DataManagerService;
+import com.merlab.stackflow.storage.data.DataOwner;
 import com.merlab.stackflow.storage.entity.Roles;
 import com.merlab.stackflow.storage.entity.Users;
 import java.util.List;
@@ -87,17 +87,16 @@ class PipelineExecutorBeanTest {
                 null, OperationSource.MERLABCORE_RPN, false)));
         when(merLabCore.evaluate(any(), any(), any(), any()))
                 .thenAnswer(call -> new RpnResult(call.getArgument(1), List.of()));
-        when(data.owner("signal:1")).thenReturn("grace");
-        when(data.owner("signal:2")).thenReturn("ada");
-        when(data.owner("signal:3")).thenReturn("grace");
-        when(data.owner("signal:9")).thenThrow(new NotFoundException("Signal not found: 9"));
+        when(data.findOwner("signal:1")).thenReturn(new DataOwner("grace"));
+        when(data.findOwner("signal:2")).thenReturn(new DataOwner("ada"));
+        when(data.findOwner("signal:3")).thenReturn(new DataOwner("grace"));
         when(data.load(any(), anyBoolean(), any())).thenReturn(OWN);
-        when(data.load("grace", false, "signal:1")).thenReturn(LENT);
+        when(data.load(any(), anyBoolean(), eq("signal:1"))).thenReturn(LENT);
         when(data.save(any(), any(), eq("signal:quiet"))).thenReturn("signal:40");
         StackLimitsBean limits = mock(StackLimitsBean.class);
         when(limits.maxDepth()).thenReturn(10);
-        executor = new PipelineExecutorBean(pipelines, users, data, mock(SignalStore.class), limits, merLabCore,
-                mock(MLCoreService.class));
+        executor = new PipelineExecutorBean(pipelines, users, data, new LentData(data),
+                mock(SignalStore.class), limits, merLabCore, mock(MLCoreService.class));
         handler = new PipelineJobHandler(executor);
         program(PipelineStep.of(StepKind.LOAD, "signal:1"), PipelineStep.of(StepKind.RPN, "cutoff lpf"),
                 PipelineStep.of(StepKind.SAVE, "signal:quiet"));

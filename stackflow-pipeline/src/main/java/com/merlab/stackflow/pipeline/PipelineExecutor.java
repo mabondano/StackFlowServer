@@ -15,6 +15,9 @@
  */
 package com.merlab.stackflow.pipeline;
 
+import com.merlab.stackflow.domain.error.ErrorDetail;
+import java.util.List;
+
 /**
  * Runs the program of a project with the data of a user (GSM3.2, DISENO_GSM §6), for the Run button and for the scenarios.
  *
@@ -40,6 +43,14 @@ public interface PipelineExecutor {
      * @throws com.merlab.stackflow.domain.error.ConflictException (409) if something is missing; one detail for each
      */
     PipelineRunRequest check(String username, boolean admin, PipelineRunRequest request);
+
+    /**
+     * What is still missing, for a caller that has checked who asks (GSM5.2).
+     *
+     * @param username who would run it; {@code null} if that user was deleted
+     * @return one detail for each, such as {@code steps}, {@code data}, {@code config.cutoff} or {@code signal:12}
+     */
+    List<ErrorDetail> missing(String username, boolean admin, ProgramToRun toRun, PipelineRunRequest request);
 
     /**
      * Checks everything again and calculates, without a transaction around it.

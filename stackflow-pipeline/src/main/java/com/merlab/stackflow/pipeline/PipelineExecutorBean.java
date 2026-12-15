@@ -53,17 +53,19 @@ public class PipelineExecutorBean implements PipelineExecutor {
     private final PipelineService pipelines;
     private final UserDao users;
     private final DataManagerService data;
+    private final LentData lent;
     private final SignalStore signals;
     private final StackLimitsBean limits;
     private final ProgramCheck program;
     private final PipelineRunner runner;
 
     @Inject
-    public PipelineExecutorBean(PipelineService pipelines, UserDao users, DataManagerService data, SignalStore signals,
-            StackLimitsBean limits, MerLabCorePort merLabCore, MLCoreService mlCore) {
+    public PipelineExecutorBean(PipelineService pipelines, UserDao users, DataManagerService data, LentData lent,
+            SignalStore signals, StackLimitsBean limits, MerLabCorePort merLabCore, MLCoreService mlCore) {
         this.pipelines = pipelines;
         this.users = users;
         this.data = data;
+        this.lent = lent;
         this.signals = signals;
         this.limits = limits;
         this.program = new ProgramCheck(merLabCore.listRpnOperations());
@@ -83,6 +85,16 @@ public class PipelineExecutorBean implements PipelineExecutor {
     private ProgramToRun ready(String username, boolean admin, PipelineRunRequest request) {
         ProgramToRun toRun = pipelines.toRun(username, admin, request.projectId(), request.version());
         validate(request);
+        List<ErrorDetail> missing = missing(username, admin, toRun, request);
+        if (!missing.isEmpty()) {
+            throw new ConflictException("The pipeline of project " + request.projectId() + " cannot run; missing: "
+                    + missing.stream().map(ErrorDetail::field).collect(Collectors.joining(", ")), missing);
+        }
+        return toRun;
+    }
+
+    @Override
+    public List<ErrorDetail> missing(String username, boolean admin, ProgramToRun toRun, PipelineRunRequest request) {
         List<ErrorDetail> missing = new ArrayList<>();
         for (String name : program.missing(toRun.pipeline().program(), request.config().keySet(),
                 request.stackSnapshot().size() + request.data().size())) {
@@ -95,29 +107,11 @@ public class PipelineExecutorBean implements PipelineExecutor {
         Set<String> refs = new LinkedHashSet<>(request.data());
         refs.addAll(PipelineServiceBean.loads(toRun.pipeline().program()));
         for (String ref : refs) {
-            if (reader(ref, username, admin, toRun) == null) {
+            if (!lent.mayUse(ref, username, admin, toRun)) {
                 missing.add(new ErrorDetail(ref, "does not exist, or it is not lent in this project"));
             }
         }
-        if (!missing.isEmpty()) {
-            throw new ConflictException("The pipeline of project " + request.projectId() + " cannot run; missing: "
-                    + missing.stream().map(ErrorDetail::field).collect(Collectors.joining(", ")), missing);
-        }
-        return toRun;
-    }
-
-    /** With whose name the data is read: the user, or the owner of the project who lends it; {@code null} if nobody may. */
-    private String reader(String ref, String username, boolean admin, ProgramToRun toRun) {
-        String owner;
-        try {
-            owner = data.owner(ref);
-        } catch (NotFoundException e) {
-            return null;
-        }
-        if (admin || username.equals(owner)) {
-            return username;
-        }
-        return toRun.lent().contains(ref) && toRun.owner().equals(owner) ? owner : null;
+        return missing;
     }
 
     @Override
@@ -159,11 +153,10 @@ public class PipelineExecutorBean implements PipelineExecutor {
 
         @Override
         public StackElement load(String ref) {
-            String reader = reader(ref, username, admin, toRun);
-            if (reader == null) {
+            if (!lent.mayUse(ref, username, admin, toRun)) {
                 throw new NotFoundException(ref + " does not exist, or it is not lent in this project");
             }
-            StackElement element = data.load(reader, admin, ref);
+            StackElement element = data.load(username, true, ref); // allowed above
             UsedData now = new UsedData(ref, DataFingerprint.of(element));
             if (!used.contains(now)) {
                 used.add(now);

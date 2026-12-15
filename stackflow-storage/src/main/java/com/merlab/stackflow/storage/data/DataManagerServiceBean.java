@@ -93,21 +93,37 @@ public class DataManagerServiceBean implements DataManagerService {
 
     @Override
     public String owner(String ref) {
+        DataOwner owner = find(ref);
+        if (owner == null) {
+            throw new NotFoundException("Stored data not found: " + ref);
+        }
+        return owner.username();
+    }
+
+    @Override
+    public DataOwner findOwner(String ref) {
+        try {
+            return find(ref);
+        } catch (ValidationFailedException e) { // a number that is too large
+            return null;
+        }
+    }
+
+    private DataOwner find(String ref) {
         String text = ref == null ? "" : ref.strip();
         if (text.startsWith(SIGNAL)) {
             Signals signal = signals.findById(id(text, SIGNAL));
-            if (signal != null) {
-                return name(signal.getUser());
-            }
-        } else if (text.startsWith(DATASET)) {
-            Datasets dataset = datasets.findById(id(text, DATASET));
-            if (dataset != null) {
-                return name(dataset.getUser());
-            }
-        } else if (text.startsWith(FILE)) {
-            return files.find(id(text, FILE)).owner();
+            return signal == null ? null : new DataOwner(name(signal.getUser()));
         }
-        throw new NotFoundException("Stored data not found: " + ref);
+        if (text.startsWith(DATASET)) {
+            Datasets dataset = datasets.findById(id(text, DATASET));
+            return dataset == null ? null : new DataOwner(name(dataset.getUser()));
+        }
+        if (text.startsWith(FILE)) {
+            long id = id(text, FILE);
+            return files.exists(id) ? new DataOwner(files.find(id).owner()) : null;
+        }
+        return null;
     }
 
     private static String name(Users user) {

@@ -59,4 +59,11 @@ public interface PipelineService {
      * @throws com.merlab.stackflow.domain.error.ValidationFailedException (400) if there is no such version
      */
     ProgramToRun toRun(String username, boolean admin, long projectId, Integer version);
+
+    /**
+     * As {@link #toRun}, for a caller that has checked who asks, such as a scenario of the project (GSM5.2).
+     *
+     * @return {@code null} if there is no such version
+     */
+    ProgramToRun find(long projectId, Integer version);
 }

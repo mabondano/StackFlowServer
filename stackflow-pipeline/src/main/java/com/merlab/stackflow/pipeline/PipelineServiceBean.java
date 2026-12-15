@@ -28,6 +28,7 @@ import com.merlab.stackflow.domain.pipeline.PipelineStep;
 import com.merlab.stackflow.domain.pipeline.StepKind;
 import com.merlab.stackflow.ports.MerLabCorePort;
 import com.merlab.stackflow.storage.dao.PipelineDao;
+import com.merlab.stackflow.storage.dao.ProjectDao;
 import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.data.DataManagerService;
 import com.merlab.stackflow.storage.data.DataManagerServiceBean;
@@ -54,6 +55,7 @@ import java.util.stream.Collectors;
 public class PipelineServiceBean implements PipelineService {
 
     private final ProjectService projects;
+    private final ProjectDao projectDao;
     private final PipelineDao pipelines;
     private final UserDao users;
     private final DataManagerService data;
@@ -61,9 +63,10 @@ public class PipelineServiceBean implements PipelineService {
     private final Event<EntityChangedEvent> changes;
 
     @Inject
-    public PipelineServiceBean(ProjectService projects, PipelineDao pipelines, UserDao users, DataManagerService data,
-            MerLabCorePort merLabCore, MLCoreService mlCore, Event<EntityChangedEvent> changes) {
+    public PipelineServiceBean(ProjectService projects, ProjectDao projectDao, PipelineDao pipelines, UserDao users,
+            DataManagerService data, MerLabCorePort merLabCore, MLCoreService mlCore, Event<EntityChangedEvent> changes) {
         this.projects = projects;
+        this.projectDao = projectDao;
         this.pipelines = pipelines;
         this.users = users;
         this.data = data;
@@ -74,6 +77,10 @@ public class PipelineServiceBean implements PipelineService {
     @Override
     public SavedPipeline get(String username, boolean admin, long projectId) {
         projects.get(username, admin, projectId);
+        return current(projectId);
+    }
+
+    private SavedPipeline current(long projectId) {
         Pipelines pipeline = pipelines.findByProject(projectId);
         if (pipeline == null) {
             return new SavedPipeline(projectId, null, false, new PipelineDefinition(List.of()), null, null);
@@ -140,18 +147,30 @@ public class PipelineServiceBean implements PipelineService {
 
     @Override
     public ProgramToRun toRun(String username, boolean admin, long projectId, Integer number) {
-        String owner = projects.get(username, admin, projectId).getOwner().getUsername();
-        SavedPipeline current = get(username, admin, projectId);
+        ProgramToRun toRun = find(projects.get(username, admin, projectId), number);
+        if (toRun == null) {
+            throw noVersion(projectId, number);
+        }
+        return toRun;
+    }
+
+    @Override
+    public ProgramToRun find(long projectId, Integer number) {
+        return find(projectDao.findById(projectId), number);
+    }
+
+    private ProgramToRun find(Projects project, Integer number) {
+        SavedPipeline current = current(project.getId());
         SavedPipeline program = current;
         if (number != null && !number.equals(current.version())) {
-            Pipelines pipeline = pipelines.findByProject(projectId);
+            Pipelines pipeline = pipelines.findByProject(project.getId());
             PipelineVersions version = pipeline == null ? null : pipelines.findVersion(pipeline.getId(), number);
             if (version == null) {
-                throw noVersion(projectId, number);
+                return null;
             }
-            program = saved(projectId, pipeline, version);
+            program = saved(project.getId(), pipeline, version);
         }
-        return new ProgramToRun(program, owner, loads(current.program()));
+        return new ProgramToRun(program, project.getOwner().getUsername(), loads(current.program()));
     }
 
     /** The data that a program loads. */

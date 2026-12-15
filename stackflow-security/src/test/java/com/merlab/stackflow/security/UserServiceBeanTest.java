@@ -38,6 +38,7 @@ import com.merlab.stackflow.storage.dao.RoleDao;
 import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.dao.DatasetDao;
 import com.merlab.stackflow.storage.dao.DbConnectionDao;
+import com.merlab.stackflow.storage.dao.ScenarioDao;
 import com.merlab.stackflow.storage.dao.SignalDao;
 import com.merlab.stackflow.storage.dao.SignalGroupDao;
 import com.merlab.stackflow.storage.dao.StoredFileDao;
@@ -90,6 +91,9 @@ class UserServiceBeanTest {
     JobQueueDao jobDao;
 
     @Mock
+    ScenarioDao scenarioDao;
+
+    @Mock
     ProjectDao projectDao;
 
     @Mock
@@ -100,7 +104,7 @@ class UserServiceBeanTest {
     @BeforeEach
     void setUp() {
         service = new UserServiceBean(userDao, roleDao, apiKeyDao, settingDao, projectDao, signalDao, fileDao,
-                groupDao, datasetDao, connectionDao, jobDao, changes);
+                groupDao, datasetDao, connectionDao, jobDao, scenarioDao, changes);
     }
 
     private Roles role(long id, String name) {
@@ -243,6 +247,7 @@ class UserServiceBeanTest {
         verify(groupDao).deleteByUser(3L);
         verify(connectionDao).deleteByUser(3L);
         verify(jobDao).keepWithoutOwner(3L);
+        verify(scenarioDao).deleteWithoutProject(3L);
         verify(projectDao).removeMember(3L);
         verify(userDao).delete(ada);
         service.deleteUser("admin", 99L);

@@ -39,6 +39,9 @@ public interface FileStorageService {
     /** The file. @throws com.merlab.stackflow.domain.error.NotFoundException if there is none */
     StoredFile find(long id);
 
+    /** Whether {@link #find} would find it, for a caller that goes on without it (GSM5.2). */
+    boolean exists(long id);
+
     /** The bytes of the file; the caller closes them. */
     InputStream open(long id);
 

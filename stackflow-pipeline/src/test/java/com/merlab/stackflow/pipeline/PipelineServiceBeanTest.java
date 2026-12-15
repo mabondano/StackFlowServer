@@ -43,6 +43,7 @@ import com.merlab.stackflow.domain.pipeline.PipelineStep;
 import com.merlab.stackflow.domain.pipeline.StepKind;
 import com.merlab.stackflow.ports.MerLabCorePort;
 import com.merlab.stackflow.storage.dao.PipelineDao;
+import com.merlab.stackflow.storage.dao.ProjectDao;
 import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.data.DataManagerService;
 import com.merlab.stackflow.storage.entity.PipelineVersions;
@@ -108,7 +109,8 @@ class PipelineServiceBeanTest {
                 null, OperationSource.MERLABCORE_RPN, false)));
         data = mock(DataManagerService.class);
         changes = mock();
-        service = new PipelineServiceBean(projects, dao, users, data, merLabCore, mock(MLCoreService.class), changes);
+        service = new PipelineServiceBean(projects, mock(ProjectDao.class), dao, users, data, merLabCore,
+                mock(MLCoreService.class), changes);
     }
 
     @Test

@@ -147,6 +147,11 @@ public class FileStorageServiceBean implements FileStorageService {
     }
 
     @Override
+    public boolean exists(long id) {
+        return files.findById(id) != null;
+    }
+
+    @Override
     public InputStream open(long id) {
         try {
             return Files.newInputStream(bytes(entity(id).getSha256()));

@@ -25,6 +25,7 @@ import com.merlab.stackflow.storage.dao.ProjectDao;
 import com.merlab.stackflow.storage.dao.RoleDao;
 import com.merlab.stackflow.storage.dao.DatasetDao;
 import com.merlab.stackflow.storage.dao.DbConnectionDao;
+import com.merlab.stackflow.storage.dao.ScenarioDao;
 import com.merlab.stackflow.storage.dao.SignalDao;
 import com.merlab.stackflow.storage.dao.SignalGroupDao;
 import com.merlab.stackflow.storage.dao.StoredFileDao;
@@ -65,13 +66,14 @@ public class UserServiceBean implements UserService {
     private final DatasetDao datasetDao;
     private final DbConnectionDao connectionDao;
     private final JobQueueDao jobDao;
+    private final ScenarioDao scenarioDao;
     private final Event<EntityChangedEvent> changes;
 
     @Inject
     public UserServiceBean(UserDao userDao, RoleDao roleDao, ApiKeyDao apiKeyDao,
             UserSettingDao settingDao, ProjectDao projectDao, SignalDao signalDao, StoredFileDao fileDao,
             SignalGroupDao groupDao, DatasetDao datasetDao, DbConnectionDao connectionDao, JobQueueDao jobDao,
-            Event<EntityChangedEvent> changes) {
+            ScenarioDao scenarioDao, Event<EntityChangedEvent> changes) {
         this.userDao = userDao;
         this.roleDao = roleDao;
         this.apiKeyDao = apiKeyDao;
@@ -83,6 +85,7 @@ public class UserServiceBean implements UserService {
         this.datasetDao = datasetDao;
         this.connectionDao = connectionDao;
         this.jobDao = jobDao;
+        this.scenarioDao = scenarioDao;
         this.changes = changes;
     }
 
@@ -179,6 +182,7 @@ public class UserServiceBean implements UserService {
             datasetDao.keepWithoutOwner(id); // F2.2: and the datasets
             groupDao.deleteByUser(id); // F2.2: a group needs its owner; its signals stay
             connectionDao.deleteByUser(id); // F4.2: the connections hold the passwords of the user
+            scenarioDao.deleteWithoutProject(id); // GSM5.2: those in a project stay, without a creator
             userDao.delete(existing);
             changed(by, id, EntityChangedEvent.DELETE, "user " + existing.getUsername() + " deleted");
         }

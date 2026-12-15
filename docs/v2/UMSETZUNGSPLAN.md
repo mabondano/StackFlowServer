@@ -5257,3 +5257,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `ScenarioDaoTest`, en verde.
 - **Commit:** `[GSM5.1] …`, con push de `v2`
 - **Siguiente:** GSM5.2
+
+### [GSM5.2] Reglas de los escenarios · 15.12.2026
+- **Agente:** Claude.
+- `ScenarioManagerBean`: crear, cambiar y borrar; el proyecto se puede asignar después. El estado se calcula con las mismas comprobaciones que el botón Run (`PipelineExecutor.missing`).
+- El estado se mira siempre con los ojos del creador, así es igual para todos los que ven el escenario. Si el proyecto aún no tiene pipeline, el escenario queda sin versión fija y usa la que esté en uso.
+- Al borrar un proyecto, sus escenarios quedan como borrador. Al borrar un usuario se borran los suyos sin proyecto; los demás se quedan sin creador.
+- **Pruebas:** `ScenarioManagerBeanTest`, `PipelineExecutorBeanTest`, `ProjectServiceBeanTest`, `UserServiceBeanTest`, en verde.
+- **Commit:** `[GSM5.2] …`, con push de `v2`
+- **Siguiente:** GSM5.3

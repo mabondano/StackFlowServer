@@ -23,6 +23,7 @@ import com.merlab.stackflow.domain.error.UnauthorizedException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.history.EntityChangedEvent;
 import com.merlab.stackflow.storage.dao.ProjectDao;
+import com.merlab.stackflow.storage.dao.ScenarioDao;
 import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.entity.Projects;
 import com.merlab.stackflow.storage.entity.Users;
@@ -46,12 +47,15 @@ public class ProjectServiceBean implements ProjectService {
 
     private final ProjectDao projects;
     private final UserDao users;
+    private final ScenarioDao scenarios;
     private final Event<EntityChangedEvent> changes;
 
     @Inject
-    public ProjectServiceBean(ProjectDao projects, UserDao users, Event<EntityChangedEvent> changes) {
+    public ProjectServiceBean(ProjectDao projects, UserDao users, ScenarioDao scenarios,
+            Event<EntityChangedEvent> changes) {
         this.projects = projects;
         this.users = users;
+        this.scenarios = scenarios;
         this.changes = changes;
     }
 
@@ -97,6 +101,7 @@ public class ProjectServiceBean implements ProjectService {
         if (projects.hasSignals(id)) {
             throw new ConflictException("Project " + id + " still has signals");
         }
+        scenarios.leaveProject(id); // GSM5.2: they stay, as drafts
         projects.delete(project);
         changed(username, project, EntityChangedEvent.DELETE, "project " + project.getName() + " deleted");
     }
