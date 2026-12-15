@@ -29,6 +29,7 @@ import com.merlab.stackflow.ports.MerLabCorePort;
 import com.merlab.stackflow.scenario.UseCaseContent.Operation;
 import com.merlab.stackflow.scenario.UseCaseContent.Reference;
 import com.merlab.stackflow.scenario.UseCaseStep.Kind;
+import com.merlab.stackflow.storage.dao.ArchiveDao.Owner;
 import com.merlab.stackflow.storage.dao.UseCaseDao;
 import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.data.DataManagerServiceBean;
@@ -64,11 +65,12 @@ public class UseCaseServiceBean implements UseCaseService {
     private final ScenarioRunService scenarioRuns;
     private final PipelineService pipelines;
     private final UseCaseCheck check;
+    private final ArchiveKeeper archives;
 
     @Inject
     public UseCaseServiceBean(UseCaseDao useCases, UserDao users, ProjectService projects, ScenarioManager scenarios,
             ScenarioRunService scenarioRuns, PipelineService pipelines, PipelineExecutor executor,
-            MerLabCorePort merLabCore, MLCoreService mlCore) {
+            MerLabCorePort merLabCore, MLCoreService mlCore, ArchiveKeeper archives) {
         this.useCases = useCases;
         this.users = users;
         this.projects = projects;
@@ -76,6 +78,7 @@ public class UseCaseServiceBean implements UseCaseService {
         this.scenarioRuns = scenarioRuns;
         this.pipelines = pipelines;
         this.check = new UseCaseCheck(new PipelineValidator(merLabCore.listRpnOperations(), mlCore), executor);
+        this.archives = archives;
     }
 
     @Override
@@ -103,10 +106,13 @@ public class UseCaseServiceBean implements UseCaseService {
     }
 
     @Override
-    public SavedUseCase update(String username, boolean admin, long id, UseCaseContent content) {
+    public SavedUseCase update(String username, boolean admin, long id, UseCaseContent content,
+            String why) {
         useCases.lock(id); // before anything is read
         UseCases useCase = find(username, admin, id);
+        String before = ArchiveContent.write(content(useCase));
         fill(useCase, username, admin, content);
+        archives.keep(Owner.useCase(id), before, ArchiveContent.write(content(useCase)), why, user(username));
         useCase.setUpdatedAt(Instant.now().truncatedTo(ChronoUnit.SECONDS));
         useCases.update(useCase);
         return saved(username, admin, useCase);
@@ -237,13 +243,16 @@ public class UseCaseServiceBean implements UseCaseService {
         return user;
     }
 
-    private SavedUseCase saved(String username, boolean admin, UseCases useCase) {
-        List<Reference> references = references(useCase);
-        UseCaseContent content = new UseCaseContent(useCase.getName(), useCase.getDescription(), references,
+    private static UseCaseContent content(UseCases useCase) {
+        return new UseCaseContent(useCase.getName(), useCase.getDescription(), references(useCase),
                 operations(useCase.getOperationsJson()), DataManagerServiceBean.object(useCase.getConfigJson()),
                 steps(useCase), useCase.getOutputStep());
+    }
+
+    private SavedUseCase saved(String username, boolean admin, UseCases useCase) {
+        UseCaseContent content = content(useCase);
         return new SavedUseCase(useCase.getId(), content,
-                references.stream().map(one -> isAvailable(username, admin, one)).toList(),
+                content.references().stream().map(one -> isAvailable(username, admin, one)).toList(),
                 missing(username, admin, content), useCase.getUser().getId(), useCase.getCreatedAt(),
                 useCase.getUpdatedAt());
     }

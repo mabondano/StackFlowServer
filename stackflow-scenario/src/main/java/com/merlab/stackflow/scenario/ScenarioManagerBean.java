@@ -28,6 +28,7 @@ import com.merlab.stackflow.pipeline.PipelineExecutor;
 import com.merlab.stackflow.pipeline.PipelineRunRequest;
 import com.merlab.stackflow.pipeline.PipelineService;
 import com.merlab.stackflow.pipeline.ProgramToRun;
+import com.merlab.stackflow.storage.dao.ArchiveDao.Owner;
 import com.merlab.stackflow.storage.dao.ScenarioDao;
 import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.data.DataManagerServiceBean;
@@ -61,16 +62,18 @@ public class ScenarioManagerBean implements ScenarioManager {
     private final PipelineService pipelines;
     private final PipelineExecutor executor;
     private final ScenarioCheck check;
+    private final ArchiveKeeper archives;
 
     @Inject
     public ScenarioManagerBean(ScenarioDao scenarios, UserDao users, ProjectService projects, PipelineService pipelines,
-            PipelineExecutor executor, LentData lent) {
+            PipelineExecutor executor, LentData lent, ArchiveKeeper archives) {
         this.scenarios = scenarios;
         this.users = users;
         this.projects = projects;
         this.pipelines = pipelines;
         this.executor = executor;
         this.check = new ScenarioCheck(pipelines, executor, lent);
+        this.archives = archives;
     }
 
     @Override
@@ -106,11 +109,13 @@ public class ScenarioManagerBean implements ScenarioManager {
     }
 
     @Override
-    public SavedScenario update(String username, boolean admin, long id, ScenarioContent content) {
+    public SavedScenario update(String username, boolean admin, long id, ScenarioContent content,
+            String why) {
         scenarios.lock(id); // before anything is read
         Scenarios scenario = changeable(username, admin, id);
+        String before = content(scenario);
         fill(scenario, username, admin, content);
-        store(scenario);
+        store(scenario, before, why, username);
         return saved(scenario);
     }
 
@@ -151,8 +156,9 @@ public class ScenarioManagerBean implements ScenarioManager {
         if (!check.mayUse(scenario, data.ref(), check.program(scenario, Revision.FIXED))) {
             throw invalid("ref", notUsable(data.ref()));
         }
+        String before = content(scenario);
         add(scenario, data);
-        store(scenario);
+        store(scenario, before, CHANGE, username);
         ScenarioEntities added = scenario.getEntities().get(scenario.getEntities().size() - 1);
         return new SavedScenario.Data(added.getId(), added.ref(), added.getRole(), true);
     }
@@ -161,10 +167,25 @@ public class ScenarioManagerBean implements ScenarioManager {
     public void removeData(String username, boolean admin, long id, long dataId) {
         scenarios.lock(id); // before anything is read
         Scenarios scenario = changeable(username, admin, id);
+        String before = content(scenario);
         if (!scenario.getEntities().removeIf(entity -> entity.getId() == dataId)) {
             throw new NotFoundException("Scenario " + id + " has no data " + dataId);
         }
+        store(scenario, before, CHANGE, username);
+    }
+
+    private void store(Scenarios scenario, String before, String why, String username) {
+        archives.keep(Owner.scenario(scenario.getId()), before, content(scenario), why, user(username));
         store(scenario);
+    }
+
+    /** For the archive. */
+    private static String content(Scenarios scenario) {
+        PipelineRunRequest values = ScenarioCheck.request(scenario);
+        return ArchiveContent.write(new ScenarioContent(scenario.getName(), scenario.getDescription(),
+                scenario.getProject() == null ? null : scenario.getProject().getId(), scenario.getPipelineVersion(),
+                scenario.getEntities().stream().map(one -> new ScenarioContent.Data(one.ref(), one.getRole())).toList(),
+                values.config(), values.stackSnapshot()));
     }
 
     private void store(Scenarios scenario) {

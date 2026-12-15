@@ -93,6 +93,9 @@ public final class ConfigKeys {
     /** Password of {@link #ML_DB_URL}. */
     public static final String ML_DB_PASSWORD = "stackflow.ml.db.password";
 
+    /** How many old versions of each scenario and use case are kept (G5.2). */
+    public static final String ARCHIVE_MAX_VERSIONS = "stackflow.archive.maxVersions";
+
     private static final String JOB_TIMEOUT = "stackflow.jobs.timeout.";
     private static final String JOB_RETRIES = "stackflow.jobs.retries.";
 
@@ -105,6 +108,7 @@ public final class ConfigKeys {
             Map.entry(STACK_SESSION_TTL, "PT30M"),
             Map.entry(STACK_SESSIONS_PER_USER, "10"),
             Map.entry(STACK_MAX_DEPTH, "256"),
+            Map.entry(ARCHIVE_MAX_VERSIONS, "50"),
             Map.entry(ML_FILES_DIR, "data/ml-files"),
             Map.entry(STORAGE_DIR, "data/files"),
             Map.entry(STORAGE_MAX_BYTES, "104857600"),

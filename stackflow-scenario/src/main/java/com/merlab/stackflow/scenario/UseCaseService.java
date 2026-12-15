@@ -27,6 +27,9 @@ import java.util.List;
  */
 public interface UseCaseService {
 
+    /** A change keeps the state before it (G5.2). */
+    String CHANGE = "before a change";
+
     /** The use cases of the user, ordered by id; an ADMIN gets all. */
     List<SavedUseCase> list(String username, boolean admin);
 
@@ -46,7 +49,16 @@ public interface UseCaseService {
      *
      * @throws com.merlab.stackflow.domain.error.ValidationFailedException (400) as in {@link #create}
      */
-    SavedUseCase update(String username, boolean admin, long id, UseCaseContent content);
+    default SavedUseCase update(String username, boolean admin, long id, UseCaseContent content) {
+        return update(username, admin, id, content, CHANGE);
+    }
+
+    /**
+     * As above.
+     *
+     * @param why what the version with the state before gets as its description
+     */
+    SavedUseCase update(String username, boolean admin, long id, UseCaseContent content, String why);
 
     /** Deletes the use case; its projects and scenarios stay. */
     void delete(String username, boolean admin, long id);

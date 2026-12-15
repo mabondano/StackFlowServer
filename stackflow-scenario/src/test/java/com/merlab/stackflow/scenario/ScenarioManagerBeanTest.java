@@ -104,7 +104,7 @@ class ScenarioManagerBeanTest {
             withIds(call.getArgument(0));
             return null;
         }).when(dao).update(any(Scenarios.class));
-        service = new ScenarioManagerBean(dao, userDao, projects, pipelines, executor, lent);
+        service = new ScenarioManagerBean(dao, userDao, projects, pipelines, executor, lent, mock(ArchiveKeeper.class));
     }
 
     /** What the database does. */

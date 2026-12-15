@@ -336,3 +336,14 @@ Workspace, Scenario y Use Case **apuntan** a otros objetos; no son sus dueños.
 4. **`SAVE` solo va al final** y guarda una vez el resultado unido.
 
 **Detalle:** `DISENO_GSM.md` §6. `runBatch` de los diseños anteriores es el job `ML_PIPELINE` con `batch`.
+
+## DA-018 · Archivo de versiones
+
+**Fecha:** 15.12.2026 · **Estado:** decidido por el usuario en G5. Cambia el plan anterior a GSM (pipelines, escenarios y resultados).
+
+1. **Qué se archiva:** escenarios y use cases. Un pipeline ya tiene versiones propias, y los resultados ya quedan en las ejecuciones y los jobs; no se guardan dos veces.
+2. **Cuándo:** antes de cada cambio que cambia algo. Volver atrás también guarda el estado anterior.
+3. **Cuánto:** las últimas **50** versiones de cada objeto, sin fecha límite (`stackflow.archive.maxVersions`).
+4. **Al borrar** un escenario o un use case se borran también sus versiones.
+
+En `ArchiveDTO` y `RollbackDTO` desaparecen `expiresAt`, `restorable` y `newVersion`, que ya no hacen falta.

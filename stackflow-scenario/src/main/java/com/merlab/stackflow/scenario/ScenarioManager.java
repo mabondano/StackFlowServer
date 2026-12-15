@@ -28,6 +28,9 @@ import java.util.List;
  */
 public interface ScenarioManager {
 
+    /** A change keeps the state before it (G5.2). */
+    String CHANGE = "before a change";
+
     /** Most stored data in one scenario. */
     int MAX_DATA = 256;
 
@@ -49,7 +52,16 @@ public interface ScenarioManager {
     SavedScenario create(String username, boolean admin, ScenarioContent content);
 
     /** Replaces everything. Data that was already in the scenario may stay, also if it is gone. Otherwise as create. */
-    SavedScenario update(String username, boolean admin, long id, ScenarioContent content);
+    default SavedScenario update(String username, boolean admin, long id, ScenarioContent content) {
+        return update(username, admin, id, content, CHANGE);
+    }
+
+    /**
+     * As above.
+     *
+     * @param why what the version with the state before gets as its description
+     */
+    SavedScenario update(String username, boolean admin, long id, ScenarioContent content, String why);
 
     /**
      * Makes a run the reference ("golden") of its scenario (GSM7.2); a regression compares with it. Who changes the

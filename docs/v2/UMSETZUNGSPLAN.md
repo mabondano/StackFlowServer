@@ -5481,3 +5481,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `ArchiveDaoTest` y `SchemaMigrationTest`.
 - **Commit:** `[G5.1] …`, con push de `v2`
 - **Siguiente:** G5.2
+
+### [G5.2] Guardar versiones y volver atrás · 15.12.2026
+- **Agente:** Claude.
+- `ArchiveKeeper`: antes de cada cambio de un escenario (también al añadir o quitar datos) o de un use case guarda cómo estaba; si nada cambia, no guarda nada.
+- `ArchivingService`: lista, lee y vuelve atrás; volver atrás es un cambio normal, con sus permisos y comprobaciones.
+- Configuración nueva: `stackflow.archive.maxVersions` (50). Está en `stackflow-scenario`, que es donde están los escenarios y los use cases.
+- **Pruebas:** `ArchivingServiceBeanTest`.
+- **Commit:** `[G5.2] …`, con push de `v2`
+- **Siguiente:** G5.3
