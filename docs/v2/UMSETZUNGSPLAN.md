@@ -5204,3 +5204,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `PipelineResourceTest`, `PipelineIT`, `PipelineMapperTest`, `PipelineExamplesTest`. Build completo: 1420 en verde; 42 de integración; log limpio.
 - **Commit:** `[GSM2.4] …`, con push de `v2`
 - **Siguiente:** GSM3.1 (espera ROGER)
+
+### [GSM3.1] Motor del pipeline · 15.12.2026
+- **Agente:** Claude.
+- `PipelineRunner` (Java puro) ejecuta los pasos sobre una `StackSession`. MerLabCore calcula; el motor solo pasa el stack de un paso al siguiente. Avisa a un `StepListener` y guarda y carga por `StepStorage`.
+- Las reglas de qué queda en el stack están en DISENO_GSM §2.
+- **Pruebas:** `PipelineRunnerTest`; 22 del módulo en verde.
+- **Commit:** `[GSM3.1] …`, con push de `v2`
+- **Siguiente:** GSM3.2

@@ -28,7 +28,6 @@ import com.merlab.stackflow.domain.operation.OperationDescriptor;
 import com.merlab.stackflow.domain.pipeline.ConfigNames;
 import com.merlab.stackflow.domain.pipeline.PipelineDefinition;
 import com.merlab.stackflow.domain.pipeline.PipelineStep;
-import com.merlab.stackflow.rpn.RpnExpression;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -54,18 +53,15 @@ public class PipelineValidator {
     private static final String STACK = "stack";
     private static final Set<String> STACK_PARTS = Set.of(STACK, STACK + ".inputs", STACK + ".targets");
 
-    /** Words of an expression that are neither operations nor names. */
-    private static final Set<String> WORDS = Set.of("pad", "true", "false", "NaN", "Infinity");
-
     /** {@link AlgorithmShape.Call#name()} of a constructor. */
     private static final String CONSTRUCTOR = "new";
 
-    private final Set<String> operations;
+    private final ProgramWords words;
     private final MLCoreService mlCore;
 
     /** @param operations every RPN operation of MerLabCore */
     public PipelineValidator(List<OperationDescriptor> operations, MLCoreService mlCore) {
-        this.operations = operations.stream().map(OperationDescriptor::token).collect(Collectors.toUnmodifiableSet());
+        this.words = new ProgramWords(operations);
         this.mlCore = mlCore;
     }
 
@@ -113,19 +109,14 @@ public class PipelineValidator {
     }
 
     private void checkExpression(PipelineStep step) {
-        List<String> tokens;
-        try {
-            tokens = RpnExpression.tokens(step.operation());
-        } catch (IllegalArgumentException e) {
-            throw invalid("operation", e.getMessage());
-        }
+        List<String> tokens = ProgramWords.tokens(step);
         for (String token : tokens) {
-            if (!operations.contains(token) && !WORDS.contains(token) && !ConfigNames.isName(token) && !isText(token)
+            if (!words.isOperation(token) && !words.isReserved(token) && !ConfigNames.isName(token) && !isText(token)
                     && !isNumber(token)) {
                 throw invalid("operation", "there is no operation " + token);
             }
         }
-        if (!step.params().isEmpty() && (tokens.size() != 1 || !operations.contains(tokens.get(0)))) {
+        if (!step.params().isEmpty() && (tokens.size() != 1 || !words.isOperation(tokens.get(0)))) {
             throw invalid("params", "only a single operation has options, not an expression");
         }
     }

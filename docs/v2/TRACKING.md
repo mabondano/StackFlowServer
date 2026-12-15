@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **GSM3.1** |
-| Último terminado     | GSM2.4     |
+| Siguiente micropaso  | **GSM3.2** |
+| Último terminado     | GSM3.1     |
 | Última actualización | 15.12.2026 |
 
 ## Resumen por milestone
@@ -88,7 +88,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | F     | F4        | BD externas (DBAdapter v1)                           | 4/4   | Terminado  |
 | GSM   | GSM1      | Formatos y base                                      | 5/5   | Terminado  |
 | GSM   | GSM2      | Pipeline dentro del proyecto                         | 4/4   | Terminado  |
-| GSM   | GSM3      | Ejecución del pipeline                               | 0/3   | Pendiente |
+| GSM   | GSM3      | Ejecución del pipeline                               | 1/3   | En proceso |
 | GSM   | GSM4      | Workspaces                                           | 0/3   | Pendiente |
 | GSM   | GSM5      | Escenarios                                           | 0/4   | Pendiente |
 | GSM   | GSM6      | Ejecutar escenarios                                  | 0/3   | Pendiente |
@@ -963,7 +963,7 @@ Total: 104 milestones, 566 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| GSM3.1 | PipelineRunner (Java puro): ejecuta los pasos sobre una StackSession con MerLabCorePort, emitiendo eventos a … |  | Pendiente |  |  |  |
+| GSM3.1 | PipelineRunner (Java puro): ejecuta los pasos sobre una StackSession con MerLabCorePort, emitiendo eventos a … |  | Terminado | 15.12.2026 | [GSM3.1] |  |
 | GSM3.2 | PipelineExecutorBean (datos de entrada, LOAD y SAVE con DataManagerService) + handler de ML_PIPELINE. |  | Pendiente |  |  |  |
 | GSM3.3 | POST /projects/{id}/pipeline/runs → 202 + eventos por WebSocket. |  | Pendiente |  |  |  |
 

@@ -78,6 +78,15 @@ Sin una regla, la configuración del escenario se guardaría pero no haría nada
 - Un nombre de `config` empieza por letra, solo tiene letras, números y `_`, y no puede llamarse `stack` ni como una operación (`mean`, `fft`…), porque el motor usaría la operación. Se rechaza con 400.
 - Si falta un nombre que el programa usa, el escenario no está listo y dice cuál es.
 
+### Qué queda en el stack (GSM3.1)
+
+- `SAVE` guarda lo de arriba y lo deja en el stack. Lo guardado se queda, aunque después falle otro paso.
+- `ALGORITHM` pone su resultado en el lugar del elemento que usó con `"$stack"`. Si no usó el stack, lo pone encima. Si no da ningún resultado, el stack no cambia.
+- `output` es una ruta en la respuesta del algoritmo: `state.labels` o `results[0].value`.
+- Una lista de números pasa como `VECTOR`; una tabla, como `DATASET` con solo `inputs`; sí/no, como texto. Un objeto no cabe en el stack: el paso falla y pide elegir con `output`.
+- `metrics` reúne los números sueltos de `state` y de las acciones. Si dos pasos dan el mismo nombre, queda el último.
+- Si un paso falla, el mensaje dice cuál: `steps[1] cutoff lpf: …`.
+
 ## 3. Workspace
 
 Solo guarda qué está abierto y cómo se ve la pantalla. Nunca guarda datos ni resultados.
