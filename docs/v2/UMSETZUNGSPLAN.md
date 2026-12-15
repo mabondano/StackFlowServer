@@ -5305,3 +5305,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `ScenarioRunResourceTest`, `ScenarioRunMapperTest` y `ScenariosIT`. Build completo: 1515 en verde; integración: 45; log limpio.
 - **Commit:** `[GSM6.3] …`, con push de `v2`
 - **Siguiente:** GSM7.1 (espera ROGER)
+
+### [GSM7.1] Comparar dos ejecuciones · 15.12.2026
+- **Agente:** Claude.
+- `ScenarioComparator` (Java puro): compara los resultados y las métricas, número a número, con una tolerancia. Cuenta todas las diferencias y lista las 100 primeras.
+- `changed` avisa si entre las dos cambió el programa, la configuración o los datos (por su huella).
+- **Pruebas:** `ScenarioComparatorTest`, en verde.
+- **Commit:** `[GSM7.1] …`, con push de `v2`
+- **Siguiente:** GSM7.2
