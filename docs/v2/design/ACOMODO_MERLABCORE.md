@@ -19,6 +19,7 @@
 9. [Reglas para este trabajo](#9-reglas-para-este-trabajo)
 10. [Lista de control](#10-lista-de-control)
 11. [Audio: qué hay y qué falta](#11-audio-qué-hay-y-qué-falta-u11-15122026)
+12. [Trading: qué hay y qué falta](#12-trading-qué-hay-y-qué-falta-u21-15122026)
 
 ---
 
@@ -548,3 +549,24 @@ Comprobado con `merlab-core` 0.5.0. El ejemplo acordado es `voice.wav → normal
 | Volumen y estadística | `rms`, `energy`, `crestFactor`, `zcr`… | ✅ |
 
 **Fallo encontrado:** `SignalProcessor.decimate` y `decimateByTwo` buscan cada valor por su contenido (`indexOf`), no por su posición. Con valores repetidos el resultado es falso: `[5,1,2,1,5,3]` con factor 3 da `[5,5]` y debe dar `[5,1]`. Además, con señales largas es muy lento. En audio hay siempre valores repetidos, así que no sirve para bajar la frecuencia de muestreo.
+
+## 12. Trading: qué hay y qué falta (U2.1, 15.12.2026)
+
+Comprobado con `merlab-core` 0.5.0 y 240 velas inventadas. El ejemplo acordado es velas → indicadores → algoritmo → señal de salida.
+
+| Qué | En MerLabCore | Estado |
+|---|---|---|
+| Leer velas | lo hace el REST (`OHLCV_CSV` → dataset; una columna del CSV → señal) | ✅ |
+| Media móvil (SMA) | `movavg` | ✅ Los primeros `ventana - 1` valores son los precios sin cambiar |
+| Media exponencial (EMA) | `lpf` con factor `2 / (periodo + 1)`; también `StatisticalProcessor.exponentialMovingAverage` | ✅ |
+| Media ponderada | `wma` | ✅ |
+| Cambio entre velas | `deriv` | ✅ Un valor menos que la señal |
+| Desviación móvil (volatilidad, Bollinger) | `StatisticalProcessor.movingStdDev` | ✅ Salen `ventana - 1` valores menos que con `movavg` |
+| **MACD** | no existe como operación | 🧩 Se compone: `EMA 12 - EMA 26`, con `lpf` y `-` |
+| **RSI** | no existe como operación | 🧩 Se compone: `deriv`, `clamp`, `lpf`, `-` y `/`. Da de 0 a 1 en vez de 0 a 100; la media empieza con el primer cambio |
+| ATR, estocástico | no existen | ❌ Opcional: necesitan el máximo y el mínimo móviles |
+| Prueba con datos pasados (backtest), Sharpe, caída máxima | no existen | ❌ Opcional, para más adelante |
+| Predecir los valores siguientes | `Arima110Processor`, `ProphetStyleProcessor`; redes (`LSTMProcessor`…) | ✅ |
+| Clasificar (sube o baja) | `RandomForestProcessor`, `GradientBoostingProcessor`, `AdaBoostProcessor`… | ✅ Necesitan una tabla con características; nada en MerLabCore la construye a partir de velas |
+
+MACD y RSI compuestos coinciden con el cálculo hecho aparte. Para el ejemplo no falta nada.

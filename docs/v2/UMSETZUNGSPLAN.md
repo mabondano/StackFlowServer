@@ -5529,3 +5529,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** todas las órdenes con `curl` ejecutadas en cmd contra un servidor de pruebas; la de `ffmpeg`, con un WAV propio. Postman no se abrió.
 - **Commit:** `[U1.4] …`, con push de `v2`
 - **Siguiente:** U2.1 (espera ROGER)
+
+### [U2.1] Qué ofrece MerLabCore para trading · 15.12.2026
+- **Agente:** Claude.
+- Tabla completa en `design/ACOMODO_MERLABCORE.md` §12, comprobada ejecutando MerLabCore 0.5.0.
+- **Hay:** medias, cambio entre velas, volatilidad y algoritmos que predicen. MACD y RSI se componen con operaciones que ya existen. **Opcional:** ATR, estocástico, backtest.
+- Para el ejemplo no falta nada, así que no hay decisión pendiente y se sigue. Algoritmo elegido: `Arima110Processor`, que con los mismos datos da siempre lo mismo.
+- **Commit:** `[U2.1] …`, con push de `v2`
+- **Siguiente:** U2.2
