@@ -164,9 +164,9 @@ public class JobResource {
     public PageDTO<JobDTO> list(
             @Parameter(description = "Only this type; empty for all", schema = @Schema(enumeration = {
                     JobTypes.ML_ALGORITHM, JobTypes.ML_EXAMPLE, JobTypes.ML_PIPELINE, JobTypes.ML_SCENARIO,
-                    JobTypes.MODELFORGE_TRAIN, JobTypes.ML_PREDICT, JobTypes.RAG_QUERY, JobTypes.RAG_SCENARIO,
-                    JobTypes.RAG_INDEXING, JobTypes.DATA_IMPORT, JobTypes.SCENARIO_REGRESSION, JobTypes.POST_PROCESS,
-                    JobTypes.TEST_ECHO}))
+                    JobTypes.ML_USE_CASE, JobTypes.MODELFORGE_TRAIN, JobTypes.ML_PREDICT, JobTypes.RAG_QUERY,
+                    JobTypes.RAG_SCENARIO, JobTypes.RAG_INDEXING, JobTypes.DATA_IMPORT, JobTypes.SCENARIO_REGRESSION,
+                    JobTypes.POST_PROCESS, JobTypes.TEST_ECHO}))
             @QueryParam("type") String type,
             @Parameter(description = "Only this state; empty for all", schema = @Schema(enumeration = {
                     JobStatuses.PENDING, JobStatuses.RUNNING, JobStatuses.CANCELLING, JobStatuses.COMPLETED,

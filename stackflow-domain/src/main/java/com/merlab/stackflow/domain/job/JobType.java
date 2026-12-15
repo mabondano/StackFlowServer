@@ -29,6 +29,8 @@ public enum JobType {
     ML_PIPELINE,
     /** A stored scenario. */
     ML_SCENARIO,
+    /** A stored use case. */
+    ML_USE_CASE,
     /** Sends a training order to the remote ModelForge and follows it; nothing is trained here. */
     MODELFORGE_TRAIN,
     /** Prediction with a trained model. */

@@ -25,6 +25,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -165,10 +166,14 @@ class ScenarioJobHandlerTest {
 
     @Test
     void theEndOfAJobClosesItsRuns() {
-        ScenarioRunCloser closer = new ScenarioRunCloser(runs, Runnable::run);
+        UseCaseRunService useCaseRuns = mock(UseCaseRunService.class);
+        ScenarioRunCloser closer = new ScenarioRunCloser(runs, useCaseRuns, Runnable::run);
+        doThrow(new IllegalStateException("no database")).when(runs).closeLeftBehind(null);
         closer.onJobFinished(new JobFinishedEvent(job, JobStatus.CANCELLED));
         verify(runs).closeLeftBehind(job.toString());
         closer.closeLeftBehind();
         verify(runs).closeLeftBehind(null);
+        verify(useCaseRuns).closeLeftBehind(job.toString());
+        verify(useCaseRuns).closeLeftBehind(null);
     }
 }

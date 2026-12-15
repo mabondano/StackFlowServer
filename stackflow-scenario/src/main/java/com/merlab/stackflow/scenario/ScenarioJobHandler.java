@@ -63,7 +63,8 @@ public class ScenarioJobHandler implements JobHandler {
     @Override
     public JobResult execute(Map<String, Object> payload, JobContext context) {
         ScenarioRunOrder order = ScenarioRunOrder.of(payload);
-        List<ScenarioRunner.Entry> entries = runner.run(order, runner.isAdmin(context), context, (id, run) -> Map.of());
+        List<ScenarioRunner.Entry> entries = runner.run(order, runner.isAdmin(context), context,
+                (id, runId, run) -> Map.of());
         return ScenarioRunner.result(entries, Map.of());
     }
 }

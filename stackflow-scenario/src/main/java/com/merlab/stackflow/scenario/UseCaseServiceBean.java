@@ -61,16 +61,19 @@ public class UseCaseServiceBean implements UseCaseService {
     private final UserDao users;
     private final ProjectService projects;
     private final ScenarioManager scenarios;
+    private final ScenarioRunService scenarioRuns;
     private final PipelineService pipelines;
     private final UseCaseCheck check;
 
     @Inject
     public UseCaseServiceBean(UseCaseDao useCases, UserDao users, ProjectService projects, ScenarioManager scenarios,
-            PipelineService pipelines, PipelineExecutor executor, MerLabCorePort merLabCore, MLCoreService mlCore) {
+            ScenarioRunService scenarioRuns, PipelineService pipelines, PipelineExecutor executor,
+            MerLabCorePort merLabCore, MLCoreService mlCore) {
         this.useCases = useCases;
         this.users = users;
         this.projects = projects;
         this.scenarios = scenarios;
+        this.scenarioRuns = scenarioRuns;
         this.pipelines = pipelines;
         this.check = new UseCaseCheck(new PipelineValidator(merLabCore.listRpnOperations(), mlCore), executor);
     }
@@ -191,8 +194,11 @@ public class UseCaseServiceBean implements UseCaseService {
             return gone;
         }
         if (step.kind() == Kind.SCENARIO) {
-            return scenarios.get(username, admin, step.id()).missing().stream()
-                    .map(field -> UseCaseCheck.at(index) + "scenario." + field)
+            ScenarioReadiness readiness = scenarioRuns.check(username, admin, step.id(), Revision.FIXED);
+            if (readiness.state() == ScenarioReadiness.State.FORBIDDEN) { // the user has left its project
+                return gone;
+            }
+            return readiness.missing().stream().map(one -> UseCaseCheck.at(index) + "scenario." + one.field())
                     .collect(Collectors.toCollection(LinkedHashSet::new));
         }
         ProgramToRun toRun = pipelines.find(step.id(), step.pipelineVersion());

@@ -73,7 +73,7 @@ public class ScenarioRegressionJobHandler implements JobHandler {
         List<Long> ids = order.scenarioIds().isEmpty() ? runs.withReference(context.username(), admin)
                 : order.scenarioIds();
         List<ScenarioRunner.Entry> entries = runner.run(new ScenarioRunOrder(ids, order.revision()), admin, context,
-                (id, run) -> compare(id, run, order.tolerance(), context));
+                (id, runId, run) -> compare(id, runId, order.tolerance(), context));
         Map<String, Object> more = new LinkedHashMap<>();
         more.put("passed", entries.stream().allMatch(entry -> entry.more().get(COMPARISON) instanceof Map<?, ?> found
                 && Boolean.TRUE.equals(found.get("equal"))));

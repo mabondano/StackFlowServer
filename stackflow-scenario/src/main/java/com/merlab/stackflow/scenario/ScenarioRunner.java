@@ -33,7 +33,8 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Runs scenarios one after the other inside a job: {@link ScenarioJobHandler} and {@link ScenarioRegressionJobHandler}.
+ * Runs scenarios one after the other inside a job: {@link ScenarioJobHandler}, {@link ScenarioRegressionJobHandler}
+ * and {@link UseCaseJobHandler}.
  * Each one is a run of its own in the history, and a failure does not stop the others.
  */
 class ScenarioRunner {
@@ -58,7 +59,7 @@ class ScenarioRunner {
     interface After {
 
         /** @return what the result of the job says about it */
-        Map<String, Object> completed(long scenarioId, long runId);
+        Map<String, Object> completed(long scenarioId, long runId, PipelineRun run);
     }
 
     /**
@@ -96,7 +97,8 @@ class ScenarioRunner {
         return JobResult.success(result);
     }
 
-    private Entry run(long id, Revision revision, boolean admin, JobContext context, After after) {
+    /** One scenario; {@code after} hears nothing if it fails or is cancelled. */
+    Entry run(long id, Revision revision, boolean admin, JobContext context, After after) {
         String node = "scenario:" + id;
         ScenarioRunService.Started started = runs.start(context.username(), admin, id, revision,
                 context.jobId().toString());
@@ -114,7 +116,7 @@ class ScenarioRunner {
             }
             if (runs.complete(started.runId(), run)) {
                 JobStepEvents.emit(context, node, COMPLETED, "run " + started.runId());
-                return Entry.completed(id, started.runId(), after.completed(id, started.runId()));
+                return Entry.completed(id, started.runId(), after.completed(id, started.runId(), run));
             }
             problem = new Entry(id, null, ErrorCode.NOT_FOUND.name(),
                     "Scenario " + id + " was deleted while it was running");

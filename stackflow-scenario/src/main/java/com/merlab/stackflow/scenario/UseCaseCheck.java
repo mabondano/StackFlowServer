@@ -147,7 +147,7 @@ class UseCaseCheck {
     }
 
     /** The step as a program with one step. */
-    private static PipelineDefinition program(UseCaseStep step) {
+    static PipelineDefinition program(UseCaseStep step) {
         return new PipelineDefinition(List.of(new PipelineStep(StepKind.valueOf(step.kind().name()), step.operation(),
                 step.params())));
     }

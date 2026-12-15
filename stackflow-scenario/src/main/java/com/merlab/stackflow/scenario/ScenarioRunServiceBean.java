@@ -287,7 +287,7 @@ public class ScenarioRunServiceBean implements ScenarioRunService {
     }
 
     /** NaN is a text in JSON. */
-    private static Map<String, Double> metrics(String json) {
+    static Map<String, Double> metrics(String json) {
         Map<String, Double> metrics = new LinkedHashMap<>();
         DataManagerServiceBean.object(json).forEach((name, value) -> metrics.put(name,
                 Double.valueOf(String.valueOf(value))));
@@ -299,11 +299,11 @@ public class ScenarioRunServiceBean implements ScenarioRunService {
                 "operation", step.operation(), "params", step.params())).toList());
     }
 
-    private static Instant now() {
+    static Instant now() {
         return Instant.now().truncatedTo(ChronoUnit.SECONDS);
     }
 
-    private static String cut(String message) {
+    static String cut(String message) {
         return message != null && message.length() > MAX_MESSAGE ? message.substring(0, MAX_MESSAGE) : message;
     }
 }

@@ -22,12 +22,13 @@ import jakarta.enterprise.event.Observes;
 import jakarta.enterprise.event.TransactionPhase;
 import jakarta.inject.Inject;
 import java.util.concurrent.Executor;
+import java.util.function.Consumer;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * No run stays {@code RUNNING} without its job (GSM6.1). It listens to the end of every job, and the server calls
- * {@link #closeLeftBehind} at its start.
+ * No run of a scenario or of a use case stays {@code RUNNING} without its job (GSM6.1, GSM11.3). It
+ * listens to the end of every job, and the server calls {@link #closeLeftBehind} at its start.
  */
 @ApplicationScoped
 public class ScenarioRunCloser {
@@ -35,15 +36,17 @@ public class ScenarioRunCloser {
     private static final Logger LOG = Logger.getLogger(ScenarioRunCloser.class.getName());
 
     private final ScenarioRunService runs;
+    private final UseCaseRunService useCaseRuns;
     private final Executor executor;
 
     @Inject
-    public ScenarioRunCloser(ScenarioRunService runs) {
-        this(runs, WorkerServiceBean.ownThreads());
+    public ScenarioRunCloser(ScenarioRunService runs, UseCaseRunService useCaseRuns) {
+        this(runs, useCaseRuns, WorkerServiceBean.ownThreads());
     }
 
-    ScenarioRunCloser(ScenarioRunService runs, Executor executor) {
+    ScenarioRunCloser(ScenarioRunService runs, UseCaseRunService useCaseRuns, Executor executor) {
         this.runs = runs;
+        this.useCaseRuns = useCaseRuns;
         this.executor = executor;
     }
 
@@ -58,8 +61,13 @@ public class ScenarioRunCloser {
     }
 
     private void close(String jobId) {
+        close(jobId, runs::closeLeftBehind);
+        close(jobId, useCaseRuns::closeLeftBehind);
+    }
+
+    private static void close(String jobId, Consumer<String> closing) {
         try {
-            runs.closeLeftBehind(jobId);
+            closing.accept(jobId);
         } catch (RuntimeException e) {
             LOG.log(Level.SEVERE, "The runs of " + (jobId == null ? "the last jobs" : "job " + jobId)
                     + " could not be closed", e);

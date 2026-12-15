@@ -32,6 +32,7 @@ public final class JobTypes {
     public static final String ML_EXAMPLE = "ML_EXAMPLE";
     public static final String ML_PIPELINE = "ML_PIPELINE";
     public static final String ML_SCENARIO = "ML_SCENARIO";
+    public static final String ML_USE_CASE = "ML_USE_CASE";
     /** Sends a training order to the remote ModelForge (Mac mini) and follows it. */
     public static final String MODELFORGE_TRAIN = "MODELFORGE_TRAIN";
     public static final String ML_PREDICT = "ML_PREDICT";
@@ -48,12 +49,13 @@ public final class JobTypes {
 
     /** All job types, in the order above. */
     public static final List<String> ALL = List.of(
-            ML_ALGORITHM, ML_EXAMPLE, ML_PIPELINE, ML_SCENARIO, MODELFORGE_TRAIN, ML_PREDICT,
+            ML_ALGORITHM, ML_EXAMPLE, ML_PIPELINE, ML_SCENARIO, ML_USE_CASE, MODELFORGE_TRAIN, ML_PREDICT,
             RAG_QUERY, RAG_SCENARIO, RAG_INDEXING,
             DATA_IMPORT, SCENARIO_REGRESSION, POST_PROCESS, TEST_ECHO);
 
     /** Regular expression that accepts exactly one job type; must match {@link #ALL} (checked by a test). */
-    public static final String PATTERN = "ML_ALGORITHM|ML_EXAMPLE|ML_PIPELINE|ML_SCENARIO|MODELFORGE_TRAIN|ML_PREDICT"
+    public static final String PATTERN = "ML_ALGORITHM|ML_EXAMPLE|ML_PIPELINE|ML_SCENARIO|ML_USE_CASE|MODELFORGE_TRAIN"
+            + "|ML_PREDICT"
             + "|RAG_QUERY|RAG_SCENARIO|RAG_INDEXING"
             + "|DATA_IMPORT|SCENARIO_REGRESSION|POST_PROCESS|TEST_ECHO";
 

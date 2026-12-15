@@ -5426,3 +5426,13 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `UseCaseRunnerTest` y `PipelineExecutorBeanTest`.
 - **Commit:** `[GSM11.2] …`, con push de `v2`
 - **Siguiente:** GSM11.3
+
+### [GSM11.3] El job de los use cases · 15.12.2026
+- **Agente:** Claude.
+- `ML_USE_CASE`, con payload `{"useCaseId":2}`: comprueba otra vez, ejecuta y guarda cada paso en cuanto termina.
+- Un paso `SCENARIO` crea una ejecución normal en el historial del escenario.
+- `ScenarioRunCloser` cierra también las ejecuciones de use cases al acabar el job y al arrancar el servidor.
+- `missing` de un use case comprueba los escenarios para el usuario que pregunta, igual que al ejecutarlos.
+- **Pruebas:** `UseCaseRunTest`, con MerLabCore y la base reales.
+- **Commit:** `[GSM11.3] …`, con push de `v2`
+- **Siguiente:** GSM11.4

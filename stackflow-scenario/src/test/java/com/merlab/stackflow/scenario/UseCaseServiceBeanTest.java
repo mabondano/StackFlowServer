@@ -69,6 +69,7 @@ class UseCaseServiceBeanTest {
     private final UseCaseDao dao = mock(UseCaseDao.class);
     private final ProjectService projects = mock(ProjectService.class);
     private final ScenarioManager scenarios = mock(ScenarioManager.class);
+    private final ScenarioRunService scenarioRuns = mock(ScenarioRunService.class);
     private final PipelineService pipelines = mock(PipelineService.class);
     private final PipelineExecutor executor = mock(PipelineExecutor.class);
     private UseCases stored;
@@ -95,8 +96,8 @@ class UseCaseServiceBeanTest {
         when(pipelines.find(4, null)).thenReturn(program(3));
         when(pipelines.find(4, 3)).thenReturn(program(3));
         scenarioNeeds();
-        service = new UseCaseServiceBean(dao, users, projects, scenarios, pipelines, executor, merLabCore,
-                mock(MLCoreService.class));
+        service = new UseCaseServiceBean(dao, users, projects, scenarios, scenarioRuns, pipelines, executor,
+                merLabCore, mock(MLCoreService.class));
     }
 
     private static UseCases useCase(Users user) {
@@ -111,8 +112,9 @@ class UseCaseServiceBeanTest {
     }
 
     private void scenarioNeeds(String... missing) {
-        when(scenarios.get("ada", false, 6)).thenReturn(new SavedScenario(6, "calm", null, 4L, 3, List.of(), Map.of(),
-                List.of(), List.of(missing), null, 1L, null, null));
+        when(scenarioRuns.check("ada", false, 6, Revision.FIXED)).thenReturn(new ScenarioReadiness(6,
+                missing.length == 0 ? ScenarioReadiness.State.READY : ScenarioReadiness.State.NOT_READY,
+                List.of(missing).stream().map(field -> new ErrorDetail(field, "x")).toList(), null, null));
     }
 
     private static UseCaseContent content(Reference... references) {
@@ -190,6 +192,9 @@ class UseCaseServiceBeanTest {
         assertEquals(List.of("steps[0].scenario.projectId", "config.window", "steps[1].project.signal:12", "steps[2].input",
                 "steps[2].project.signal:12", "steps[3].input", "steps[3].signal:12"),
                 service.update("ada", false, 2, steps(steps)).missing());
+        when(scenarioRuns.check("ada", false, 6, Revision.FIXED))
+                .thenReturn(ScenarioReadiness.refused(6, ScenarioReadiness.State.FORBIDDEN));
+        assertEquals(List.of("steps[0].id"), service.update("ada", false, 2, steps(steps[0])).missing(), "no member now");
         when(scenarios.isVisible("ada", false, 6)).thenReturn(false);
         assertEquals(List.of("steps[0].id"), service.update("ada", false, 2, steps(steps[0])).missing(),
                 "what was there may stay");

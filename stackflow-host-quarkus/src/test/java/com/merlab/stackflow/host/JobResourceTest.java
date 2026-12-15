@@ -212,7 +212,7 @@ class JobResourceTest {
                 .body(jobs + "post.requestBody.content.'application/json'.examples.echo.value.type", equalTo("TEST_ECHO"))
                 .body(jobs + "post.responses.'202'.headers", hasKey("Location"))
                 .body(jobs + "get.parameters.find { it.name == 'status' }.schema.enum.size()", equalTo(6))
-                .body(jobs + "get.parameters.find { it.name == 'type' }.schema.enum.size()", equalTo(13))
+                .body(jobs + "get.parameters.find { it.name == 'type' }.schema.enum.size()", equalTo(14))
                 .body(jobs + "get.responses.'200'.content.'application/json'.schema.properties.items.items.'$ref'",
                         equalTo("#/components/schemas/JobDTO"));
     }
