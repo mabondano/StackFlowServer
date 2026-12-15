@@ -29,7 +29,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 class ScheduleExamplesTest {
 
     @ParameterizedTest
-    @ValueSource(strings = {ScheduleExamples.CREATE_DAILY, ScheduleExamples.CREATE_EVERY_MINUTE, ScheduleExamples.UPDATE})
+    @ValueSource(strings = {ScheduleExamples.CREATE_DAILY, ScheduleExamples.CREATE_EVERY_MINUTE,
+            ScheduleExamples.CREATE_SCENARIOS, ScheduleExamples.CREATE_REGRESSION, ScheduleExamples.UPDATE})
     void requests(String json) {
         ScheduleDTO schedule = fromJson(json, ScheduleDTO.class);
         assertValid(schedule);

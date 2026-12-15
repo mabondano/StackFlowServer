@@ -117,13 +117,19 @@ public class ScheduleResource {
     @POST
     @Operation(summary = "Create a schedule", description = "It starts a new job each time, which belongs to you and carries "
             + "the correlationId schedule-<id>; GET /jobs shows it. While the last job has not ended, no second one starts. "
-            + "What was due while the server was off is not made up for.")
+            + "What was due while the server was off is not made up for. ML_SCENARIO runs scenarios: one that was deleted or "
+            + "is not ready is left out, and the result of the job says so. SCENARIO_REGRESSION without scenarioIds runs all "
+            + "that have a reference run then.")
     @RequestBody(required = true, content = @Content(mediaType = MediaType.APPLICATION_JSON,
             schema = @Schema(implementation = ScheduleDTO.class),
             examples = {
                 @ExampleObject(name = "daily", summary = "Every day at 08:00", value = ScheduleExamples.CREATE_DAILY),
                 @ExampleObject(name = "everyMinute", summary = "Every minute, to see it work",
-                        value = ScheduleExamples.CREATE_EVERY_MINUTE)}))
+                        value = ScheduleExamples.CREATE_EVERY_MINUTE),
+                @ExampleObject(name = "scenarios", summary = "Scenarios every night; use your own ids",
+                        value = ScheduleExamples.CREATE_SCENARIOS),
+                @ExampleObject(name = "regression", summary = "Every Monday, compare with the reference runs",
+                        value = ScheduleExamples.CREATE_REGRESSION)}))
     @APIResponse(responseCode = "201", description = "Created; nextFireAt is the first time",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
                     schema = @Schema(implementation = ScheduleDTO.class),

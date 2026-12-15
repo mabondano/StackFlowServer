@@ -5322,3 +5322,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `ScenarioRegressionJobHandlerTest` y `ScenarioReferenceTest`, en verde.
 - **Commit:** `[GSM7.2] …`, con push de `v2`
 - **Siguiente:** GSM7.3
+
+### [GSM7.3] Escenarios con horario · 15.12.2026
+- **Agente:** Claude.
+- `/schedules` (D6) lanza `ML_SCENARIO` (uno o varios escenarios) y `SCENARIO_REGRESSION` (comparar con la referencia). No hizo falta una clase nueva: el horario crea el job y el job comprueba todo.
+- Un escenario borrado se omite y el resultado lo dice. Dos ejemplos nuevos en Swagger.
+- **Pruebas:** dos casos nuevos en `ScenarioRunResourceTest`, con horarios reales y MerLabCore, en verde.
+- **Commit:** `[GSM7.3] …`, con push de `v2`
+- **Siguiente:** GSM7.4

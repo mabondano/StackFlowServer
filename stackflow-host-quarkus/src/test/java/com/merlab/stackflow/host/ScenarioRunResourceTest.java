@@ -25,15 +25,19 @@ import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.startsWith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.merlab.stackflow.contract.job.ScheduleExamples;
 import com.merlab.stackflow.contract.pipeline.PipelineExamples;
 import com.merlab.stackflow.contract.project.ProjectExamples;
 import com.merlab.stackflow.contract.scenario.ScenarioExamples;
+import com.merlab.stackflow.jobs.ScheduleService;
+import com.merlab.stackflow.scenario.ScenarioManager;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import io.restassured.response.ValidatableResponse;
 import io.restassured.specification.RequestSpecification;
+import jakarta.inject.Inject;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -49,6 +53,12 @@ class ScenarioRunResourceTest {
     private static final String USERS = "/api/v1/users";
     private static final String SCENARIOS = "/api/v1/scenarios";
     private static final String PASSWORD = "Runs-Test-2026";
+
+    @Inject
+    ScheduleService schedules;
+
+    @Inject
+    ScenarioManager scenarios;
 
     private final Map<String, Integer> users = new LinkedHashMap<>();
     private String owner;
@@ -212,6 +222,44 @@ class ScenarioRunResourceTest {
         history(owner, id).body("total", equalTo(0));
         as(owner).body("{\"type\":\"ML_SCENARIO\",\"payload\":{\"scenarioIds\":[" + id + "],\"admin\":true}}").when()
                 .post("/api/v1/jobs").then().statusCode(400).body("details[0].field", equalTo("admin"));
+    }
+
+    /** Starts a schedule now and waits for its job. */
+    private ValidatableResponse scheduled(String token, String body) {
+        int schedule = as(token).body(body).when().post("/api/v1/schedules").then().statusCode(201).extract().path("id");
+        schedules.run(schedule);
+        return result(token, as(token).when().get("/api/v1/jobs").then().extract()
+                .path("items.find { it.correlationId == 'schedule-" + schedule + "' }.jobId"));
+    }
+
+    /** GSM7.3: what was deleted since is left out, and the job says so. */
+    @Test
+    void aScheduleRunsScenarios() {
+        int good = scenario(owner);
+        int deleted = scenario(owner);
+        String nightly = ScheduleExamples.CREATE_SCENARIOS.replace("[5,6]", "[" + deleted + "," + good + "]");
+        as(owner).when().delete(SCENARIOS + "/" + deleted).then().statusCode(204);
+        scheduled(owner, nightly).body("status", equalTo("COMPLETED"))
+                .body("result.runs.status", contains("FAILED", "COMPLETED"))
+                .body("result.runs[0].error.message", equalTo("Scenario not found: " + deleted));
+        history(owner, good).body("items.userId", contains(users.get("runs-owner")))
+                .body("items.revision", contains("LATEST"));
+        as(owner).body(nightly.replace("LATEST", "OLD")).when().post("/api/v1/schedules").then().statusCode(400);
+    }
+
+    @Test
+    void aScheduleComparesWithTheReferences() {
+        scheduled(member, ScheduleExamples.CREATE_REGRESSION).body("status", equalTo("FAILED"))
+                .body("error.message", equalTo("No scenario has a reference run"));
+        int id = scenario(owner);
+        int reference = result(owner, run(owner, id, "{}")).extract().path("result.runs[0].runId");
+        scenarios.setReference("runs-owner", false, id, reference);
+        scheduled(member, ScheduleExamples.CREATE_REGRESSION).body("result.passed", equalTo(true))
+                .body("result.runs.scenarioId", contains(id)).body("result.runs[0].comparison.runA", equalTo(reference));
+        pipeline("{\"steps\":[{\"kind\":\"RPN\",\"operation\":\"mean\"}]}");
+        scheduled(owner, ScheduleExamples.CREATE_REGRESSION).body("status", equalTo("COMPLETED"))
+                .body("result.passed", equalTo(false)).body("result.runs[0].comparison.changed", contains("program"))
+                .body("result.runs[0].comparison.differences[0].path", equalTo("outputs[0].type"));
     }
 
     /** The fingerprint tells whether the data was the same. */

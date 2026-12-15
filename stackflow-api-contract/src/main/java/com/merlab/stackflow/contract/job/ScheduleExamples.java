@@ -29,6 +29,16 @@ public final class ScheduleExamples {
     public static final String CREATE_EVERY_MINUTE = """
             {"name":"Every minute","cron":"* * * * *","jobType":"TEST_ECHO","payload":{"text":"One more minute"}}""";
 
+    /** {@code POST /schedules}: two scenarios every night, with the program that is then in use (GSM7.3). */
+    public static final String CREATE_SCENARIOS = """
+            {"name":"Voices every night","cron":"0 2 * * *","jobType":"ML_SCENARIO",
+             "payload":{"scenarioIds":[5,6],"revision":"LATEST"}}""";
+
+    /** {@code POST /schedules}: every Monday, all my scenarios with a reference run (GSM7.3). */
+    public static final String CREATE_REGRESSION = """
+            {"name":"Weekly regression","cron":"0 3 * * 1","jobType":"SCENARIO_REGRESSION",
+             "payload":{"revision":"LATEST","tolerance":0.001}}""";
+
     /** {@code PUT /schedules/{id}}: now only on weekdays, and earlier. */
     public static final String UPDATE = """
             {"name":"Good morning, weekdays","cron":"30 6 * * 1-5","jobType":"TEST_ECHO",

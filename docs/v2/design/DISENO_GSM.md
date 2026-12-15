@@ -211,6 +211,7 @@ La crea el servidor y no se cambia. Guarda todo lo necesario para saber qué se 
 - **Comparar (GSM7.1):** se comparan `outputs` (tipo y valor) y `metrics`. Dos números son iguales si no se separan más que `tolerance`. `changed` avisa si entre las dos ejecuciones cambió `program`, `config` o `data` (por la huella).
 - **Referencia (GSM7.2):** una ejecución terminada en `COMPLETED` puede ser la referencia de su escenario. La elige quien puede cambiar el escenario.
 - **Regresión (GSM7.2):** el job `SCENARIO_REGRESSION` ejecuta los escenarios con referencia y compara. Su `payload` puede llevar `scenarioIds`, `revision` y `tolerance`; sin `scenarioIds` son todos los que ve el usuario en ese momento. Un resultado distinto no es un error: el job termina en `COMPLETED` y `passed` dice si todo fue igual.
+- **Horarios (GSM7.3):** un horario de `/schedules` con `ML_SCENARIO` ejecuta uno o varios escenarios, y con `SCENARIO_REGRESSION` los compara con su referencia. Lo que se borró o no está listo se omite, y el resultado del job lo dice.
 - Los resultados grandes se guardan con un paso `SAVE`; `outputs` tiene los mismos límites que el stack.
 
 ## 6. Cómo se ejecuta

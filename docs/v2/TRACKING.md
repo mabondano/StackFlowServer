@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **GSM7.3** |
-| Último terminado     | GSM7.2     |
+| Siguiente micropaso  | **GSM7.4** |
+| Último terminado     | GSM7.3     |
 | Última actualización | 15.12.2026 |
 
 ## Resumen por milestone
@@ -92,7 +92,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | GSM   | GSM4      | Workspaces                                           | 3/3   | Terminado  |
 | GSM   | GSM5      | Escenarios                                           | 4/4   | Terminado  |
 | GSM   | GSM6      | Ejecutar escenarios                                  | 3/3   | Terminado  |
-| GSM   | GSM7      | Comparar, regresión y horarios                       | 2/4   | En proceso |
+| GSM   | GSM7      | Comparar, regresión y horarios                       | 3/4   | En proceso |
 | GSM   | GSM8      | Use cases: guardar y componer                        | 0/3   | Pendiente |
 | GSM   | GSM9      | Volver al diseño: escenarios y use cases             | 0/3   | Pendiente |
 | G     | G3        | Batch (BatchProcessor + Worker v1)                   | 0/3   | Pendiente |
@@ -998,7 +998,7 @@ Total: 104 milestones, 566 micropasos.
 |---|---|---|---|---|---|---|
 | GSM7.1 | ScenarioComparator (Java puro, tolerancia): diferencias de resultados y aviso si cambió el programa, la confi… |  | Terminado | 15.12.2026 | [GSM7.1] |  |
 | GSM7.2 | Resultado de referencia (golden) + job SCENARIO_REGRESSION. |  | Terminado | 15.12.2026 | [GSM7.2] |  |
-| GSM7.3 | Horario que lanza uno o varios escenarios, con los /schedules de D6. |  | Pendiente |  |  |  |
+| GSM7.3 | Horario que lanza uno o varios escenarios, con los /schedules de D6. |  | Terminado | 15.12.2026 | [GSM7.3] |  |
 | GSM7.4 | Endpoints …/runs/{a}/compare/{b}, …/golden y /scenarios/golden/runs. |  | Pendiente |  |  |  |
 
 ### GSM8 · Use cases: guardar y componer
