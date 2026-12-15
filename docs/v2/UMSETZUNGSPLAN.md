@@ -5243,3 +5243,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `WorkspaceServiceBeanTest`, en verde.
 - **Commit:** `[GSM4.2] …`, con push de `v2`
 - **Siguiente:** GSM4.3
+
+### [GSM4.3] Endpoints de los workspaces · 15.12.2026
+- **Agente:** Claude.
+- `/workspaces` y `/workspaces/{id}`: GET, POST, PUT y DELETE, con ejemplos en Swagger. Si el proyecto se borra o dejas de verlo, `objectAvailable` pasa a `false` y el workspace sigue ahí.
+- **Pruebas:** `WorkspaceResourceTest`, `WorkspacesIT`, `WorkspaceMapperTest`, `WorkspaceExamplesTest`. Build completo: 1458 en verde; 44 de integración; log limpio.
+- **Commit:** `[GSM4.3] …`, con push de `v2`
+- **Siguiente:** GSM5.1 (espera ROGER)
