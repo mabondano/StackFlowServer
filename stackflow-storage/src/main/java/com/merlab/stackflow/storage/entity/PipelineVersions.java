@@ -45,6 +45,8 @@ import java.util.Objects;
             + "WHERE v.pipeline.id = :pipeline ORDER BY v.versionNumber DESC"),
     @NamedQuery(name = "PipelineVersions.findByIds", query = "SELECT DISTINCT v FROM PipelineVersions v "
             + "LEFT JOIN FETCH v.steps WHERE v.id IN :ids ORDER BY v.versionNumber DESC"),
+    @NamedQuery(name = "PipelineVersions.last", query = "SELECT COALESCE(MAX(v.versionNumber), 0) "
+            + "FROM PipelineVersions v WHERE v.pipeline.id = :pipeline"),
     @NamedQuery(name = "PipelineVersions.count",
             query = "SELECT COUNT(v) FROM PipelineVersions v WHERE v.pipeline.id = :pipeline")})
 public class PipelineVersions implements Serializable {

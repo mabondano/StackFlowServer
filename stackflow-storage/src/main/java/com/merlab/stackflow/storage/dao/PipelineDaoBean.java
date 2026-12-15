@@ -19,9 +19,7 @@ import com.merlab.stackflow.storage.entity.PipelineVersions;
 import com.merlab.stackflow.storage.entity.Pipelines;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.LockModeType;
 import jakarta.persistence.PersistenceContext;
-import jakarta.persistence.TypedQuery;
 import jakarta.transaction.Transactional;
 import java.util.List;
 
@@ -37,27 +35,21 @@ public class PipelineDaoBean implements PipelineDao {
 
     @Override
     public Pipelines findByProject(long projectId) {
-        return byProject(projectId).getResultStream().findFirst().orElse(null);
-    }
-
-    private TypedQuery<Pipelines> byProject(long projectId) {
-        return em.createNamedQuery("Pipelines.findByProject", Pipelines.class).setParameter("project", projectId);
+        return em.createNamedQuery("Pipelines.findByProject", Pipelines.class).setParameter("project", projectId)
+                .getResultStream().findFirst().orElse(null);
     }
 
     /** The row of the project is the lock, because the first version has no row of its own to lock. */
     @Override
-    public Pipelines lockByProject(long projectId) {
+    public void lock(long projectId) {
         em.createNativeQuery("SELECT id FROM projects WHERE id = ?1 FOR UPDATE").setParameter(1, projectId)
                 .getResultList();
-        return byProject(projectId).setLockMode(LockModeType.PESSIMISTIC_WRITE).getResultStream().findFirst()
-                .orElse(null);
     }
 
-    /** With {@code FOR UPDATE}: it reads what is stored now, not what was there when the transaction began. */
     @Override
     public int lastVersion(long pipelineId) {
-        return ((Number) em.createNativeQuery("SELECT COALESCE(MAX(version_number), 0) FROM pipeline_versions "
-                + "WHERE pipeline_id = ?1 FOR UPDATE").setParameter(1, pipelineId).getSingleResult()).intValue();
+        return em.createNamedQuery("PipelineVersions.last", Integer.class).setParameter(PIPELINE, pipelineId)
+                .getSingleResult();
     }
 
     @Override

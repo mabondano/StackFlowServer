@@ -80,12 +80,13 @@ public class PipelineServiceBean implements PipelineService {
 
     @Override
     public SavedPipeline save(String username, boolean admin, long projectId, PipelineDefinition program) {
+        pipelines.lock(projectId); // before anything is read
         Projects project = projects.get(username, admin, projectId);
         Users user = manager(username, admin, project);
         validator.check(program);
         checkLoads(program, project.getOwner().getUsername());
 
-        Pipelines pipeline = pipelines.lockByProject(projectId);
+        Pipelines pipeline = pipelines.findByProject(projectId);
         if (pipeline == null) {
             pipeline = new Pipelines(project, 1);
             pipelines.save(pipeline);
@@ -119,8 +120,9 @@ public class PipelineServiceBean implements PipelineService {
 
     @Override
     public SavedPipeline use(String username, boolean admin, long projectId, int number) {
+        pipelines.lock(projectId); // before anything is read
         manager(username, admin, projects.get(username, admin, projectId));
-        Pipelines pipeline = pipelines.lockByProject(projectId);
+        Pipelines pipeline = pipelines.findByProject(projectId);
         PipelineVersions version = pipeline == null ? null : pipelines.findVersion(pipeline.getId(), number);
         if (version == null) {
             throw new ValidationFailedException("Request is invalid",

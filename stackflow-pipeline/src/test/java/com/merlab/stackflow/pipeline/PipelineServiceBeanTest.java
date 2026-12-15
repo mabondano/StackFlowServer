@@ -88,7 +88,6 @@ class PipelineServiceBeanTest {
         }
         PipelineDao dao = mock(PipelineDao.class);
         when(dao.findByProject(PROJECT)).thenAnswer(call -> pipeline);
-        when(dao.lockByProject(PROJECT)).thenAnswer(call -> pipeline);
         doAnswer(call -> {
             pipeline = call.getArgument(0);
             pipeline.setId(9L);

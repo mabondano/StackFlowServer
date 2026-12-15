@@ -5196,3 +5196,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `PipelineServiceBeanTest`; 14 del módulo en verde.
 - **Commit:** `[GSM2.3] …`, con push de `v2`
 - **Siguiente:** GSM2.4
+
+### [GSM2.4] Endpoints del pipeline · 15.12.2026
+- **Agente:** Claude.
+- `GET` y `PUT /projects/{id}/pipeline`, `GET …/versions` (por páginas, la más nueva primero) y `PUT …/current-version`. Swagger trae cuatro programas listos para guardar: voz, precios, grupos y vacío.
+- **Fallo encontrado al guardar ocho veces a la vez:** MariaDB rechaza cambiar una fila modificada después de la primera lectura de la transacción. Ahora el bloqueo del proyecto es lo primero (`PipelineDao.lock`).
+- **Pruebas:** `PipelineResourceTest`, `PipelineIT`, `PipelineMapperTest`, `PipelineExamplesTest`. Build completo: 1420 en verde; 42 de integración; log limpio.
+- **Commit:** `[GSM2.4] …`, con push de `v2`
+- **Siguiente:** GSM3.1 (espera ROGER)

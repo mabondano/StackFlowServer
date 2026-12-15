@@ -83,7 +83,6 @@ class PipelineDaoTest {
         Users owner = user("pipeline-owner");
         Projects project = project(owner);
         assertNull(pipelines.findByProject(project.getId()));
-        assertNull(pipelines.lockByProject(project.getId()));
 
         Pipelines pipeline = new Pipelines(project, 1);
         pipelines.save(pipeline);
@@ -100,7 +99,7 @@ class PipelineDaoTest {
         em.flush();
         em.clear();
 
-        Pipelines stored = pipelines.lockByProject(project.getId());
+        Pipelines stored = pipelines.findByProject(project.getId());
         assertEquals(3, stored.getCurrentVersion());
         assertEquals(3, pipelines.lastVersion(stored.getId()));
         assertEquals(3, pipelines.countVersions(stored.getId()));

@@ -26,12 +26,13 @@ public interface PipelineDao {
     Pipelines findByProject(long projectId);
 
     /**
-     * Like {@link #findByProject}, but whoever else wants to change the pipeline of this project waits until the
-     * transaction ends. So two versions never get the same number.
+     * Whoever else wants to change the pipeline of this project waits until the transaction ends, so two versions never
+     * get the same number. It must be the first thing that the transaction does in the database: MariaDB shows everything
+     * as it was at the first read, and refuses to change a row that somebody has changed since then.
      */
-    Pipelines lockByProject(long projectId);
+    void lock(long projectId);
 
-    /** The highest number of its versions, 0 without any; call it after {@link #lockByProject}. */
+    /** The highest number of its versions, 0 without any. */
     int lastVersion(long pipelineId);
 
     /** One version with its steps, or {@code null}. */
