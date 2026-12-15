@@ -70,6 +70,7 @@ Este roadmap describe la implementación completa de StackFlowServer v2, desde c
 | 13 | **K** | Observabilidad y operación | runtime |
 | 14 | **L** | Plugins (PluginManager) | registry |
 | 15 | **M** | Cierre y release 2.0 | — |
+| 15b | **UC** | Primer use case real: trading con el adaptador `merlab-trading` | (usa todo el REST) |
 | 16 | **N** | Merlynix (después de 2.0) | adapter-merlynix |
 
 Formato de cada milestone: **Objetivo**, **Depende de**, **Diseño**, tabla de micropasos (**ID · Micropaso · Clases / archivos · Verificación**) y **DoD**. En la columna Diseño, "R2" y "R3" son DISENO_REVISION_3 (tiene la misma numeración de secciones que la Revisión 2), "RU" es DISENO_REST_UNIFICADO y "CL" es DISENO_CLASES_REST.
@@ -1428,6 +1429,22 @@ Todo lo de CL §3.6, §3.9, §3.10, §4.2–4.6 y §5.1/§5.6 sigue válido con 
 | M3.1 | Versión `2.0.0`, README y CHANGELOG. | POMs | build |
 | M3.2 | 👤 Tag `v2.0.0` y push (con aprobación). | git | tag remoto |
 | M3.3 | 👤 Rama por defecto en GitHub. | GitHub | decisión |
+
+---
+
+## Grupo UC · Primer use case real
+
+### UC1 · Trading con datos en tiempo real
+**Objetivo:** conectar el adaptador `merlab-trading` (Dukascopy, JForex) con el REST terminado y usarlo de verdad por primera vez. Decidido por el usuario el 15.12.2026. **Depende de:** U2, I1–I3, M. **Nunca** hay órdenes reales.
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| UC1.1 | 👤 **Spike:** cómo entrega `merlab-trading` los precios al REST (ingesta de I2), qué datos, qué algoritmo y qué señal de salida; qué falta en cada lado. | Umsetzungsplan | decisión |
+| UC1.2 | Conectar el adaptador: precios de una cuenta demo de Dukascopy → `merlab-trading` → REST. Los cambios del adaptador se hacen en su proyecto. | `merlab-trading`, REST | llegan velas reales |
+| UC1.3 | El use case completo: velas en tiempo real → indicadores → algoritmo → señal, solo como aviso, sin órdenes. | use case de trading | de punta a punta |
+| UC1.4 | 👤 Revisar juntos qué hay que acomodar en el REST, en MerLabCore o en el adaptador. | Umsetzungsplan | lista aprobada |
+
+**DoD:** una señal calculada por MerLabCore con precios en tiempo real, y la lista de lo que hay que acomodar.
 
 ---
 

@@ -120,10 +120,11 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | M     | M1        | Pruebas y rendimiento                                | 0/3   | Pendiente |
 | M     | M2        | Documentación y seguridad                            | 0/3   | Pendiente |
 | M     | M3        | Release                                              | 0/3   | Pendiente |
+| UC    | UC1       | Trading con datos en tiempo real                     | 0/4   | Pendiente |
 | N     | N1        | Diseño del lenguaje                                  | 0/2   | Pendiente |
 | N     | N2        | Integración                                          | 0/4   | Pendiente |
 c
-Total: 106 milestones, 573 micropasos.
+Total: 107 milestones, 577 micropasos.
 
 ---
 
@@ -1251,6 +1252,17 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 | M3.1 | Versión 2.0.0, README y CHANGELOG. |  | Pendiente |  |  |  |
 | M3.2 | Tag v2.0.0 y push (con aprobación). | 👤 | Pendiente |  |  |  |
 | M3.3 | Rama por defecto en GitHub. | 👤 | Pendiente |  |  |  |
+
+## Grupo UC · Primer use case real
+
+### UC1 · Trading con datos en tiempo real
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| UC1.1 | Spike: cómo entrega merlab-trading los precios al REST (ingesta de I2), qué datos, qué algoritmo y qué señal de salida; qué falta en cada lado. | 👤 Spike | Pendiente |  |  |  |
+| UC1.2 | Conectar el adaptador: precios de una cuenta demo de Dukascopy → merlab-trading → REST. Los cambios del adaptador se hacen en su proyecto. |  | Pendiente |  |  |  |
+| UC1.3 | El use case completo: velas en tiempo real → indicadores → algoritmo → señal, solo como aviso, sin órdenes. |  | Pendiente |  |  |  |
+| UC1.4 | Revisar juntos qué hay que acomodar en el REST, en MerLabCore o en el adaptador. | 👤 | Pendiente |  |  |  |
 
 ## Grupo N · Merlynix (después de 2.0)
 
