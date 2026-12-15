@@ -51,6 +51,15 @@ public interface ScenarioManager {
     /** Replaces everything. Data that was already in the scenario may stay, also if it is gone. Otherwise as create. */
     SavedScenario update(String username, boolean admin, long id, ScenarioContent content);
 
+    /**
+     * Makes a run the reference ("golden") of its scenario (GSM7.2); a regression compares with it. Who changes the
+     * scenario may do it.
+     *
+     * @throws com.merlab.stackflow.domain.error.ValidationFailedException (400) if the scenario has no such run
+     * @throws com.merlab.stackflow.domain.error.ConflictException (409) if the run has no result
+     */
+    SavedScenario setReference(String username, boolean admin, long id, long runId);
+
     /** Deletes it with its runs; the data stays. */
     void delete(String username, boolean admin, long id);
 

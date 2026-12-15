@@ -58,6 +58,31 @@ public interface ScenarioRunService {
     long countHistory(String username, boolean admin, long scenarioId);
 
     /**
+     * Compares two runs of a scenario (GSM7.1). Who sees the scenario may do it.
+     *
+     * @param tolerance 0 or more
+     * @throws com.merlab.stackflow.domain.error.NotFoundException (404) if the user sees no such scenario, or it has no
+     *         such run
+     * @throws com.merlab.stackflow.domain.error.ConflictException (409) if a run has no result
+     */
+    Comparison compare(String username, boolean admin, long scenarioId, long runA, long runB, double tolerance);
+
+    /**
+     * Compares with the reference of the scenario, for a run that the user has just made (GSM7.2).
+     *
+     * @throws com.merlab.stackflow.domain.error.ConflictException (409) if the scenario has no reference
+     */
+    Comparison compareToReference(long scenarioId, long runId, double tolerance);
+
+    /**
+     * The scenarios with a reference that the user sees, ordered by id (GSM7.2).
+     *
+     * @throws com.merlab.stackflow.domain.error.ConflictException (409) if there is none, or more than
+     *         {@value ScenarioRunOrder#MAX_SCENARIOS}
+     */
+    List<Long> withReference(String username, boolean admin);
+
+    /**
      * Checks again and stores the run as {@code RUNNING}. If the user sees the scenario but cannot run it, the run is
      * stored as {@code FAILED}; if the user does not see it, nothing is stored.
      */

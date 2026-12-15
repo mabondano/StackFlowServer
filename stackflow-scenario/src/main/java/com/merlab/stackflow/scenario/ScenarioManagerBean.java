@@ -17,6 +17,7 @@ package com.merlab.stackflow.scenario;
 
 import com.merlab.stackflow.application.project.ProjectAccessPolicy;
 import com.merlab.stackflow.application.project.ProjectService;
+import com.merlab.stackflow.domain.error.ConflictException;
 import com.merlab.stackflow.domain.error.ErrorDetail;
 import com.merlab.stackflow.domain.error.ForbiddenException;
 import com.merlab.stackflow.domain.error.NotFoundException;
@@ -32,6 +33,7 @@ import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.data.DataManagerServiceBean;
 import com.merlab.stackflow.storage.entity.Projects;
 import com.merlab.stackflow.storage.entity.ScenarioEntities;
+import com.merlab.stackflow.storage.entity.ScenarioRuns;
 import com.merlab.stackflow.storage.entity.Scenarios;
 import com.merlab.stackflow.storage.entity.Users;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -108,6 +110,22 @@ public class ScenarioManagerBean implements ScenarioManager {
         scenarios.lock(id); // before anything is read
         Scenarios scenario = changeable(username, admin, id);
         fill(scenario, username, admin, content);
+        store(scenario);
+        return saved(scenario);
+    }
+
+    @Override
+    public SavedScenario setReference(String username, boolean admin, long id, long runId) {
+        scenarios.lock(id); // before anything is read
+        Scenarios scenario = changeable(username, admin, id);
+        ScenarioRuns run = scenarios.findRun(runId);
+        if (run == null || run.getScenario().getId() != id) {
+            throw invalid("runId", "scenario " + id + " has no run " + runId);
+        }
+        if (!ScenarioRunServiceBean.COMPLETED.equals(run.getStatus())) {
+            throw new ConflictException("Run " + runId + " has no result: it is " + run.getStatus());
+        }
+        scenario.setGoldenRunId(runId);
         store(scenario);
         return saved(scenario);
     }

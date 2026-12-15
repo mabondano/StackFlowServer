@@ -63,6 +63,13 @@ public class ScenarioDaoBean implements ScenarioDao {
     }
 
     @Override
+    public List<Long> findWithReference(Long userId, int limit) {
+        TypedQuery<Long> query = userId == null ? em.createNamedQuery("Scenarios.idsWithReference", Long.class)
+                : em.createNamedQuery("Scenarios.idsWithReferenceVisible", Long.class).setParameter(USER, userId);
+        return query.setMaxResults(limit).getResultList();
+    }
+
+    @Override
     public void save(Scenarios scenario) {
         em.persist(scenario);
         em.flush();

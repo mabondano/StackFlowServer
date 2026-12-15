@@ -38,6 +38,13 @@ public interface ScenarioDao {
 
     long count(Long userId);
 
+    /**
+     * Ids of the scenarios with a reference run (GSM7.2), in order.
+     *
+     * @param userId as in {@link #find}
+     */
+    List<Long> findWithReference(Long userId, int limit);
+
     /** Inserts it with its data list; its id and the dates of the database are set afterwards. */
     void save(Scenarios scenario);
 

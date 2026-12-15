@@ -21,6 +21,7 @@ import com.merlab.stackflow.domain.error.ErrorCode;
 import com.merlab.stackflow.domain.error.ErrorDetail;
 import com.merlab.stackflow.domain.error.ForbiddenException;
 import com.merlab.stackflow.domain.error.NotFoundException;
+import com.merlab.stackflow.domain.error.UnauthorizedException;
 import com.merlab.stackflow.domain.pipeline.PipelineDefinition;
 import com.merlab.stackflow.domain.pipeline.PipelineStep;
 import com.merlab.stackflow.domain.pipeline.StepKind;
@@ -36,6 +37,7 @@ import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.data.DataManagerServiceBean;
 import com.merlab.stackflow.storage.entity.ScenarioRuns;
 import com.merlab.stackflow.storage.entity.Scenarios;
+import com.merlab.stackflow.storage.entity.Users;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -51,6 +53,8 @@ import java.util.stream.Collectors;
 @ApplicationScoped
 @Transactional
 public class ScenarioRunServiceBean implements ScenarioRunService {
+
+    static final String COMPLETED = "COMPLETED";
 
     private static final String FAILED = "FAILED";
     private static final String RUNNING = "RUNNING";
@@ -205,6 +209,49 @@ public class ScenarioRunServiceBean implements ScenarioRunService {
     public long countHistory(String username, boolean admin, long id) {
         mustSee(username, admin, id);
         return scenarios.countRuns(id);
+    }
+
+    @Override
+    public Comparison compare(String username, boolean admin, long id, long runA, long runB, double tolerance) {
+        mustSee(username, admin, id);
+        return ScenarioComparator.compare(result(id, runA), result(id, runB), tolerance);
+    }
+
+    @Override
+    public Comparison compareToReference(long id, long runId, double tolerance) {
+        Scenarios scenario = scenarios.findById(id);
+        if (scenario == null || scenario.getGoldenRunId() == null) {
+            throw new ConflictException("Scenario " + id + " has no reference run");
+        }
+        return ScenarioComparator.compare(result(id, scenario.getGoldenRunId()), result(id, runId), tolerance);
+    }
+
+    private SavedRun result(long scenarioId, long runId) {
+        ScenarioRuns run = scenarios.findRun(runId);
+        if (run == null || run.getScenario().getId() != scenarioId) {
+            throw new NotFoundException("Scenario " + scenarioId + " has no run " + runId);
+        }
+        if (!COMPLETED.equals(run.getStatus())) {
+            throw new ConflictException("Run " + runId + " has no result: it is " + run.getStatus());
+        }
+        return saved(run);
+    }
+
+    @Override
+    public List<Long> withReference(String username, boolean admin) {
+        int max = ScenarioRunOrder.MAX_SCENARIOS;
+        Users user = username == null ? null : users.findByUsername(username);
+        if (!admin && user == null) {
+            throw new UnauthorizedException("Missing, invalid or expired token"); // deleted after the login
+        }
+        List<Long> ids = scenarios.findWithReference(admin ? null : user.getId(), max + 1);
+        if (ids.isEmpty()) {
+            throw new ConflictException("No scenario has a reference run");
+        }
+        if (ids.size() > max) {
+            throw new ConflictException("More than " + max + " scenarios have a reference run; run them in parts");
+        }
+        return ids;
     }
 
     private void mustSee(String username, boolean admin, long id) {

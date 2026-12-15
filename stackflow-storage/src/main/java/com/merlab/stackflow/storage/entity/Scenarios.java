@@ -50,6 +50,12 @@ import java.util.Objects;
     @NamedQuery(name = "Scenarios.countVisible", query = "SELECT COUNT(s) FROM Scenarios s WHERE s.creator.id = :user "
             + "OR s.project.id IN (SELECT p.id FROM Projects p LEFT JOIN p.usersList m "
             + "WHERE p.owner.id = :user OR m.id = :user)"),
+    @NamedQuery(name = "Scenarios.idsWithReference", query = "SELECT s.id FROM Scenarios s "
+            + "WHERE s.goldenRunId IS NOT NULL ORDER BY s.id"),
+    @NamedQuery(name = "Scenarios.idsWithReferenceVisible", query = "SELECT s.id FROM Scenarios s "
+            + "WHERE s.goldenRunId IS NOT NULL AND (s.creator.id = :user "
+            + "OR s.project.id IN (SELECT p.id FROM Projects p LEFT JOIN p.usersList m "
+            + "WHERE p.owner.id = :user OR m.id = :user)) ORDER BY s.id"),
     @NamedQuery(name = "Scenarios.leaveProject", query = "UPDATE Scenarios s SET s.project = NULL, "
             + "s.pipelineVersion = NULL WHERE s.project.id = :project"),
     @NamedQuery(name = "Scenarios.deleteWithoutProject",

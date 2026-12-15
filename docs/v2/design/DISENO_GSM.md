@@ -208,6 +208,9 @@ La crea el servidor y no se cambia. Guarda todo lo necesario para saber qué se 
 - **Uno o muchos:** una petición crea **un job**, con una ejecución por escenario. Es lo mismo que necesita un horario, que lanza un solo job. Por eso la ejecución tiene su propio estado.
 - **El job y sus ejecuciones (GSM6.1):** el job termina en `COMPLETED` si al menos un escenario se calculó; su resultado dice cómo acabó cada uno (`runs`). Si no se calculó ninguno, el job termina en `FAILED` con el primer motivo.
 - **Sin rastro ajeno:** si el usuario no ve un escenario, no se guarda nada en el historial de ese escenario; solo lo dice el job.
+- **Comparar (GSM7.1):** se comparan `outputs` (tipo y valor) y `metrics`. Dos números son iguales si no se separan más que `tolerance`. `changed` avisa si entre las dos ejecuciones cambió `program`, `config` o `data` (por la huella).
+- **Referencia (GSM7.2):** una ejecución terminada en `COMPLETED` puede ser la referencia de su escenario. La elige quien puede cambiar el escenario.
+- **Regresión (GSM7.2):** el job `SCENARIO_REGRESSION` ejecuta los escenarios con referencia y compara. Su `payload` puede llevar `scenarioIds`, `revision` y `tolerance`; sin `scenarioIds` son todos los que ve el usuario en ese momento. Un resultado distinto no es un error: el job termina en `COMPLETED` y `passed` dice si todo fue igual.
 - Los resultados grandes se guardan con un paso `SAVE`; `outputs` tiene los mismos límites que el stack.
 
 ## 6. Cómo se ejecuta

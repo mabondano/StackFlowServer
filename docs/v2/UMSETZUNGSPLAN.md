@@ -5313,3 +5313,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `ScenarioComparatorTest`, en verde.
 - **Commit:** `[GSM7.1] …`, con push de `v2`
 - **Siguiente:** GSM7.2
+
+### [GSM7.2] Resultado de referencia y regresión · 15.12.2026
+- **Agente:** Claude.
+- `ScenarioManager.setReference` guarda qué ejecución es la referencia del escenario.
+- `ScenarioRegressionJobHandler` (`SCENARIO_REGRESSION`) ejecuta los escenarios con referencia y compara. `passed` dice si todo fue igual; una diferencia no es un error del job.
+- `ScenarioRunner` tiene ahora la ejecución común de los dos jobs.
+- **Pruebas:** `ScenarioRegressionJobHandlerTest` y `ScenarioReferenceTest`, en verde.
+- **Commit:** `[GSM7.2] …`, con push de `v2`
+- **Siguiente:** GSM7.3
