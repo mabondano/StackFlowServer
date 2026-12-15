@@ -347,3 +347,16 @@ Workspace, Scenario y Use Case **apuntan** a otros objetos; no son sus dueños.
 4. **Al borrar** un escenario o un use case se borran también sus versiones.
 
 En `ArchiveDTO` y `RollbackDTO` desaparecen `expiresAt`, `restorable` y `newVersion`, que ya no hacen falta.
+
+## DA-019 · Streams
+
+**Fecha:** 16.12.2026 · **Estado:** decidido por el usuario en I1. Adapta el diseño de streams (A7) a los proyectos (DA-015) y a Quarkus (DA-006).
+
+1. **Qué ejecuta:** el pipeline de un proyecto. El stream guarda `projectId`, `pipelineVersion` (sin ella, la que está en uso al guardarlo) y su propia `config`. Sustituyen a `pipelineId`.
+2. **Memoria llena:** se quitan los puntos más viejos y el stream cuenta cuántos se perdieron (`droppedPoints`).
+3. **Al reiniciar el servidor:** los streams en marcha siguen solos, con una ventana vacía. Los puntos que esperaban en memoria se pierden.
+4. **Varios números por punto:** cada uno forma su propia señal en el stack, en el mismo orden; la última queda arriba.
+
+Además, como traducción: la fuente `JMS` se llama `MESSAGING`; los resultados de las ventanas están en `stream_results`; un stream se borra con su proyecto. Un fallo en una ventana no para el stream (A7).
+
+**Fuente en vivo:** I4.2 ya prevé JForex; al llegar allí se une con UC1.

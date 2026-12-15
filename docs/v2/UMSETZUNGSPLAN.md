@@ -5565,3 +5565,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** todas las órdenes ejecutadas en cmd contra un servidor de pruebas. Postman no se abrió.
 - **Commit:** `[U2.5] …`, con push de `v2`
 - **Siguiente:** I1.1 (espera ROGER)
+
+### [I1.1] Tablas de streams y alertas · 16.12.2026
+- **Agente:** Claude.
+- `V019__streams_alerts.sql`: `streams`, `stream_results`, `alert_rules` y `alert_events`, con sus entidades. `StreamDao` y `AlertDao`.
+- **Decidido por el usuario (DA-019):** pipeline de un proyecto, quitar los puntos más viejos, seguir solos al reiniciar, una señal por número.
+- `StreamDaoTest`: 4 pruebas con la base real.
+- **Commit:** `[I1.1] …`, con push de `v2`
+- **Siguiente:** I1.2
