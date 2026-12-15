@@ -17,6 +17,7 @@ Cada decisión se registra solo cuando el usuario la confirma con **ROGER**. Las
 | DA-011 | 11.12.2026 | **Cómo se acomoda MerLabCore:** sin romper su API pública, con un registro nuevo solo de cálculo, y Maven después de E4 | Aprobada por el usuario |
 | DA-012 | 11.12.2026 | **Cómo se usa un algoritmo por REST:** `params`, `actions`, curva de error, archivos en una carpeta y fórmulas en RPN | Aprobada por el usuario |
 | DA-013 | 11.12.2026 | **Qué puede alcanzar un algoritmo:** una carpeta, una lista de servidores HTTP y tablas `ml_…` | Aplicada en E7 |
+| DA-015 | 15.12.2026 | **Flujo de trabajo (grupo GSM):** proyecto con un solo pipeline, workspace, escenario y use case, antes del grupo G | Aprobada por el usuario |
 
 ---
 
@@ -282,3 +283,33 @@ Aprobado por el usuario («ROGER propuesta», 14.12.2026).
 2. **Imágenes**: MerLabCore no trae lector de imágenes, así que se leen en Java puro con `javax.imageio` (PNG, JPEG, BMP,
    GIF). Resultan una señal con los grises de 0 a 1, fila a fila; `width` y `height` en meta. Opción `channel`
    (`gray` por defecto, `red`, `green`, `blue`).
+
+## DA-015 · Flujo de trabajo: proyecto, workspace, escenario y use case
+
+**Fecha:** 15.12.2026 · **Estado:** aprobada por el usuario («si correcto escribe»).
+
+**Contexto.** El diseño de FlowScope (M00 V004) define qué es cada cosa. El REST tenía previstos pipelines y escenarios sueltos, pero no workspaces ni use cases de MerLabCore.
+
+**Qué es cada cosa**
+
+| Concepto | Qué guarda | Puede estar incompleto |
+|---|---|---|
+| Project | el programa: el `/projects` que ya existe, con **un solo pipeline** dentro | sí, sin pipeline o con él vacío |
+| Workspace | qué objeto está abierto y cómo se ve la pantalla | sí, sin datos |
+| Scenario | datos, configuración y, si se quiere, el proyecto que se ejecuta | sí, sin proyecto |
+| Use Case | el problema que se resuelve: referencias a proyectos y escenarios, y operaciones propias | sí |
+
+Workspace, Scenario y Use Case **apuntan** a otros objetos; no son sus dueños.
+
+**Decisiones del usuario**
+1. Un proyecto tiene **un solo pipeline**, con versiones.
+2. El escenario guarda sus datos como **referencia**, no como copia. Cada ejecución guarda una huella de los datos, para avisar si cambiaron.
+3. El escenario guarda una **versión fija** del pipeline; al ejecutarlo se puede elegir «la última».
+4. Un miembro del proyecto puede **ver y ejecutar**: ve el pipeline y los escenarios, los ejecuta, crea escenarios propios y usa, sin cambiarlos, los datos de los escenarios del proyecto. El pipeline solo lo cambian el dueño y un ADMIN.
+5. Los use cases al principio **solo se guardan**. Su ejecución, empezando por el orden de sus partes, se diseña en GSM9.
+
+**Consecuencias**
+- Módulos nuevos: `stackflow-pipeline` (motor) y `stackflow-scenario` (escenarios, workspaces y use cases). Entidades y DAOs siguen en `stackflow-storage`; los endpoints, en `stackflow-adapter-jakarta`.
+- GSM sustituye a G1, G2 y G4. Las rutas `/pipelines`, previstas y nunca hechas, pasan a `/projects/{id}/pipeline`.
+- `/usecases` es de MerLabCore; `/rag/usecases` sigue siendo de Pegasus.
+- Agent y MCP Server son tipos para el futuro.

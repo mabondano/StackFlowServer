@@ -8,9 +8,9 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **G1.1**   |
+| Siguiente micropaso  | **GSM1.1** |
 | Último terminado     | F4.4       |
-| Última actualización | 14.12.2026 |
+| Última actualización | 15.12.2026 |
 
 ## Resumen por milestone
 
@@ -86,10 +86,16 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | F     | F2        | Señales y datasets                                   | 4/4   | Terminado  |
 | F     | F3        | Importadores                                         | 6/6   | Terminado  |
 | F     | F4        | BD externas (DBAdapter v1)                           | 4/4   | Terminado  |
-| G     | G1        | Pipelines                                            | 0/4   | Pendiente |
-| G     | G2        | Ejecución de pipelines                               | 0/3   | Pendiente |
+| GSM   | GSM1      | Formatos y base                                      | 0/5   | Pendiente |
+| GSM   | GSM2      | Pipeline dentro del proyecto                         | 0/4   | Pendiente |
+| GSM   | GSM3      | Ejecución del pipeline                               | 0/3   | Pendiente |
+| GSM   | GSM4      | Workspaces                                           | 0/3   | Pendiente |
+| GSM   | GSM5      | Escenarios                                           | 0/4   | Pendiente |
+| GSM   | GSM6      | Ejecutar escenarios                                  | 0/3   | Pendiente |
+| GSM   | GSM7      | Comparar, regresión y horarios                       | 0/4   | Pendiente |
+| GSM   | GSM8      | Use cases: guardar y componer                        | 0/3   | Pendiente |
+| GSM   | GSM9      | Volver al diseño: escenarios y use cases             | 0/3   | Pendiente |
 | G     | G3        | Batch (BatchProcessor + Worker v1)                   | 0/3   | Pendiente |
-| G     | G4        | Escenarios (ScenarioManager v1)                      | 0/4   | Pendiente |
 | G     | G5        | Archivo (Archiving v1)                               | 0/3   | Pendiente |
 | U     | U1        | Audio                                                | 0/4   | Pendiente |
 | U     | U2        | Trading                                              | 0/5   | Pendiente |
@@ -115,7 +121,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | N     | N1        | Diseño del lenguaje                                  | 0/2   | Pendiente |
 | N     | N2        | Integración                                          | 0/4   | Pendiente |
 c
-Total: 70 milestones, 279 micropasos.
+Total: 104 milestones, 566 micropasos.
 
 ---
 
@@ -932,24 +938,88 @@ Total: 70 milestones, 279 micropasos.
 | F4.3 | POST /db-connections/{id}/test (MariaDB, PostgreSQL). |  | Terminado | 14.12.2026 | [F4.3] | Probar conexiones |
 | F4.4 | Importación por consulta (SELECT solamente, por chunks) como job DATA_IMPORT. |  | Terminado | 14.12.2026 | [F4.4] | Importar por consulta |
 
-## Grupo G · Pipelines, batch, escenarios y archivo
+## Grupo GSM · Flujo de trabajo: proyecto, workspace, escenario y use case
 
-### G1 · Pipelines
-
-| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
-|---|---|---|---|---|---|---|
-| G1.1 | Crear stackflow-pipeline; PipelineDefinition, PipelineStep, StepKind (domain) + PipelineValidator (Java pur… |  | Pendiente |  |  |  |
-| G1.2 | Entidades y DAOs Pipelines, PipelineSteps, PipelineVersions, PipelineCurrentVersion. |  | Pendiente |  |  |  |
-| G1.3 | PipelineServiceBean (CRUD, últimas N versiones, versión actual). |  | Pendiente |  |  |  |
-| G1.4 | PipelineResource (CRUD, steps, versions, current-version). |  | Pendiente |  |  |  |
-
-### G2 · Ejecución de pipelines
+### GSM1 · Formatos y base
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| G2.1 | PipelineRunner (Java puro): ejecuta los pasos sobre una StackSession con MerLabCorePort, emitiendo eventos… |  | Pendiente |  |  |  |
-| G2.2 | PipelineExecutorBean (LOAD/SAVE con DataManagerServiceBean) + PipelineJobHandler. |  | Pendiente |  |  |  |
-| G2.3 | POST /pipelines/{id}/execute (alias /runs) → 202 + eventos por WebSocket. |  | Pendiente |  |  |  |
+| GSM1.1 | Nota de diseño con los campos exactos y un ejemplo JSON de pipeline, workspace, escenario (datos, configuraci… | 👤 | Pendiente |  |  |  |
+| GSM1.2 | Corregir el contrato del pipeline: va dentro del proyecto, puede estar vacío y no exige empezar por LOAD (los… |  | Pendiente |  |  |  |
+| GSM1.3 | Corregir el contrato del escenario (proyecto opcional, datos por referencia, configuración, versión del pipel… |  | Pendiente |  |  |  |
+| GSM1.4 | Crear stackflow-pipeline (motor) y stackflow-scenario (escenarios, workspaces, use cases), con sus reglas Arc… |  | Pendiente |  |  |  |
+| GSM1.5 | Migración: un pipeline por proyecto, versiones, escenarios con proyecto opcional, workspaces y use_cases. |  | Pendiente |  |  |  |
+
+### GSM2 · Pipeline dentro del proyecto
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| GSM2.1 | PipelineDefinition, PipelineStep, StepKind (domain) + PipelineValidator (Java puro: operaciones y algoritmos … |  | Pendiente |  |  |  |
+| GSM2.2 | Entidades y DAOs Pipelines, PipelineSteps, PipelineVersions, PipelineCurrentVersion. |  | Pendiente |  |  |  |
+| GSM2.3 | PipelineServiceBean: leer, guardar como versión nueva, listar versiones, volver a una anterior. Lo cambia el … |  | Pendiente |  |  |  |
+| GSM2.4 | Endpoints /projects/{id}/pipeline, …/versions, …/current-version. |  | Pendiente |  |  |  |
+
+### GSM3 · Ejecución del pipeline
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| GSM3.1 | PipelineRunner (Java puro): ejecuta los pasos sobre una StackSession con MerLabCorePort, emitiendo eventos a … |  | Pendiente |  |  |  |
+| GSM3.2 | PipelineExecutorBean (datos de entrada, LOAD y SAVE con DataManagerService) + handler de ML_PIPELINE. |  | Pendiente |  |  |  |
+| GSM3.3 | POST /projects/{id}/pipeline/runs → 202 + eventos por WebSocket. |  | Pendiente |  |  |  |
+
+### GSM4 · Workspaces
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| GSM4.1 | Entidad y DAO Workspaces: usuario, tipo y referencia del objeto, estado de la pantalla en JSON. |  | Pendiente |  |  |  |
+| GSM4.2 | WorkspaceServiceBean (CRUD; varios workspaces pueden abrir el mismo objeto; tipos AGENT y MCP_SERVER reservad… |  | Pendiente |  |  |  |
+| GSM4.3 | Endpoints /workspaces. |  | Pendiente |  |  |  |
+
+### GSM5 · Escenarios
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| GSM5.1 | Entidades y DAOs Scenarios, ScenarioEntities, ScenarioRuns. |  | Pendiente |  |  |  |
+| GSM5.2 | ScenarioManagerBean: CRUD, asignar el proyecto después, versión fija del pipeline, estado «en preparación» o … |  | Pendiente |  |  |  |
+| GSM5.3 | Permisos: un miembro ve, crea escenarios propios en el proyecto y puede usar, sin cambiarlos, los datos de lo… |  | Pendiente |  |  |  |
+| GSM5.4 | Endpoints /scenarios y /scenarios/{id}/entities. |  | Pendiente |  |  |  |
+
+### GSM6 · Ejecutar escenarios
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| GSM6.1 | ScenarioJobHandler (ML_SCENARIO): versión fija o la última; cada ejecución guarda la versión usada, la config… |  | Pendiente |  |  |  |
+| GSM6.2 | Ejecutar muchos escenarios con una petición: los que no están listos se omiten y se dice cuáles; un fallo no … |  | Pendiente |  |  |  |
+| GSM6.3 | POST /scenarios/{id}/runs, POST /scenarios/runs y el historial de ejecuciones. |  | Pendiente |  |  |  |
+
+### GSM7 · Comparar, regresión y horarios
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| GSM7.1 | ScenarioComparator (Java puro, tolerancia): diferencias de resultados y aviso si cambió el programa, la confi… |  | Pendiente |  |  |  |
+| GSM7.2 | Resultado de referencia (golden) + job SCENARIO_REGRESSION. |  | Pendiente |  |  |  |
+| GSM7.3 | Horario que lanza uno o varios escenarios, con los /schedules de D6. |  | Pendiente |  |  |  |
+| GSM7.4 | Endpoints …/runs/{a}/compare/{b}, …/golden y /scenarios/golden/runs. |  | Pendiente |  |  |  |
+
+### GSM8 · Use cases: guardar y componer
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| GSM8.1 | Entidades y DAOs de use cases y sus referencias. |  | Pendiente |  |  |  |
+| GSM8.2 | UseCaseServiceBean: CRUD, referencias a proyectos y escenarios visibles para el usuario, operaciones propias … |  | Pendiente |  |  |  |
+| GSM8.3 | Endpoints /usecases. |  | Pendiente |  |  |  |
+
+### GSM9 · Volver al diseño: escenarios y use cases
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| GSM9.1 | Revisar los escenarios y los use cases con ejemplos reales (audio y trading) y con la última versión de FlowS… | 👤 | Pendiente |  |  |  |
+| GSM9.2 | Decidir la ejecución de un use case: orden de las partes (una tras otra, a la vez o según un grafo), si el re… | 👤 | Pendiente |  |  |  |
+| GSM9.3 | Escribir los milestones y endpoints que salgan (por ejemplo POST /usecases/{id}/runs) en el roadmap. |  | Pendiente |  |  |  |
+
+## Grupo G · Datos grandes y archivo
+
+G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 
 ### G3 · Batch (BatchProcessor + Worker v1)
 
@@ -957,16 +1027,7 @@ Total: 70 milestones, 279 micropasos.
 |---|---|---|---|---|---|---|
 | G3.1 | ChunkPlanner (Java puro: tamaño, solapamiento para filtros). |  | Pendiente |  |  |  |
 | G3.2 | BatchProcessorServiceBean: reparte chunks a WorkerServiceBean (ManagedExecutor), une resultados y aplica la p… |  | Pendiente |  |  |  |
-| G3.3 | OrchestratorServiceBean.runBatch + BatchConfigDTO en /pipelines/{id}/execute. |  | Pendiente |  |  |  |
-
-### G4 · Escenarios (ScenarioManager v1)
-
-| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
-|---|---|---|---|---|---|---|
-| G4.1 | Entidades y DAOs Scenarios, ScenarioEntities, ScenarioRuns. |  | Pendiente |  |  |  |
-| G4.2 | ScenarioManagerBean (snapshot de stack + parámetros + entidades; cargar; listar) + ScenarioJobHandler. |  | Pendiente |  |  |  |
-| G4.3 | ScenarioComparator (Java puro, tolerancia) + golden + job SCENARIO_REGRESSION. |  | Pendiente |  |  |  |
-| G4.4 | ScenarioResource (CRUD, runs, compare, golden). |  | Pendiente |  |  |  |
+| G3.3 | OrchestratorServiceBean.runBatch + BatchConfigDTO en /projects/{id}/pipeline/runs. |  | Pendiente |  |  |  |
 
 ### G5 · Archivo (Archiving v1)
 

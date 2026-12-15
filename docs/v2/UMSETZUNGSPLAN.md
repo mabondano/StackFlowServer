@@ -5127,3 +5127,9 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `RPNStackServiceBeanTest.storedDataIsLoadedBeforeTheCalculation`, `DataResourceTest` (`mean` de `signal:<id>` por REST; otro usuario 404), `StackResourceTest`; 1384 en verde y 41 de integración. **Grupo F terminado.**
 - **Commit:** `[F.DoD] …`, con push de `v2`
 - **Siguiente:** G1.1
+
+### [GSM] Plan del flujo de trabajo · 15.12.2026
+- **Agente:** Claude.
+- Solo documentos, sin código. Decisión DA-015 y grupo GSM en el ROADMAP y en el TRACKING: 9 milestones, 32 micropasos. Sustituye a G1, G2 y G4; G3 y G5 quedan después. GSM1.1 confirma los formatos antes de programar; GSM9 vuelve al diseño de escenarios y use cases.
+- **Commit:** `[GSM] …`, con push de `v2`
+- **Siguiente:** GSM1.1

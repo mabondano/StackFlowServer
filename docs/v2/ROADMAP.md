@@ -61,7 +61,8 @@ Este roadmap describe la implementación completa de StackFlowServer v2, desde c
 | 5 | **D** | Jobs: Orchestrator y Worker | jobs, runtime |
 | 6 | **E** | **MerLabCore completa: el grupo principal** (DA-008); los demás son complementos | ports, adapter-merlabcore, rpn, registry |
 | 7 | **F** | Archivos y datos (WAV, imágenes, CSV, OHLCV…) | storage |
-| 8 | **G** | Pipelines, batch, escenarios y archivo | pipeline |
+| 7b | **GSM** | Flujo de trabajo (DA-015): pipeline del proyecto, workspaces, escenarios y use cases | pipeline, scenario |
+| 8 | **G** | Datos grandes por partes (G3) y archivo (G5); G1, G2 y G4 pasan a GSM | pipeline |
 | 9 | **U** | Primeras aplicaciones: audio y trading | (usa todo lo anterior) |
 | 10 | **I** | Streaming y alertas (trading en tiempo real) | pipeline, adapter-jakarta |
 | 11 | **H** | Modelos: inferencia local y ModelForge remoto | application, adapter-modelforge |
@@ -1056,48 +1057,115 @@ Los entrenamientos de estos pasos son los pequeños de MerLabCore (tablas de eje
 
 ---
 
-## Grupo G · Pipelines, batch, escenarios y archivo
+## Grupo GSM · Flujo de trabajo: proyecto, workspace, escenario y use case
 
-### G1 · Pipelines
-**Objetivo:** definición LOAD → RPN/ALGORITHM → SAVE, versionada. **Depende de:** E3, F2, A6. **Diseño:** R2 §5
+Sustituye a G1, G2 y G4 (DA-015). Base: los documentos `FlowScope_M00_Design_Discussion_*` de FlowScope y el prototipo M00 V004.
 
-| ID | Micropaso | Clases / archivos | Verificación |
-|---|---|---|---|
-| G1.1 | Crear `stackflow-pipeline`; `PipelineDefinition`, `PipelineStep`, `StepKind` (domain) + `PipelineValidator` (Java puro: tokens existentes en el registry, LOAD primero). | `domain`, `pipeline` | unit tests |
-| G1.2 | Entidades y DAOs `Pipelines`, `PipelineSteps`, `PipelineVersions`, `PipelineCurrentVersion`. | `storage` | IT |
-| G1.3 | `PipelineServiceBean` (CRUD, últimas N versiones, versión actual). | `pipeline` | JUnit + Mockito |
-| G1.4 | `PipelineResource` (CRUD, steps, versions, current-version). | `adapter-jakarta` | IT |
-
-### G2 · Ejecución de pipelines
-**Objetivo:** `PipelineExecutorBean` (núcleo S1). **Depende de:** G1, D4. **Diseño:** R2 §5, §10.1
+### GSM1 · Formatos y base
+**Objetivo:** dejar claro qué se guarda de cada cosa antes de programar los endpoints. **Depende de:** F2, A6. **Diseño:** DA-015
 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
-| G2.1 | `PipelineRunner` (Java puro): ejecuta los pasos sobre una `StackSession` con `MerLabCorePort`, emitiendo eventos a un `StepListener`. | `pipeline` | unit tests con port falso |
-| G2.2 | `PipelineExecutorBean` (LOAD/SAVE con `DataManagerServiceBean`) + `PipelineJobHandler`. | `pipeline`, `jobs` | JUnit + Mockito |
-| G2.3 | `POST /pipelines/{id}/execute` (alias `/runs`) → 202 + eventos por WebSocket. | `adapter-jakarta` | IT con MerLabCore real |
+| GSM1.1 | 👤 Nota de diseño con los campos exactos y un ejemplo JSON de pipeline, workspace, escenario (datos, configuración, proyecto opcional), ejecución y use case. Aclara también qué pasa al borrar un proyecto o unos datos que un escenario usa. El usuario la confirma. | `design/DISENO_GSM.md` | confirmación del usuario |
+| GSM1.2 | Corregir el contrato del pipeline: va dentro del proyecto, puede estar vacío y no exige empezar por `LOAD` (los datos los pone el escenario). `LOAD` y `SAVE` siguen siendo pasos posibles. Rutas `/projects/{id}/pipeline`. | `contract.pipeline`, `ApiPaths` | round-trip |
+| GSM1.3 | Corregir el contrato del escenario (proyecto opcional, datos por referencia, configuración, versión del pipeline; la copia del stack prevista en A6 queda como entrada opcional) y añadir `WorkspaceDTO` y el use case de MerLabCore, con otro nombre de clase que el `UseCaseDTO` de Pegasus. | `contract.scenario`, `contract.workspace`, `contract.usecase` | round-trip |
+| GSM1.4 | Crear `stackflow-pipeline` (motor) y `stackflow-scenario` (escenarios, workspaces, use cases), con sus reglas ArchUnit. | 2 POMs, `stackflow-architecture-tests` | build verde |
+| GSM1.5 | Migración: un pipeline por proyecto, versiones, escenarios con proyecto opcional, `workspaces` y `use_cases`. | `V015__workflow.sql` | migración + validación de entidades |
+
+### GSM2 · Pipeline dentro del proyecto
+**Objetivo:** cada proyecto tiene un solo pipeline, con versiones. **Depende de:** GSM1, E3. **Diseño:** DA-015
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| GSM2.1 | `PipelineDefinition`, `PipelineStep`, `StepKind` (domain) + `PipelineValidator` (Java puro: operaciones y algoritmos existentes). | `domain`, `pipeline` | unit tests |
+| GSM2.2 | Entidades y DAOs `Pipelines`, `PipelineSteps`, `PipelineVersions`, `PipelineCurrentVersion`. | `storage` | IT |
+| GSM2.3 | `PipelineServiceBean`: leer, guardar como versión nueva, listar versiones, volver a una anterior. Lo cambia el dueño o un ADMIN; un miembro lo ve. | `pipeline` | JUnit + Mockito |
+| GSM2.4 | Endpoints `/projects/{id}/pipeline`, `…/versions`, `…/current-version`. | `adapter-jakarta` | IT |
+
+### GSM3 · Ejecución del pipeline
+**Objetivo:** motor único para ejecutar desde el workspace o desde un escenario (núcleo S1). **Depende de:** GSM2, D4. **Diseño:** DA-015
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| GSM3.1 | `PipelineRunner` (Java puro): ejecuta los pasos sobre una `StackSession` con `MerLabCorePort`, emitiendo eventos a un `StepListener`. | `pipeline` | unit tests con port falso |
+| GSM3.2 | `PipelineExecutorBean` (datos de entrada, `LOAD` y `SAVE` con `DataManagerService`) + handler de `ML_PIPELINE`. | `pipeline`, `jobs` | JUnit + Mockito |
+| GSM3.3 | `POST /projects/{id}/pipeline/runs` → 202 + eventos por WebSocket. | `adapter-jakarta` | IT con MerLabCore real |
+
+### GSM4 · Workspaces
+**Objetivo:** guardar qué objeto está abierto y cómo se ve la pantalla, sin datos de ejecución. **Depende de:** GSM1. **Diseño:** DA-015
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| GSM4.1 | Entidad y DAO `Workspaces`: usuario, tipo y referencia del objeto, estado de la pantalla en JSON. | `storage` | IT |
+| GSM4.2 | `WorkspaceServiceBean` (CRUD; varios workspaces pueden abrir el mismo objeto; tipos `AGENT` y `MCP_SERVER` reservados para el futuro). | `scenario` | JUnit + Mockito |
+| GSM4.3 | Endpoints `/workspaces`. | `adapter-jakarta` | IT |
+
+### GSM5 · Escenarios
+**Objetivo:** preparar una situación reproducible, también antes de tener el programa. **Depende de:** GSM2, F2. **Diseño:** DA-015
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| GSM5.1 | Entidades y DAOs `Scenarios`, `ScenarioEntities`, `ScenarioRuns`. | `storage` | IT |
+| GSM5.2 | `ScenarioManagerBean`: CRUD, asignar el proyecto después, versión fija del pipeline, estado «en preparación» o «listo» calculado. | `scenario` | JUnit + Mockito |
+| GSM5.3 | Permisos: un miembro ve, crea escenarios propios en el proyecto y puede usar, sin cambiarlos, los datos de los escenarios del proyecto. El resto de datos sigue siendo privado. | `application`, `scenario` | `@QuarkusTest` con dueño, miembro y ajeno |
+| GSM5.4 | Endpoints `/scenarios` y `/scenarios/{id}/entities`. | `adapter-jakarta` | IT |
+
+### GSM6 · Ejecutar escenarios
+**Objetivo:** uno o muchos, con historial. **Depende de:** GSM3, GSM5. **Diseño:** DA-015
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| GSM6.1 | `ScenarioJobHandler` (`ML_SCENARIO`): versión fija o la última; cada ejecución guarda la versión usada, la configuración y una huella de los datos. (`SerialCheckHandler`, de las pruebas, usa hoy ese tipo: cambiarlo.) | `scenario`, `jobs` | JUnit + Mockito |
+| GSM6.2 | Ejecutar muchos escenarios con una petición: los que no están listos se omiten y se dice cuáles; un fallo no detiene los demás. | `scenario` | IT |
+| GSM6.3 | `POST /scenarios/{id}/runs`, `POST /scenarios/runs` y el historial de ejecuciones. | `adapter-jakarta` | IT |
+
+### GSM7 · Comparar, regresión y horarios
+**Objetivo:** saber si un cambio mejora o estropea los resultados. **Depende de:** GSM6, D6. **Diseño:** DA-015
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| GSM7.1 | `ScenarioComparator` (Java puro, tolerancia): diferencias de resultados y aviso si cambió el programa, la configuración o los datos. | `scenario` | unit tests |
+| GSM7.2 | Resultado de referencia (golden) + job `SCENARIO_REGRESSION`. | `scenario`, `jobs` | IT |
+| GSM7.3 | Horario que lanza uno o varios escenarios, con los `/schedules` de D6. | `scenario`, `jobs` | IT |
+| GSM7.4 | Endpoints `…/runs/{a}/compare/{b}`, `…/golden` y `/scenarios/golden/runs`. | `adapter-jakarta` | IT |
+
+### GSM8 · Use cases: guardar y componer
+**Objetivo:** catálogo de aplicaciones que unen proyectos, escenarios y operaciones propias. Sin ejecución. Separado de `/rag/usecases` (Pegasus). **Depende de:** GSM5. **Diseño:** DA-015
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| GSM8.1 | Entidades y DAOs de use cases y sus referencias. | `storage` | IT |
+| GSM8.2 | `UseCaseServiceBean`: CRUD, referencias a proyectos y escenarios visibles para el usuario, operaciones propias guardadas como JSON, sin orden obligatorio. | `scenario` | JUnit + Mockito |
+| GSM8.3 | Endpoints `/usecases`. | `adapter-jakarta` | IT |
+
+### GSM9 · Volver al diseño: escenarios y use cases
+**Objetivo:** con el motor ya funcionando, revisar si falta algo y decidir cómo se ejecuta un use case. Solo diseño, sin código. **Depende de:** GSM7, GSM8. **Diseño:** DA-015
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| GSM9.1 | 👤 Revisar los escenarios y los use cases con ejemplos reales (audio y trading) y con la última versión de FlowScope: qué falta o sobra en lo guardado y en los endpoints. | `design/DISENO_GSM.md` | confirmación del usuario |
+| GSM9.2 | 👤 Decidir la ejecución de un use case: **orden** de las partes (una tras otra, a la vez o según un grafo), si el resultado de una entra en la siguiente, qué pueden hacer las operaciones propias y qué pasa si una falla. | `design/DECISIONES.md` | confirmación del usuario |
+| GSM9.3 | Escribir los milestones y endpoints que salgan (por ejemplo `POST /usecases/{id}/runs`) en el roadmap. | ROADMAP, TRACKING | aprobación del usuario |
+
+**DoD del grupo GSM:** un proyecto con su pipeline se guarda y se ejecuta; un escenario se prepara, se ejecuta, se compara y se repite; los use cases se guardan; y está decidido cómo se ejecutarán.
+
+---
+
+## Grupo G · Datos grandes y archivo
+
+G1 (pipelines) y G2 (su ejecución) se hacen en **GSM2** y **GSM3**; G4 (escenarios), en **GSM5 a GSM7** (DA-015). Los números G1, G2 y G4 no se vuelven a usar.
 
 ### G3 · Batch (BatchProcessor + Worker v1)
-**Objetivo:** datos grandes por chunks. **Depende de:** G2, F2.3.
+**Objetivo:** datos grandes por chunks. **Depende de:** GSM3, F2.3.
 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
 | G3.1 | `ChunkPlanner` (Java puro: tamaño, solapamiento para filtros). | `pipeline` | unit tests |
 | G3.2 | `BatchProcessorServiceBean`: reparte chunks a `WorkerServiceBean` (`ManagedExecutor`), une resultados y aplica la política de fallo parcial; progreso por eventos. | `pipeline` | IT con 1 M de muestras |
-| G3.3 | `OrchestratorServiceBean.runBatch` + `BatchConfigDTO` en `/pipelines/{id}/execute`. | `jobs`, `adapter-jakarta` | IT |
-
-### G4 · Escenarios (ScenarioManager v1)
-**Objetivo:** reproducibilidad. **Depende de:** G2, E2.
-
-| ID | Micropaso | Clases / archivos | Verificación |
-|---|---|---|---|
-| G4.1 | Entidades y DAOs `Scenarios`, `ScenarioEntities`, `ScenarioRuns`. | `storage` | IT |
-| G4.2 | `ScenarioManagerBean` (snapshot de stack + parámetros + entidades; cargar; listar) + `ScenarioJobHandler`. | `pipeline` | JUnit + Mockito |
-| G4.3 | `ScenarioComparator` (Java puro, tolerancia) + golden + job `SCENARIO_REGRESSION`. | `pipeline` | unit tests |
-| G4.4 | `ScenarioResource` (CRUD, runs, compare, golden). | `adapter-jakarta` | IT |
+| G3.3 | `OrchestratorServiceBean.runBatch` + `BatchConfigDTO` en `/projects/{id}/pipeline/runs`. | `jobs`, `adapter-jakarta` | IT |
 
 ### G5 · Archivo (Archiving v1)
-**Objetivo:** versiones y rollback. **Depende de:** G4.
+**Objetivo:** versiones y rollback. **Depende de:** GSM7.
 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
@@ -1105,14 +1173,14 @@ Los entrenamientos de estos pasos son los pequeños de MerLabCore (tablas de eje
 | G5.2 | `ArchivingServiceBean` (versiones de resultados, escenarios y pipelines; retención). | `pipeline` | JUnit + Mockito |
 | G5.3 | `ArchiveResource` (list, get, rollback). | `adapter-jakarta` | IT |
 
-**DoD del grupo G:** pipelines de MerLabCore ejecutables, en batch, reproducibles y versionados.
+**DoD del grupo G:** pipelines de MerLabCore también con datos grandes, y resultados archivados con versiones.
 
 ---
 
 ## Grupo U · Primeras aplicaciones: audio y trading
 
 ### U1 · Audio
-**Objetivo:** el ejemplo de las notas: `voice.wav → normalize → lowpass → FFT → picos → guardar`. **Depende de:** G2, F3. **Diseño:** R2 §10.1
+**Objetivo:** el ejemplo de las notas: `voice.wav → normalize → lowpass → FFT → picos → guardar`. **Depende de:** GSM3, F3. **Diseño:** R2 §10.1
 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
@@ -1122,7 +1190,7 @@ Los entrenamientos de estos pasos son los pequeños de MerLabCore (tablas de eje
 | U1.4 | Guía corta "audio con StackFlow" (curl/Postman). | `docs/v2/guides/AUDIO.md` | — |
 
 ### U2 · Trading
-**Objetivo:** velas OHLCV → indicadores → algoritmo ML → señal de salida. **Depende de:** G2, F3, E4. **Diseño:** R2 §10.2
+**Objetivo:** velas OHLCV → indicadores → algoritmo ML → señal de salida. **Depende de:** GSM3, F3, E4. **Diseño:** R2 §10.2
 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
@@ -1139,7 +1207,7 @@ Los entrenamientos de estos pasos son los pequeños de MerLabCore (tablas de eje
 ## Grupo I · Streaming y alertas
 
 ### I1 · Streams
-**Objetivo:** StreamProcessor + Buffer v1. **Depende de:** G2, A7.
+**Objetivo:** StreamProcessor + Buffer v1. **Depende de:** GSM3, A7.
 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
