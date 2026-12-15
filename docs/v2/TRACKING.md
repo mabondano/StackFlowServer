@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **GSM4.1** |
-| Último terminado     | GSM3.3     |
+| Siguiente micropaso  | **GSM4.2** |
+| Último terminado     | GSM4.1     |
 | Última actualización | 15.12.2026 |
 
 ## Resumen por milestone
@@ -89,7 +89,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | GSM   | GSM1      | Formatos y base                                      | 5/5   | Terminado  |
 | GSM   | GSM2      | Pipeline dentro del proyecto                         | 4/4   | Terminado  |
 | GSM   | GSM3      | Ejecución del pipeline                               | 3/3   | Terminado  |
-| GSM   | GSM4      | Workspaces                                           | 0/3   | Pendiente |
+| GSM   | GSM4      | Workspaces                                           | 1/3   | En proceso |
 | GSM   | GSM5      | Escenarios                                           | 0/4   | Pendiente |
 | GSM   | GSM6      | Ejecutar escenarios                                  | 0/3   | Pendiente |
 | GSM   | GSM7      | Comparar, regresión y horarios                       | 0/4   | Pendiente |
@@ -971,7 +971,7 @@ Total: 104 milestones, 566 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| GSM4.1 | Entidad y DAO Workspaces: usuario, tipo y referencia del objeto, estado de la pantalla en JSON. |  | Pendiente |  |  |  |
+| GSM4.1 | Entidad y DAO Workspaces: usuario, tipo y referencia del objeto, estado de la pantalla en JSON. |  | Terminado | 15.12.2026 | [GSM4.1] |  |
 | GSM4.2 | WorkspaceServiceBean (CRUD; varios workspaces pueden abrir el mismo objeto; tipos AGENT y MCP_SERVER reservad… |  | Pendiente |  |  |  |
 | GSM4.3 | Endpoints /workspaces. |  | Pendiente |  |  |  |
 

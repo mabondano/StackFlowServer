@@ -5228,3 +5228,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** con el MerLabCore real, `PipelineResourceTest` y `PipelineIT` (WebSocket). Build completo: 1445 en verde; 43 de integración; log limpio.
 - **Commit:** `[GSM3.3] …`, con push de `v2`
 - **Siguiente:** GSM4.1 (espera ROGER)
+
+### [GSM4.1] Entidad y DAO de los workspaces · 15.12.2026
+- **Agente:** Claude.
+- `Workspaces` y `WorkspaceDao` sobre la tabla de V015: usuario, nombre, objeto abierto y estado de la pantalla en JSON. Al borrar un usuario, la base borra los suyos.
+- **Pruebas:** `WorkspaceDaoTest`, en verde.
+- **Commit:** `[GSM4.1] …`, con push de `v2`
+- **Siguiente:** GSM4.2
