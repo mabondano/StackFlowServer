@@ -5338,3 +5338,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `ScenarioRunResourceTest`, `ScenarioRunMapperTest` y `ScenariosIT`. Build completo: 1533 en verde; integración: 45; log limpio.
 - **Commit:** `[GSM7.4] …`, con push de `v2`
 - **Siguiente:** GSM8.1 (espera ROGER)
+
+### [GSM8.1] Use cases en la base · 15.12.2026
+- **Agente:** Claude.
+- Entidades `UseCases` y `UseCaseReferences`, y `UseCaseDao`. Usan las tablas que ya creó `V015__workflow.sql`.
+- Las referencias no tienen clave foránea: el objeto puede borrarse y el use case se queda.
+- **Pruebas:** `UseCaseDaoTest` contra MariaDB, en verde.
+- **Commit:** `[GSM8.1] …`, con push de `v2`
+- **Siguiente:** GSM8.2

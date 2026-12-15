@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **GSM8.1** |
-| Último terminado     | GSM7.4     |
+| Siguiente micropaso  | **GSM8.2** |
+| Último terminado     | GSM8.1     |
 | Última actualización | 15.12.2026 |
 
 ## Resumen por milestone
@@ -93,7 +93,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | GSM   | GSM5      | Escenarios                                           | 4/4   | Terminado  |
 | GSM   | GSM6      | Ejecutar escenarios                                  | 3/3   | Terminado  |
 | GSM   | GSM7      | Comparar, regresión y horarios                       | 4/4   | Terminado  |
-| GSM   | GSM8      | Use cases: guardar y componer                        | 0/3   | Pendiente |
+| GSM   | GSM8      | Use cases: guardar y componer                        | 1/3   | En proceso |
 | GSM   | GSM9      | Volver al diseño: escenarios y use cases             | 0/3   | Pendiente |
 | G     | G3        | Batch (BatchProcessor + Worker v1)                   | 0/3   | Pendiente |
 | G     | G5        | Archivo (Archiving v1)                               | 0/3   | Pendiente |
@@ -1005,7 +1005,7 @@ Total: 104 milestones, 566 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| GSM8.1 | Entidades y DAOs de use cases y sus referencias. |  | Pendiente |  |  |  |
+| GSM8.1 | Entidades y DAOs de use cases y sus referencias. |  | Terminado | 15.12.2026 | [GSM8.1] |  |
 | GSM8.2 | UseCaseServiceBean: CRUD, referencias a proyectos y escenarios visibles para el usuario, operaciones propias … |  | Pendiente |  |  |  |
 | GSM8.3 | Endpoints /usecases. |  | Pendiente |  |  |  |
 
