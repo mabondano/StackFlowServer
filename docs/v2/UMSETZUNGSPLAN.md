@@ -5515,3 +5515,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - `docs/v2/examples/audio-spectrum.json` y `voice.wav`: una «a» artificial, 8192 valores a 8000 Hz, 16 bits, 16 KB. Su frecuencia más fuerte es 750 Hz.
 - **Commit:** `[U1.2] …`, con push de `v2`
 - **Siguiente:** U1.3
+
+### [U1.3] Audio de punta a punta · 15.12.2026
+- **Agente:** Claude.
+- `AudioPipelineIT` usa los archivos de `docs/v2/examples`: sube el WAV, lo importa, guarda y ejecuta el pipeline, descarga el espectro y encuentra 750 Hz. Al final borra todo lo que creó.
+- **Pruebas:** 1604 en verde, 49 de integración.
+- **Commit:** `[U1.3] …`, con push de `v2`
+- **Siguiente:** U1.4

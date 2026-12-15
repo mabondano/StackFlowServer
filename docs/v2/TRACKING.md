@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **U1.3**    |
-| Último terminado     | U1.2       |
+| Siguiente micropaso  | **U1.4**    |
+| Último terminado     | U1.3       |
 | Última actualización | 15.12.2026 |
 
 ## Resumen por milestone
@@ -99,7 +99,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | GSM   | GSM11     | Use cases: ejecutar                                  | 4/4   | Terminado  |
 | G     | G3        | Batch (BatchProcessor + Worker v1)                   | 3/3   | Terminado  |
 | G     | G5        | Archivo (Archiving v1)                               | 3/3   | Terminado  |
-| U     | U1        | Audio                                                | 2/4   | En proceso |
+| U     | U1        | Audio                                                | 3/4   | En proceso |
 | U     | U2        | Trading                                              | 0/5   | Pendiente |
 | I     | I1        | Streams                                              | 0/4   | Pendiente |
 | I     | I2        | Ingesta                                              | 0/3   | Pendiente |
@@ -1064,7 +1064,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 |---|---|---|---|---|---|---|
 | U1.1 | Spike: qué operaciones de audio ofrece MerLabCore hoy (normalize, filtros, FFT, ventanas, detección de pico… | 👤 Spike | Terminado | 15.12.2026 | [U1.1] | Faltan magnitud, picos y 2ⁿ |
 | U1.2 | Pipeline de ejemplo versionado (docs/v2/examples/audio-spectrum.json) y WAV de prueba pequeño. |  | Terminado | 15.12.2026 | [U1.2] | docs/v2/examples |
-| U1.3 | IT extremo a extremo: subir WAV → importar → ejecutar → descargar el espectro. |  | Pendiente |  |  |  |
+| U1.3 | IT extremo a extremo: subir WAV → importar → ejecutar → descargar el espectro. |  | Terminado | 15.12.2026 | [U1.3] | AudioPipelineIT |
 | U1.4 | Guía corta "audio con StackFlow" (curl/Postman). |  | Pendiente |  |  |  |
 
 ### U2 · Trading
