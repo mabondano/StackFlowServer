@@ -113,7 +113,8 @@ public class AlgorithmJobHandler implements JobHandler {
         }
     }
 
-    private static AlgorithmRun toRun(Map<String, Object> payload) {
+    /** The payload as a run; also for the steps of a pipeline (GSM2.1). */
+    public static AlgorithmRun toRun(Map<String, Object> payload) {
         onlyKnown(payload, Set.of(ALGORITHM, CREATE, PARAMS, ACTIONS), "payload");
         List<AlgorithmRun.Action> actions = new ArrayList<>();
         List<?> given = read(payload, ACTIONS, List.class, "a list", "payload");

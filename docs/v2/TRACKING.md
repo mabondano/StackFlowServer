@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **GSM2.1** |
-| Último terminado     | GSM1.5     |
+| Siguiente micropaso  | **GSM2.2** |
+| Último terminado     | GSM2.1     |
 | Última actualización | 15.12.2026 |
 
 ## Resumen por milestone
@@ -87,7 +87,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | F     | F3        | Importadores                                         | 6/6   | Terminado  |
 | F     | F4        | BD externas (DBAdapter v1)                           | 4/4   | Terminado  |
 | GSM   | GSM1      | Formatos y base                                      | 5/5   | Terminado  |
-| GSM   | GSM2      | Pipeline dentro del proyecto                         | 0/4   | Pendiente |
+| GSM   | GSM2      | Pipeline dentro del proyecto                         | 1/4   | En proceso |
 | GSM   | GSM3      | Ejecución del pipeline                               | 0/3   | Pendiente |
 | GSM   | GSM4      | Workspaces                                           | 0/3   | Pendiente |
 | GSM   | GSM5      | Escenarios                                           | 0/4   | Pendiente |
@@ -954,7 +954,7 @@ Total: 104 milestones, 566 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| GSM2.1 | PipelineDefinition, PipelineStep, StepKind (domain) + PipelineValidator (Java puro: operaciones y algoritmos … |  | Pendiente |  |  |  |
+| GSM2.1 | PipelineDefinition, PipelineStep, StepKind (domain) + PipelineValidator (Java puro: operaciones y algoritmos … |  | Terminado | 15.12.2026 | [GSM2.1] |  |
 | GSM2.2 | Entidades y DAOs Pipelines, PipelineSteps, PipelineVersions, PipelineCurrentVersion. |  | Pendiente |  |  |  |
 | GSM2.3 | PipelineServiceBean: leer, guardar como versión nueva, listar versiones, volver a una anterior. Lo cambia el … |  | Pendiente |  |  |  |
 | GSM2.4 | Endpoints /projects/{id}/pipeline, …/versions, …/current-version. |  | Pendiente |  |  |  |

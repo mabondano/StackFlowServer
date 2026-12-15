@@ -5172,3 +5172,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `WorkflowMigrationTest`, sobre base vacía y sobre tablas de v1 con filas y nombres de claves de MariaDB. Build completo: 1395 en verde; 41 de integración; log limpio. Aplicada también a `stackflowdb`.
 - **Commit:** `[GSM1.5] …`, con push de `v2`
 - **Siguiente:** GSM2.1 (espera ROGER)
+
+### [GSM2.1] Dominio y validador del pipeline · 15.12.2026
+- **Agente:** Claude.
+- `PipelineDefinition`, `PipelineStep`, `StepKind` y `ConfigNames` en `domain.pipeline`. `PipelineValidator` (Java puro) revisa cada paso y nombra todos los que están mal: operaciones RPN, referencias, algoritmos, sus acciones y sus campos.
+- Una palabra de un paso RPN que no es una operación se toma como nombre de la configuración; si falta, se sabrá al ejecutar. Un algoritmo sin `"$nombre"` se revisa entero con MerLabCore.
+- **Pruebas:** `PipelineValidatorTest`, 8 en verde.
+- **Commit:** `[GSM2.1] …`, con push de `v2`
+- **Siguiente:** GSM2.2
