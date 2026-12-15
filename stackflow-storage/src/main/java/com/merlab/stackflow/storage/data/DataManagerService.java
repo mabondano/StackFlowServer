@@ -42,6 +42,14 @@ public interface DataManagerService extends StoredData {
     }
 
     /**
+     * Whose data it is, without loading it (GSM2.2).
+     *
+     * @return the user name, or {@code null} if the owner was deleted
+     * @throws com.merlab.stackflow.domain.error.NotFoundException if there is no such data
+     */
+    String owner(String ref);
+
+    /**
      * Stores a stack element: {@code SIGNAL} or {@code VECTOR} as a signal, {@code DATASET} as a dataset.
      *
      * @param target {@code signal:<name>} or {@code dataset:<name>}; the name is optional, and without a target

@@ -5180,3 +5180,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `PipelineValidatorTest`, 8 en verde.
 - **Commit:** `[GSM2.1] …`, con push de `v2`
 - **Siguiente:** GSM2.2
+
+### [GSM2.2] Entidades y DAO del pipeline · 15.12.2026
+- **Agente:** Claude.
+- `Pipelines`, `PipelineVersions` y `PipelineSteps`, con un solo `PipelineDao`. Quien cambia el pipeline bloquea la fila del proyecto, así dos versiones nunca reciben el mismo número.
+- `DataManagerService.owner(ref)`: de quién es un dato, sin cargarlo. Sirve para los `LOAD` del pipeline y para los datos prestados (GSM5).
+- **Pruebas:** `PipelineDaoTest` y `DataManagerTest`, en verde.
+- **Commit:** `[GSM2.2] …`, con push de `v2`
+- **Siguiente:** GSM2.3

@@ -81,6 +81,10 @@ class DataManagerTest {
         assertThrows(NotFoundException.class, () -> data.load("data-stranger", false, signal));
         assertThrows(NotFoundException.class, () -> data.load("data-stranger", false, dataset));
         assertEquals(table, data.load("data-stranger", true, dataset).value(), "an ADMIN loads it");
+        assertEquals("data-owner", data.owner(signal));
+        assertEquals("data-owner", data.owner(dataset));
+        assertThrows(NotFoundException.class, () -> data.owner("signal:999999999"));
+        assertThrows(NotFoundException.class, () -> data.owner("model:3"));
         assertThrows(ValidationFailedException.class, () -> data.save("data-owner",
                 new StackElement(ElementType.SCALAR, null, 1.0, Map.of()), null));
         assertThrows(ValidationFailedException.class, () -> data.save("data-owner",
@@ -98,6 +102,7 @@ class DataManagerTest {
         StackElement text = data.load("data-files", false, "file:" + csv.id());
         assertEquals(ElementType.TEXT, text.type());
         assertEquals("a,b\n1,2\n", text.value());
+        assertEquals("data-files", data.owner("file:" + csv.id()));
 
         StoredFile png = files.store(new ByteArrayInputStream(new byte[] {(byte) 0x89, 'P', 'N', 'G'}), "x.png",
                 "image/png", "data-files");

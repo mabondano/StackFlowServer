@@ -91,6 +91,29 @@ public class DataManagerServiceBean implements DataManagerService {
         throw new ValidationFailedException("A reference is signal:<id>, dataset:<id> or file:<id>, not " + ref);
     }
 
+    @Override
+    public String owner(String ref) {
+        String text = ref == null ? "" : ref.strip();
+        if (text.startsWith(SIGNAL)) {
+            Signals signal = signals.findById(id(text, SIGNAL));
+            if (signal != null) {
+                return name(signal.getUser());
+            }
+        } else if (text.startsWith(DATASET)) {
+            Datasets dataset = datasets.findById(id(text, DATASET));
+            if (dataset != null) {
+                return name(dataset.getUser());
+            }
+        } else if (text.startsWith(FILE)) {
+            return files.find(id(text, FILE)).owner();
+        }
+        throw new NotFoundException("Stored data not found: " + ref);
+    }
+
+    private static String name(Users user) {
+        return user == null ? null : user.getUsername();
+    }
+
     private StackElement signal(String username, boolean admin, long id, String ref) {
         Signals signal = signals.findById(id);
         if (signal == null || !mine(signal.getUser(), username, admin)) {
