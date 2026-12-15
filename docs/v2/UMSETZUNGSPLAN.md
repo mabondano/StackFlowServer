@@ -5544,3 +5544,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - `docs/v2/examples/trading-ma-ml.json`: media móvil (`window`) → `Arima110Processor` → los `horizon` valores siguientes.
 - **Commit:** `[U2.2] …`, con push de `v2`
 - **Siguiente:** U2.3
+
+### [U2.3] Trading de punta a punta · 15.12.2026
+- **Agente:** Claude.
+- `TradingPipelineIT`: sube el CSV, importa las velas como dataset y el cierre como señal, ejecuta el pipeline y compara los cinco valores con un cálculo hecho aparte de MerLabCore. Borra todo lo que creó.
+- `AbstractExampleIT`: lo que comparten las pruebas de audio y de trading.
+- **Commit:** `[U2.3] …`, con push de `v2`
+- **Siguiente:** U2.4

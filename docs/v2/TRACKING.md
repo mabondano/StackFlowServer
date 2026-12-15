@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **U2.3**    |
-| Último terminado     | U2.2       |
+| Siguiente micropaso  | **U2.4**    |
+| Último terminado     | U2.3       |
 | Última actualización | 15.12.2026 |
 
 ## Resumen por milestone
@@ -100,7 +100,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | G     | G3        | Batch (BatchProcessor + Worker v1)                   | 3/3   | Terminado  |
 | G     | G5        | Archivo (Archiving v1)                               | 3/3   | Terminado  |
 | U     | U1        | Audio                                                | 4/4   | Terminado  |
-| U     | U2        | Trading                                              | 2/5   | En proceso |
+| U     | U2        | Trading                                              | 3/5   | En proceso |
 | I     | I1        | Streams                                              | 0/4   | Pendiente |
 | I     | I2        | Ingesta                                              | 0/3   | Pendiente |
 | I     | I3        | Alertas                                              | 0/3   | Pendiente |
@@ -1074,7 +1074,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 |---|---|---|---|---|---|---|
 | U2.1 | Spike: indicadores disponibles en MerLabCore (ma, wma, deriv, stddev…) y algoritmos ML útiles; lista de los… | 👤 Spike | Terminado | 15.12.2026 | [U2.1] | No falta nada para el ejemplo |
 | U2.2 | Pipeline de ejemplo (docs/v2/examples/trading-ma-ml.json) y CSV OHLCV de prueba (datos sintéticos o públicos). |  | Terminado | 15.12.2026 | [U2.2] | docs/v2/examples |
-| U2.3 | IT extremo a extremo: importar OHLCV → ejecutar → señal de predicción. |  | Pendiente |  |  |  |
+| U2.3 | IT extremo a extremo: importar OHLCV → ejecutar → señal de predicción. |  | Terminado | 15.12.2026 | [U2.3] | TradingPipelineIT |
 | U2.4 | Escenario golden del pipeline de trading (regresión). |  | Pendiente |  |  |  |
 | U2.5 | Guía corta "trading con StackFlow". |  | Pendiente |  |  |  |
 
