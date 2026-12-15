@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **G3.1**    |
-| Último terminado     | GSM11.4    |
+| Siguiente micropaso  | **G3.2**    |
+| Último terminado     | G3.1       |
 | Última actualización | 15.12.2026 |
 
 ## Resumen por milestone
@@ -97,7 +97,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | GSM   | GSM9      | Volver al diseño: escenarios y use cases             | 3/3   | Terminado  |
 | GSM   | GSM10     | Use cases: guardar los pasos                         | 3/3   | Terminado  |
 | GSM   | GSM11     | Use cases: ejecutar                                  | 4/4   | Terminado  |
-| G     | G3        | Batch (BatchProcessor + Worker v1)                   | 0/3   | Pendiente |
+| G     | G3        | Batch (BatchProcessor + Worker v1)                   | 1/3   | En proceso |
 | G     | G5        | Archivo (Archiving v1)                               | 0/3   | Pendiente |
 | U     | U1        | Audio                                                | 0/4   | Pendiente |
 | U     | U2        | Trading                                              | 0/5   | Pendiente |
@@ -1044,7 +1044,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| G3.1 | ChunkPlanner (Java puro: tamaño, solapamiento para filtros). |  | Pendiente |  |  |  |
+| G3.1 | ChunkPlanner (Java puro: tamaño, solapamiento para filtros). |  | Terminado | 15.12.2026 | [G3.1] | Con solapamiento |
 | G3.2 | BatchProcessorServiceBean: reparte chunks a WorkerServiceBean (ManagedExecutor), une resultados y aplica la p… |  | Pendiente |  |  |  |
 | G3.3 | OrchestratorServiceBean.runBatch + BatchConfigDTO en /projects/{id}/pipeline/runs. |  | Pendiente |  |  |  |
 

@@ -5445,3 +5445,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `UseCaseRunResourceTest` (trading y audio con escenarios reales) y `UseCasesIT`. Completo: 1576 en verde, 48 de integración.
 - **Commit:** `[GSM11.4] …`, con push de `v2`
 - **Siguiente:** G3.1 (espera ROGER)
+
+### [G3.1] Cortar los datos en partes · 15.12.2026
+- **Agente:** Claude.
+- `ChunkPlanner` (Java puro): dice dónde se corta, con `chunkSize` y `overlap`; como mucho 10 000 partes.
+- **Decidido por el usuario (15.12.2026):** si falla una parte, se para todo; `overlap` es un campo opcional; lo que necesita la señal entera se rechaza con 400; `SAVE` guarda una vez el resultado unido.
+- **Pruebas:** `ChunkPlannerTest`.
+- **Commit:** `[G3.1] …`, con push de `v2`
+- **Siguiente:** G3.2
