@@ -1,0 +1,5 @@
+{"steps":[{"kind":"RPN","operation":"window movavg"},
+          {"kind":"ALGORITHM","operation":"com.merlab.signals.ml.Arima110Processor",
+           "params":{"actions":[{"name":"fit","data":{"series":"$stack"}},
+                                {"name":"forecast","data":{"horizon":"$horizon"}}],
+                     "output":"results[1].value"}}]}

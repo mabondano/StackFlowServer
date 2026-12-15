@@ -5537,3 +5537,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Para el ejemplo no falta nada, así que no hay decisión pendiente y se sigue. Algoritmo elegido: `Arima110Processor`, que con los mismos datos da siempre lo mismo.
 - **Commit:** `[U2.1] …`, con push de `v2`
 - **Siguiente:** U2.2
+
+### [U2.2] Velas de prueba y pipeline · 15.12.2026
+- **Agente:** Claude.
+- `docs/v2/examples/eurusd-h1.csv`: 240 velas de una hora, inventadas (no son precios reales).
+- `docs/v2/examples/trading-ma-ml.json`: media móvil (`window`) → `Arima110Processor` → los `horizon` valores siguientes.
+- **Commit:** `[U2.2] …`, con push de `v2`
+- **Siguiente:** U2.3
