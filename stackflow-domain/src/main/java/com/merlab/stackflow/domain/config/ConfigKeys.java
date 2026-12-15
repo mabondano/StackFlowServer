@@ -96,6 +96,12 @@ public final class ConfigKeys {
     /** How many old versions of each scenario and use case are kept (G5.2). */
     public static final String ARCHIVE_MAX_VERSIONS = "stackflow.archive.maxVersions";
 
+    /** How many streams calculate at the same time (I1.3), 1 to 64, from the next start on. Default: 4. */
+    public static final String STREAM_PARALLELISM = "stackflow.stream.parallelism";
+
+    /** Most points of one stream that wait for the calculation (I1.3), 1 to 1000000. Default: 50000. */
+    public static final String STREAM_BUFFER_POINTS = "stackflow.stream.bufferPoints";
+
     private static final String JOB_TIMEOUT = "stackflow.jobs.timeout.";
     private static final String JOB_RETRIES = "stackflow.jobs.retries.";
 
@@ -109,6 +115,8 @@ public final class ConfigKeys {
             Map.entry(STACK_SESSIONS_PER_USER, "10"),
             Map.entry(STACK_MAX_DEPTH, "256"),
             Map.entry(ARCHIVE_MAX_VERSIONS, "50"),
+            Map.entry(STREAM_PARALLELISM, "4"),
+            Map.entry(STREAM_BUFFER_POINTS, "50000"),
             Map.entry(ML_FILES_DIR, "data/ml-files"),
             Map.entry(STORAGE_DIR, "data/files"),
             Map.entry(STORAGE_MAX_BYTES, "104857600"),

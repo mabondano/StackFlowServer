@@ -5580,3 +5580,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - `WindowAssembler`: corta los puntos en ventanas, seguidas o deslizantes, por cantidad o por tiempo. Los puntos que llegan tarde se cuentan como perdidos; una ventana sin puntos no se calcula.
 - **Commit:** `[I1.2] …`, con push de `v2`
 - **Siguiente:** I1.3
+
+### [I1.3] Ejecutar el pipeline en cada ventana · 16.12.2026
+- **Agente:** Claude.
+- `StreamProcessorServiceBean`: cada stream calcula sus ventanas una tras otra, y varios streams a la vez (`stackflow.stream.parallelism`).
+- Una ventana que falla guarda su error y el stream sigue. Al arrancar el servidor continúan los que estaban en marcha.
+- Estados y diagrama en `design/DISENO_STREAMS.md`.
+- **Commit:** `[I1.3] …`, con push de `v2`
+- **Siguiente:** I1.4

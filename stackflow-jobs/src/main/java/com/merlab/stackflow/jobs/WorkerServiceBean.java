@@ -103,6 +103,11 @@ public class WorkerServiceBean implements WorkerService {
         return ManagedExecutor.builder().propagated().cleared(ThreadContext.ALL_REMAINING).build();
     }
 
+    /** As {@link #ownThreads()}, at most so many at the same time; the rest waits. */
+    public static Executor ownThreads(int most) {
+        return ManagedExecutor.builder().maxAsync(most).propagated().cleared(ThreadContext.ALL_REMAINING).build();
+    }
+
     @Override
     public void validate(JobType type, Map<String, Object> payload) {
         handler(type).validate(payload);
