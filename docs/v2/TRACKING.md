@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **I1.2**    |
-| Último terminado     | I1.1       |
+| Siguiente micropaso  | **I1.3**    |
+| Último terminado     | I1.2       |
 | Última actualización | 16.12.2026 |
 
 ## Resumen por milestone
@@ -101,7 +101,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | G     | G5        | Archivo (Archiving v1)                               | 3/3   | Terminado  |
 | U     | U1        | Audio                                                | 4/4   | Terminado  |
 | U     | U2        | Trading                                              | 5/5   | Terminado  |
-| I     | I1        | Streams                                              | 1/4   | En proceso |
+| I     | I1        | Streams                                              | 2/4   | En proceso |
 | I     | I2        | Ingesta                                              | 0/3   | Pendiente |
 | I     | I3        | Alertas                                              | 0/3   | Pendiente |
 | I     | I4        | Fuentes externas (opcional)                          | 0/4   | Pendiente |
@@ -1085,7 +1085,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | I1.1 | V0xx__streams_alerts.sql; entidades y DAOs Streams, AlertRules, AlertEvents. |  | Terminado | 16.12.2026 | [I1.1] | StreamDaoTest |
-| I1.2 | Buffer (Java puro, acotado, política de descarte) y WindowAssembler (tumbling/sliding, por cantidad o tiempo). |  | Pendiente |  |  |  |
+| I1.2 | Buffer (Java puro, acotado, política de descarte) y WindowAssembler (tumbling/sliding, por cantidad o tiempo). |  | Terminado | 16.12.2026 | [I1.2] | Pruebas unitarias |
 | I1.3 | StreamProcessorServiceBean: ejecuta el pipeline por ventana (ManagedExecutor); estados CREATED, RUNNING, STOP… |  | Pendiente |  |  |  |
 | I1.4 | StreamResource (CRUD, start, stop). |  | Pendiente |  |  |  |
 

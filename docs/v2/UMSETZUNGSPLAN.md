@@ -5573,3 +5573,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - `StreamDaoTest`: 4 pruebas con la base real.
 - **Commit:** `[I1.1] …`, con push de `v2`
 - **Siguiente:** I1.2
+
+### [I1.2] Buffer y ventanas · 16.12.2026
+- **Agente:** Claude.
+- `Buffer`: memoria con límite; al llenarse quita los puntos más viejos y los cuenta.
+- `WindowAssembler`: corta los puntos en ventanas, seguidas o deslizantes, por cantidad o por tiempo. Los puntos que llegan tarde se cuentan como perdidos; una ventana sin puntos no se calcula.
+- **Commit:** `[I1.2] …`, con push de `v2`
+- **Siguiente:** I1.3
