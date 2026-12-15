@@ -313,3 +313,15 @@ Workspace, Scenario y Use Case **apuntan** a otros objetos; no son sus dueños.
 - GSM sustituye a G1, G2 y G4. Las rutas `/pipelines`, previstas y nunca hechas, pasan a `/projects/{id}/pipeline`.
 - `/usecases` es de MerLabCore; `/rag/usecases` sigue siendo de Pegasus.
 - Agent y MCP Server son tipos para el futuro.
+
+## DA-016 · Cómo se ejecuta un use case
+
+**Fecha:** 15.12.2026 · **Estado:** las cuatro reglas, decididas por el usuario en GSM9. Completa el punto 5 de DA-015.
+
+**Decisiones del usuario**
+1. **Orden:** las partes se ejecutan **una tras otra**, en una sola lista. Un grafo se puede añadir más adelante sin romper lo guardado.
+2. **Resultados:** un proyecto o una operación puede usar el resultado de una parte anterior, por su nombre. Un **escenario no**: usa siempre sus propios datos, para que se pueda repetir igual.
+3. **Operaciones propias:** lo que el servidor ya sabe hacer: RPN, algoritmos de MerLabCore, guardar y comparar. Un texto libre se guarda como idea, pero no se ejecuta.
+4. **Si una parte falla, se para.** Lo calculado se conserva, las siguientes quedan omitidas y se ve cuál falló y por qué.
+
+**Detalle:** `DISENO_GSM.md` §7.

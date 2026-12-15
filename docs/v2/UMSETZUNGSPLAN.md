@@ -5371,3 +5371,9 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Aprobado por el usuario.** Los ejemplos todavía no se han ejecutado; se prueban en GSM11.4.
 - **Commit:** `[GSM9.1] …`, con push de `v2`
 - **Siguiente:** GSM9.2
+
+### [GSM9.2] Cómo se ejecuta un use case · 15.12.2026
+- **Agente:** Claude.
+- DA-016, decidida por el usuario: una parte tras otra; proyectos y operaciones usan resultados anteriores, los escenarios no; operaciones propias RPN, algoritmo, guardar y comparar; si una falla, se para.
+- **Commit:** `[GSM9.2] …`, con push de `v2`
+- **Siguiente:** GSM9.3

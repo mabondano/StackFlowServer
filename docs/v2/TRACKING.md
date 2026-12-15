@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **GSM9.2** |
-| Último terminado     | GSM9.1     |
+| Siguiente micropaso  | **GSM9.3** |
+| Último terminado     | GSM9.2     |
 | Última actualización | 15.12.2026 |
 
 ## Resumen por milestone
@@ -94,7 +94,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | GSM   | GSM6      | Ejecutar escenarios                                  | 3/3   | Terminado  |
 | GSM   | GSM7      | Comparar, regresión y horarios                       | 4/4   | Terminado  |
 | GSM   | GSM8      | Use cases: guardar y componer                        | 3/3   | Terminado  |
-| GSM   | GSM9      | Volver al diseño: escenarios y use cases             | 1/3   | En proceso |
+| GSM   | GSM9      | Volver al diseño: escenarios y use cases             | 2/3   | En proceso |
 | G     | G3        | Batch (BatchProcessor + Worker v1)                   | 0/3   | Pendiente |
 | G     | G5        | Archivo (Archiving v1)                               | 0/3   | Pendiente |
 | U     | U1        | Audio                                                | 0/4   | Pendiente |
@@ -1014,7 +1014,7 @@ Total: 104 milestones, 566 micropasos.
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | GSM9.1 | Revisar los escenarios y los use cases con ejemplos reales (audio y trading) y con la última versión de FlowS… | 👤 | Terminado | 15.12.2026 | [GSM9.1] | Aprobado por el usuario |
-| GSM9.2 | Decidir la ejecución de un use case: orden de las partes (una tras otra, a la vez o según un grafo), si el re… | 👤 | Pendiente |  |  |  |
+| GSM9.2 | Decidir la ejecución de un use case: orden de las partes (una tras otra, a la vez o según un grafo), si el re… | 👤 | Terminado | 15.12.2026 | [GSM9.2] | DA-016 |
 | GSM9.3 | Escribir los milestones y endpoints que salgan (por ejemplo POST /usecases/{id}/runs) en el roadmap. |  | Pendiente |  |  |  |
 
 ## Grupo G · Datos grandes y archivo
