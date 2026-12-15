@@ -5281,3 +5281,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `ScenarioResourceTest`, `ScenariosIT`, `ScenarioMapperTest`, `ScenarioExamplesTest`. Build completo: 1492 en verde; 45 de integración; log limpio.
 - **Commit:** `[GSM5.4] …`, con push de `v2`
 - **Siguiente:** GSM6.1 (espera ROGER)
+
+### [GSM6.1] Ejecutar un escenario · 15.12.2026
+- **Agente:** Claude.
+- `ScenarioJobHandler` (`ML_SCENARIO`): versión fija o la última. Cada ejecución guarda versión, pasos, configuración, huella de los datos y resultado. El permiso se comprueba al ejecutar, con los roles de la base.
+- `ScenarioRunCloser` cierra las ejecuciones en `RUNNING` cuando su job termina por cancelación, tiempo o reinicio; también mira al arrancar el servidor.
+- Si no se calcula ningún escenario, el job termina en `FAILED`; si se calcula alguno, en `COMPLETED`.
+- **Pruebas:** `ScenarioJobHandlerTest`, `ScenarioRunOrderTest` y `ScenarioRunTest`, en verde.
+- **Commit:** `[GSM6.1] …`, con push de `v2`
+- **Siguiente:** GSM6.2

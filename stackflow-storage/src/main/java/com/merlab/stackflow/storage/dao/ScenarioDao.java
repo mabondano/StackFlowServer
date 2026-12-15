@@ -17,6 +17,7 @@ package com.merlab.stackflow.storage.dao;
 
 import com.merlab.stackflow.storage.entity.ScenarioRuns;
 import com.merlab.stackflow.storage.entity.Scenarios;
+import java.time.Instant;
 import java.util.List;
 
 /** Data access to the scenarios with their data list, and to their runs (GSM5.1). */
@@ -67,6 +68,16 @@ public interface ScenarioDao {
     List<ScenarioRuns> findRuns(long scenarioId, int offset, int limit);
 
     long countRuns(long scenarioId);
+
+    /** The first statement of the transaction that ends a run. */
+    void lockRun(long id);
+
+    /**
+     * Gives the final state of the job to its runs that are still {@code RUNNING}, with its error if it failed (GSM6.1).
+     *
+     * @param jobId the job; {@code null} for all. Nothing changes while the job runs.
+     */
+    void closeRuns(String jobId, Instant now);
 
     void save(ScenarioRuns run);
 

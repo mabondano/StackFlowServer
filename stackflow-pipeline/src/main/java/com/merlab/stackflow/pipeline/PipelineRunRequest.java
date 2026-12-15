@@ -95,7 +95,7 @@ public record PipelineRunRequest(long projectId, Integer version, List<String> d
     }
 
     /** A stack element in JSON, as in {@code StackElementDTO}. */
-    static Map<String, Object> toMap(StackElement element) {
+    public static Map<String, Object> toMap(StackElement element) {
         Map<String, Object> map = new LinkedHashMap<>();
         map.put(TYPE, element.type().name());
         map.put(element.isReference() ? REF : VALUE, element.isReference() ? element.ref() : element.value());

@@ -67,7 +67,7 @@ public class ScenarioRuns implements Serializable {
     @Column(name = "pipeline_version")
     private Integer pipelineVersion;
 
-    /** Revision of MerLabCore. */
+    /** {@code FIXED} or {@code LATEST}; {@code null} for a run of v1. */
     @Column(name = "revision")
     private String revision;
 
@@ -119,10 +119,10 @@ public class ScenarioRuns implements Serializable {
     }
 
     /** The program that runs. */
-    public void setProgram(Long project, Integer version, String merLabCore, String steps) {
+    public void setProgram(Long project, Integer version, String fixedOrLatest, String steps) {
         this.projectId = project;
         this.pipelineVersion = version;
-        this.revision = merLabCore;
+        this.revision = fixedOrLatest;
         this.stepsJson = steps;
     }
 

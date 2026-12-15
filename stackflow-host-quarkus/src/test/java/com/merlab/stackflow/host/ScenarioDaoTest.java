@@ -171,7 +171,7 @@ class ScenarioDaoTest {
         Scenarios scenario = scenario(owner, null, 12);
         Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
         ScenarioRuns first = new ScenarioRuns(scenario, "job-1", owner, now);
-        first.setProgram(99L, 3, "abc1234", "[]");
+        first.setProgram(99L, 3, "LATEST", "[]");
         first.setInputs("{}", "[]");
         scenarios.save(first);
         ScenarioRuns second = new ScenarioRuns(scenario, "job-2", owner, now);
@@ -186,7 +186,7 @@ class ScenarioDaoTest {
         scenarios.update(stored);
         clear();
         stored = scenarios.findRun(first.getId());
-        assertEquals("COMPLETED 99 3 abc1234 [1]", stored.getStatus() + " " + stored.getProjectId() + " "
+        assertEquals("COMPLETED 99 3 LATEST [1]", stored.getStatus() + " " + stored.getProjectId() + " "
                 + stored.getPipelineVersion() + " " + stored.getRevision() + " " + stored.getOutputsJson());
         assertEquals(now.plusSeconds(5), stored.getFinishedAt());
         assertEquals(List.of(second.getId(), first.getId()), scenarios.findRuns(scenario.getId(), 0, 5).stream()

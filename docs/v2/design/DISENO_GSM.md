@@ -206,6 +206,8 @@ La crea el servidor y no se cambia. Guarda todo lo necesario para saber qué se 
 - **Reinicio del servidor:** si el job se interrumpe, termina en `FAILED` con `SERVER_RESTART`, y sus ejecuciones en `RUNNING` también. Las que ya habían terminado no cambian. Pasa lo mismo si el job se cancela o se acaba su tiempo: la ejecución recibe el estado final del job.
 - **Copia de los pasos:** así se puede leer una ejecución antigua aunque se borre el proyecto.
 - **Uno o muchos:** una petición crea **un job**, con una ejecución por escenario. Es lo mismo que necesita un horario, que lanza un solo job. Por eso la ejecución tiene su propio estado.
+- **El job y sus ejecuciones (GSM6.1):** el job termina en `COMPLETED` si al menos un escenario se calculó; su resultado dice cómo acabó cada uno (`runs`). Si no se calculó ninguno, el job termina en `FAILED` con el primer motivo.
+- **Sin rastro ajeno:** si el usuario no ve un escenario, no se guarda nada en el historial de ese escenario; solo lo dice el job.
 - Los resultados grandes se guardan con un paso `SAVE`; `outputs` tiene los mismos límites que el stack.
 
 ## 6. Cómo se ejecuta

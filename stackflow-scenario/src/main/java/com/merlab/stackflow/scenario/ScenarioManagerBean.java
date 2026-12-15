@@ -39,8 +39,6 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -49,22 +47,18 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * {@link ScenarioManager}. {@link LentData} decides about the data, {@link PipelineExecutor} what a program still needs.
- * Both are asked for the creator of the scenario, so that its state is the same for everybody who sees it.
+ * {@link ScenarioManager}. {@link ScenarioCheck} decides which data the scenario may use and whether it can run.
  */
 @ApplicationScoped
 @Transactional
 public class ScenarioManagerBean implements ScenarioManager {
-
-    private static final String ADMIN = "ADMIN";
-    private static final String PROJECT_ID = "projectId";
 
     private final ScenarioDao scenarios;
     private final UserDao users;
     private final ProjectService projects;
     private final PipelineService pipelines;
     private final PipelineExecutor executor;
-    private final LentData lent;
+    private final ScenarioCheck check;
 
     @Inject
     public ScenarioManagerBean(ScenarioDao scenarios, UserDao users, ProjectService projects, PipelineService pipelines,
@@ -74,7 +68,7 @@ public class ScenarioManagerBean implements ScenarioManager {
         this.projects = projects;
         this.pipelines = pipelines;
         this.executor = executor;
-        this.lent = lent;
+        this.check = new ScenarioCheck(pipelines, executor, lent);
     }
 
     @Override
@@ -136,7 +130,7 @@ public class ScenarioManagerBean implements ScenarioManager {
         if (scenario.getEntities().size() >= MAX_DATA) {
             throw invalid("data", "has already " + MAX_DATA + " elements");
         }
-        if (!mayUse(scenario, data.ref(), program(scenario))) {
+        if (!check.mayUse(scenario, data.ref(), check.program(scenario, Revision.FIXED))) {
             throw invalid("ref", notUsable(data.ref()));
         }
         add(scenario, data);
@@ -170,13 +164,13 @@ public class ScenarioManagerBean implements ScenarioManager {
         scenario.setDescription(content.description());
         scenario.setConfigJson(content.config().isEmpty() ? null : DataManagerServiceBean.write(content.config()));
         scenario.setStackJson(stackJson(content));
-        executor.validate(request(scenario, content.data().stream().map(ScenarioContent.Data::ref).toList()));
+        executor.validate(ScenarioCheck.request(scenario, content.data().stream().map(ScenarioContent.Data::ref).toList()));
         ProgramToRun toRun = chooseVersion(scenario, content);
 
         Set<String> old = scenario.getEntities().stream().map(ScenarioEntities::ref).collect(Collectors.toSet());
         for (int i = 0; i < content.data().size(); i++) {
             String ref = content.data().get(i).ref();
-            if (!old.contains(ref) && !mayUse(scenario, ref, toRun)) {
+            if (!old.contains(ref) && !check.mayUse(scenario, ref, toRun)) {
                 throw invalid("data[" + i + "].ref", notUsable(ref));
             }
         }
@@ -208,26 +202,8 @@ public class ScenarioManagerBean implements ScenarioManager {
                 Long.parseLong(data.ref().substring(colon + 1)), data.role());
     }
 
-    private ProgramToRun program(Scenarios scenario) {
-        return scenario.getProject() == null ? null
-                : pipelines.find(scenario.getProject().getId(), scenario.getPipelineVersion());
-    }
-
-    private boolean mayUse(Scenarios scenario, String ref, ProgramToRun toRun) {
-        return lent.mayUse(ref, creator(scenario), createdByAdmin(scenario), toRun);
-    }
-
     private static String notUsable(String ref) {
         return "there is no " + ref + " that the scenario can use";
-    }
-
-    private static String creator(Scenarios scenario) {
-        return scenario.getCreator() == null ? null : scenario.getCreator().getUsername();
-    }
-
-    private static boolean createdByAdmin(Scenarios scenario) {
-        return scenario.getCreator() != null
-                && scenario.getCreator().getRolesList().stream().anyMatch(role -> ADMIN.equals(role.getName()));
     }
 
     /** The stack in an object, as in the payload of a job. */
@@ -237,31 +213,15 @@ public class ScenarioManagerBean implements ScenarioManager {
                         content.stackSnapshot()).toPayload().get(PipelineRunRequest.STACK_SNAPSHOT)));
     }
 
-    /** What would run; a scenario without a project has the id 0 there. */
-    private static PipelineRunRequest request(Scenarios scenario, List<String> refs) {
-        Map<String, Object> stack = new LinkedHashMap<>(DataManagerServiceBean.object(scenario.getStackJson()));
-        stack.put(PipelineRunRequest.PROJECT_ID, 1);
-        return new PipelineRunRequest(scenario.getProject() == null ? 0 : scenario.getProject().getId(),
-                scenario.getPipelineVersion(), refs, DataManagerServiceBean.object(scenario.getConfigJson()),
-                PipelineRunRequest.of(stack).stackSnapshot());
-    }
-
     private SavedScenario saved(Scenarios scenario) {
-        ProgramToRun toRun = program(scenario);
+        ProgramToRun toRun = check.program(scenario, Revision.FIXED);
         List<SavedScenario.Data> data = scenario.getEntities().stream().map(entity -> new SavedScenario.Data(
-                entity.getId(), entity.ref(), entity.getRole(), mayUse(scenario, entity.ref(), toRun))).toList();
-        PipelineRunRequest request = request(scenario, data.stream().map(SavedScenario.Data::ref).toList());
-        Set<String> missing = new LinkedHashSet<>();
-        if (toRun == null) {
-            missing.add(PROJECT_ID);
-            data.stream().filter(one -> !one.available()).map(SavedScenario.Data::ref).forEach(missing::add);
-        } else {
-            executor.missing(creator(scenario), createdByAdmin(scenario), toRun, request).stream()
-                    .map(ErrorDetail::field).forEach(missing::add);
-        }
+                entity.getId(), entity.ref(), entity.getRole(), check.mayUse(scenario, entity.ref(), toRun))).toList();
+        PipelineRunRequest request = ScenarioCheck.request(scenario);
+        List<String> missing = check.missing(scenario, toRun).stream().map(ErrorDetail::field).toList();
         return new SavedScenario(scenario.getId(), scenario.getName(), scenario.getDescription(),
                 scenario.getProject() == null ? null : scenario.getProject().getId(), scenario.getPipelineVersion(), data,
-                request.config(), request.stackSnapshot(), List.copyOf(missing), scenario.getGoldenRunId(),
+                request.config(), request.stackSnapshot(), missing, scenario.getGoldenRunId(),
                 scenario.getCreator() == null ? null : scenario.getCreator().getId(), scenario.getCreatedAt(),
                 scenario.getUpdatedAt());
     }

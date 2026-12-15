@@ -20,8 +20,10 @@ import com.merlab.stackflow.storage.entity.Scenarios;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.Query;
 import jakarta.persistence.TypedQuery;
 import jakarta.transaction.Transactional;
+import java.time.Instant;
 import java.util.List;
 
 /** {@link ScenarioDao} with JPA (rule R4). */
@@ -113,6 +115,28 @@ public class ScenarioDaoBean implements ScenarioDao {
     public long countRuns(long scenarioId) {
         return em.createNamedQuery("ScenarioRuns.countByScenario", Long.class).setParameter(SCENARIO, scenarioId)
                 .getSingleResult();
+    }
+
+    @Override
+    public void lockRun(long id) {
+        em.createNativeQuery("SELECT id FROM scenario_runs WHERE id = ?1 FOR UPDATE").setParameter(1, id).getResultList();
+    }
+
+    @Override
+    public void closeRuns(String jobId, Instant now) {
+        Query query = em.createNativeQuery("""
+                UPDATE scenario_runs r JOIN job_queue j ON j.id = r.job_id
+                SET r.status = IF(j.status = 'CANCELLED', 'CANCELLED', 'FAILED'),
+                    r.error_code = IF(j.status = 'CANCELLED', NULL, COALESCE(j.error_code, 'INTERNAL_ERROR')),
+                    r.error_message = IF(j.status = 'CANCELLED', NULL,
+                                         COALESCE(j.error_message, 'The job ended before the run')),
+                    r.finished_at = ?1
+                WHERE r.status = 'RUNNING' AND j.status IN ('COMPLETED', 'FAILED', 'CANCELLED')"""
+                + (jobId == null ? "" : " AND r.job_id = ?2")).setParameter(1, now);
+        if (jobId != null) {
+            query.setParameter(2, jobId);
+        }
+        query.executeUpdate();
     }
 
     @Override

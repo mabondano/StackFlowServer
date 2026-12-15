@@ -1,0 +1,171 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.scenario;
+
+import com.merlab.stackflow.application.project.ProjectService;
+import com.merlab.stackflow.domain.error.ErrorCode;
+import com.merlab.stackflow.domain.error.ErrorDetail;
+import com.merlab.stackflow.domain.pipeline.PipelineDefinition;
+import com.merlab.stackflow.pipeline.LentData;
+import com.merlab.stackflow.pipeline.PipelineExecutor;
+import com.merlab.stackflow.pipeline.PipelineRun;
+import com.merlab.stackflow.pipeline.PipelineRunRequest;
+import com.merlab.stackflow.pipeline.PipelineService;
+import com.merlab.stackflow.pipeline.ProgramToRun;
+import com.merlab.stackflow.storage.dao.ScenarioDao;
+import com.merlab.stackflow.storage.dao.UserDao;
+import com.merlab.stackflow.storage.data.DataManagerServiceBean;
+import com.merlab.stackflow.storage.entity.ScenarioRuns;
+import com.merlab.stackflow.storage.entity.Scenarios;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/** {@link ScenarioRunService}. {@link ScenarioManager} decides who sees a scenario, {@link ScenarioCheck} what it needs. */
+@ApplicationScoped
+@Transactional
+public class ScenarioRunServiceBean implements ScenarioRunService {
+
+    private static final String FAILED = "FAILED";
+    private static final String RUNNING = "RUNNING";
+
+    /** Size of the column {@code error_message}. */
+    private static final int MAX_MESSAGE = 1024;
+
+    private final ScenarioManager manager;
+    private final ScenarioDao scenarios;
+    private final UserDao users;
+    private final ProjectService projects;
+    private final PipelineExecutor executor;
+    private final ScenarioCheck check;
+
+    @Inject
+    public ScenarioRunServiceBean(ScenarioManager manager, ScenarioDao scenarios, UserDao users, ProjectService projects,
+            PipelineService pipelines, PipelineExecutor executor, LentData lent) {
+        this.manager = manager;
+        this.scenarios = scenarios;
+        this.users = users;
+        this.projects = projects;
+        this.executor = executor;
+        this.check = new ScenarioCheck(pipelines, executor, lent);
+    }
+
+    @Override
+    public ScenarioReadiness check(String username, boolean admin, long id, Revision revision) {
+        if (!manager.isVisible(username, admin, id)) {
+            return ScenarioReadiness.refused(id, ScenarioReadiness.State.NOT_FOUND);
+        }
+        Scenarios scenario = scenarios.findById(id);
+        if (scenario.getProject() != null && !projects.isVisible(username, admin, scenario.getProject().getId())) {
+            return ScenarioReadiness.refused(id, ScenarioReadiness.State.FORBIDDEN);
+        }
+        ProgramToRun toRun = check.program(scenario, revision);
+        PipelineRunRequest request = ScenarioCheck.request(scenario);
+        Map<String, ErrorDetail> missing = new LinkedHashMap<>(); // of the scenario, and of the user who runs it
+        check.missing(scenario, toRun).forEach(one -> missing.putIfAbsent(one.field(), one));
+        if (toRun != null) {
+            executor.missing(username, admin, toRun, request).forEach(one -> missing.putIfAbsent(one.field(), one));
+        }
+        if (!missing.isEmpty()) {
+            return new ScenarioReadiness(id, ScenarioReadiness.State.NOT_READY, List.copyOf(missing.values()), null, null);
+        }
+        return new ScenarioReadiness(id, ScenarioReadiness.State.READY, List.of(), toRun,
+                request.withVersion(toRun.pipeline().version()));
+    }
+
+    @Override
+    public Started start(String username, boolean admin, long id, Revision revision, String jobId) {
+        ScenarioReadiness readiness = check(username, admin, id, revision);
+        if (readiness.state() == ScenarioReadiness.State.NOT_FOUND) {
+            return new Started(null, null, readiness);
+        }
+        Scenarios scenario = scenarios.findById(id);
+        ScenarioRuns run = new ScenarioRuns(scenario, jobId, users.findByUsername(username), now());
+        PipelineRunRequest request = ScenarioCheck.request(scenario);
+        run.setInputs(DataManagerServiceBean.write(request.config()), null);
+        if (readiness.ready()) {
+            run.setProgram(request.projectId(), readiness.request().version(), revision.name(),
+                    steps(readiness.toRun().pipeline().program()));
+        } else {
+            run.setProgram(scenario.getProject() == null ? null : scenario.getProject().getId(), null, revision.name(),
+                    null);
+            run.stop(FAILED, code(readiness).name(), cut(readiness.message()), now());
+        }
+        scenarios.save(run);
+        return new Started(run.getId(), readiness.request(), readiness);
+    }
+
+    /** The code that a direct call would have had. */
+    static ErrorCode code(ScenarioReadiness readiness) {
+        return switch (readiness.state()) {
+            case NOT_FOUND -> ErrorCode.NOT_FOUND;
+            case FORBIDDEN -> ErrorCode.FORBIDDEN;
+            default -> ErrorCode.CONFLICT;
+        };
+    }
+
+    @Override
+    public boolean complete(long runId, PipelineRun run) {
+        ScenarioRuns stored = running(runId);
+        if (stored == null) {
+            return false;
+        }
+        stored.setInputs(stored.getConfigJson(), DataManagerServiceBean.write(run.data().stream()
+                .map(used -> Map.of("ref", used.ref(), "sha256", used.sha256())).toList()));
+        stored.complete(DataManagerServiceBean.write(run.outcome().stack().stream().map(PipelineRunRequest::toMap)
+                .toList()), DataManagerServiceBean.write(run.outcome().metrics()), now());
+        scenarios.update(stored);
+        return true;
+    }
+
+    @Override
+    public void fail(long runId, String code, String message) {
+        ScenarioRuns stored = running(runId);
+        if (stored != null) {
+            stored.stop(FAILED, code, cut(message), now());
+            scenarios.update(stored);
+        }
+    }
+
+    private ScenarioRuns running(long runId) {
+        scenarios.lockRun(runId); // before anything is read: the end of the job may close it at the same time
+        ScenarioRuns run = scenarios.findRun(runId);
+        return run != null && RUNNING.equals(run.getStatus()) ? run : null;
+    }
+
+    @Override
+    public void closeLeftBehind(String jobId) {
+        scenarios.closeRuns(jobId, now());
+    }
+
+    private static String steps(PipelineDefinition program) {
+        return DataManagerServiceBean.write(program.steps().stream().map(step -> Map.of("kind", step.kind().name(),
+                "operation", step.operation(), "params", step.params())).toList());
+    }
+
+    private static Instant now() {
+        return Instant.now().truncatedTo(ChronoUnit.SECONDS);
+    }
+
+    private static String cut(String message) {
+        return message != null && message.length() > MAX_MESSAGE ? message.substring(0, MAX_MESSAGE) : message;
+    }
+}
