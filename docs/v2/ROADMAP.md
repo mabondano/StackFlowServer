@@ -1147,7 +1147,26 @@ Sustituye a G1, G2 y G4 (DA-015). Base: los documentos `FlowScope_M00_Design_Dis
 | GSM9.2 | 👤 Decidir la ejecución de un use case: **orden** de las partes (una tras otra, a la vez o según un grafo), si el resultado de una entra en la siguiente, qué pueden hacer las operaciones propias y qué pasa si una falla. | `design/DECISIONES.md` | confirmación del usuario |
 | GSM9.3 | Escribir los milestones y endpoints que salgan (por ejemplo `POST /usecases/{id}/runs`) en el roadmap. | ROADMAP, TRACKING | aprobación del usuario |
 
-**DoD del grupo GSM:** un proyecto con su pipeline se guarda y se ejecuta; un escenario se prepara, se ejecuta, se compara y se repite; los use cases se guardan; y está decidido cómo se ejecutarán.
+### GSM10 · Use cases: guardar los pasos
+**Objetivo:** un use case dice qué se ejecuta, en qué orden, y si está listo. **Depende de:** GSM9. **Diseño:** DA-016, `DISENO_GSM.md` §7
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| GSM10.1 | Migración: pasos, `config` y `output` del use case; entidad y DAO. Los use cases guardados no cambian. | `V016__use_case_steps.sql`, `storage` | IT |
+| GSM10.2 | `UseCaseServiceBean`: comprueba los pasos (nombres, `input` solo de pasos anteriores, nada en `SCENARIO`, dos en `COMPARE`) y calcula `status` y `missing`. | `scenario` | JUnit + Mockito |
+| GSM10.3 | DTOs y ejemplos de `/usecases` con `steps`. | `api-contract`, `adapter-jakarta` | IT |
+
+### GSM11 · Use cases: ejecutar
+**Objetivo:** ejecutar un use case y ver el resultado de cada paso. **Depende de:** GSM10. **Diseño:** DA-016, `DISENO_GSM.md` §7
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| GSM11.1 | Ejecuciones de use cases: tabla, entidad y DAO, con un resultado por paso. | `V017__use_case_runs.sql`, `storage` | IT |
+| GSM11.2 | `UseCaseRunner` (Java puro): un paso tras otro, `input` al stack, `COMPARE`, y parar si uno falla. | `scenario` | unit tests |
+| GSM11.3 | Job `ML_USE_CASE`: crear la ejecución, cancelar, límite de tiempo y reinicio del servidor. | `domain`, `scenario`, `jobs` | IT |
+| GSM11.4 | `POST` y `GET /usecases/{id}/runs`, `GET …/runs/{runId}`, con los ejemplos de audio y trading probados. | `adapter-jakarta` | IT |
+
+**DoD del grupo GSM:** un proyecto con su pipeline se guarda y se ejecuta; un escenario se prepara, se ejecuta, se compara y se repite; y los use cases se guardan y se ejecutan.
 
 ---
 

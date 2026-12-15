@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **GSM9.3** |
-| Último terminado     | GSM9.2     |
+| Siguiente micropaso  | **GSM10.1** |
+| Último terminado     | GSM9.3     |
 | Última actualización | 15.12.2026 |
 
 ## Resumen por milestone
@@ -94,7 +94,9 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | GSM   | GSM6      | Ejecutar escenarios                                  | 3/3   | Terminado  |
 | GSM   | GSM7      | Comparar, regresión y horarios                       | 4/4   | Terminado  |
 | GSM   | GSM8      | Use cases: guardar y componer                        | 3/3   | Terminado  |
-| GSM   | GSM9      | Volver al diseño: escenarios y use cases             | 2/3   | En proceso |
+| GSM   | GSM9      | Volver al diseño: escenarios y use cases             | 3/3   | Terminado  |
+| GSM   | GSM10     | Use cases: guardar los pasos                         | 0/3   | Pendiente |
+| GSM   | GSM11     | Use cases: ejecutar                                  | 0/4   | Pendiente |
 | G     | G3        | Batch (BatchProcessor + Worker v1)                   | 0/3   | Pendiente |
 | G     | G5        | Archivo (Archiving v1)                               | 0/3   | Pendiente |
 | U     | U1        | Audio                                                | 0/4   | Pendiente |
@@ -121,7 +123,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | N     | N1        | Diseño del lenguaje                                  | 0/2   | Pendiente |
 | N     | N2        | Integración                                          | 0/4   | Pendiente |
 c
-Total: 104 milestones, 566 micropasos.
+Total: 106 milestones, 573 micropasos.
 
 ---
 
@@ -1015,7 +1017,24 @@ Total: 104 milestones, 566 micropasos.
 |---|---|---|---|---|---|---|
 | GSM9.1 | Revisar los escenarios y los use cases con ejemplos reales (audio y trading) y con la última versión de FlowS… | 👤 | Terminado | 15.12.2026 | [GSM9.1] | Aprobado por el usuario |
 | GSM9.2 | Decidir la ejecución de un use case: orden de las partes (una tras otra, a la vez o según un grafo), si el re… | 👤 | Terminado | 15.12.2026 | [GSM9.2] | DA-016 |
-| GSM9.3 | Escribir los milestones y endpoints que salgan (por ejemplo POST /usecases/{id}/runs) en el roadmap. |  | Pendiente |  |  |  |
+| GSM9.3 | Escribir los milestones y endpoints que salgan (por ejemplo POST /usecases/{id}/runs) en el roadmap. |  | Terminado | 15.12.2026 | [GSM9.3] | GSM10 y GSM11, aprobados por el usuario |
+
+### GSM10 · Use cases: guardar los pasos
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| GSM10.1 | Migración: pasos, config y output del use case; entidad y DAO. Los use cases guardados no cambian. |  | Pendiente |  |  |  |
+| GSM10.2 | UseCaseServiceBean: comprueba los pasos (nombres, input solo de pasos anteriores, nada en SCENARIO, dos en COMPARE) y calcula status y missing. |  | Pendiente |  |  |  |
+| GSM10.3 | DTOs y ejemplos de /usecases con steps. |  | Pendiente |  |  |  |
+
+### GSM11 · Use cases: ejecutar
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| GSM11.1 | Ejecuciones de use cases: tabla, entidad y DAO, con un resultado por paso. |  | Pendiente |  |  |  |
+| GSM11.2 | UseCaseRunner (Java puro): un paso tras otro, input al stack, COMPARE, y parar si uno falla. |  | Pendiente |  |  |  |
+| GSM11.3 | Job ML_USE_CASE: crear la ejecución, cancelar, límite de tiempo y reinicio del servidor. |  | Pendiente |  |  |  |
+| GSM11.4 | POST y GET /usecases/{id}/runs, GET …/runs/{runId}, con los ejemplos de audio y trading probados. |  | Pendiente |  |  |  |
 
 ## Grupo G · Datos grandes y archivo
 

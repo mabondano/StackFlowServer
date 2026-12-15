@@ -5377,3 +5377,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - DA-016, decidida por el usuario: una parte tras otra; proyectos y operaciones usan resultados anteriores, los escenarios no; operaciones propias RPN, algoritmo, guardar y comparar; si una falla, se para.
 - **Commit:** `[GSM9.2] …`, con push de `v2`
 - **Siguiente:** GSM9.3
+
+### [GSM9.3] Milestones nuevos para los use cases · 15.12.2026
+- **Agente:** Claude.
+- GSM10 (guardar los pasos, 3 pasos) y GSM11 (ejecutar, 4 pasos), antes del grupo G. **Aprobado por el usuario.**
+- Un grafo se puede añadir después; anotado en el diseño.
+- **Commit:** `[GSM9.3] …`, con push de `v2`
+- **Siguiente:** GSM10.1 (espera ROGER)
