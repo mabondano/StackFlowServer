@@ -5141,3 +5141,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** los ejemplos JSON se leen bien; `norm`, `cutoff lpf` y `fft` probados con MerLabCore.
 - **Commit:** `[GSM1.1] …`, con push de `v2`
 - **Siguiente:** GSM1.2
+
+### [GSM1.2] Contrato del pipeline · 15.12.2026
+- **Agente:** Claude.
+- `PipelineDTO` es el pipeline del proyecto: sin id ni nombre, `steps` puede estar vacío y ya no tiene que empezar por `LOAD` (retirada la regla `LoadFirst`). La misma forma sirve para la lista de versiones, así que `PipelineVersionDTO` sobraba. `PipelineStepDTO` describe las expresiones RPN, `$nombre` y `$stack`. Rutas `/projects/{id}/pipeline`, `…/versions`, `…/current-version` y `…/runs`, en lugar de `/pipelines`.
+- **Pruebas:** `PipelineDTOTest`, `CurrentVersionDTOTest`, `ApiPathsTest`; 397 del contrato en verde.
+- **Commit:** `[GSM1.2] …`, con push de `v2`
+- **Siguiente:** GSM1.3

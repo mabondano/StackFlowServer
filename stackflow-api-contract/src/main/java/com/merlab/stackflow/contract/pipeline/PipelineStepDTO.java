@@ -21,19 +21,25 @@ import jakarta.validation.constraints.Size;
 import java.util.Map;
 
 /**
- * One step of a pipeline ({@code PipelineStep} of DISENO_REVISION_2 §5, table {@code pipeline_steps}).
+ * One step of the pipeline of a project (DISENO_GSM §2, table {@code pipeline_steps}).
  *
  * <p>What {@code operation} means depends on {@code kind}:</p>
  * <ul>
  *   <li>{@code LOAD}: the data to push, as a ref ({@code signal:12}, {@code dataset:3}, {@code file:7});</li>
- *   <li>{@code RPN}: an operation token of the registry ({@code GET /operations}), e.g. {@code fft};</li>
- *   <li>{@code ALGORITHM}: an algorithm id of the catalog ({@code GET /ml/algorithms}), e.g. {@code kmeans};</li>
- *   <li>{@code SAVE}: where to store the top of the stack, e.g. {@code signal} or {@code dataset}.</li>
+ *   <li>{@code RPN}: an operation of {@code GET /operations}, such as {@code fft}, or a short RPN expression, such as
+ *       {@code 3 movavg}. The names of the configuration are its variables: with {@code "config":{"cutoff":0.2}},
+ *       {@code cutoff lpf} calculates {@code 0.2 lpf};</li>
+ *   <li>{@code ALGORITHM}: the id of an algorithm of {@code GET /ml/algorithms}; {@code params} has the fields
+ *       {@code params}, {@code create} and {@code actions} of {@code POST /ml/algorithms/{id}/runs}. There,
+ *       {@code "$k"} is the value {@code k} of the configuration and {@code "$stack"} the top of the stack
+ *       ({@code "$stack.inputs"} and {@code "$stack.targets"}, if it is a dataset). Its optional field {@code output}
+ *       says which result goes on the stack, such as {@code state.labels};</li>
+ *   <li>{@code SAVE}: where to store the top of the stack, such as {@code signal:spectrum} or {@code dataset}.</li>
  * </ul>
- * <p>The contract checks the shape; the server checks that tokens, ids and refs exist when the pipeline is
- * saved (400 otherwise).</p>
  *
- * <p>Example: {@code {"kind":"RPN","operation":"lp","params":{"cutoff":8000}}}</p>
+ * <p>The contract checks the shape; the server checks operations, algorithms and refs when the pipeline is saved.</p>
+ *
+ * <p>Example: {@code {"kind":"RPN","operation":"cutoff lpf"}}</p>
  *
  * @param kind      {@code LOAD}, {@code RPN}, {@code ALGORITHM} or {@code SAVE}
  * @param operation what the step runs or uses, see above; at most 100 characters

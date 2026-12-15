@@ -107,12 +107,17 @@ public final class ApiPaths {
         }
     }
 
-    /** Projects and members. */
+    /** Projects, their members and their pipeline. */
     public static final class Projects {
         public static final String RESOURCE = "/projects";
         public static final String BY_ID = "/{id}";
         public static final String MEMBERS = "/{id}/members";
         public static final String MEMBER = "/{id}/members/{userId}";
+        /** The program of the project: one pipeline, with versions (DA-015). */
+        public static final String PIPELINE = "/{id}/pipeline";
+        public static final String PIPELINE_VERSIONS = "/{id}/pipeline/versions";
+        public static final String PIPELINE_CURRENT_VERSION = "/{id}/pipeline/current-version";
+        public static final String PIPELINE_RUNS = "/{id}/pipeline/runs";
 
         private Projects() {
         }
@@ -258,20 +263,6 @@ public final class ApiPaths {
         public static final String IMPORT = "/{id}/import";
 
         private DbConnections() {
-        }
-    }
-
-    /** Pipelines: definitions, versions and execution. */
-    public static final class Pipelines {
-        public static final String RESOURCE = "/pipelines";
-        public static final String BY_ID = "/{id}";
-        public static final String STEPS = "/{id}/steps";
-        public static final String VERSIONS = "/{id}/versions";
-        public static final String CURRENT_VERSION = "/{id}/current-version";
-        public static final String EXECUTE = "/{id}/execute";
-        public static final String RUNS = "/{id}/runs";
-
-        private Pipelines() {
         }
     }
 

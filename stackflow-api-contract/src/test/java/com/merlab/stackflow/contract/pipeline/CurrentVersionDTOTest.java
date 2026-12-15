@@ -22,46 +22,22 @@ import static com.merlab.stackflow.contract.support.ValidationTestSupport.assert
 import static com.merlab.stackflow.contract.support.ValidationTestSupport.violatedFields;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
-/** Tests of {@link PipelineVersionDTO}, {@link CurrentVersionDTO} and {@link BatchConfigDTO}. */
-class PipelineVersionDTOTest {
-
-    private static final List<PipelineStepDTO> STEPS =
-            List.of(PipelineStepDTO.of("LOAD", "signal:12"), PipelineStepDTO.of("RPN", "fft"));
-
-    @Test
-    void versionReadsTheDocumentedJson() {
-        PipelineVersionDTO version = new PipelineVersionDTO(9L, 2, STEPS, false, "2026-12-05T12:00:00Z");
-        String json = "{\"pipelineId\":9,\"version\":2,\"steps\":[{\"kind\":\"LOAD\",\"operation\":\"signal:12\"},"
-                + "{\"kind\":\"RPN\",\"operation\":\"fft\"}],\"current\":false,\"createdAt\":\"2026-12-05T12:00:00Z\"}";
-        assertEquals(version, fromJson(json, PipelineVersionDTO.class));
-        assertEquals(json, toJson(version));
-        assertValid(version);
-        PipelineVersionDTO current = new PipelineVersionDTO(9L, 3, STEPS, true, "2026-12-05T13:00:00Z");
-        assertEquals(current, roundTrip(current, PipelineVersionDTO.class));
-    }
-
-    @Test
-    void versionFieldsAreChecked() {
-        assertEquals(Set.of("pipelineId", "version", "steps"),
-                violatedFields(new PipelineVersionDTO(null, 0, List.of(), false, null)));
-        assertEquals(Set.of("steps[0].kind"), violatedFields(new PipelineVersionDTO(9L, 1,
-                List.of(PipelineStepDTO.of("SCRIPT", "x")), false, null)));
-    }
+/** Tests of {@link CurrentVersionDTO} and {@link BatchConfigDTO}. */
+class CurrentVersionDTOTest {
 
     @Test
     void currentVersionRequestAndResponse() {
         CurrentVersionDTO request = fromJson("{\"version\":2}", CurrentVersionDTO.class);
         assertEquals(CurrentVersionDTO.of(2), request);
         assertValid(request);
-        CurrentVersionDTO response = new CurrentVersionDTO(9L, 2);
-        assertEquals("{\"pipelineId\":9,\"version\":2}", toJson(response));
+        CurrentVersionDTO response = new CurrentVersionDTO(4L, 2);
+        assertEquals("{\"projectId\":4,\"version\":2}", toJson(response));
         assertEquals(response, roundTrip(response, CurrentVersionDTO.class));
         assertEquals(Set.of("version"), violatedFields(fromJson("{}", CurrentVersionDTO.class)));
-        assertEquals(Set.of("pipelineId", "version"), violatedFields(new CurrentVersionDTO(0L, 0)));
+        assertEquals(Set.of("projectId", "version"), violatedFields(new CurrentVersionDTO(0L, 0)));
     }
 
     @Test

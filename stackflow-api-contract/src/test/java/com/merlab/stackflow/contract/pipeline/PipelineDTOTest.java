@@ -20,7 +20,6 @@ import static com.merlab.stackflow.contract.support.JsonTestSupport.roundTrip;
 import static com.merlab.stackflow.contract.support.JsonTestSupport.toJson;
 import static com.merlab.stackflow.contract.support.ValidationTestSupport.assertValid;
 import static com.merlab.stackflow.contract.support.ValidationTestSupport.violatedFields;
-import static com.merlab.stackflow.contract.support.ValidationTestSupport.violations;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Collections;
@@ -29,23 +28,22 @@ import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
-/** Tests of {@link PipelineStepDTO}, {@link PipelineDTO} and the {@link LoadFirst} rule. */
+/** Tests of {@link PipelineStepDTO} and {@link PipelineDTO} (DISENO_GSM §2). */
 class PipelineDTOTest {
 
-    private static final PipelineStepDTO LOAD = PipelineStepDTO.of("LOAD", "signal:12");
+    private static final PipelineStepDTO NORM = PipelineStepDTO.of("RPN", "norm");
 
     private static PipelineDTO audioSpectrum() {
-        return new PipelineDTO(9L, "audio spectrum", 4L, List.of(LOAD, PipelineStepDTO.of("RPN", "norm"),
-                new PipelineStepDTO("RPN", "lp", Map.of("cutoff", 8000)), PipelineStepDTO.of("RPN", "fft"),
-                PipelineStepDTO.of("SAVE", "signal")), 3);
+        return new PipelineDTO(4L, 3, true,
+                List.of(NORM, PipelineStepDTO.of("RPN", "cutoff lpf"), PipelineStepDTO.of("RPN", "fft")), 1L,
+                "2026-12-15T12:00:00Z");
     }
 
     @Test
     void readsTheDocumentedJsonShape() {
-        String json = "{\"id\":9,\"name\":\"audio spectrum\",\"projectId\":4,\"steps\":["
-                + "{\"kind\":\"LOAD\",\"operation\":\"signal:12\"},{\"kind\":\"RPN\",\"operation\":\"norm\"},"
-                + "{\"kind\":\"RPN\",\"operation\":\"lp\",\"params\":{\"cutoff\":8000}},"
-                + "{\"kind\":\"RPN\",\"operation\":\"fft\"},{\"kind\":\"SAVE\",\"operation\":\"signal\"}],\"version\":3}";
+        String json = "{\"projectId\":4,\"version\":3,\"current\":true,\"steps\":["
+                + "{\"kind\":\"RPN\",\"operation\":\"norm\"},{\"kind\":\"RPN\",\"operation\":\"cutoff lpf\"},"
+                + "{\"kind\":\"RPN\",\"operation\":\"fft\"}],\"createdBy\":1,\"createdAt\":\"2026-12-15T12:00:00Z\"}";
         assertEquals(audioSpectrum(), fromJson(json, PipelineDTO.class));
         assertEquals(json, toJson(audioSpectrum()));
         assertValid(audioSpectrum());
@@ -53,43 +51,41 @@ class PipelineDTOTest {
 
     @Test
     void requestWithEveryKindRoundTrips() {
-        PipelineDTO trading = PipelineDTO.request("EURUSD clusters", null, List.of(
+        PipelineDTO clusters = PipelineDTO.request(List.of(
                 PipelineStepDTO.of("LOAD", "dataset:3"),
-                new PipelineStepDTO("ALGORITHM", "kmeans", Map.of("k", 3)),
-                PipelineStepDTO.of("SAVE", "dataset")));
-        assertEquals(trading, roundTrip(trading, PipelineDTO.class));
-        assertValid(trading);
-        assertValid(PipelineDTO.request("only load", null, List.of(LOAD)));
+                new PipelineStepDTO("ALGORITHM", "com.merlab.signals.ml.KMeansProcessor2", Map.of(
+                        "params", Map.of("k", "$k", "maxIters", 100, "seed", 42),
+                        "actions", List.of(Map.of("name", "fit", "data", Map.of("inputs", "$stack.inputs"))),
+                        "output", "state.labels")),
+                PipelineStepDTO.of("RPN", "3 movavg"),
+                PipelineStepDTO.of("SAVE", "signal:labels")));
+        assertEquals(clusters, roundTrip(clusters, PipelineDTO.class));
+        assertValid(clusters);
     }
 
+    /** DA-015: a project may start empty, and the data comes from the scenario. */
     @Test
-    void atLeastOneStepIsRequired() {
-        assertEquals(Set.of("steps"), violatedFields(PipelineDTO.request("p", null, List.of())));
-        assertEquals(Set.of("steps"), violatedFields(PipelineDTO.request("p", null, null)));
-    }
-
-    @Test
-    void firstStepMustBeALoad() {
-        PipelineDTO startsWithRpn = PipelineDTO.request("p", null, List.of(PipelineStepDTO.of("RPN", "fft"), LOAD));
-        assertEquals(Set.of("steps"), violatedFields(startsWithRpn));
-        assertEquals("the first step must be a LOAD", violations(startsWithRpn).iterator().next().getMessage());
-        assertEquals(Set.of("steps"), violatedFields(PipelineDTO.request("p", null,
-                List.of(PipelineStepDTO.of("SAVE", "signal")))));
+    void itMayBeEmptyAndNeedsNoLoad() {
+        PipelineDTO empty = new PipelineDTO(4L, null, null, List.of(), null, null);
+        assertEquals("{\"projectId\":4,\"steps\":[]}", toJson(empty));
+        assertValid(empty);
+        assertValid(PipelineDTO.request(List.of(NORM)));
+        assertEquals(Set.of("steps"), violatedFields(PipelineDTO.request(null)));
     }
 
     @Test
     void stepsAreLimitedAndValidatedInCascade() {
-        List<PipelineStepDTO> tooMany = new java.util.ArrayList<>(List.of(LOAD));
-        tooMany.addAll(Collections.nCopies(PipelineDTO.MAX_STEPS, PipelineStepDTO.of("RPN", "abs")));
-        assertEquals(Set.of("steps"), violatedFields(PipelineDTO.request("p", null, tooMany)));
-        assertEquals(Set.of("steps[1].kind", "steps[2].operation"), violatedFields(PipelineDTO.request("p", null,
-                List.of(LOAD, PipelineStepDTO.of("SCRIPT", "x"), PipelineStepDTO.of("RPN", "")))));
+        assertValid(PipelineDTO.request(Collections.nCopies(PipelineDTO.MAX_STEPS, NORM)));
+        assertEquals(Set.of("steps"),
+                violatedFields(PipelineDTO.request(Collections.nCopies(PipelineDTO.MAX_STEPS + 1, NORM))));
+        assertEquals(Set.of("steps[1].kind", "steps[2].operation"), violatedFields(PipelineDTO.request(
+                List.of(NORM, PipelineStepDTO.of("SCRIPT", "x"), PipelineStepDTO.of("RPN", "")))));
     }
 
     @Test
-    void pipelineFieldsAreChecked() {
-        assertEquals(Set.of("id", "name", "projectId", "version"),
-                violatedFields(new PipelineDTO(0L, " ", -1L, List.of(LOAD), 0)));
+    void fieldsAreChecked() {
+        assertEquals(Set.of("projectId", "version", "createdBy"),
+                violatedFields(new PipelineDTO(0L, 0, false, List.of(NORM), -1L, null)));
         assertEquals(Set.of("operation"), violatedFields(PipelineStepDTO.of("RPN", "o".repeat(101))));
     }
 }

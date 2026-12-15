@@ -22,17 +22,17 @@ import jakarta.validation.constraints.Positive;
 /**
  * The version of a pipeline that runs (table {@code pipeline_current_version} of v1).
  *
- * <p>Body and response of {@code PUT /pipelines/{id}/current-version}, and response of the matching
+ * <p>Body and response of {@code PUT /projects/{id}/pipeline/current-version}, and response of the matching
  * {@code GET}. In the body only {@code version} is read; a version that does not exist is a 404. Going back to
  * an older version is allowed: it does not delete the newer ones.</p>
  *
- * <p>Example: {@code {"pipelineId":9,"version":2}}</p>
+ * <p>Example: {@code {"projectId":4,"version":2}}</p>
  *
- * @param pipelineId pipeline; {@code null} in a request (it is in the path)
- * @param version    version to run, from 1
+ * @param projectId project of the pipeline; {@code null} in a request (it is in the path)
+ * @param version   version to run, from 1
  */
 public record CurrentVersionDTO(
-        @Positive Long pipelineId,
+        @Positive Long projectId,
         @NotNull @Min(1) Integer version) {
 
     /** A request body. */

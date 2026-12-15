@@ -35,8 +35,9 @@ import org.junit.jupiter.api.Test;
 /** Tests of {@link ArchiveDTO} and {@link RollbackDTO}. */
 class ArchiveDTOTest {
 
-    private static final PipelineDTO PIPELINE = new PipelineDTO(9L, "audio spectrum", 4L,
-            List.of(PipelineStepDTO.of("LOAD", "signal:12"), PipelineStepDTO.of("RPN", "fft")), 3);
+    private static final PipelineDTO PIPELINE = new PipelineDTO(4L, 3, true,
+            List.of(PipelineStepDTO.of("LOAD", "signal:12"), PipelineStepDTO.of("RPN", "fft")), 1L,
+            "2026-12-05T11:00:00Z");
 
     private static ArchiveDTO listed() {
         return new ArchiveDTO(40L, "PIPELINE", 9L, 3, "before update", null, 812L, 1L, "2026-12-05T12:00:00Z",

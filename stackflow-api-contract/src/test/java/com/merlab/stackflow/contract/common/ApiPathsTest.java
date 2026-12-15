@@ -132,7 +132,7 @@ class ApiPathsTest {
         Set<String> routes = new HashSet<>(restRoutes().values());
         for (String expected : List.of(
                 "/health/ready", "/info", "/jobs/{jobId}/result", "/operations/{token}/execute",
-                "/stack/sessions/{id}/apply", "/signals/import", "/pipelines/{id}/execute",
+                "/stack/sessions/{id}/apply", "/signals/import", "/projects/{id}/pipeline/runs",
                 "/scenarios/{id}/runs/{a}/compare/{b}", "/models/{id}/train", "/rag/query",
                 "/rag/conversations/{sessionId}/messages", "/rag/runs/{jobId}/export", "/modelforge/status")) {
             assertTrue(routes.contains(expected), "missing route " + expected);

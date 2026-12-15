@@ -20,7 +20,8 @@ import jakarta.validation.constraints.Min;
 
 /**
  * How to split a pipeline run into chunks ({@code BatchConfig} of DISENO_REVISION_2 §7, used by
- * {@code runBatch}). Optional body of {@code POST /pipelines/{id}/execute}; without it the pipeline runs on the
+ * {@code runBatch}). Optional part of the body of
+ * {@code POST /projects/{id}/pipeline/runs} (step G3.3); without it the pipeline runs on the
  * whole data in one piece.
  *
  * <p>The loaded data is cut into chunks of {@code chunkSize} samples (signals) or rows (datasets), and up to
