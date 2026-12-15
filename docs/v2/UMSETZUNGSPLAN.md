@@ -5250,3 +5250,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `WorkspaceResourceTest`, `WorkspacesIT`, `WorkspaceMapperTest`, `WorkspaceExamplesTest`. Build completo: 1458 en verde; 44 de integración; log limpio.
 - **Commit:** `[GSM4.3] …`, con push de `v2`
 - **Siguiente:** GSM5.1 (espera ROGER)
+
+### [GSM5.1] Entidades y DAO de los escenarios · 15.12.2026
+- **Agente:** Claude.
+- `Scenarios`, `ScenarioEntities` y `ScenarioRuns` sobre las tablas de V015, con un solo `ScenarioDao`: lista por páginas, bloqueo de fila, préstamos (`isKept`) y lo que pasa al borrar un proyecto o un usuario.
+- **Pruebas:** `ScenarioDaoTest`, en verde.
+- **Commit:** `[GSM5.1] …`, con push de `v2`
+- **Siguiente:** GSM5.2
