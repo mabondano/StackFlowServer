@@ -68,7 +68,7 @@ class StreamProcessorServiceBeanTest {
     @Test
     void aRunningStreamGoesOnAndAFullBufferLosesTheOldest() {
         when(dao.saveResult(any(), anyLong(), anyLong())).thenReturn(true);
-        processor.accept(3, Collections.nCopies(5, new StreamPoint(null, List.of(1.0))));
+        processor.accept(3, "REST", Collections.nCopies(5, new StreamPoint(null, List.of(1.0))));
         assertEquals(1, waiting.size());
         work();
         ArgumentCaptor<StreamResults> result = ArgumentCaptor.forClass(StreamResults.class);
@@ -80,7 +80,7 @@ class StreamProcessorServiceBeanTest {
     @Test
     void anUnexpectedErrorEndsTheStream() {
         when(dao.saveResult(any(), anyLong(), anyLong())).thenThrow(new RuntimeException("database is gone"));
-        processor.accept(3, Collections.nCopies(2, new StreamPoint(null, List.of(1.0))));
+        processor.accept(3, "REST", Collections.nCopies(2, new StreamPoint(null, List.of(1.0))));
         work();
         verify(dao).setState(3, "FAILED", "Unexpected error in window 7; the server log has the cause.");
     }

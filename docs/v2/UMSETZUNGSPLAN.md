@@ -5595,3 +5595,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** completo, 1629 en verde y 51 de integración; reinicio real del servidor con un stream en marcha: siguió solo.
 - **Commit:** `[I1.4] …`, con push de `v2`
 - **Siguiente:** I2.1 (espera ROGER)
+
+### [I2.1] Enviar puntos por HTTP · 16.12.2026
+- **Agente:** Claude.
+- `POST /streams/{id}/events`: hasta 10 000 puntos por envío, todos o ninguno; responde 202 enseguida. También con API key.
+- Un stream solo acepta puntos de su `sourceType` y solo en marcha (409). Los envía su creador o un ADMIN.
+- **Commit:** `[I2.1] …`, con push de `v2`
+- **Siguiente:** I2.2

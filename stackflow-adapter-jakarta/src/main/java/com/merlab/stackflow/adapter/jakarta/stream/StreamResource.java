@@ -23,6 +23,7 @@ import com.merlab.stackflow.contract.common.ErrorDTO;
 import com.merlab.stackflow.contract.common.PageDTO;
 import com.merlab.stackflow.contract.common.PageRequestParams;
 import com.merlab.stackflow.contract.stream.StreamDTO;
+import com.merlab.stackflow.contract.stream.StreamEventBatchDTO;
 import com.merlab.stackflow.contract.stream.StreamExamples;
 import com.merlab.stackflow.contract.stream.StreamResultDTO;
 import com.merlab.stackflow.pipeline.StreamProcessorService;
@@ -66,7 +67,7 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 @Consumes(MediaType.APPLICATION_JSON)
 @RolesAllowed(Roles.ANALYST)
 @Tag(name = "Streams", description = "Data that keeps coming, cut into windows; each window runs the pipeline of a project. "
-        + "Who sees the project sees its streams. Only its creator and an ADMIN change, start and stop one.")
+        + "Who sees the project sees its streams. Only its creator and an ADMIN change, start, stop and feed one.")
 @SecurityRequirement(name = AuthResource.BEARER_AUTH)
 @SecurityRequirement(name = AuthResource.API_KEY_AUTH)
 @APIResponse(responseCode = "401", description = "No token or key, or an invalid or expired one",
@@ -260,6 +261,42 @@ public class StreamResource {
     public StreamDTO stop(@Parameter(description = ID) @PathParam(ApiPaths.Params.ID) long id,
             @Context SecurityContext security) {
         return StreamMapper.toDTO(processor.stop(name(security), admin(security), id));
+    }
+
+    @POST
+    @Path(ApiPaths.Streams.EVENTS)
+    @Operation(summary = "Send points to a stream", description = "Only for a running stream with sourceType REST; an API "
+            + "key works, too. The points are taken in this order, all or none, and the answer comes at once: look for the "
+            + "results in GET /streams/{id}/results. If they come faster than the server calculates, the oldest ones are "
+            + "lost (droppedPoints).")
+    @RequestBody(required = true, content = @Content(mediaType = MediaType.APPLICATION_JSON,
+            schema = @Schema(implementation = StreamEventBatchDTO.class),
+            examples = {
+                @ExampleObject(name = "count", summary = "Six prices, for a window of points",
+                        value = StreamExamples.EVENTS),
+                @ExampleObject(name = "time", summary = "With the time, for a window in milliseconds",
+                        value = StreamExamples.EVENTS_TIME)}))
+    @APIResponse(responseCode = "202", description = "Taken; the windows are calculated now")
+    @APIResponse(responseCode = "400", description = "A point is wrong; none was taken",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "timestamp", summary = "Without the time",
+                            value = StreamExamples.ERROR_TIMESTAMP)))
+    @APIResponse(responseCode = "404", description = "No such stream, or you may not see it",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "notFound", summary = "Unknown id",
+                            value = StreamExamples.ERROR_NOT_FOUND)))
+    @APIResponse(responseCode = "409", description = "It does not run, or takes its points from somewhere else",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "notStarted", summary = "Start it first",
+                            value = StreamExamples.ERROR_NOT_STARTED)))
+    public Response events(@Parameter(description = ID) @PathParam(ApiPaths.Params.ID) long id,
+            @Valid @NotNull StreamEventBatchDTO body, @Context SecurityContext security) {
+        streams.checkMaySend(name(security), admin(security), id);
+        processor.accept(id, "REST", StreamMapper.toPoints(body));
+        return Response.accepted().build();
     }
 
     @GET

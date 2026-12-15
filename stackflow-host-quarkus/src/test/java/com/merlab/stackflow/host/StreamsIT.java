@@ -22,7 +22,7 @@ import com.merlab.stackflow.contract.stream.StreamExamples;
 import java.nio.file.Files;
 import org.junit.jupiter.api.Test;
 
-/** {@code /streams} against the running server (I1.4): create, start, stop and delete. */
+/** {@code /streams} against the running server (I1.4): create, start, feed, stop and delete. */
 class StreamsIT extends AbstractExampleIT {
 
     private static final String STREAMS = ApiPaths.API_BASE + ApiPaths.Streams.RESOURCE;
@@ -39,8 +39,14 @@ class StreamsIT extends AbstractExampleIT {
             String path = STREAMS + "/" + stream;
             assertEquals("RUNNING", read(200, send("POST", path + "/start")).get("state").asText());
             assertEquals(409, send("DELETE", path).statusCode());
+            String prices = "{\"values\":[1.0841]},{\"values\":[1.0843]},".repeat(30);
+            assertEquals(202, sendJson("POST", path + "/events",
+                    "{\"points\":[" + prices.substring(0, prices.length() - 1) + "]}").statusCode());
+            for (int i = 0; i < 200 && read(200, get(path + "/results")).get("total").asInt() == 0; i++) {
+                Thread.sleep(50);
+            }
             assertEquals("STOPPED", read(200, send("POST", path + "/stop")).get("state").asText());
-            assertEquals(0, read(200, get(path + "/results")).get("total").asInt());
+            assertEquals(5, read(200, get(path + "/results")).get("items").get(0).get("outputs").get(0).get("value").size());
         } finally {
             delete(STREAMS, stream);
             delete(PROJECTS, project);

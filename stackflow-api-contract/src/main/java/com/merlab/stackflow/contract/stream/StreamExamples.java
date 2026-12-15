@@ -77,6 +77,25 @@ public final class StreamExamples {
                        "producedAt":"2026-12-16T12:00:00.080Z"}],
              "total":2,"offset":0,"limit":50}""";
 
+    /** Body of {@code POST /streams/{id}/events}: six prices for a window of points. */
+    public static final String EVENTS = """
+            {"points":[{"values":[1.0841]},{"values":[1.0843]},{"values":[1.0842]},{"values":[1.0846]},
+                       {"values":[1.0848]},{"values":[1.0847]}]}""";
+
+    /** Body of {@code POST /streams/{id}/events}: with the time, for a window in milliseconds. */
+    public static final String EVENTS_TIME = """
+            {"points":[{"timestamp":1796472000000,"values":[1.0841]},{"timestamp":1796472030000,"values":[1.0843]},
+                       {"timestamp":1796472060000,"values":[1.0842]}]}""";
+
+    /** 400: a window in milliseconds needs the time. */
+    public static final String ERROR_TIMESTAMP = """
+            {"code":"VALIDATION_FAILED","status":400,"message":"Request is invalid",
+             "details":[{"field":"points[0].timestamp","message":"a window in milliseconds needs it"}]}""";
+
+    /** 409: points for a stream that does not run. */
+    public static final String ERROR_NOT_STARTED = """
+            {"code":"CONFLICT","status":409,"message":"Stream 3 is not running; start it first","details":[]}""";
+
     /** 400: the project has no pipeline. */
     public static final String ERROR_NO_PIPELINE = """
             {"code":"VALIDATION_FAILED","status":400,"message":"Request is invalid",
@@ -85,7 +104,7 @@ public final class StreamExamples {
     /** 403: somebody else's stream. */
     public static final String ERROR_NOT_CREATOR = """
             {"code":"FORBIDDEN","status":403,
-             "message":"Only its creator or an ADMIN may change, start or stop stream 3","details":[]}""";
+             "message":"Only its creator or an ADMIN may change, start, stop or feed stream 3","details":[]}""";
 
     /** 404: unknown id. */
     public static final String ERROR_NOT_FOUND = """

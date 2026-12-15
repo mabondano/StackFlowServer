@@ -140,8 +140,8 @@ class StreamProcessorTest {
     @Test
     void everyWindowRunsThePipeline() throws Exception {
         long id = started(new WindowSpec(Unit.COUNT, 3, 1));
-        processor.accept(id, points(1, 2));
-        processor.accept(id, points(3, 4, 11));
+        processor.accept(id, "REST", points(1, 2));
+        processor.accept(id, "REST", points(3, 4, 11));
         List<StreamResult> results = results(id, 3);
         assertEquals(List.of(2.0, 3.0, 6.0), results.stream().map(one -> one.outputs().get(0).value()).toList());
         assertEquals(List.of(0L, 1L, 2L), results.stream().map(StreamResult::windowIndex).toList());
@@ -149,11 +149,11 @@ class StreamProcessorTest {
                 (long) results.get(2).pointCount()));
 
         assertEquals("STOPPED", processor.stop(OWNER, false, id).state());
-        assertThrows(ConflictException.class, () -> processor.accept(id, points(5)));
+        assertThrows(ConflictException.class, () -> processor.accept(id, "REST", points(5)));
         assertThrows(ConflictException.class, () -> processor.stop(OWNER, false, id));
         SavedStream again = processor.start(OWNER, false, id);
         assertEquals(List.of(3L, 5L), List.of(again.nextWindow(), again.nextPosition()));
-        processor.accept(id, points(7, 7, 7)); // the window was empty
+        processor.accept(id, "REST", points(7, 7, 7)); // the window was empty
         assertEquals(List.of(3L, 5L), List.of(results(id, 4).get(3).windowIndex(), results(id, 4).get(3).windowStart()));
     }
 
@@ -161,8 +161,8 @@ class StreamProcessorTest {
     void aWindowThatFailsDoesNotStopTheStream() throws Exception {
         long id = started(new WindowSpec(Unit.MILLISECONDS, 10, 10));
         assertEquals("points[0].timestamp", assertThrows(ValidationFailedException.class,
-                () -> processor.accept(id, points(1))).details().get(0).field());
-        processor.accept(id, List.of(new StreamPoint(1L, List.of(1.0)), new StreamPoint(2L, List.of(1.0, 2.0)),
+                () -> processor.accept(id, "REST", points(1))).details().get(0).field());
+        processor.accept(id, "REST", List.of(new StreamPoint(1L, List.of(1.0)), new StreamPoint(2L, List.of(1.0, 2.0)),
                 new StreamPoint(12L, List.of(5.0)), new StreamPoint(3L, List.of(9.0)), new StreamPoint(25L, List.of(6.0))));
         List<StreamResult> results = results(id, 2);
         assertEquals("VALIDATION_FAILED", results.get(0).errorCode());
@@ -176,7 +176,8 @@ class StreamProcessorTest {
     void theChannelsAreSignalsInTheirOrder() throws Exception {
         program("-");
         long id = started(new WindowSpec(Unit.COUNT, 2, 2));
-        processor.accept(id, List.of(new StreamPoint(null, List.of(10.0, 1.0)), new StreamPoint(null, List.of(20.0, 2.0))));
+        processor.accept(id, "REST", List.of(new StreamPoint(null, List.of(10.0, 1.0)),
+                new StreamPoint(null, List.of(20.0, 2.0))));
         assertEquals(List.of(9.0, 18.0), results(id, 1).get(0).outputs().get(0).value());
     }
 
@@ -185,8 +186,8 @@ class StreamProcessorTest {
         long id = started(new WindowSpec(Unit.COUNT, 1_000_000, 1));
         List<StreamPoint> many = Collections.nCopies(10_000, new StreamPoint(null,
                 Collections.nCopies(64, 1.0)));
-        processor.accept(id, many);
-        processor.accept(id, many);
+        processor.accept(id, "REST", many);
+        processor.accept(id, "REST", many);
         waitFor(() -> "FAILED".equals(streams.get(OWNER, false, id).state()));
         assertTrue(streams.get(OWNER, false, id).errorMessage().contains("make it smaller"));
         assertNull(processor.start(OWNER, false, id).errorMessage());
@@ -226,10 +227,10 @@ class StreamProcessorTest {
     void aDeletedProjectEndsItsStreams() throws Exception {
         long id = started(new WindowSpec(Unit.COUNT, 2, 2));
         projects.delete(OWNER, false, project);
-        processor.accept(id, points(1, 2));
+        processor.accept(id, "REST", points(1, 2));
         waitFor(() -> {
             try {
-                processor.accept(id, points());
+                processor.accept(id, "REST", points());
                 return false;
             } catch (ConflictException e) {
                 return true;

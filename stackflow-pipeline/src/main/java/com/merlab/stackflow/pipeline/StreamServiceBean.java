@@ -145,6 +145,11 @@ public class StreamServiceBean implements StreamService {
     }
 
     @Override
+    public void checkMaySend(String username, boolean admin, long id) {
+        changeable(username, admin, id);
+    }
+
+    @Override
     public List<StreamResult> results(String username, boolean admin, long id, int offset, int limit) {
         visible(username, admin, id);
         return streams.findResults(id, offset, limit).stream().map(StreamServiceBean::result).toList();
@@ -251,7 +256,7 @@ public class StreamServiceBean implements StreamService {
     private Streams changeable(String username, boolean admin, long id) {
         Streams stream = visible(username, admin, id);
         if (!admin && !user(username).getId().equals(stream.getCreatorId())) {
-            throw new ForbiddenException("Only its creator or an ADMIN may change, start or stop stream " + id);
+            throw new ForbiddenException("Only its creator or an ADMIN may change, start, stop or feed stream " + id);
         }
         return stream;
     }

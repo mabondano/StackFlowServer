@@ -26,7 +26,8 @@ import java.util.List;
  * message of {@code /ws/streams/{id}/ingest}.
  *
  * <p>Points are taken in the order given. A batch is accepted whole or not at all: an invalid point rejects the
- * batch (400), and a stream that is not {@code RUNNING} gives 409. The server answers {@code 202}: the windows
+ * batch (400), and a stream that is not {@code RUNNING}, or has another
+ * {@code sourceType}, gives 409. The server answers {@code 202}: the windows
  * run later. If the stream's buffer is full, its drop policy (I1.2) applies.</p>
  *
  * <p>Example: {@code {"points":[{"timestamp":1796472000000,"values":[1.0841,1.0843]},

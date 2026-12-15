@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **I2.1**    |
-| Último terminado     | I1.4       |
+| Siguiente micropaso  | **I2.2**    |
+| Último terminado     | I2.1       |
 | Última actualización | 16.12.2026 |
 
 ## Resumen por milestone
@@ -102,7 +102,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | U     | U1        | Audio                                                | 4/4   | Terminado  |
 | U     | U2        | Trading                                              | 5/5   | Terminado  |
 | I     | I1        | Streams                                              | 4/4   | Terminado  |
-| I     | I2        | Ingesta                                              | 0/3   | Pendiente |
+| I     | I2        | Ingesta                                              | 1/3   | En proceso |
 | I     | I3        | Alertas                                              | 0/3   | Pendiente |
 | I     | I4        | Fuentes externas (opcional)                          | 0/4   | Pendiente |
 | H     | H1        | Modelos y archivos                                   | 0/2   | Pendiente |
@@ -1093,7 +1093,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| I2.1 | POST /streams/{id}/events (lotes; API key permitida). |  | Pendiente |  |  |  |
+| I2.1 | POST /streams/{id}/events (lotes; API key permitida). |  | Terminado | 16.12.2026 | [I2.1] | Pruebas HTTP |
 | I2.2 | StreamSocketEndpoint (/ws/streams/{id}/ingest y /results). |  | Pendiente |  |  |  |
 | I2.3 | SignalProcessorConsumer (Quarkus Messaging, @Incoming, canal en memoria; nombre v1 SignalProcessorMDB). |  | Pendiente |  |  |  |
 

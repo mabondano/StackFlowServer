@@ -31,9 +31,11 @@ class StreamExamplesTest {
                 StreamExamples.STREAM, StreamExamples.RUNNING, StreamExamples.STOPPED)) {
             assertValid(fromJson(json, StreamDTO.class));
         }
+        assertValid(fromJson(StreamExamples.EVENTS, StreamEventBatchDTO.class));
+        assertValid(fromJson(StreamExamples.EVENTS_TIME, StreamEventBatchDTO.class));
         for (String json : List.of(StreamExamples.ERROR_NO_PIPELINE, StreamExamples.ERROR_NOT_CREATOR,
                 StreamExamples.ERROR_NOT_FOUND, StreamExamples.ERROR_RUNNING, StreamExamples.ERROR_MISSING,
-                StreamExamples.ERROR_NOT_RUNNING)) {
+                StreamExamples.ERROR_NOT_RUNNING, StreamExamples.ERROR_TIMESTAMP, StreamExamples.ERROR_NOT_STARTED)) {
             assertValid(fromJson(json, ErrorDTO.class));
         }
     }

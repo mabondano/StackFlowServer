@@ -42,13 +42,16 @@ public interface StreamProcessorService {
     SavedStream stop(String username, boolean admin, long id);
 
     /**
-     * Takes points in this order and comes back at once. The caller has checked who asks.
+     * Takes points in this order and comes back at once, without the database. The caller has checked who asks, with
+     * {@link StreamService#checkMaySend}.
      *
-     * @throws com.merlab.stackflow.domain.error.ConflictException (409) if the stream does not run
+     * @param source where they come from; as the {@code sourceType} of the stream
+     * @throws com.merlab.stackflow.domain.error.ConflictException (409) if the stream does not run, or takes its points from
+     *         somewhere else
      * @throws com.merlab.stackflow.domain.error.ValidationFailedException (400) if a window of time gets a point without a
      *         timestamp; then none is taken
      */
-    void accept(long id, List<StreamPoint> points);
+    void accept(long id, String source, List<StreamPoint> points);
 
     /** At the start of the server: goes on with those that were running (DA-019). */
     void resume();

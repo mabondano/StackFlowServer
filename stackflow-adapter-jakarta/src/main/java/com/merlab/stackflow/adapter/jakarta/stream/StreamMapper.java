@@ -21,12 +21,15 @@ import com.merlab.stackflow.adapter.jakarta.stack.StackMapper;
 import com.merlab.stackflow.contract.common.ErrorDTO;
 import com.merlab.stackflow.contract.pipeline.PipelineRunRequestDTO;
 import com.merlab.stackflow.contract.stream.StreamDTO;
+import com.merlab.stackflow.contract.stream.StreamEventBatchDTO;
 import com.merlab.stackflow.contract.stream.StreamResultDTO;
 import com.merlab.stackflow.contract.stream.WindowSpecDTO;
 import com.merlab.stackflow.pipeline.SavedStream;
 import com.merlab.stackflow.pipeline.StreamContent;
+import com.merlab.stackflow.pipeline.StreamPoint;
 import com.merlab.stackflow.pipeline.StreamResult;
 import com.merlab.stackflow.pipeline.WindowSpec;
+import java.util.List;
 
 /** Between the DTOs of {@code /streams} and the classes of the server (I1.4). */
 public final class StreamMapper {
@@ -48,6 +51,10 @@ public final class StreamMapper {
                 body.projectId(), body.pipelineVersion(),
                 PipelineMapper.toRequest(1, new PipelineRunRequestDTO(null, null, body.config(), null, null)).config(),
                 body.retentionDaysOrDefault());
+    }
+
+    public static List<StreamPoint> toPoints(StreamEventBatchDTO body) {
+        return body.points().stream().map(point -> new StreamPoint(point.timestamp(), point.values())).toList();
     }
 
     public static StreamDTO toDTO(SavedStream stream) {

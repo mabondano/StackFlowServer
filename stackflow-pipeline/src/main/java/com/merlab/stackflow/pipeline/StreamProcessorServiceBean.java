@@ -119,10 +119,13 @@ public class StreamProcessorServiceBean implements StreamProcessorService {
     }
 
     @Override
-    public void accept(long id, List<StreamPoint> points) {
+    public void accept(long id, String source, List<StreamPoint> points) {
         Running one = running.get(id);
         if (one == null) {
             throw new ConflictException("Stream " + id + " is not running; start it first");
+        }
+        if (!one.source.equals(source)) {
+            throw new ConflictException("Stream " + id + " takes its points from " + one.source + ", not from " + source);
         }
         if (one.window.unit() == WindowSpec.Unit.MILLISECONDS) {
             for (int i = 0; i < points.size(); i++) {
@@ -239,6 +242,7 @@ public class StreamProcessorServiceBean implements StreamProcessorService {
 
         private final long id;
         private final String username;
+        private final String source;
         private final PipelineRunRequest request;
         private final WindowSpec window;
         private final Buffer buffer;
@@ -252,6 +256,7 @@ public class StreamProcessorServiceBean implements StreamProcessorService {
         private Running(SavedStream stream, String username, int bufferPoints) {
             this.id = stream.id();
             this.username = username;
+            this.source = stream.content().sourceType();
             this.request = StreamServiceBean.request(stream);
             this.window = stream.content().window();
             this.buffer = new Buffer(bufferPoints);

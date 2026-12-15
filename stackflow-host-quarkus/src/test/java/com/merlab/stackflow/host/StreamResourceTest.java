@@ -22,17 +22,16 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.nullValue;
 
 import com.merlab.stackflow.contract.stream.StreamExamples;
-import com.merlab.stackflow.pipeline.StreamPoint;
-import com.merlab.stackflow.pipeline.StreamProcessorService;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
 import io.restassured.response.ValidatableResponse;
 import io.restassured.specification.RequestSpecification;
-import jakarta.inject.Inject;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,9 +43,6 @@ class StreamResourceTest {
     private static final String STREAMS = "/api/v1/streams";
     private static final String PROJECTS = "/api/v1/projects";
     private static final String USERS = "/api/v1/users";
-
-    @Inject
-    StreamProcessorService processor;
 
     private final List<Integer> users = new ArrayList<>();
     private String owner;
@@ -109,11 +105,7 @@ class StreamResourceTest {
         as(owner).body(mine(StreamExamples.UPDATE)).when().put(stream).then().statusCode(409);
         as(owner).when().delete(stream).then().statusCode(409);
 
-        List<StreamPoint> prices = new ArrayList<>();
-        for (int i = 0; i < 61; i++) {
-            prices.add(new StreamPoint(null, List.of(1.08 + Math.sin(i) / 1000)));
-        }
-        processor.accept(Long.parseLong(stream.substring(stream.lastIndexOf('/') + 1)), prices);
+        as(owner).body(prices(61)).when().post(stream + "/events").then().statusCode(202);
         for (int i = 0; i < 200 && as(owner).when().get(stream + "/results").<Integer>path("total") < 2; i++) {
             Thread.sleep(50);
         }
@@ -126,6 +118,41 @@ class StreamResourceTest {
                 .body("window.size", equalTo(120), "retentionDays", equalTo(30), "state", equalTo("STOPPED"));
         as(owner).when().delete(stream).then().statusCode(204);
         as(owner).when().get(stream).then().statusCode(404);
+    }
+
+    private static String prices(int count) {
+        return "{\"points\":[" + IntStream.range(0, count).mapToObj(i -> "{\"values\":["
+                + (1.08 + Math.sin(i) / 1000) + "]}")
+                .collect(Collectors.joining(",")) + "]}";
+    }
+
+    @Test
+    void onlyARunningStreamOfThisSourceTakesPoints() {
+        String stream = create(StreamExamples.CREATE_TIME);
+        as(owner).body(StreamExamples.EVENTS_TIME).when().post(stream + "/events").then().statusCode(409)
+                .body("message", containsString("start it first"));
+        post(owner, stream + "/start").statusCode(200);
+        as(owner).body(StreamExamples.EVENTS_TIME).when().post(stream + "/events").then().statusCode(202);
+        as(owner).body(StreamExamples.EVENTS).when().post(stream + "/events").then().statusCode(400)
+                .body("details[0].field", equalTo("points[0].timestamp"));
+        as(owner).body("{\"points\":[]}").when().post(stream + "/events").then().statusCode(400);
+        as(owner).body("{\"points\":[{\"values\":[null]}]}").when().post(stream + "/events").then().statusCode(400);
+        as(stranger).body(StreamExamples.EVENTS_TIME).when().post(stream + "/events").then().statusCode(404);
+
+        String other = create(StreamExamples.CREATE.replace("REST", "WEBSOCKET"));
+        post(owner, other + "/start").statusCode(200);
+        as(owner).body(StreamExamples.EVENTS).when().post(other + "/events").then().statusCode(409)
+                .body("message", containsString("takes its points from WEBSOCKET, not from REST"));
+    }
+
+    @Test
+    void anApiKeyMaySendPoints() {
+        String stream = create(StreamExamples.CREATE);
+        post(owner, stream + "/start").statusCode(200);
+        String key = as(owner).body("{\"name\":\"feed\"}").when().post("/api/v1/api-keys").then().statusCode(201)
+                .extract().path("secret");
+        io.restassured.RestAssured.given().header("X-API-Key", key).contentType(ContentType.JSON).body(StreamExamples.EVENTS)
+                .when().post(stream + "/events").then().statusCode(202);
     }
 
     @Test

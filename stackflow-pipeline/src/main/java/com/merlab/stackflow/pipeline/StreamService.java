@@ -56,6 +56,13 @@ public interface StreamService {
      */
     void delete(String username, boolean admin, long id);
 
+    /**
+     * Whether the user may send points to it.
+     *
+     * @throws com.merlab.stackflow.domain.error.ForbiddenException (403) for somebody else's stream
+     */
+    void checkMaySend(String username, boolean admin, long id);
+
     /** One page of the results, the newest first. */
     List<StreamResult> results(String username, boolean admin, long id, int offset, int limit);
 
