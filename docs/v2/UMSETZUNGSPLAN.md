@@ -5473,3 +5473,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `PipelineResourceTest.longDataRunsInParts`, con una señal guardada de 1 200 000 valores. Completo: 1595 en verde, 48 de integración.
 - **Commit:** `[G3.3] …`, con push de `v2`
 - **Siguiente:** G5.1 (espera ROGER)
+
+### [G5.1] Tabla de versiones · 15.12.2026
+- **Agente:** Claude.
+- `V018__archives.sql`, entidad `Archives` y `ArchiveDao`. Cada versión es de un escenario o de un use case y se borra con él.
+- **Decidido por el usuario (15.12.2026, DA-018):** se archivan escenarios y use cases, las últimas 50 versiones de cada uno; al borrar el objeto se borran.
+- **Pruebas:** `ArchiveDaoTest` y `SchemaMigrationTest`.
+- **Commit:** `[G5.1] …`, con push de `v2`
+- **Siguiente:** G5.2

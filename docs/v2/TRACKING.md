@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **G5.1**    |
-| Último terminado     | G3.3       |
+| Siguiente micropaso  | **G5.2**    |
+| Último terminado     | G5.1       |
 | Última actualización | 15.12.2026 |
 
 ## Resumen por milestone
@@ -98,7 +98,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | GSM   | GSM10     | Use cases: guardar los pasos                         | 3/3   | Terminado  |
 | GSM   | GSM11     | Use cases: ejecutar                                  | 4/4   | Terminado  |
 | G     | G3        | Batch (BatchProcessor + Worker v1)                   | 3/3   | Terminado  |
-| G     | G5        | Archivo (Archiving v1)                               | 0/3   | Pendiente |
+| G     | G5        | Archivo (Archiving v1)                               | 1/3   | En proceso |
 | U     | U1        | Audio                                                | 0/4   | Pendiente |
 | U     | U2        | Trading                                              | 0/5   | Pendiente |
 | I     | I1        | Streams                                              | 0/4   | Pendiente |
@@ -1052,7 +1052,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| G5.1 | V0xx__archives.sql, entidad Archives, DAO. |  | Pendiente |  |  |  |
+| G5.1 | V0xx__archives.sql, entidad Archives, DAO. |  | Terminado | 15.12.2026 | [G5.1] | Solo escenarios y use cases |
 | G5.2 | ArchivingServiceBean (versiones de resultados, escenarios y pipelines; retención). |  | Pendiente |  |  |  |
 | G5.3 | ArchiveResource (list, get, rollback). |  | Pendiente |  |  |  |
 
