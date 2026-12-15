@@ -25,6 +25,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.merlab.stackflow.contract.common.ErrorDTO;
+import com.merlab.stackflow.contract.job.JobDTO;
+import com.merlab.stackflow.contract.pipeline.PipelineRunRequestDTO;
+import com.merlab.stackflow.contract.pipeline.PipelineRunResultDTO;
+import com.merlab.stackflow.contract.pipeline.PipelineStepDTO;
+import com.merlab.stackflow.contract.pipeline.RunDataDTO;
 import com.merlab.stackflow.contract.stack.StackElementDTO;
 import java.util.Collections;
 import java.util.List;
@@ -32,64 +37,79 @@ import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
-/** Tests of {@link ScenarioDTO}, {@link ScenarioEntityDTO} and {@link ScenarioRunDTO}. */
+/** Tests of the scenarios and of every way to run something (DISENO_GSM §4, §5 and §6). */
 class ScenarioDTOTest {
 
-    private static final StackElementDTO DATASET = StackElementDTO.ofRef("DATASET", "dataset:3");
+    private static final String SHA = "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08";
+    private static final String JOB = "0c7d52e1-9a34-4f6b-8e20-b1f7c93a5d48";
+    private static final String NOON = "2026-12-15T12:00:00Z";
+    private static final ScenarioEntityDTO VOICE = ScenarioEntityDTO.of("signal:12", "input");
+    private static final StackElementDTO OUTPUT = StackElementDTO.ofValue("SIGNAL", List.of(0.5, 0.6));
 
     @Test
     void scenarioReadsTheDocumentedJson() {
-        ScenarioDTO golden = new ScenarioDTO(5L, "EURUSD H1 clusters", null, 4L, List.of(DATASET), Map.of("k", 3),
-                true, 17L, "2026-12-05T12:00:00Z");
-        String json = "{\"id\":5,\"name\":\"EURUSD H1 clusters\",\"projectId\":4,\"stackSnapshot\":[{\"type\":\"DATASET\","
-                + "\"ref\":\"dataset:3\"}],\"parameters\":{\"k\":3},\"golden\":true,\"goldenRunId\":17,"
-                + "\"createdAt\":\"2026-12-05T12:00:00Z\"}";
+        ScenarioDTO golden = new ScenarioDTO(5L, "Noisy voice", null, 4L, 3,
+                List.of(new ScenarioEntityDTO(21L, "signal:12", "input", true)), Map.of("cutoff", 0.2), null, "READY",
+                List.of(), true, 17L, 1L, NOON, NOON);
+        String json = "{\"id\":5,\"name\":\"Noisy voice\",\"projectId\":4,\"pipelineVersion\":3,\"data\":[{\"id\":21,"
+                + "\"ref\":\"signal:12\",\"role\":\"input\",\"available\":true}],\"config\":{\"cutoff\":0.2},"
+                + "\"status\":\"READY\",\"missing\":[],\"golden\":true,\"goldenRunId\":17,\"createdBy\":1,"
+                + "\"createdAt\":\"2026-12-15T12:00:00Z\",\"updatedAt\":\"2026-12-15T12:00:00Z\"}";
         assertEquals(golden, fromJson(json, ScenarioDTO.class));
         assertEquals(json, toJson(golden));
         assertValid(golden);
     }
 
+    /** DA-015: it may be prepared before there is a program. */
     @Test
-    void requestRoundTrips() {
-        ScenarioDTO request = ScenarioDTO.request("audio check", null,
-                List.of(StackElementDTO.ofRef("SIGNAL", "signal:12"), StackElementDTO.ofValue("SCALAR", 0.5)), null);
-        assertEquals(request, roundTrip(request, ScenarioDTO.class));
-        assertValid(request);
-        assertValid(ScenarioDTO.request("empty stack", null, List.of(), null));
+    void onlyTheNameIsNeeded() {
+        assertValid(fromJson("{\"name\":\"Calm EURUSD\"}", ScenarioDTO.class));
+        ScenarioDTO full = ScenarioDTO.request("Noisy voice", 4L, 3, List.of(VOICE),
+                Map.of("cutoff", 0.2, "mode", "DEMO"));
+        assertEquals(full, roundTrip(full, ScenarioDTO.class));
+        assertValid(full);
     }
 
     @Test
     void scenarioFieldsAreChecked() {
-        assertEquals(Set.of("id", "name", "projectId", "stackSnapshot", "goldenRunId"),
-                violatedFields(new ScenarioDTO(0L, "", null, -1L, null, null, null, 0L, null)));
-        assertEquals(Set.of("stackSnapshot"), violatedFields(ScenarioDTO.request("s", null,
-                Collections.nCopies(ScenarioDTO.MAX_SNAPSHOT_ELEMENTS + 1, DATASET), null)));
-        assertEquals(Set.of("stackSnapshot[0].ref"), violatedFields(ScenarioDTO.request("s", null,
-                List.of(StackElementDTO.ofRef("DATASET", "dataset:0")), null)));
+        assertEquals(Set.of("id", "name", "projectId", "pipelineVersion", "status", "goldenRunId", "createdBy"),
+                violatedFields(new ScenarioDTO(0L, "", null, -1L, 0, null, null, null, "DONE", null, null, 0L, 0L, null,
+                        null)));
+        assertEquals(Set.of("data"), violatedFields(ScenarioDTO.request("s", null, null,
+                Collections.nCopies(ScenarioDTO.MAX_DATA + 1, VOICE), null)));
+        assertEquals(Set.of("data[0].ref"), violatedFields(ScenarioDTO.request("s", null, null,
+                List.of(ScenarioEntityDTO.of("signal:0", null)), null)));
+    }
+
+    @Test
+    void namesOfTheConfigurationAreVariables() {
+        assertValid(ScenarioDTO.request("s", null, null, null, Map.of("stackSize", 1, "k", List.of(1, 2), "a_1", true)));
+        for (String name : List.of("stack", "1st", "two words", "$k", "")) {
+            assertEquals(1, violatedFields(ScenarioDTO.request("s", null, null, null, Map.of(name, 1))).size(), name);
+        }
     }
 
     @Test
     void entityRoundTripsAndIsChecked() {
-        ScenarioEntityDTO entity = new ScenarioEntityDTO(21L, "PIPELINE", 9L, "main");
-        assertEquals(entity, fromJson("{\"id\":21,\"entityType\":\"PIPELINE\",\"entityId\":9,\"role\":\"main\"}",
-                ScenarioEntityDTO.class));
-        assertEquals(ScenarioEntityDTO.of("MODEL", 2, null),
-                roundTrip(ScenarioEntityDTO.of("MODEL", 2, null), ScenarioEntityDTO.class));
-        for (String type : ScenarioEntityDTO.ENTITY_TYPE_PATTERN.split("[|]")) {
-            assertValid(ScenarioEntityDTO.of(type, 1, "input"));
+        assertEquals(VOICE, roundTrip(VOICE, ScenarioEntityDTO.class));
+        for (String ref : List.of("signal:12", "dataset:3", "file:7", "model:5")) {
+            assertValid(ScenarioEntityDTO.of(ref, null));
         }
-        assertEquals(Set.of("id", "entityType", "entityId", "role"),
-                violatedFields(new ScenarioEntityDTO(0L, "JOB", null, "r".repeat(101))));
+        assertEquals(Set.of("id", "ref", "role"),
+                violatedFields(new ScenarioEntityDTO(0L, "pipeline:9", "r".repeat(101), null)));
     }
 
     @Test
     void completedRunReadsTheDocumentedJson() {
-        ScenarioRunDTO run = new ScenarioRunDTO(17L, 5L, "42", "COMPLETED", 1L,
-                List.of(StackElementDTO.ofValue("VECTOR", List.of(0.12, 0.55, 0.33))), Map.of("inertia", 12.4), null,
-                "2026-12-05T12:00:00Z", "2026-12-05T12:00:03Z");
-        String json = "{\"id\":17,\"scenarioId\":5,\"jobId\":\"42\",\"status\":\"COMPLETED\",\"userId\":1,"
-                + "\"outputs\":[{\"type\":\"VECTOR\",\"value\":[0.12,0.55,0.33]}],\"metrics\":{\"inertia\":12.4},"
-                + "\"startedAt\":\"2026-12-05T12:00:00Z\",\"finishedAt\":\"2026-12-05T12:00:03Z\"}";
+        ScenarioRunDTO run = new ScenarioRunDTO(17L, 5L, JOB, "COMPLETED", 1L, 4L, 3, "FIXED",
+                List.of(PipelineStepDTO.of("RPN", "norm")), Map.of("cutoff", 0.2),
+                List.of(new RunDataDTO("signal:12", SHA)), List.of(OUTPUT), Map.of(), null, NOON,
+                "2026-12-15T12:00:01Z");
+        String json = "{\"id\":17,\"scenarioId\":5,\"jobId\":\"" + JOB + "\",\"status\":\"COMPLETED\",\"userId\":1,"
+                + "\"projectId\":4,\"pipelineVersion\":3,\"revision\":\"FIXED\",\"steps\":[{\"kind\":\"RPN\","
+                + "\"operation\":\"norm\"}],\"config\":{\"cutoff\":0.2},\"data\":[{\"ref\":\"signal:12\",\"sha256\":\""
+                + SHA + "\"}],\"outputs\":[{\"type\":\"SIGNAL\",\"value\":[0.5,0.6]}],\"metrics\":{},"
+                + "\"startedAt\":\"2026-12-15T12:00:00Z\",\"finishedAt\":\"2026-12-15T12:00:01Z\"}";
         assertEquals(run, fromJson(json, ScenarioRunDTO.class));
         assertEquals(json, toJson(run));
         assertValid(run);
@@ -97,18 +117,70 @@ class ScenarioDTOTest {
     }
 
     @Test
-    void runningAndFailedRuns() {
-        ScenarioRunDTO running = new ScenarioRunDTO(18L, 5L, "43", "RUNNING", null, null, null, null,
-                "2026-12-05T12:01:00Z", null);
+    void runningAndInterruptedRuns() {
+        ScenarioRunDTO running = run("RUNNING", null);
         assertEquals(running, roundTrip(running, ScenarioRunDTO.class));
         assertFalse(running.finished());
-        ScenarioRunDTO failed = new ScenarioRunDTO(19L, 5L, "44", "FAILED", 1L, null, null,
-                new ErrorDTO("SCENARIO_FAILED", 500, "dataset:3 not found", null, null), "2026-12-05T12:02:00Z",
-                "2026-12-05T12:02:01Z");
-        assertEquals(failed, roundTrip(failed, ScenarioRunDTO.class));
-        assertValid(failed);
-        assertEquals(Set.of("id", "scenarioId", "jobId", "status", "userId", "error.code"),
-                violatedFields(new ScenarioRunDTO(null, 0L, " ", "DONE", 0L, null, null,
-                        new ErrorDTO("", 500, "m", null, null), null, null)));
+        ScenarioRunDTO restarted = run("FAILED", new ErrorDTO("SERVER_RESTART", 500,
+                "The server was restarted while the job was running", null, null));
+        assertEquals(restarted, roundTrip(restarted, ScenarioRunDTO.class));
+        assertValid(restarted);
+        assertTrue(restarted.finished());
+        assertEquals(Set.of("status"), violatedFields(run("PENDING", null)));
+    }
+
+    private static ScenarioRunDTO run(String status, ErrorDTO error) {
+        return new ScenarioRunDTO(18L, 5L, JOB, status, 1L, 4L, 3, "LATEST", List.of(), null, List.of(), null, null, error,
+                NOON, null);
+    }
+
+    @Test
+    void oneScenarioRunsTheFixedVersionUnlessAsked() {
+        assertEquals("FIXED", fromJson("{}", ScenarioRunRequestDTO.class).revisionOrDefault());
+        ScenarioRunRequestDTO latest = fromJson("{\"revision\":\"LATEST\"}", ScenarioRunRequestDTO.class);
+        assertEquals("LATEST", latest.revisionOrDefault());
+        assertValid(latest);
+        assertEquals(Set.of("revision"), violatedFields(new ScenarioRunRequestDTO("NEWEST")));
+    }
+
+    @Test
+    void manyScenariosSayWhichAreLeftOut() {
+        ScenarioBatchRunRequestDTO request = fromJson("{\"scenarioIds\":[5,6,99],\"revision\":\"FIXED\"}",
+                ScenarioBatchRunRequestDTO.class);
+        assertEquals(new ScenarioBatchRunRequestDTO(List.of(5L, 6L, 99L), "FIXED"), request);
+        assertValid(request);
+        assertEquals(Set.of("scenarioIds"), violatedFields(new ScenarioBatchRunRequestDTO(List.of(), null)));
+        assertEquals(Set.of("scenarioIds"), violatedFields(new ScenarioBatchRunRequestDTO(
+                Collections.nCopies(ScenarioBatchRunRequestDTO.MAX_SCENARIOS + 1, 1L), null)));
+
+        ScenarioBatchRunDTO answer = new ScenarioBatchRunDTO(
+                new JobDTO(JOB, "ML_SCENARIO", "PENDING", NOON, null, null, null), List.of(5L),
+                List.of(new ScenarioSkippedDTO(6L, "NOT_READY", List.of("projectId")),
+                        new ScenarioSkippedDTO(99L, "NOT_FOUND", List.of())));
+        String json = "{\"job\":{\"jobId\":\"" + JOB + "\",\"type\":\"ML_SCENARIO\",\"status\":\"PENDING\","
+                + "\"createdAt\":\"2026-12-15T12:00:00Z\"},\"accepted\":[5],\"skipped\":[{\"scenarioId\":6,"
+                + "\"reason\":\"NOT_READY\",\"missing\":[\"projectId\"]},{\"scenarioId\":99,"
+                + "\"reason\":\"NOT_FOUND\",\"missing\":[]}]}";
+        assertEquals(answer, fromJson(json, ScenarioBatchRunDTO.class));
+        assertEquals(json, toJson(answer));
+        assertValid(answer);
+    }
+
+    /** The Run button of a workspace: no scenario, and the result stays in the job. */
+    @Test
+    void aPipelineRunsWithoutAScenario() {
+        PipelineRunRequestDTO request = fromJson("{\"version\":3,\"data\":[{\"ref\":\"signal:12\",\"role\":\"input\"}],"
+                + "\"config\":{\"cutoff\":0.2}}", PipelineRunRequestDTO.class);
+        assertEquals(new PipelineRunRequestDTO(3, List.of(VOICE), Map.of("cutoff", 0.2), null), request);
+        assertValid(request);
+        assertValid(fromJson("{}", PipelineRunRequestDTO.class));
+        assertEquals(Set.of("version", "data[0].ref"), violatedFields(
+                new PipelineRunRequestDTO(0, List.of(ScenarioEntityDTO.of("x", null)), null, null)));
+
+        PipelineRunResultDTO result = new PipelineRunResultDTO(4L, 3, Map.of("cutoff", 0.2),
+                List.of(new RunDataDTO("signal:12", SHA)), List.of(OUTPUT), Map.of(), List.of("signal:40"));
+        assertEquals(result, roundTrip(result, PipelineRunResultDTO.class));
+        assertValid(result);
+        assertEquals(Set.of("ref", "sha256"), violatedFields(new RunDataDTO(" ", "ABC")));
     }
 }

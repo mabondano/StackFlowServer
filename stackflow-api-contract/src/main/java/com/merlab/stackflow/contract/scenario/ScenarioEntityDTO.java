@@ -15,38 +15,34 @@
  */
 package com.merlab.stackflow.contract.scenario;
 
+import com.merlab.stackflow.contract.stack.StackElementDTO;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 /**
- * Something a scenario uses ({@code /scenarios/{id}/entities}; table {@code scenario_entities} of v1): a
- * signal, dataset, file, pipeline or model, with its role in the scenario.
+ * Stored data that a scenario uses (DISENO_GSM §4, table {@code scenario_entities}): an item of
+ * {@link ScenarioDTO#data()} and of {@code GET /scenarios/{id}/entities}, and the body of
+ * {@code POST /scenarios/{id}/entities}. It points to the data; it never copies it.
  *
- * <p>Body of {@code POST /scenarios/{id}/entities} (without {@code id}) and items of the matching {@code GET}.
- * The server checks that the entity exists.</p>
+ * <p>The program is not here: it is the project of the scenario. {@code model:} is for trained models (group H).</p>
  *
- * <p>Example: {@code {"id":21,"entityType":"PIPELINE","entityId":9,"role":"main"}}</p>
+ * <p>Example: {@code {"id":21,"ref":"signal:12","role":"input","available":true}}</p>
  *
- * @param id         link id; {@code null} in a request
- * @param entityType {@code SIGNAL}, {@code DATASET}, {@code FILE}, {@code PIPELINE} or {@code MODEL}
- * @param entityId   id of the entity
- * @param role       what it is for in the scenario, e.g. {@code main}, {@code input}, {@code reference};
- *                   optional, at most 100 characters
+ * @param id        id inside the scenario, to take it off the list; only in responses
+ * @param ref       {@code signal:12}, {@code dataset:3}, {@code file:7} or {@code model:5}
+ * @param role      what it is for, such as {@code input}; optional, at most 100 characters
+ * @param available {@code false} if the data was deleted or its owner no longer lends it; only in responses
  */
 public record ScenarioEntityDTO(
         @Positive Long id,
-        @NotBlank @Pattern(regexp = ENTITY_TYPE_PATTERN) String entityType,
-        @NotNull @Positive Long entityId,
-        @Size(max = 100) String role) {
+        @NotBlank @Pattern(regexp = StackElementDTO.REF_PATTERN) String ref,
+        @Size(max = 100) String role,
+        Boolean available) {
 
-    /** The kinds of entity a scenario can use. */
-    public static final String ENTITY_TYPE_PATTERN = "SIGNAL|DATASET|FILE|PIPELINE|MODEL";
-
-    /** A request body. */
-    public static ScenarioEntityDTO of(String entityType, long entityId, String role) {
-        return new ScenarioEntityDTO(null, entityType, entityId, role);
+    /** A request item. */
+    public static ScenarioEntityDTO of(String ref, String role) {
+        return new ScenarioEntityDTO(null, ref, role, null);
     }
 }

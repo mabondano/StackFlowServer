@@ -46,6 +46,7 @@ public final class ApiPaths {
         public static final String ID = "id";
         public static final String JOB_ID = "jobId";
         public static final String KEY = "key";
+        public static final String ENTITY_ID = "entityId";
         public static final String TOKEN = "token";
         public static final String NAME = "name";
         public static final String SESSION_ID = "sessionId";
@@ -266,12 +267,33 @@ public final class ApiPaths {
         }
     }
 
-    /** Scenarios (ScenarioManager): snapshots, runs, comparison and golden scenarios. */
+    /** Workspaces: which object is open and how the screen looks (DA-015). */
+    public static final class Workspaces {
+        public static final String RESOURCE = "/workspaces";
+        public static final String BY_ID = "/{id}";
+
+        private Workspaces() {
+        }
+    }
+
+    /** Use cases of MerLabCore (DA-015); those of PegasusRAG are in {@link Rag}. */
+    public static final class UseCases {
+        public static final String RESOURCE = "/usecases";
+        public static final String BY_ID = "/{id}";
+
+        private UseCases() {
+        }
+    }
+
+    /** Scenarios (ScenarioManager): data, configuration, runs, comparison and golden scenarios. */
     public static final class Scenarios {
         public static final String RESOURCE = "/scenarios";
         public static final String BY_ID = "/{id}";
         public static final String ENTITIES = "/{id}/entities";
+        public static final String ENTITY = "/{id}/entities/{entityId}";
         public static final String RUNS = "/{id}/runs";
+        /** Many scenarios with one request. */
+        public static final String BATCH_RUNS = "/runs";
         public static final String COMPARE = "/{id}/runs/{a}/compare/{b}";
         public static final String GOLDEN = "/{id}/golden";
         public static final String GOLDEN_RUNS = "/golden/runs";

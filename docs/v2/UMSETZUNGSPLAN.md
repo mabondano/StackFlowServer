@@ -5148,3 +5148,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `PipelineDTOTest`, `CurrentVersionDTOTest`, `ApiPathsTest`; 397 del contrato en verde.
 - **Commit:** `[GSM1.2] …`, con push de `v2`
 - **Siguiente:** GSM1.3
+
+### [GSM1.3] Contratos de escenario, workspace y use case · 15.12.2026
+- **Agente:** Claude.
+- `ScenarioDTO`: solo el nombre es obligatorio; datos por referencia, `config`, versión fija del pipeline, `status` y `missing`. `ScenarioRunDTO` guarda versión, pasos, configuración y huellas. Peticiones para ejecutar: `PipelineRunRequestDTO` y su resultado, `ScenarioRunRequestDTO`, y `ScenarioBatchRunRequestDTO` con los omitidos y su motivo.
+- `WorkspaceDTO` (`PROJECT`, `SCENARIO`, `USE_CASE`) y `MerLabUseCaseDTO`, con otro nombre que el de Pegasus. Rutas `/workspaces`, `/usecases`, `/scenarios/runs` y `/scenarios/{id}/entities/{entityId}`.
+- **Pruebas:** ida y vuelta de cada ejemplo del diseño; 406 del contrato en verde.
+- **Commit:** `[GSM1.3] …`, con push de `v2`
+- **Siguiente:** GSM1.4
