@@ -112,9 +112,9 @@ public class WorkspaceResource {
     }
 
     @POST
-    @Operation(summary = "Create a workspace", description = "objectId is the id of a project or a scenario that you "
-            + "see, from GET /projects or GET /scenarios; several workspaces may open the same one. uiState is free JSON "
-            + "of the web page, at most 256 KiB; the server only keeps it. Use cases come later.")
+    @Operation(summary = "Create a workspace", description = "objectId is the id of a project, a scenario or a use case "
+            + "that you see, from GET /projects, GET /scenarios or GET /usecases; several workspaces may open the same "
+            + "one. uiState is free JSON of the web page, at most 256 KiB; the server only keeps it.")
     @RequestBody(required = true, content = @Content(mediaType = MediaType.APPLICATION_JSON,
             schema = @Schema(implementation = WorkspaceDTO.class),
             examples = {

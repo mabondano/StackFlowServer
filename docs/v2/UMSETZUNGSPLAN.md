@@ -5355,3 +5355,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `UseCaseServiceBeanTest`, en verde.
 - **Commit:** `[GSM8.2] …`, con push de `v2`
 - **Siguiente:** GSM8.3
+
+### [GSM8.3] Endpoints de use cases · 15.12.2026
+- **Agente:** Claude.
+- `/usecases` y `/usecases/{id}`: GET, POST, PUT y DELETE, con ejemplos en Swagger.
+- Un workspace puede abrir un use case (`USE_CASE`).
+- **Pruebas:** `UseCaseResourceTest`, `UseCaseMapperTest`, `UseCaseExamplesTest` y `UseCasesIT`. Build completo: 1548 en verde; integración: 46; log limpio.
+- **Commit:** `[GSM8.3] …`, con push de `v2`
+- **Siguiente:** GSM9.1 (espera ROGER)
