@@ -5133,3 +5133,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Solo documentos, sin código. Decisión DA-015 y grupo GSM en el ROADMAP y en el TRACKING: 9 milestones, 32 micropasos. Sustituye a G1, G2 y G4; G3 y G5 quedan después. GSM1.1 confirma los formatos antes de programar; GSM9 vuelve al diseño de escenarios y use cases.
 - **Commit:** `[GSM] …`, con push de `v2`
 - **Siguiente:** GSM1.1
+
+### [GSM1.1] Nota de diseño del flujo de trabajo · 15.12.2026
+- **Agente:** Claude.
+- `design/DISENO_GSM.md`: campos exactos y ejemplos JSON de pipeline, workspace, escenario, ejecución y use case; peticiones para ejecutar; permisos, datos prestados y qué pasa al borrar. El usuario aprobó P1 a P6 y cinco correcciones.
+- **Revisión del plan contra el código:** encaja. Aclarados en el ROADMAP GSM1.5, GSM2.3, GSM5.2, GSM5.3 y GSM6.1. El `+` de MerLabCore no suma dos números sueltos: `1 2 +` está listo para lanzarse, pero falla al calcular.
+- **Pruebas:** los ejemplos JSON se leen bien; `norm`, `cutoff lpf` y `fft` probados con MerLabCore.
+- **Commit:** `[GSM1.1] …`, con push de `v2`
+- **Siguiente:** GSM1.2

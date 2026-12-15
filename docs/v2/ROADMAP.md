@@ -1070,7 +1070,7 @@ Sustituye a G1, G2 y G4 (DA-015). Base: los documentos `FlowScope_M00_Design_Dis
 | GSM1.2 | Corregir el contrato del pipeline: va dentro del proyecto, puede estar vacío y no exige empezar por `LOAD` (los datos los pone el escenario). `LOAD` y `SAVE` siguen siendo pasos posibles. Rutas `/projects/{id}/pipeline`. | `contract.pipeline`, `ApiPaths` | round-trip |
 | GSM1.3 | Corregir el contrato del escenario (proyecto opcional, datos por referencia, configuración, versión del pipeline; la copia del stack prevista en A6 queda como entrada opcional) y añadir `WorkspaceDTO` y el use case de MerLabCore, con otro nombre de clase que el `UseCaseDTO` de Pegasus. | `contract.scenario`, `contract.workspace`, `contract.usecase` | round-trip |
 | GSM1.4 | Crear `stackflow-pipeline` (motor) y `stackflow-scenario` (escenarios, workspaces, use cases), con sus reglas ArchUnit. | 2 POMs, `stackflow-architecture-tests` | build verde |
-| GSM1.5 | Migración: un pipeline por proyecto, versiones, escenarios con proyecto opcional, `workspaces` y `use_cases`. | `V015__workflow.sql` | migración + validación de entidades |
+| GSM1.5 | Migración: un pipeline por proyecto, versiones, escenarios con proyecto opcional, `workspaces` y `use_cases`. | `V015__workflow.sql` | migración sobre base vacía y con datos de v1 (las entidades se validan en su paso: GSM2.2, GSM4.1, GSM5.1 y GSM8.1) |
 
 ### GSM2 · Pipeline dentro del proyecto
 **Objetivo:** cada proyecto tiene un solo pipeline, con versiones. **Depende de:** GSM1, E3. **Diseño:** DA-015
@@ -1079,7 +1079,7 @@ Sustituye a G1, G2 y G4 (DA-015). Base: los documentos `FlowScope_M00_Design_Dis
 |---|---|---|---|
 | GSM2.1 | `PipelineDefinition`, `PipelineStep`, `StepKind` (domain) + `PipelineValidator` (Java puro: operaciones y algoritmos existentes). | `domain`, `pipeline` | unit tests |
 | GSM2.2 | Entidades y DAOs `Pipelines`, `PipelineSteps`, `PipelineVersions`, `PipelineCurrentVersion`. | `storage` | IT |
-| GSM2.3 | `PipelineServiceBean`: leer, guardar como versión nueva, listar versiones, volver a una anterior. Lo cambia el dueño o un ADMIN; un miembro lo ve. | `pipeline` | JUnit + Mockito |
+| GSM2.3 | `PipelineServiceBean`: leer, guardar como versión nueva, listar versiones, volver a una anterior. Lo cambia el dueño o un ADMIN; un miembro lo ve. Borrar un proyecto: según `DISENO_GSM` §9 (`ProjectServiceBean`). | `pipeline` | JUnit + Mockito |
 | GSM2.4 | Endpoints `/projects/{id}/pipeline`, `…/versions`, `…/current-version`. | `adapter-jakarta` | IT |
 
 ### GSM3 · Ejecución del pipeline
@@ -1106,8 +1106,8 @@ Sustituye a G1, G2 y G4 (DA-015). Base: los documentos `FlowScope_M00_Design_Dis
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
 | GSM5.1 | Entidades y DAOs `Scenarios`, `ScenarioEntities`, `ScenarioRuns`. | `storage` | IT |
-| GSM5.2 | `ScenarioManagerBean`: CRUD, asignar el proyecto después, versión fija del pipeline, estado «en preparación» o «listo» calculado. | `scenario` | JUnit + Mockito |
-| GSM5.3 | Permisos: un miembro ve, crea escenarios propios en el proyecto y puede usar, sin cambiarlos, los datos de los escenarios del proyecto. El resto de datos sigue siendo privado. | `application`, `scenario` | `@QuarkusTest` con dueño, miembro y ajeno |
+| GSM5.2 | `ScenarioManagerBean`: CRUD, asignar el proyecto después, versión fija del pipeline, estado «en preparación» o «listo» calculado. Borrar proyecto, datos o usuario: según `DISENO_GSM` §9 (`ProjectServiceBean`, `UserServiceBean`). | `scenario` | JUnit + Mockito |
+| GSM5.3 | Permisos: un miembro ve, crea escenarios propios en el proyecto y puede usar, sin cambiarlos, los datos de los escenarios del proyecto. El resto de datos sigue siendo privado. El préstamo dura mientras el dueño mantiene el dato en el proyecto (`DISENO_GSM` §8). | `application`, `scenario` | `@QuarkusTest` con dueño, miembro y ajeno |
 | GSM5.4 | Endpoints `/scenarios` y `/scenarios/{id}/entities`. | `adapter-jakarta` | IT |
 
 ### GSM6 · Ejecutar escenarios
@@ -1115,7 +1115,7 @@ Sustituye a G1, G2 y G4 (DA-015). Base: los documentos `FlowScope_M00_Design_Dis
 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
-| GSM6.1 | `ScenarioJobHandler` (`ML_SCENARIO`): versión fija o la última; cada ejecución guarda la versión usada, la configuración y una huella de los datos. (`SerialCheckHandler`, de las pruebas, usa hoy ese tipo: cambiarlo.) | `scenario`, `jobs` | JUnit + Mockito |
+| GSM6.1 | `ScenarioJobHandler` (`ML_SCENARIO`): versión fija o la última; cada ejecución guarda la versión usada, la configuración y una huella de los datos. El permiso se comprueba al ejecutar, con los roles del usuario leídos de la base, nunca del `payload`: `/jobs` y `/schedules` aceptan cualquiera. Cuando el job termina por un reinicio, una cancelación o su tiempo, sus ejecuciones en `RUNNING` reciben ese estado final (`JobFinishedEvent`). (`SerialCheckHandler`, de las pruebas, usa hoy ese tipo: cambiarlo.) | `scenario`, `jobs` | JUnit + Mockito |
 | GSM6.2 | Ejecutar muchos escenarios con una petición: los que no están listos se omiten y se dice cuáles; un fallo no detiene los demás. | `scenario` | IT |
 | GSM6.3 | `POST /scenarios/{id}/runs`, `POST /scenarios/runs` y el historial de ejecuciones. | `adapter-jakarta` | IT |
 

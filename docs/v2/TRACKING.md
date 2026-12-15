@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **GSM1.1** |
-| Último terminado     | F4.4       |
+| Siguiente micropaso  | **GSM1.2** |
+| Último terminado     | GSM1.1     |
 | Última actualización | 15.12.2026 |
 
 ## Resumen por milestone
@@ -86,7 +86,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | F     | F2        | Señales y datasets                                   | 4/4   | Terminado  |
 | F     | F3        | Importadores                                         | 6/6   | Terminado  |
 | F     | F4        | BD externas (DBAdapter v1)                           | 4/4   | Terminado  |
-| GSM   | GSM1      | Formatos y base                                      | 0/5   | Pendiente |
+| GSM   | GSM1      | Formatos y base                                      | 1/5   | En proceso |
 | GSM   | GSM2      | Pipeline dentro del proyecto                         | 0/4   | Pendiente |
 | GSM   | GSM3      | Ejecución del pipeline                               | 0/3   | Pendiente |
 | GSM   | GSM4      | Workspaces                                           | 0/3   | Pendiente |
@@ -944,7 +944,7 @@ Total: 104 milestones, 566 micropasos.
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| GSM1.1 | Nota de diseño con los campos exactos y un ejemplo JSON de pipeline, workspace, escenario (datos, configuraci… | 👤 | Pendiente |  |  |  |
+| GSM1.1 | Nota de diseño con los campos exactos y un ejemplo JSON de pipeline, workspace, escenario (datos, configuraci… | 👤 | Terminado | 15.12.2026 | [GSM1.1] | Aprobado con 5 correcciones |
 | GSM1.2 | Corregir el contrato del pipeline: va dentro del proyecto, puede estar vacío y no exige empezar por LOAD (los… |  | Pendiente |  |  |  |
 | GSM1.3 | Corregir el contrato del escenario (proyecto opcional, datos por referencia, configuración, versión del pipel… |  | Pendiente |  |  |  |
 | GSM1.4 | Crear stackflow-pipeline (motor) y stackflow-scenario (escenarios, workspaces, use cases), con sus reglas Arc… |  | Pendiente |  |  |  |
