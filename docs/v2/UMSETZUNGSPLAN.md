@@ -5558,3 +5558,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** completo, 1604 en verde y 50 de integración.
 - **Commit:** `[U2.4] …`, con push de `v2`
 - **Siguiente:** U2.5
+
+### [U2.5] Guía de trading · 15.12.2026
+- **Agente:** Claude.
+- `docs/v2/guides/TRADING.md`: ocho pasos con `curl` para cmd, cómo leer el resultado, otros indicadores y cómo usar velas propias.
+- **Pruebas:** todas las órdenes ejecutadas en cmd contra un servidor de pruebas. Postman no se abrió.
+- **Commit:** `[U2.5] …`, con push de `v2`
+- **Siguiente:** I1.1 (espera ROGER)
