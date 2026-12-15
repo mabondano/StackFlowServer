@@ -16,49 +16,72 @@
 package com.merlab.stackflow.adapter.jakarta.usecase;
 
 import com.merlab.stackflow.adapter.jakarta.auth.AuthResource;
+import com.merlab.stackflow.adapter.jakarta.filter.CorrelationIds;
+import com.merlab.stackflow.adapter.jakarta.job.JobMapper;
 import com.merlab.stackflow.contract.auth.AuthExamples;
 import com.merlab.stackflow.contract.auth.Roles;
 import com.merlab.stackflow.contract.common.ApiPaths;
 import com.merlab.stackflow.contract.common.ErrorDTO;
+import com.merlab.stackflow.contract.common.PageDTO;
+import com.merlab.stackflow.contract.common.PageRequestParams;
+import com.merlab.stackflow.contract.job.JobDTO;
 import com.merlab.stackflow.contract.usecase.MerLabUseCaseDTO;
 import com.merlab.stackflow.contract.usecase.UseCaseExamples;
+import com.merlab.stackflow.contract.usecase.UseCaseRunDTO;
+import com.merlab.stackflow.domain.job.JobId;
+import com.merlab.stackflow.domain.job.JobType;
+import com.merlab.stackflow.jobs.JobQueueService;
+import com.merlab.stackflow.jobs.OrchestratorService;
+import com.merlab.stackflow.scenario.UseCaseRunOrder;
+import com.merlab.stackflow.scenario.UseCaseRunService;
 import com.merlab.stackflow.scenario.UseCaseService;
 import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.SecurityContext;
+import jakarta.ws.rs.core.UriInfo;
+import java.net.URI;
 import java.util.List;
+import java.util.Map;
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
+import org.eclipse.microprofile.openapi.annotations.headers.Header;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.ExampleObject;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
+import org.eclipse.microprofile.openapi.annotations.media.SchemaProperty;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.eclipse.microprofile.openapi.annotations.parameters.RequestBody;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
-/** {@code /usecases} (GSM8.3, GSM10.3, DISENO_GSM §7): applications that use projects and scenarios. */
+/** {@code /usecases} (GSM8.3, GSM10.3, GSM11.4, DISENO_GSM §7): applications that use projects and scenarios. */
 @Path(ApiPaths.UseCases.RESOURCE)
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @RolesAllowed(Roles.ANALYST)
 @Tag(name = "Use cases", description = "Applications of MerLabCore that solve a problem with projects, scenarios and "
-        + "operations of their own. They are stored and checked; they cannot run yet. A use case is personal: only you "
-        + "and an ADMIN see it.")
+        + "operations of their own. Their steps run one after the other. A use case is personal: only "
+        + "you and an ADMIN see and run it.")
 @SecurityRequirement(name = AuthResource.BEARER_AUTH)
 @SecurityRequirement(name = AuthResource.API_KEY_AUTH)
 @APIResponse(responseCode = "401", description = "No token or key, or an invalid or expired one",
@@ -76,10 +99,17 @@ public class UseCaseResource {
     private static final String ID = "Id of the use case, from GET /usecases or the answer of POST /usecases";
 
     private final UseCaseService useCases;
+    private final UseCaseRunService runs;
+    private final OrchestratorService orchestrator;
+    private final JobQueueService jobs;
 
     @Inject
-    public UseCaseResource(UseCaseService useCases) {
+    public UseCaseResource(UseCaseService useCases, UseCaseRunService runs, OrchestratorService orchestrator,
+            JobQueueService jobs) {
         this.useCases = useCases;
+        this.runs = runs;
+        this.orchestrator = orchestrator;
+        this.jobs = jobs;
     }
 
     @GET
@@ -188,7 +218,7 @@ public class UseCaseResource {
 
     @DELETE
     @Path(ApiPaths.UseCases.BY_ID)
-    @Operation(summary = "Delete a use case", description = "Its projects and scenarios stay.")
+    @Operation(summary = "Delete a use case", description = "Its runs go too; its projects and scenarios stay.")
     @APIResponse(responseCode = "204", description = "Deleted")
     @APIResponse(responseCode = "404", description = "No such use case, or it belongs to somebody else",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
@@ -199,6 +229,97 @@ public class UseCaseResource {
             @Context SecurityContext security) {
         useCases.delete(name(security), admin(security), id);
         return Response.noContent().build();
+    }
+
+    @POST
+    @Path(ApiPaths.UseCases.RUNS)
+    @Operation(summary = "Run a use case", description = "In the background, without a body: one step after the other. If a "
+            + "step fails, the later ones do not run and the rest stays. A comparison with differences is no failure. "
+            + "Follow the job with GET /jobs/{jobId}/events or by WebSocket; the result is in "
+            + "GET /usecases/{id}/runs. It only calculates and stores; it sends no orders.")
+    @APIResponse(responseCode = "202", description = "It runs in the background; Location is the address of the job",
+            headers = @Header(name = "Location", description = "GET it to see the state of the job",
+                    schema = @Schema(type = SchemaType.STRING)),
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = JobDTO.class),
+                    examples = @ExampleObject(name = "job", summary = "It starts now",
+                            value = UseCaseExamples.RUN_JOB)))
+    @APIResponse(responseCode = "404", description = "No such use case, or it belongs to somebody else",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "notFound", summary = "Unknown id",
+                            value = UseCaseExamples.ERROR_NOT_FOUND)))
+    @APIResponse(responseCode = "409", description = "Something is missing, named in the details; there is no job",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "notReady", summary = "A draft",
+                            value = UseCaseExamples.ERROR_NOT_READY)))
+    public Response run(@Parameter(description = ID) @PathParam(ApiPaths.Params.ID) long id,
+            @Context SecurityContext security, @Context HttpHeaders headers, @Context UriInfo uri) {
+        runs.check(name(security), admin(security), id);
+        JobDTO job = start(JobType.ML_USE_CASE, new UseCaseRunOrder(id).toPayload(), security, headers);
+        return Response.accepted(job).location(location(job, uri)).build();
+    }
+
+    private JobDTO start(JobType type, Map<String, Object> payload, SecurityContext security, HttpHeaders headers) {
+        JobId job = orchestrator.scheduleJob(type, payload,
+                headers.getHeaderString(CorrelationIds.HEADER), name(security));
+        return JobMapper.toDTO(jobs.get(name(security), admin(security), job));
+    }
+
+    private static URI location(JobDTO job, UriInfo uri) {
+        return uri.getBaseUriBuilder().path(ApiPaths.Jobs.RESOURCE).path(job.jobId()).build();
+    }
+
+    @GET
+    @Path(ApiPaths.UseCases.RUNS)
+    @Operation(summary = "List the runs of a use case", description = "The newest first, with the state of every step. The "
+            + "outputs of the steps are only in GET /usecases/{id}/runs/{runId}. A run appears when its job starts.")
+    @APIResponse(responseCode = "200", description = "One page of the runs, possibly none",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(type = SchemaType.OBJECT, properties = {
+                        @SchemaProperty(name = "items", type = SchemaType.ARRAY, implementation = UseCaseRunDTO.class),
+                        @SchemaProperty(name = "total", type = SchemaType.INTEGER, format = "int64"),
+                        @SchemaProperty(name = "offset", type = SchemaType.INTEGER, format = "int32"),
+                        @SchemaProperty(name = "limit", type = SchemaType.INTEGER, format = "int32")}),
+                    examples = @ExampleObject(name = "runs", summary = "The second step failed",
+                            value = UseCaseExamples.RUNS)))
+    @APIResponse(responseCode = "404", description = "No such use case, or it belongs to somebody else",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "notFound", summary = "Unknown id",
+                            value = UseCaseExamples.ERROR_NOT_FOUND)))
+    public PageDTO<UseCaseRunDTO> runs(@Parameter(description = ID) @PathParam(ApiPaths.Params.ID) long id,
+            @Parameter(description = "Position of the first run, starting at 0")
+            @QueryParam("offset") @DefaultValue("" + PageRequestParams.DEFAULT_OFFSET) @PositiveOrZero int offset,
+            @Parameter(description = "Runs per page, 1 to " + PageRequestParams.MAX_LIMIT)
+            @QueryParam("limit") @DefaultValue("" + PageRequestParams.DEFAULT_LIMIT)
+            @Min(1) @Max(PageRequestParams.MAX_LIMIT) int limit, @Context SecurityContext security) {
+        String name = name(security);
+        boolean admin = admin(security);
+        return new PageDTO<>(runs.history(name, admin, id, offset, limit).stream().map(UseCaseRunMapper::toListItem)
+                .toList(), runs.countHistory(name, admin, id), offset, limit);
+    }
+
+    @GET
+    @Path(ApiPaths.UseCases.RUN)
+    @Operation(summary = "Get a run of a use case", description = "What ran and what came out of every step. The result of "
+            + "the use case is the one of the step named in output.")
+    @APIResponse(responseCode = "200", description = "The run",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = UseCaseRunDTO.class),
+                    examples = @ExampleObject(name = "run", summary = "Two averages of a price",
+                            value = UseCaseExamples.RUN)))
+    @APIResponse(responseCode = "404", description = "No such use case for you, or it has no such run",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "noRun", summary = "Unknown run",
+                            value = UseCaseExamples.ERROR_NO_RUN)))
+    public UseCaseRunDTO getRun(@Parameter(description = ID) @PathParam(ApiPaths.Params.ID) long id,
+            @Parameter(description = "Id of the run, from GET /usecases/{id}/runs") 
+            @PathParam(ApiPaths.Params.RUN_ID) long runId,
+            @Context SecurityContext security) {
+        return UseCaseRunMapper.toDTO(runs.get(name(security), admin(security), id, runId));
     }
 
     private static String name(SecurityContext security) {

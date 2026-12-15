@@ -27,7 +27,8 @@ import java.util.Map;
 
 /**
  * A use case of MerLabCore ({@code /usecases}, DA-015, DISENO_GSM §7): an application that solves a problem with projects,
- * scenarios and operations of its own. {@code steps} says what runs, one after the other (DA-016); without steps it is a
+ * scenarios and operations of its own. {@code steps} says what runs, one after the other (DA-016), with
+ * {@code POST /usecases/{id}/runs}; without steps it is a
  * draft. {@code references} and {@code operations} are notes: they never run.
  *
  * <p>Not to be confused with {@code rag.UseCaseDTO}, the use cases of PegasusRAG ({@code /rag/usecases}).</p>

@@ -15,7 +15,7 @@
  */
 package com.merlab.stackflow.contract.usecase;
 
-/** Real JSON examples of {@code /usecases} (GSM8.3, steps GSM10.3), for the OpenAPI documentation and for clients. */
+/** Real JSON examples of {@code /usecases} (GSM8.3, steps GSM10.3, runs GSM11.4), for OpenAPI and for clients. */
 public final class UseCaseExamples {
 
     /** {@code POST}: only an idea; it works without projects and scenarios. */
@@ -47,7 +47,7 @@ public final class UseCaseExamples {
             {"name":"Clean and analyze a voice",
              "steps":[{"name":"clean","kind":"SCENARIO","id":5},
                       {"name":"spectrum","kind":"PROJECT","id":4,"input":["clean"]},
-                      {"name":"stored","kind":"SAVE","input":["spectrum"],"operation":"signal:Voice spectrum"}],
+                      {"name":"stored","kind":"SAVE","input":["clean"],"operation":"signal:Clean voice"}],
              "output":"spectrum"}""";
 
     /** {@code POST}: two markets with the same program. */
@@ -101,6 +101,60 @@ public final class UseCaseExamples {
     public static final String ERROR_NOT_FOUND = """
             {"code":"NOT_FOUND","status":404,"message":"Use case not found: 42",
              "correlationId":"2f81d6b4-e97a-4c05-8b3d-a4c6f05e1d78","details":[]}""";
+
+    /** {@code POST /usecases/{id}/runs}: the job. */
+    public static final String RUN_JOB = """
+            {"jobId":"0c7d52e1-9a34-4f6b-8e20-b1f7c93a5d48","type":"ML_USE_CASE","status":"PENDING",
+             "createdAt":"2026-12-15T12:00:00Z"}""";
+
+    /** One run with everything that came out. */
+    public static final String RUN = """
+            {"id":9,"useCaseId":2,"jobId":"0c7d52e1-9a34-4f6b-8e20-b1f7c93a5d48","status":"COMPLETED","userId":1,
+             "config":{},"output":"difference",
+             "steps":[{"step":{"name":"fast","kind":"SCENARIO","id":6},"status":"COMPLETED","scenarioRunId":17,
+                       "outputs":[{"type":"SIGNAL","value":[1.12,1.13]}],"metrics":{},
+                       "startedAt":"2026-12-15T12:00:00Z","finishedAt":"2026-12-15T12:00:00Z"},
+                      {"step":{"name":"slow","kind":"SCENARIO","id":7},"status":"COMPLETED","scenarioRunId":18,
+                       "outputs":[{"type":"SIGNAL","value":[1.11,1.11]}],"metrics":{},
+                       "startedAt":"2026-12-15T12:00:00Z","finishedAt":"2026-12-15T12:00:01Z"},
+                      {"step":{"name":"difference","kind":"RPN","input":["fast","slow"],"operation":"-"},
+                       "status":"COMPLETED","outputs":[{"type":"SIGNAL","value":[0.01,0.02]}],"metrics":{},
+                       "startedAt":"2026-12-15T12:00:01Z","finishedAt":"2026-12-15T12:00:01Z"},
+                      {"step":{"name":"same","kind":"COMPARE","input":["fast","slow"],"params":{"tolerance":0.015}},
+                       "status":"COMPLETED",
+                       "comparison":{"equal":false,"differenceCount":1,"tolerance":0.015,
+                                     "differences":[{"path":"outputs[0].value[1]","a":1.13,"b":1.11,"delta":0.02}]},
+                       "startedAt":"2026-12-15T12:00:01Z","finishedAt":"2026-12-15T12:00:01Z"}],
+             "startedAt":"2026-12-15T12:00:00Z","finishedAt":"2026-12-15T12:00:01Z"}""";
+
+    /** {@code GET /usecases/{id}/runs}: the second step failed, so the third did not run. */
+    public static final String RUNS = """
+            {"items":[{"id":10,"useCaseId":2,"jobId":"5b1e84c6-72fd-4e09-9c3a-d0a6b7f21e53","status":"FAILED","userId":1,
+                       "config":{},"output":"difference",
+                       "steps":[{"step":{"name":"fast","kind":"SCENARIO","id":6},"status":"COMPLETED",
+                                 "scenarioRunId":19,"metrics":{},"startedAt":"2026-12-15T12:10:00Z",
+                                 "finishedAt":"2026-12-15T12:10:00Z"},
+                                {"step":{"name":"slow","kind":"SCENARIO","id":7},"status":"FAILED","scenarioRunId":20,
+                                 "error":{"code":"CONFLICT","status":409,
+                                          "message":"Scenario 7 is not ready; missing: signal:12"},
+                                 "startedAt":"2026-12-15T12:10:00Z","finishedAt":"2026-12-15T12:10:01Z"},
+                                {"step":{"name":"difference","kind":"RPN","input":["fast","slow"],"operation":"-"},
+                                 "status":"SKIPPED"}],
+                       "error":{"code":"CONFLICT","status":409,
+                                "message":"Step slow: Scenario 7 is not ready; missing: signal:12"},
+                       "startedAt":"2026-12-15T12:10:00Z","finishedAt":"2026-12-15T12:10:01Z"}],
+             "total":1,"offset":0,"limit":50}""";
+
+    /** 409: a draft; the details say what is missing. */
+    public static final String ERROR_NOT_READY = """
+            {"code":"CONFLICT","status":409,"message":"Use case 3 is not ready; missing: steps",
+             "correlationId":"b7e06d42-1f9c-4d38-a5b0-63c8f2e7194a",
+             "details":[{"field":"steps","message":"is missing"}]}""";
+
+    /** 404: the use case has no such run. */
+    public static final String ERROR_NO_RUN = """
+            {"code":"NOT_FOUND","status":404,"message":"Use case 2 has no run 99",
+             "correlationId":"e4a1c903-5d76-4b2f-8e10-97f3b6d8c254","details":[]}""";
 
     private UseCaseExamples() {
     }

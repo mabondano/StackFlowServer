@@ -51,7 +51,7 @@ public final class UseCaseMapper {
                 step.input(), step.operation(), step.params());
     }
 
-    private static UseCaseStepDTO toDTO(UseCaseStep step) {
+    static UseCaseStepDTO toDTO(UseCaseStep step) {
         return new UseCaseStepDTO(step.name(), step.kind().name(), step.id(), step.pipelineVersion(),
                 step.input().isEmpty() ? null : step.input(), step.operation(),
                 step.params().isEmpty() ? null : step.params());

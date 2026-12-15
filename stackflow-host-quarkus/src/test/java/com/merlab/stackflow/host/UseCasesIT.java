@@ -21,14 +21,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.merlab.stackflow.contract.common.ApiPaths;
+import com.merlab.stackflow.contract.common.PageDTO;
 import com.merlab.stackflow.contract.project.ProjectDTO;
 import com.merlab.stackflow.contract.usecase.MerLabUseCaseDTO;
 import com.merlab.stackflow.contract.usecase.UseCaseExamples;
+import com.merlab.stackflow.contract.usecase.UseCaseRunDTO;
 import java.net.http.HttpResponse;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** {@code /usecases} (GSM8.3, steps GSM10.3) as a black box against the running server (R5). */
+/** {@code /usecases} (GSM8.3, steps GSM10.3, runs GSM11.4) as a black box against the running server (R5). */
 class UseCasesIT extends AbstractStackflowIT {
 
     private static final String PROJECTS = ApiPaths.API_BASE + ApiPaths.Projects.RESOURCE;
@@ -50,6 +52,27 @@ class UseCasesIT extends AbstractStackflowIT {
         assertEquals(List.of(), ready.missing());
         String wrong = UseCaseExamples.CREATE_STEPS.replace("\"output\":\"", "\"output\":\"no ");
         assertEquals(400, sendJson("POST", USE_CASES, wrong).statusCode());
+    }
+
+    @Test
+    void itRuns() throws Exception {
+        String path = USE_CASES + "/" + useCase(201, sendJson("POST", USE_CASES, UseCaseExamples.CREATE_STEPS)).id();
+        try {
+            HttpResponse<String> started = send("POST", path + "/runs");
+            assertEquals(202, started.statusCode(), started.body());
+            PageDTO<UseCaseRunDTO> page = null;
+            for (int i = 0; i < 200 && (page == null || page.total() == 0 || !page.items().get(0).finished()); i++) {
+                Thread.sleep(50);
+                page = JSON.readValue(get(path + "/runs").body(), new TypeReference<>() {
+                });
+            }
+            UseCaseRunDTO run = JSON.readValue(get(path + "/runs/" + page.items().get(0).id()).body(), UseCaseRunDTO.class);
+            assertEquals("COMPLETED", run.status());
+            assertEquals(1, run.steps().get(2).outputs().size());
+            assertEquals(false, run.steps().get(3).comparison().equal());
+        } finally {
+            assertEquals(204, send("DELETE", path).statusCode());
+        }
     }
 
     @Test

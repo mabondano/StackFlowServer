@@ -53,6 +53,7 @@ public final class ApiPaths {
         public static final String SIGNAL_ID = "signalId";
         public static final String FILE_ID = "fileId";
         public static final String USER_ID = "userId";
+        public static final String RUN_ID = "runId";
         public static final String RUN_A = "a";
         public static final String RUN_B = "b";
 
@@ -280,6 +281,8 @@ public final class ApiPaths {
     public static final class UseCases {
         public static final String RESOURCE = "/usecases";
         public static final String BY_ID = "/{id}";
+        public static final String RUNS = "/{id}/runs";
+        public static final String RUN = "/{id}/runs/{runId}";
 
         private UseCases() {
         }

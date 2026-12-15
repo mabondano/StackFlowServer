@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **GSM11.4** |
-| Último terminado     | GSM11.3    |
+| Siguiente micropaso  | **G3.1**    |
+| Último terminado     | GSM11.4    |
 | Última actualización | 15.12.2026 |
 
 ## Resumen por milestone
@@ -96,7 +96,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | GSM   | GSM8      | Use cases: guardar y componer                        | 3/3   | Terminado  |
 | GSM   | GSM9      | Volver al diseño: escenarios y use cases             | 3/3   | Terminado  |
 | GSM   | GSM10     | Use cases: guardar los pasos                         | 3/3   | Terminado  |
-| GSM   | GSM11     | Use cases: ejecutar                                  | 3/4   | En proceso |
+| GSM   | GSM11     | Use cases: ejecutar                                  | 4/4   | Terminado  |
 | G     | G3        | Batch (BatchProcessor + Worker v1)                   | 0/3   | Pendiente |
 | G     | G5        | Archivo (Archiving v1)                               | 0/3   | Pendiente |
 | U     | U1        | Audio                                                | 0/4   | Pendiente |
@@ -1034,7 +1034,7 @@ Total: 106 milestones, 573 micropasos.
 | GSM11.1 | Ejecuciones de use cases: tabla, entidad y DAO, con un resultado por paso. |  | Terminado | 15.12.2026 | [GSM11.1] | Cada paso tiene su resultado |
 | GSM11.2 | UseCaseRunner (Java puro): un paso tras otro, input al stack, COMPARE, y parar si uno falla. |  | Terminado | 15.12.2026 | [GSM11.2] | Un paso tras otro |
 | GSM11.3 | Job ML_USE_CASE: crear la ejecución, cancelar, límite de tiempo y reinicio del servidor. |  | Terminado | 15.12.2026 | [GSM11.3] | Cancelar y reinicio incluidos |
-| GSM11.4 | POST y GET /usecases/{id}/runs, GET …/runs/{runId}, con los ejemplos de audio y trading probados. |  | Pendiente |  |  |  |
+| GSM11.4 | POST y GET /usecases/{id}/runs, GET …/runs/{runId}, con los ejemplos de audio y trading probados. |  | Terminado | 15.12.2026 | [GSM11.4] | Ejemplos de audio y trading probados |
 
 ## Grupo G · Datos grandes y archivo
 

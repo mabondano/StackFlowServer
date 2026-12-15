@@ -321,7 +321,7 @@ En Java se llama `MerLabUseCaseDTO`, porque `UseCaseDTO` ya es de Pegasus. Lo ve
 
 ### Cómo se ejecuta (GSM9, DA-016)
 
-> **Estado:** aprobado por el usuario el 15.12.2026. Se hace en GSM10 (guardar) y GSM11 (ejecutar).
+> **Estado:** aprobado por el usuario el 15.12.2026. Hecho en GSM10 (guardar) y GSM11 (ejecutar).
 
 **Qué faltaba.** `references` y `operations` son dos listas separadas, así que no se puede decir que una operación va entre dos escenarios. FlowScope V004 muestra además entradas (`inputs`), pasos (`steps`) y salidas (`outputs`), que no se guardan. No sobra nada: `references` y `operations` se quedan como están, para apuntar ideas.
 
@@ -351,14 +351,14 @@ En Java se llama `MerLabUseCaseDTO`, porque `UseCaseDTO` ya es de Pegasus. Lo ve
 | `RPN`, `ALGORITHM`, `SAVE` | como un paso de pipeline | de 0 a varios |
 | `COMPARE` | compara dos resultados, como `/scenarios/{id}/runs/{a}/compare/{b}` | exactamente dos |
 
-**Ejemplo de audio:** limpiar una voz, calcular su espectro y guardarlo.
+**Ejemplo de audio:** limpiar una voz, guardarla y calcular su espectro. Un espectro de `fft` tiene números complejos y hoy no se puede guardar con `SAVE`; se ve en el resultado del paso.
 
 ```json
 { "name": "Limpiar y analizar una voz", "config": {},
   "steps": [
     { "name": "limpia",   "kind": "SCENARIO", "id": 5 },
     { "name": "espectro", "kind": "PROJECT",  "id": 8, "pipelineVersion": 2, "input": ["limpia"] },
-    { "name": "guardado", "kind": "SAVE",     "operation": "signal:Espectro de voz", "input": ["espectro"] } ],
+    { "name": "guardado", "kind": "SAVE",     "operation": "signal:Voz limpia", "input": ["limpia"] } ],
   "output": "espectro" }
 ```
 
@@ -374,7 +374,7 @@ En Java se llama `MerLabUseCaseDTO`, porque `UseCaseDTO` ya es de Pegasus. Lo ve
   "output": "diferencia" }
 ```
 
-Los dos ejemplos se prueban de verdad en GSM11.4, y van a Swagger con datos que funcionan.
+Los dos ejemplos se prueban de verdad (`UseCaseRunResourceTest`) y están en Swagger.
 
 **La ejecución de un use case**
 
@@ -383,6 +383,10 @@ Los dos ejemplos se prueban de verdad en GSM11.4, y van a Swagger con datos que 
 - Un paso `SCENARIO` crea una ejecución normal de ese escenario, que se ve en su historial; el use case guarda su `runId`.
 - **Si un paso falla, se para:** ese paso queda en `FAILED` con su motivo, los siguientes en `SKIPPED`, y el use case en `FAILED`. Lo ya calculado se conserva, también lo guardado con `SAVE`.
 - Un `COMPARE` con diferencias **no es un fallo**: el resultado dice si son iguales y en qué se diferencian. Es lo mismo que en la regresión.
+- `input` pone en el stack **todo** el resultado de cada paso, no solo lo de arriba; el primer nombre queda abajo.
+- `GET /usecases/{id}/runs` da las ejecuciones sin `outputs`, porque pueden ser grandes; `GET /usecases/{id}/runs/{runId}` da todo.
+- Un `COMPARE` guarda `comparison` (`equal`, `differenceCount`, `differences`, `tolerance`) en vez de `outputs`.
+- Si entre pedirlo y empezar deja de estar listo, la ejecución queda en `FAILED` y sus pasos en `SKIPPED`.
 - Cancelar, límite de tiempo y reinicio del servidor: como en un escenario (§5).
 - Lo ejecutan su dueño y un ADMIN. Los permisos sobre escenarios y proyectos se comprueban otra vez al ejecutar.
 - Los use cases ya guardados siguen siendo válidos: sin `steps` quedan en `DRAFT`.

@@ -5436,3 +5436,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** `UseCaseRunTest`, con MerLabCore y la base reales.
 - **Commit:** `[GSM11.3] …`, con push de `v2`
 - **Siguiente:** GSM11.4
+
+### [GSM11.4] Endpoints para ejecutar use cases · 15.12.2026
+- **Agente:** Claude.
+- `POST` y `GET /usecases/{id}/runs`, y `GET /usecases/{id}/runs/{runId}` con todo lo que salió de cada paso.
+- La lista no lleva `outputs`, porque pueden ser grandes.
+- El ejemplo de audio guarda la voz limpia: un espectro de `fft` es complejo y `SAVE` no lo admite.
+- **Pruebas:** `UseCaseRunResourceTest` (trading y audio con escenarios reales) y `UseCasesIT`. Completo: 1576 en verde, 48 de integración.
+- **Commit:** `[GSM11.4] …`, con push de `v2`
+- **Siguiente:** G3.1 (espera ROGER)

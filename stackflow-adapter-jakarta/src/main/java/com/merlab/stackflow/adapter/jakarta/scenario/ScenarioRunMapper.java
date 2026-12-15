@@ -65,7 +65,7 @@ public final class ScenarioRunMapper {
 
     /** As it was stored: a value such as NaN is a text in JSON, and stays one. */
     @SuppressWarnings("unchecked") // JSON objects have texts as names
-    private static StackElementDTO toElement(Map<String, Object> element) {
+    public static StackElementDTO toElement(Map<String, Object> element) {
         return new StackElementDTO((String) element.get("type"), (String) element.get("ref"), element.get("value"),
                 (Map<String, Object>) element.get("meta"));
     }
