@@ -5917,3 +5917,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Archivo: JSON con todo o CSV con las fuentes. Dataset: solo números, leídos con los importadores que ya existen.
 - **Commit:** `[J5.1] …`, con push de `v2`
 - **Siguiente:** J5.2
+
+### [J5.2] `POST /rag/runs/{jobId}/export` · 16.12.2026
+- **Agente:** Claude.
+- Solo un `RAG_QUERY` o `RAG_SCENARIO` propio con respuesta; si no, 409. Sin números para un dataset, 422 y el consejo de usar `FILE`.
+- El código está en el commit de J4.4. El dataset nace con origen `JOB` y el id del job.
+- **Commit:** `[J5.2] …`, con push de `v2`
+- **Siguiente:** J5.3

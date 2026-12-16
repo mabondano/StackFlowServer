@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **J5.2**   |
-| Último terminado     | J5.1       |
+| Siguiente micropaso  | **J5.3**   |
+| Último terminado     | J5.2       |
 | Última actualización | 16.12.2026 |
 
 ## Resumen por milestone
@@ -113,7 +113,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | J     | J2        | Perfil `pegasus` y arranque                          | 5/5   | Terminado  |
 | J     | J3        | Consultas                                            | 4/4   | Terminado  |
 | J     | J4        | Casos de uso, memoria, logs e indexado               | 4/4   | Terminado  |
-| J     | J5        | Exportar resultados al stack (puente S5)             | 1/3   | En proceso |
+| J     | J5        | Exportar resultados al stack (puente S5)             | 2/3   | En proceso |
 | J     | J6        | Paridad y regresión                                  | 0/2   | Pendiente  |
 | J     | J7        | Documentos para UseCase Factory                      | 0/3   | Pendiente  |
 | J     | J8        | Publicar y borrar casos de uso                       | 0/3   | Pendiente  |
@@ -1200,7 +1200,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | J5.1 | RagResultExporter (Java puro: RagResult → JSON/CSV tabular). |  | Terminado | 16.12.2026 | [J5.1] | respuesta → JSON, CSV o tabla de números |
-| J5.2 | POST /rag/runs/{jobId}/export → DataManagerServiceBean.export → dataset. |  | Pendiente |  |  |  |
+| J5.2 | POST /rag/runs/{jobId}/export → DataManagerServiceBean.export → dataset. |  | Terminado | 16.12.2026 | [J5.2] | 201 con `ref`; 409 y 422 con el motivo |
 | J5.3 | IT: exportar → pipeline con LOAD dataset:…. |  | Pendiente |  |  |  |
 
 ### J6 · Paridad y regresión
