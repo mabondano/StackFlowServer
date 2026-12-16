@@ -5672,8 +5672,17 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 
 ### [H1.1] Tablas y DAO de los modelos · 16.12.2026
 - **Agente:** Claude.
-- - `V022__models.sql` amplía las tablas `models` y `model_files` de la v1: origen, estado, versión, métricas y el enlace al archivo guardado. `type` pasa a llamarse `algorithm`.
-- - Los bytes están en `/files`, no en la base de datos. La columna `file` de la v1 se conserva sin uso, para no borrar datos.
-- - Si se borra el usuario, el modelo queda sin dueño, como las señales y los datasets. Si se borra el archivo, desaparece su enlace.
+- `V022__models.sql` amplía las tablas `models` y `model_files` de la v1: origen, estado, versión, métricas y el enlace al archivo guardado. `type` pasa a llamarse `algorithm`.
+- Los bytes están en `/files`, no en la base de datos. La columna `file` de la v1 se conserva sin uso, para no borrar datos.
+- Si se borra el usuario, el modelo queda sin dueño, como las señales y los datasets. Si se borra el archivo, desaparece su enlace.
 - **Commit:** `[H1.1] …`, con push de `v2`
 - **Siguiente:** H1.2
+
+### [H1.2] Endpoints `/models` · 16.12.2026
+- **Agente:** Claude.
+- `/models`: crear, listar, ver, cambiar y borrar; `/models/{id}/files`: enlazar un archivo de `/files`, listar y descargar. El algoritmo de un modelo `MERLABCORE` debe existir en `GET /ml/algorithms`; el de `MODELFORGE` no se comprueba.
+- Cada usuario ve solo sus modelos; un ADMIN, todos. El origen no cambia (409). Al borrar un modelo, sus archivos quedan en `/files`.
+- Entrenar y predecir todavía no: H2 y H3.
+- **Pruebas:** completo, 1671 en verde y 53 de integración; log limpio.
+- **Commit:** `[H1.2] …`, con push de `v2`
+- **Siguiente:** H2.1 (espera ROGER)

@@ -36,7 +36,8 @@ import java.util.Map;
  * {@code description}, {@code origin} and {@code algorithm}; {@code origin} cannot change later (409).
  * {@code status}, {@code version} and {@code metrics} are set by the server after each training.</p>
  *
- * <p>Example: {@code {"id":2,"name":"EURUSD regimes","origin":"MERLABCORE","algorithm":"kmeans",
+ * <p>Example: {@code {"id":2,"name":"EURUSD regimes","origin":"MERLABCORE",
+ * "algorithm":"com.merlab.signals.ml.KMeansProcessor2",
  * "status":"READY","version":3,"metrics":{"inertia":12.4,"silhouette":0.61},"createdAt":"2026-12-05T12:00:00Z"}}</p>
  *
  * @param id          model id; {@code null} in a request

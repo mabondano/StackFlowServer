@@ -176,9 +176,13 @@ public class FileResource {
                             value = FileExamples.ERROR_NOT_FOUND)))
     public Response content(@Parameter(description = ID) @PathParam(ApiPaths.Params.ID) long id,
             @Context SecurityContext security) {
-        StoredFile file = visible(id, security);
+        return download(files, visible(id, security));
+    }
+
+    /** The bytes with the type and the name of the upload. */
+    public static Response download(FileStorageService files, StoredFile file) {
         StreamingOutput bytes = out -> {
-            try (InputStream in = files.open(id)) {
+            try (InputStream in = files.open(Long.parseLong(file.id()))) {
                 in.transferTo(out);
             }
         };
