@@ -5783,3 +5783,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los tests que usaban `RAG_QUERY` como tipo sin handler usan ahora `MODELFORGE_TRAIN`, y `SerialCheckHandler` usa `POST_PROCESS`.
 - **Commit:** `[J1.4] …`, con push de `v2`
 - **Siguiente:** J1.3
+
+### [J1.3] Rutas de `/rag` · 16.12.2026
+- **Agente:** Claude.
+- `PegasusRagResource`, `RagConversationResource` y `RagRunLogResource`. Una pregunta espera hasta 2 minutos; después responde 202 con el job.
+- 200 = respuesta válida; 422 = Pegasus no acepta su propia respuesta, con el mismo cuerpo. `Location` nombra siempre el job.
+- `POST /rag/runs/{jobId}/export` responde 409 hasta J5.
+- **Commit:** `[J1.3] …`, con push de `v2`
+- **Siguiente:** J1.5

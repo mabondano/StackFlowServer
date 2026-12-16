@@ -1,0 +1,105 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.adapter.jakarta.rag;
+
+import com.merlab.stackflow.contract.rag.ConversationDTO;
+import com.merlab.stackflow.contract.rag.ConversationListDTO;
+import com.merlab.stackflow.contract.rag.ConversationMessageDTO;
+import com.merlab.stackflow.contract.rag.ConversationMessagesDTO;
+import com.merlab.stackflow.contract.rag.RagIndexingDTO;
+import com.merlab.stackflow.contract.rag.RagRequestDTO;
+import com.merlab.stackflow.contract.rag.RunLogAnalysisDTO;
+import com.merlab.stackflow.contract.rag.RunLogDTO;
+import com.merlab.stackflow.contract.rag.RunLogEntryDTO;
+import com.merlab.stackflow.contract.rag.RunLogListDTO;
+import com.merlab.stackflow.contract.rag.UseCaseDTO;
+import com.merlab.stackflow.contract.rag.UseCaseListDTO;
+import com.merlab.stackflow.domain.rag.Conversation;
+import com.merlab.stackflow.domain.rag.RagUseCase;
+import com.merlab.stackflow.domain.rag.RunLog;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/** Converts between PegasusRAG and the JSON of {@code /rag} (J1.3). */
+final class PegasusRagMapper {
+
+    private PegasusRagMapper() {
+    }
+
+    /** The input of a {@code RAG_QUERY} job. */
+    static Map<String, Object> toPayload(RagRequestDTO request) {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("useCaseId", request.useCaseId());
+        payload.put("sessionId", request.sessionId());
+        payload.put("userInput", request.userInput());
+        if (request.orchestrationMode() != null) {
+            payload.put("orchestrationMode", request.orchestrationMode());
+        }
+        return payload;
+    }
+
+    /** The input of a {@code RAG_INDEXING} job. */
+    static Map<String, Object> toPayload(RagIndexingDTO indexing) {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("collection", indexing.collection());
+        payload.put("fileIds", indexing.fileIds());
+        payload.put("rebuild", indexing.rebuildOrDefault());
+        if (indexing.options() != null) {
+            payload.put("options", indexing.options());
+        }
+        return payload;
+    }
+
+    static UseCaseListDTO toUseCases(List<RagUseCase> useCases) {
+        return new UseCaseListDTO(useCases.stream().map(useCase -> new UseCaseDTO(useCase.id(), useCase.title(),
+                useCase.description(), useCase.type(), useCase.defaultFlow(), useCase.tags())).toList());
+    }
+
+    static ConversationDTO toDTO(Conversation conversation) {
+        return new ConversationDTO(conversation.sessionId(), conversation.state() == Conversation.State.FOUND,
+                conversation.state() != Conversation.State.MEMORY_NOT_CONFIGURED, conversation.messageCount(),
+                conversation.lastActivityEpochMs(), conversation.state().name());
+    }
+
+    /** Only an engine with a memory can list its conversations. */
+    static ConversationListDTO toConversations(List<Conversation> conversations) {
+        return new ConversationListDTO(true, conversations.size(),
+                conversations.stream().map(PegasusRagMapper::toDTO).toList());
+    }
+
+    static ConversationMessagesDTO toDTO(String sessionId, Conversation.Messages messages) {
+        return new ConversationMessagesDTO(sessionId, messages.total(), messages.messages().stream()
+                .map(message -> new ConversationMessageDTO(message.index(), message.role(), message.content(),
+                        message.createdAtEpochMs())).toList());
+    }
+
+    static RunLogListDTO toRunLogs(List<RunLog> logs) {
+        return new RunLogListDTO(logs.stream().map(log -> toDTO(log).withoutEntries()).toList());
+    }
+
+    static RunLogDTO toDTO(RunLog log) {
+        return new RunLogDTO(log.id(), log.flowName(), log.useCaseId(), log.status(), log.startedAt(), log.durationMs(),
+                log.entries().stream().map(entry -> new RunLogEntryDTO(entry.seq(), entry.timestamp(), entry.level(),
+                        entry.operator(), entry.message())).toList());
+    }
+
+    static RunLogAnalysisDTO toDTO(RunLog.Analysis log) {
+        return new RunLogAnalysisDTO(log.id(), log.runId(), log.timestamp(), log.useCaseId(), log.sessionId(),
+                log.command(), log.status(), log.valid(), log.durationMs(), log.model(), log.guardrailStatus(),
+                log.sources(), log.errors());
+    }
+}
