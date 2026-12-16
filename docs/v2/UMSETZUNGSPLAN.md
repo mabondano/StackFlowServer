@@ -5892,3 +5892,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - No cambió código de producción desde J3.4, así que no se repitieron los 1724 y 1713 tests.
 - **Commit:** `[J4.3] …`, con push de `v2`
 - **Siguiente:** J4.4
+
+### [J4.4] Indexar archivos propios: análisis (sin terminar) · 16.12.2026
+- **Agente:** Claude.
+- Pegasus indexa archivos solo al publicar un caso de uso con UserFactory (`/user-factory/analyze` y `/publish`), y publicar exige MinIO. No hay otra llamada, y no se escribe un indexador propio.
+- Propuesta, por decidir: `POST /rag/indexing` hace ese camino entero con los archivos de `/files`, y `collection` es el nombre del caso de uso que después se pregunta.
+- Bloqueado: MinIO corre en la Mac, pero solo escucha en `127.0.0.1`. Es el mismo requisito que J8.1. `POST /rag/indexing` sigue en 409.
+- **Commit:** `[J4.4] …`, con push de `v2`
+- **Siguiente:** J5.1

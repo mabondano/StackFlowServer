@@ -8,7 +8,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **J4.4**                                     |
+| Siguiente micropaso  | **J5.1**                                     |
 | Último terminado     | J4.3       |
 | Última actualización | 16.12.2026 |
 
@@ -1193,7 +1193,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 | J4.1 | Spike: inventario useCaseId → Runner (lectura del miniserver, sin tocarlo). | Spike | Terminado | 16.12.2026 | [J4.1] | 72 casos, tabla en `guides/PEGASUS.md` §7 |
 | J4.2 | Executors por familia (document, exegesis, music, diagnostics, technical scenarios) + concurrencia. |  | Terminado | 16.12.2026 | [J4.2] | probados por familia; sin executors propios |
 | J4.3 | Conversaciones (MemoryPort; listado por Redis SCAN,  confirmar prefijo) y run-logs completos. | 👤 | Terminado | 16.12.2026 | [J4.3] | logs completos; Pegasus no guarda conversaciones |
-| J4.4 | Spike + implementación del indexado (RAG_INDEXING). | Spike | Pendiente |  |  |  |
+| J4.4 | Spike + implementación del indexado (RAG_INDEXING). | Spike | Bloqueado |  |  | Pegasus solo indexa al publicar con UserFactory y exige MinIO alcanzable (como J8.1). Falta que el usuario decida la propuesta del UMSETZUNGSPLAN. No bloquea J5. |
 
 ### J5 · Exportar resultados al stack (puente S5)
 
