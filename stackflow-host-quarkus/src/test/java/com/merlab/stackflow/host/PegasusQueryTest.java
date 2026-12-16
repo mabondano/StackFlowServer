@@ -19,8 +19,10 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.startsWith;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import com.merlab.stackflow.contract.project.ProjectExamples;
 import com.merlab.stackflow.contract.rag.RagExamples;
 import com.merlab.stackflow.ports.PegasusRagPort;
 import com.sun.net.httpserver.HttpExchange;
@@ -30,6 +32,7 @@ import io.quarkus.test.junit.QuarkusTestProfile;
 import io.quarkus.test.junit.TestProfile;
 import io.restassured.RestAssured;
 import io.restassured.response.ValidatableResponse;
+import io.restassured.specification.RequestSpecification;
 import jakarta.inject.Inject;
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -81,9 +84,64 @@ class PegasusQueryTest {
         });
     }
 
+    /** The only way from PegasusRAG to MerLabCore: an answer is saved, and a pipeline loads it (J5.3). */
+    @Test
+    void anAnswerGoesIntoAPipeline() {
+        assumeTrue(pegasus.installed());
+        TestUser.with("pegasus-export", List.of("ANALYST"), token -> withOllama(200,
+                "{\"model\":\"m\",\"response\":\"[{\\\"rpm\\\":1500,\\\"bar\\\":6},{\\\"rpm\\\":2900,\\\"bar\\\":9}]\"}",
+                () -> {
+                    String job = ask(token, RagExamples.QUERY_LIVE).statusCode(200).extract().header("Location")
+                            .replaceAll(".*/", "");
+                    String export = "/api/v1/rag/runs/" + job + "/export";
+                    String ref = as(token).body("{\"format\":\"JSON\",\"target\":\"DATASET\",\"name\":\"pumps\"}")
+                            .when().post(export).then().statusCode(201).body("name", equalTo("pumps"))
+                            .body("ref", startsWith("dataset:")).extract().path("ref");
+                    String dataset = "/api/v1/datasets/" + ref.substring("dataset:".length());
+                    as(token).when().get(dataset).then().statusCode(200).body("columns", hasItem("bar"))
+                            .body("rows", equalTo(2)).body("origin", equalTo("JOB"));
+                    as(token).body(RagExamples.EXPORT).when().post(export).then().statusCode(422);
+                    String file = as(token).body(RagExamples.EXPORT_FILE).when().post(export).then().statusCode(201)
+                            .extract().path("ref");
+
+                    int project = as(token).body(ProjectExamples.CREATE).when().post("/api/v1/projects").then()
+                            .statusCode(201).extract().path("id");
+                    String pipeline = "/api/v1/projects/" + project + "/pipeline";
+                    as(token).body("{\"steps\":[{\"kind\":\"LOAD\",\"operation\":\"" + file + "\"},"
+                            + "{\"kind\":\"LOAD\",\"operation\":\"" + ref + "\"}]}").when().put(pipeline).then()
+                            .statusCode(200);
+                    String run = as(token).body("{}").when().post(pipeline + "/runs").then().statusCode(202)
+                            .extract().path("jobId");
+                    assertEquals(List.of("TEXT", "DATASET"), outputs(token, run));
+                    as(token).when().delete("/api/v1/projects/" + project).then().statusCode(204);
+                    as(token).when().delete(dataset).then().statusCode(204);
+                    as(token).when().delete("/api/v1/files/" + file.substring("file:".length())).then().statusCode(204);
+                    as(token).body(RagExamples.EXPORT).when().post(export.replace(job, run)).then().statusCode(409);
+                }));
+    }
+
+    private static List<String> outputs(String token, String job) {
+        for (int attempt = 0; attempt < 100; attempt++) {
+            var answer = as(token).when().get("/api/v1/jobs/" + job + "/result");
+            if (answer.statusCode() == 200) {
+                return answer.then().extract().path("result.outputs.type");
+            }
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
+        throw new AssertionError("the pipeline does not end");
+    }
+
+    private static RequestSpecification as(String token) {
+        return RestAssured.given().header("Authorization", "Bearer " + token).contentType("application/json");
+    }
+
     private static ValidatableResponse ask(String token, String question) {
-        return RestAssured.given().header("Authorization", "Bearer " + token).contentType("application/json")
-                .body(question).when().post("/api/v1/rag/query").then();
+        return as(token).body(question).when().post("/api/v1/rag/query").then();
     }
 
     /** @param status of every answer of the model; 0 cuts the connection, for PegasusRAG the same as too slow */

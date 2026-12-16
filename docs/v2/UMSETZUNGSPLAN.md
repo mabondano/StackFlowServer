@@ -5924,3 +5924,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - El código está en el commit de J4.4. El dataset nace con origen `JOB` y el id del job.
 - **Commit:** `[J5.2] …`, con push de `v2`
 - **Siguiente:** J5.3
+
+### [J5.3] De Pegasus a un pipeline · 16.12.2026
+- **Agente:** Claude.
+- `PegasusQueryTest`: una respuesta con una tabla se guarda como dataset y como archivo, y un pipeline carga los dos (`DATASET` y `TEXT`).
+- Verificado: 1734 tests con Pegasus, 1719 sin él y 56 ITs; `PegasusIT` con 16 pruebas contra el Mac mini. Swagger no se abrió en el navegador.
+- **Commit:** `[J5.3] …`, con push de `v2`
+- **Siguiente:** J6.1
