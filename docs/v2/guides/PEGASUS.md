@@ -40,10 +40,12 @@ Respuestas de `POST /rag/query`: 200 respuesta válida; 422 Pegasus no acepta su
 
 ## 4. Lo que todavía no
 
-- **Casos de la Biblia:** leen archivos de `C:\Users\<usuario>\Docs\merlab-rag-usecases`. Sin ellos, 422.
+- **Casos de exégesis (33):** leen tus archivos. Sin ellos, 422 con el nombre del archivo que falta. Están en la Mac; se copian una vez (§6).
+- **Casos con imagen o audio de entrada (3):** leen de una carpeta fija de la Mac, `\Users\merlyabondano\Docs\atlas-resources`. Se miran en J11.3.
 - **Casos publicados con UserFactory:** Pegasus los carga todos o ninguno, y alguno necesita MinIO. Hasta J8, donde MinIO será alcanzable, la lista solo tiene los que vienen con Pegasus.
 - **Conversaciones:** Pegasus no guarda ninguna; las rutas lo dicen.
-- **Indexar archivos propios:** J4.4 y J7.
+- **Indexar archivos propios:** Pegasus solo indexa al publicar un caso de uso con UserFactory, y para eso exige MinIO. J4.4 espera a eso.
+- **Qdrant:** al comprobar Qdrant, Pegasus no cierra una de sus conexiones. En el log puede salir `Previous channel … was garbage collected without being shut down`. No afecta a las respuestas.
 - Los logs están en `target/run-logs`, bajo la carpeta donde corre el servidor. Pegasus no deja cambiarla desde fuera; `mvn clean` los borra.
 
 ## 5. Probar con el Mac mini de verdad
@@ -53,3 +55,29 @@ mvn -Pit verify -pl stackflow-host-quarkus -Dtest=NONE -Dsurefire.failIfNoSpecif
 ```
 
 El servidor tiene que estar en marcha. No se comprueba qué contesta el modelo, solo que contesta.
+
+## 6. Copiar los archivos de exégesis
+
+En cmd, una sola vez. Pide la contraseña del usuario de la Mac:
+
+```
+mkdir "%USERPROFILE%\Docs"
+scp -r merlyabondano@192.168.0.239:Docs/merlab-rag-usecases "%USERPROFILE%\Docs"
+```
+
+Los cuatro casos `uc-3-…` buscan además en `\Users\merlyabondano\Docs\merlab-rag-usecases`, escrito fijo en la configuración de Pegasus.
+
+## 7. Casos de uso por familia (J4.1)
+
+Probados los 72 con el Mac mini (16.12.2026). Todos llegan a Pegasus; el reparto lo hace él.
+
+| Familia | Casos | Qué escribir | Estado |
+|---|---|---|---|
+| RAG QA | 13 | una pregunta; en `orchestration-mode-smoke`, un modo como `full-rag` | funcionan |
+| Document | 4 | el texto a resumir; en `m73-…`, la pregunta | funcionan |
+| Music | 6 | acordes (`C Am F G`) o una descripción | funcionan |
+| Technical Tests | 9 | cualquier texto | funcionan; `external-source-root-smoke` necesita los archivos de exégesis |
+| Multimodal | 7 | una nota (`A4`), un texto o el nombre de un archivo | nota a imagen y nota a sonido funcionan; los demás dependen de archivos o de modelos de audio |
+| Exegesis | 33 | una pregunta sobre un pasaje | necesitan sus archivos |
+
+Los módulos de diagnóstico (industrial y software) están en el servidor, pero el perfil `local-ollama` no tiene ningún caso de uso con ellos.

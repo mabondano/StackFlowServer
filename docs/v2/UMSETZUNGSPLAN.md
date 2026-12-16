@@ -5868,3 +5868,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Verificado: 1724 tests con Pegasus, 1713 sin él, y 56 ITs en verde. Swagger no se abrió en el navegador.
 - **Commit:** `[J3.4] …`, con push de `v2`
 - **Siguiente:** J4.1
+
+### [J4.1] Inventario de casos de uso de Pegasus · 16.12.2026
+- **Agente:** Claude.
+- Los 72 casos se preguntaron de verdad con el Mac mini. Todos llegan a su runner; el reparto lo hace el MiniServer.
+- Los 33 de exégesis y 3 de imagen o audio leen archivos que hoy solo están en la Mac: 422 con el nombre del archivo. La guía explica cómo copiarlos.
+- **Commit:** `[J4.1] …`, con push de `v2`
+- **Siguiente:** J4.2
