@@ -5662,3 +5662,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Probado con internet el 16.12.2026:** EUR/USD de Kraken en ventanas de 5 segundos y BTC/USDT de Binance en ventanas de 10 precios. Las pruebas automáticas usan un Kraken simulado y no necesitan internet.
 - **Commit:** `[I4.3] …`, con push de `v2`
 - **Siguiente:** I4.4
+
+### [I4.4] Kafka y RabbitMQ: ahora no · 16.12.2026
+- **Agente:** Claude.
+- Hay un solo servidor y los tres caminos de I2 más las fuentes de I4 bastan. El plan los dejaba para «si se necesitan»; se añadirían como otro `StreamSourcePort`, sin cambiar los streams.
+- **Pruebas:** completo, 1664 en verde y 52 de integración; log limpio.
+- **Commit:** `[I4.4] …`, con push de `v2`
+- **Siguiente:** H1.1 (espera ROGER)
