@@ -5884,3 +5884,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Defecto de Pegasus, solo anotado: su comprobación de Qdrant no cierra una conexión y ensucia el log.
 - **Commit:** `[J4.2] …`, con push de `v2`
 - **Siguiente:** J4.3
+
+### [J4.3] Conversaciones y logs · 16.12.2026
+- **Agente:** Claude.
+- El MiniServer no guarda las conversaciones de las preguntas: las rutas lo dicen (`MEMORY_NOT_CONFIGURED`, 409). Por eso no hay nada que listar en Redis ni prefijo que confirmar. Decidido antes por el usuario: sin memoria en Pegasus.
+- Los logs se leen en lista, con sus pasos, como texto y analizados; probado con una pregunta real. `PegasusIT`: 15 pruebas en verde.
+- No cambió código de producción desde J3.4, así que no se repitieron los 1724 y 1713 tests.
+- **Commit:** `[J4.3] …`, con push de `v2`
+- **Siguiente:** J4.4
