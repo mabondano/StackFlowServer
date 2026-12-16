@@ -145,7 +145,7 @@ class StreamDaoTest {
         assertEquals(List.of(rule), alerts.findRules(owner.getId()));
         assertNull(alerts.lastAlert(rule.getId()));
         AlertEvents alert = new AlertEvents(owner.getId(), rule.getId(), "high", stream.getId(), 0L, "mean", "GT", 1, 1.5,
-                "INFO", "mean 1.5 > 1", NOON);
+                "INFO", "mean 1.5 > 1", null, NOON);
         alerts.saveAlert(alert);
         assertEquals(NOON, alerts.lastAlert(rule.getId()));
         em.flush();

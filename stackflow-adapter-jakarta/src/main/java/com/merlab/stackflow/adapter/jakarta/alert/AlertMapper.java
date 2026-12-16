@@ -29,18 +29,21 @@ public final class AlertMapper {
 
     public static AlertRuleContent toContent(AlertRuleDTO body) {
         return new AlertRuleContent(body.name(), body.streamId(), body.metric(), body.condition(), body.threshold(),
-                body.severity(), body.cooldownSecondsOrDefault(), body.active());
+                body.severity(), body.cooldownSecondsOrDefault(), body.active(), body.signal(), body.scenarioId(),
+                body.useCaseId());
     }
 
     public static AlertRuleDTO toDTO(AlertRules rule) {
         return new AlertRuleDTO(rule.getId(), rule.getName(), rule.getStreamId(), rule.getMetric(), rule.getCondition(),
-                rule.getThreshold(), rule.getSeverity(), rule.getCooldownSeconds(), rule.isEnabled());
+                rule.getThreshold(), rule.getSeverity(), rule.getCooldownSeconds(), rule.isEnabled(),
+                rule.getSignal(), rule.getScenarioId(), rule.getUseCaseId());
     }
 
     public static AlertDTO toDTO(AlertEvents alert) {
         return new AlertDTO(alert.getId(), alert.getRuleId(), alert.getRuleName(), alert.getStreamId(),
                 alert.getWindowIndex(), alert.getMetric(), alert.getCondition(), alert.getThreshold(), alert.getValue(),
                 alert.getSeverity(), alert.getMessage(), alert.getState(), alert.getTriggeredAt().toString(),
-                alert.getAcknowledgedBy(), alert.getAcknowledgedAt() == null ? null : alert.getAcknowledgedAt().toString());
+                alert.getAcknowledgedBy(), alert.getAcknowledgedAt() == null ? null : alert.getAcknowledgedAt().toString(),
+                alert.getSignal(), alert.getScenarioJobId(), alert.getUseCaseJobId(), alert.getActionError());
     }
 }

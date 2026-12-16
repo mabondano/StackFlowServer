@@ -39,6 +39,8 @@ import java.time.Instant;
             + "WHERE (:user IS NULL OR a.userId = :user) AND a.id > :after ORDER BY a.id"),
     @NamedQuery(name = "AlertEvents.lastId",
             query = "SELECT MAX(a.id) FROM AlertEvents a WHERE :user IS NULL OR a.userId = :user"),
+    @NamedQuery(name = "AlertEvents.setActions", query = "UPDATE AlertEvents a SET a.scenarioJobId = :scenarioJob, "
+            + "a.useCaseJobId = :useCaseJob, a.actionError = :error WHERE a.id = :id"),
     @NamedQuery(name = "AlertEvents.last", query = "SELECT MAX(a.triggeredAt) FROM AlertEvents a WHERE a.ruleId = :rule")})
 public class AlertEvents implements Serializable {
 
@@ -98,11 +100,26 @@ public class AlertEvents implements Serializable {
     @Column(name = "acknowledged_at")
     private Instant acknowledgedAt;
 
+    @Column(name = "trigger_signal", updatable = false)
+    private String signal;
+
+    /** Written by {@code AlertEvents.setActions}, so an acknowledgement at the same time keeps it. */
+    @Column(name = "scenario_job_id", updatable = false)
+    private String scenarioJobId;
+
+    @Column(name = "use_case_job_id", updatable = false)
+    private String useCaseJobId;
+
+    /** Why something did not start. */
+    @Column(name = "action_error", updatable = false)
+    private String actionError;
+
     protected AlertEvents() {
     }
 
     public AlertEvents(Long userId, Long ruleId, String ruleName, Long streamId, Long windowIndex, String metric, String
-            condition, double threshold, double value, String severity, String message, Instant triggeredAt) {
+            condition, double threshold, double value, String severity, String message, String signal,
+            Instant triggeredAt) {
         this.userId = userId;
         this.ruleId = ruleId;
         this.ruleName = ruleName;
@@ -114,6 +131,7 @@ public class AlertEvents implements Serializable {
         this.value = value;
         this.severity = severity;
         this.message = message;
+        this.signal = signal;
         this.triggeredAt = triggeredAt;
         this.state = "OPEN";
     }
@@ -207,5 +225,21 @@ public class AlertEvents implements Serializable {
     @Override
     public String toString() {
         return "AlertEvents[id=" + id + "]";
+    }
+
+    public String getSignal() {
+        return signal;
+    }
+
+    public String getScenarioJobId() {
+        return scenarioJobId;
+    }
+
+    public String getUseCaseJobId() {
+        return useCaseJobId;
+    }
+
+    public String getActionError() {
+        return actionError;
     }
 }

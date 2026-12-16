@@ -50,6 +50,10 @@ import jakarta.validation.constraints.Size;
  * @param triggeredAt    when it fired (ISO-8601)
  * @param acknowledgedBy user who acknowledged it; only when {@code ACKNOWLEDGED}
  * @param acknowledgedAt when (ISO-8601); only when {@code ACKNOWLEDGED}
+ * @param signal         {@code BUY}, {@code SELL} or {@code REVIEW} if the rule has one; only a word, never an order
+ * @param scenarioJobId  job of the scenario it has started
+ * @param useCaseJobId   job of the use case it has started
+ * @param actionError    why something did not start
  */
 public record AlertDTO(
         @NotNull @Positive Long id,
@@ -66,7 +70,11 @@ public record AlertDTO(
         @NotBlank @Pattern(regexp = "OPEN|ACKNOWLEDGED") String state,
         @NotBlank String triggeredAt,
         @Positive Long acknowledgedBy,
-        String acknowledgedAt) {
+        String acknowledgedAt,
+        @Pattern(regexp = AlertRuleDTO.SIGNAL_PATTERN) String signal,
+        String scenarioJobId,
+        String useCaseJobId,
+        String actionError) {
 
     /** Whether someone acknowledged it. */
     public boolean acknowledged() {

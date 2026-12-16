@@ -71,6 +71,18 @@ public class AlertRules implements Serializable {
     @Column(name = "enabled")
     private boolean enabled;
 
+    /** {@code BUY}, {@code SELL}, {@code REVIEW} or {@code null}; only a word, never an order. */
+    @Column(name = "trigger_signal")
+    private String signal;
+
+    /** What an alert runs; {@code null} for nothing, also after it is deleted. */
+    @Column(name = "scenario_id")
+    private Long scenarioId;
+
+    /** What an alert runs; {@code null} for nothing, also after it is deleted. */
+    @Column(name = "use_case_id")
+    private Long useCaseId;
+
     @Column(name = "creator_id", updatable = false)
     private Long creatorId;
 
@@ -173,5 +185,29 @@ public class AlertRules implements Serializable {
     @Override
     public String toString() {
         return "AlertRules[id=" + id + "]";
+    }
+
+    public String getSignal() {
+        return signal;
+    }
+
+    public void setSignal(String signal) {
+        this.signal = signal;
+    }
+
+    public Long getScenarioId() {
+        return scenarioId;
+    }
+
+    public void setScenarioId(Long scenarioId) {
+        this.scenarioId = scenarioId;
+    }
+
+    public Long getUseCaseId() {
+        return useCaseId;
+    }
+
+    public void setUseCaseId(Long useCaseId) {
+        this.useCaseId = useCaseId;
     }
 }

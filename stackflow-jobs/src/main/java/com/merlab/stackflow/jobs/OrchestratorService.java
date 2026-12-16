@@ -51,6 +51,24 @@ public interface OrchestratorService {
     StartedJob startJob(JobType type, Map<String, Object> payload, String correlationId, String user);
 
     /**
+     * Like {@link #scheduleJob}, for something that happened and not for somebody who waits (I3.3): the caller goes on in
+     * any case.
+     *
+     * @param cause what happened, such as {@code alert-77}; the job carries it as its correlation id
+     * @param check runs first; if it throws, there is no job. {@code null} for none
+     */
+    Triggered triggerEvent(String cause, JobType type, Map<String, Object> payload, String user, Runnable check);
+
+    /**
+     * What {@link #triggerEvent} did.
+     *
+     * @param job   {@code null} if there is none
+     * @param error why there is none, for people; otherwise {@code null}
+     */
+    record Triggered(JobId job, String error) {
+    }
+
+    /**
      * A job that runs in the background.
      *
      * @param end what comes out of it, as soon as it is stored; no result if the job is cancelled

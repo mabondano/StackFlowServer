@@ -16,6 +16,8 @@
 package com.merlab.stackflow.scenario;
 
 import com.merlab.stackflow.domain.error.NotFoundException;
+import com.merlab.stackflow.domain.job.JobType;
+import com.merlab.stackflow.jobs.OrchestratorService;
 import com.merlab.stackflow.pipeline.AlertRuleEvaluator;
 import com.merlab.stackflow.pipeline.StreamResult;
 import com.merlab.stackflow.pipeline.StreamService;
@@ -29,8 +31,8 @@ import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -43,17 +45,27 @@ public class AlertWatcher {
 
     private static final Logger LOG = Logger.getLogger(AlertWatcher.class.getName());
 
+    /** Size of the column {@code action_error}. */
+    private static final int MAX_ERROR = 1000;
+
     private final AlertDao alerts;
     private final UserDao users;
     private final StreamService streams;
     private final AlertBus bus;
+    private final OrchestratorService orchestrator;
+    private final ScenarioRunService scenarioRuns;
+    private final UseCaseRunService useCaseRuns;
 
     @Inject
-    public AlertWatcher(AlertDao alerts, UserDao users, StreamService streams, AlertBus bus) {
+    public AlertWatcher(AlertDao alerts, UserDao users, StreamService streams, AlertBus bus,
+            OrchestratorService orchestrator, ScenarioRunService scenarioRuns, UseCaseRunService useCaseRuns) {
         this.alerts = alerts;
         this.users = users;
         this.streams = streams;
         this.bus = bus;
+        this.orchestrator = orchestrator;
+        this.scenarioRuns = scenarioRuns;
+        this.useCaseRuns = useCaseRuns;
     }
 
     void onResult(@Observes StreamResult result) {
@@ -82,9 +94,46 @@ public class AlertWatcher {
         }
         AlertEvents alert = new AlertEvents(user.getId(), rule.getId(), rule.getName(), result.streamId(),
                 result.windowIndex(), rule.getMetric(), rule.getCondition(), rule.getThreshold(), value, rule.getSeverity(),
-                AlertRuleEvaluator.message(rule.getMetric(), rule.getCondition(), rule.getThreshold(), value), now);
+                AlertRuleEvaluator.message(rule.getMetric(), rule.getCondition(), rule.getThreshold(), value),
+                rule.getSignal(), now);
         alerts.saveAlert(alert);
+        act(rule, user, alert.getId());
         bus.publish();
+    }
+
+    /** Starts what the rule wants (DA-020), with the rights of its creator. The alert stays, whatever happens here. */
+    private void act(AlertRules rule, Users user, long alert) {
+        if (rule.getScenarioId() == null && rule.getUseCaseId() == null) {
+            return;
+        }
+        String name = user.getUsername();
+        boolean admin = isAdmin(user);
+        String cause = "alert-" + alert;
+        List<String> errors = new ArrayList<>();
+        String scenarioJob = null;
+        if (rule.getScenarioId() != null) {
+            long id = rule.getScenarioId();
+            scenarioJob = job(orchestrator.triggerEvent(cause, JobType.ML_SCENARIO,
+                    new ScenarioRunOrder(List.of(id), Revision.FIXED).toPayload(), name,
+                    () -> scenarioRuns.checkOne(name, admin, id, Revision.FIXED)), "Scenario " + id, errors);
+        }
+        String useCaseJob = null;
+        if (rule.getUseCaseId() != null) {
+            long id = rule.getUseCaseId();
+            useCaseJob = job(orchestrator.triggerEvent(cause, JobType.ML_USE_CASE, new UseCaseRunOrder(id).toPayload(), name,
+                    () -> useCaseRuns.check(name, admin, id)), "Use case " + id, errors);
+        }
+        String error = errors.isEmpty() ? null : String.join("; ", errors);
+        alerts.setActions(alert, scenarioJob, useCaseJob,
+                error == null || error.length() <= MAX_ERROR ? error : error.substring(0, MAX_ERROR));
+    }
+
+    private static String job(OrchestratorService.Triggered triggered, String what, List<String> errors) {
+        if (triggered.job() == null) {
+            errors.add(what + ": " + triggered.error());
+            return null;
+        }
+        return triggered.job().toString();
     }
 
     /** The window before; {@code null} if there is none any more. */

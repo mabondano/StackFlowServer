@@ -112,22 +112,28 @@ public class AlertRuleResource {
     @Operation(summary = "Create an alert rule", description = "metric is a name in metrics of GET /streams/{id}/results, "
             + "or output for the last number of the last output, such as a mean or the last forecast price. condition: GT = "
             + "greater than threshold, LT = less, RATE = it has changed by more since the window before. After an alert the "
-            + "rule rests for cooldownSeconds (60 without it).")
+            + "rule rests for cooldownSeconds (60 without it). An alert may also carry a signal (BUY, SELL or REVIEW; only "
+            + "a word, the server never sends an order) and run a saved scenario or use case. They run with the data they "
+            + "have, not with the window, and with your rights; the alert has the ids of the jobs.")
     @RequestBody(required = true, content = @Content(mediaType = MediaType.APPLICATION_JSON,
             schema = @Schema(implementation = AlertRuleDTO.class),
             examples = {
                 @ExampleObject(name = "output", summary = "The last forecast price; use your stream id",
                         value = AlertExamples.CREATE),
-                @ExampleObject(name = "rate", summary = "A metric has changed", value = AlertExamples.CREATE_RATE)}))
+                @ExampleObject(name = "rate", summary = "A metric has changed", value = AlertExamples.CREATE_RATE),
+                @ExampleObject(name = "actions", summary = "Says SELL and runs a scenario and a use case; use your ids",
+                        value = AlertExamples.CREATE_ACTIONS)}))
     @APIResponse(responseCode = "201", description = "Created; it counts from the next window on",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
                     schema = @Schema(implementation = AlertRuleDTO.class),
                     examples = @ExampleObject(name = "rule", summary = "It is checked", value = AlertExamples.RULE)))
-    @APIResponse(responseCode = "400", description = "A field is wrong, or you see no such stream",
+    @APIResponse(responseCode = "400", description = "A field is wrong, or you see no such stream, scenario or use case",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
                     schema = @Schema(implementation = ErrorDTO.class),
-                    examples = @ExampleObject(name = "stream", summary = "Unknown stream",
-                            value = AlertExamples.ERROR_STREAM)))
+                    examples = {
+                        @ExampleObject(name = "stream", summary = "Unknown stream", value = AlertExamples.ERROR_STREAM),
+                        @ExampleObject(name = "scenario", summary = "Unknown scenario",
+                                value = AlertExamples.ERROR_SCENARIO)}))
     public Response create(@Valid @NotNull AlertRuleDTO body, @Context SecurityContext security) {
         return Response.status(Response.Status.CREATED).entity(AlertMapper.toDTO(
                 alerts.createRule(name(security), admin(security), AlertMapper.toContent(body)))).build();
@@ -145,11 +151,13 @@ public class AlertRuleResource {
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
                     schema = @Schema(implementation = AlertRuleDTO.class),
                     examples = @ExampleObject(name = "rule", summary = "It is checked", value = AlertExamples.RULE)))
-    @APIResponse(responseCode = "400", description = "A field is wrong, or you see no such stream",
+    @APIResponse(responseCode = "400", description = "A field is wrong, or you see no such stream, scenario or use case",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
                     schema = @Schema(implementation = ErrorDTO.class),
-                    examples = @ExampleObject(name = "stream", summary = "Unknown stream",
-                            value = AlertExamples.ERROR_STREAM)))
+                    examples = {
+                        @ExampleObject(name = "stream", summary = "Unknown stream", value = AlertExamples.ERROR_STREAM),
+                        @ExampleObject(name = "scenario", summary = "Unknown scenario",
+                                value = AlertExamples.ERROR_SCENARIO)}))
     @APIResponse(responseCode = "404", description = "You have no such rule",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
                     schema = @Schema(implementation = ErrorDTO.class),

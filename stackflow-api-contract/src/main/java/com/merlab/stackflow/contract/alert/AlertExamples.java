@@ -28,6 +28,11 @@ public final class AlertExamples {
             {"name":"The trend changes","streamId":3,"metric":"autoregressiveCoefficient","condition":"RATE",
              "threshold":0.2,"severity":"INFO"}""";
 
+    /** Body of {@code POST /alert-rules}: an alert says SELL and runs a saved scenario and a use case (I3.3). */
+    public static final String CREATE_ACTIONS = """
+            {"name":"EURUSD is too high","streamId":3,"metric":"output","condition":"GT","threshold":1.1,
+             "severity":"CRITICAL","cooldownSeconds":3600,"signal":"SELL","scenarioId":12,"useCaseId":5}""";
+
     /** Body of {@code PUT /alert-rules/{id}}. */
     public static final String UPDATE = """
             {"name":"EURUSD forecast is low","streamId":3,"metric":"output","condition":"LT","threshold":1.08,
@@ -46,19 +51,26 @@ public final class AlertExamples {
             {"id":77,"ruleId":4,"ruleName":"EURUSD forecast is high","streamId":3,"windowIndex":118,"metric":"output",
              "condition":"GT","threshold":1.09,"value":1.0912,"severity":"WARNING","message":"output 1.0912 > 1.09",
              "state":"ACKNOWLEDGED","triggeredAt":"2026-12-16T12:00:00.150Z","acknowledgedBy":1,
-             "acknowledgedAt":"2026-12-16T12:05:00.020Z"}""";
+             "acknowledgedAt":"2026-12-16T12:05:00.020Z","signal":"SELL",
+             "scenarioJobId":"5b0c7a52-1f2e-4c1b-9c53-0d7a1f3e6b11"}""";
 
     /** Answer of {@code GET /alerts}. */
     public static final String PAGE = """
             {"items":[{"id":77,"ruleId":4,"ruleName":"EURUSD forecast is high","streamId":3,"windowIndex":118,
                        "metric":"output","condition":"GT","threshold":1.09,"value":1.0912,"severity":"WARNING",
-                       "message":"output 1.0912 > 1.09","state":"OPEN","triggeredAt":"2026-12-16T12:00:00.150Z"}],
+                       "message":"output 1.0912 > 1.09","state":"OPEN","triggeredAt":"2026-12-16T12:00:00.150Z",
+                       "signal":"SELL","scenarioJobId":"5b0c7a52-1f2e-4c1b-9c53-0d7a1f3e6b11"}],
              "total":1,"offset":0,"limit":50}""";
 
     /** 400: unknown stream. */
     public static final String ERROR_STREAM = """
             {"code":"VALIDATION_FAILED","status":400,"message":"Request is invalid",
              "details":[{"field":"streamId","message":"there is no stream 99 that you can see"}]}""";
+
+    /** 400: unknown scenario. */
+    public static final String ERROR_SCENARIO = """
+            {"code":"VALIDATION_FAILED","status":400,"message":"Request is invalid",
+             "details":[{"field":"scenarioId","message":"there is no scenario 99 that you can see"}]}""";
 
     /** 404: unknown rule. */
     public static final String ERROR_RULE_NOT_FOUND = """

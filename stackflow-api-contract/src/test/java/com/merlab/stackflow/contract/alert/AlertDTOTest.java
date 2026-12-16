@@ -33,13 +33,13 @@ class AlertDTOTest {
 
     private static AlertDTO open() {
         return new AlertDTO(77L, 4L, "EURUSD volatility", 3L, 118L, "volatility", "GT", 0.002, 0.0031, "WARNING",
-                "volatility 0.0031 > 0.002", "OPEN", "2026-12-05T12:00:00.150Z", null, null);
+                "volatility 0.0031 > 0.002", "OPEN", "2026-12-05T12:00:00.150Z", null, null, null, null, null, null);
     }
 
     @Test
     void ruleReadsTheDocumentedJson() {
         AlertRuleDTO rule = new AlertRuleDTO(4L, "EURUSD volatility", 3L, "volatility", "GT", 0.002, "WARNING", 300,
-                true);
+                true, null, null, null);
         String json = "{\"id\":4,\"name\":\"EURUSD volatility\",\"streamId\":3,\"metric\":\"volatility\","
                 + "\"condition\":\"GT\",\"threshold\":0.002,\"severity\":\"WARNING\",\"cooldownSeconds\":300,"
                 + "\"enabled\":true}";
@@ -57,7 +57,8 @@ class AlertDTOTest {
         assertValid(request);
         assertEquals(AlertRuleDTO.DEFAULT_COOLDOWN_SECONDS, request.cooldownSecondsOrDefault());
         assertTrue(request.active());
-        AlertRuleDTO server = new AlertRuleDTO(null, "queue", null, "jobs.pending", "GT", 100.0, "INFO", 0, false);
+        AlertRuleDTO server = new AlertRuleDTO(null, "queue", null, "jobs.pending", "GT", 100.0, "INFO", 0, false,
+                null, null, null);
         assertValid(server);
         assertFalse(server.active());
     }
@@ -74,9 +75,10 @@ class AlertDTOTest {
     @Test
     void ruleFieldsAreChecked() {
         assertEquals(Set.of("id", "name", "streamId", "metric", "condition", "threshold", "severity",
-                "cooldownSeconds"), violatedFields(new AlertRuleDTO(0L, "", 0L, " ", "EQ", null, "FATAL", -1, null)));
+                "cooldownSeconds"), violatedFields(new AlertRuleDTO(0L, "", 0L, " ", "EQ", null, "FATAL", -1, null,
+                        null, null, null)));
         assertEquals(Set.of("cooldownSeconds"), violatedFields(new AlertRuleDTO(null, "r", 3L, "m", "GT", 1.0, "INFO",
-                AlertRuleDTO.MAX_COOLDOWN_SECONDS + 1, null)));
+                AlertRuleDTO.MAX_COOLDOWN_SECONDS + 1, null, null, null, null)));
     }
 
     @Test
@@ -94,15 +96,18 @@ class AlertDTOTest {
     @Test
     void acknowledgedAndServerAlerts() {
         AlertDTO acked = new AlertDTO(77L, 4L, "EURUSD volatility", 3L, 118L, "volatility", "GT", 0.002, 0.0031,
-                "WARNING", null, "ACKNOWLEDGED", "2026-12-05T12:00:00.150Z", 1L, "2026-12-05T12:05:00Z");
+                "WARNING", null, "ACKNOWLEDGED", "2026-12-05T12:00:00.150Z", 1L, "2026-12-05T12:05:00Z", "BUY",
+                "a1", "b2", "none");
         assertEquals(acked, roundTrip(acked, AlertDTO.class));
         assertValid(acked);
         assertTrue(acked.acknowledged());
         AlertDTO server = new AlertDTO(78L, 5L, "queue", null, null, "jobs.pending", "GT", 100.0, 140.0, "INFO",
-                null, "OPEN", "2026-12-05T12:10:00Z", null, null);
+                null, "OPEN", "2026-12-05T12:10:00Z", null, null, null, null, null, null);
         assertValid(server);
         assertEquals(Set.of("id", "ruleId", "ruleName", "windowIndex", "condition", "value", "severity", "state",
                 "triggeredAt"), violatedFields(new AlertDTO(null, 0L, "", 3L, -1L, "m", "EQ", 1.0, null, "LOW", null,
-                        "CLOSED", "", null, null)));
+                        "CLOSED", "", null, null, null, null, null, null)));
+        assertEquals(Set.of("signal", "scenarioId", "useCaseId"), violatedFields(new AlertRuleDTO(null, "r", 3L, "m", "GT",
+                1.0, "INFO", null, null, "HOLD", 0L, 0L)));
     }
 }

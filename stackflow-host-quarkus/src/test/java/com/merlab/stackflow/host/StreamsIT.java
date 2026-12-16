@@ -18,6 +18,7 @@ package com.merlab.stackflow.host;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.merlab.stackflow.contract.alert.AlertExamples;
 import com.merlab.stackflow.contract.common.ApiPaths;
 import com.merlab.stackflow.contract.stream.StreamExamples;
 import java.nio.file.Files;
@@ -27,6 +28,7 @@ import org.junit.jupiter.api.Test;
 class StreamsIT extends AbstractExampleIT {
 
     private static final String STREAMS = ApiPaths.API_BASE + ApiPaths.Streams.RESOURCE;
+    private static final String ALERT_RULES = ApiPaths.API_BASE + ApiPaths.AlertRules.RESOURCE;
 
     @Test
     void aStreamStartsAndStops() throws Exception {
@@ -42,11 +44,20 @@ class StreamsIT extends AbstractExampleIT {
             assertEquals(409, send("DELETE", path).statusCode());
             JobSocketClient results = JobSocketClient.connect(http, baseUrl + "/ws/streams/" + stream + "/results",
                     "Authorization", "Bearer " + token());
+            JobSocketClient alerts = JobSocketClient.connect(http, baseUrl + "/ws/alerts", "Authorization",
+                    "Bearer " + token());
+            assertEquals(201, sendJson("POST", ALERT_RULES, AlertExamples.CREATE.replace("\"streamId\":3",
+                    "\"streamId\":" + stream).replace("1.09", "1.0").replace("\"severity\"",
+                            "\"signal\":\"REVIEW\",\"severity\""))
+                    .statusCode());
             String prices = "{\"values\":[1.0841]},{\"values\":[1.0843]},".repeat(30);
             assertEquals(202, sendJson("POST", path + "/events",
                     "{\"points\":[" + prices.substring(0, prices.length() - 1) + "]}").statusCode());
             assertTrue(results.nextText().contains("\"windowIndex\":0"));
             results.close();
+            String alert = alerts.nextText();
+            assertTrue(alert.contains("\"signal\":\"REVIEW\""), alert);
+            alerts.close();
             assertEquals("STOPPED", read(200, send("POST", path + "/stop")).get("state").asText());
             assertEquals(5, read(200, get(path + "/results")).get("items").get(0).get("outputs").get(0).get("value").size());
         } finally {

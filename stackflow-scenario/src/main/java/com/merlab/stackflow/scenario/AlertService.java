@@ -35,14 +35,16 @@ public interface AlertService {
     AlertRules rule(String username, boolean admin, long id);
 
     /**
-     * @throws com.merlab.stackflow.domain.error.ValidationFailedException (400) if the user sees no such stream
+     * @throws com.merlab.stackflow.domain.error.ValidationFailedException (400) if the user sees no such stream, scenario or
+     *         use case
      */
     AlertRules createRule(String username, boolean admin, AlertRuleContent content);
 
     /**
      * Replaces everything; the alerts it has raised stay as they are.
      *
-     * @throws com.merlab.stackflow.domain.error.ValidationFailedException (400) if the user sees no such stream
+     * @throws com.merlab.stackflow.domain.error.ValidationFailedException (400) if the user sees no such stream, scenario or
+     *         use case
      */
     AlertRules updateRule(String username, boolean admin, long id, AlertRuleContent content);
 

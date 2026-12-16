@@ -27,13 +27,13 @@ class AlertExamplesTest {
 
     @Test
     void theExamplesFitTheirClasses() {
-        for (String json : List.of(AlertExamples.CREATE, AlertExamples.CREATE_RATE, AlertExamples.UPDATE,
-                AlertExamples.RULE)) {
+        for (String json : List.of(AlertExamples.CREATE, AlertExamples.CREATE_RATE, AlertExamples.CREATE_ACTIONS,
+                AlertExamples.UPDATE, AlertExamples.RULE)) {
             assertValid(fromJson(json, AlertRuleDTO.class));
         }
         assertValid(fromJson(AlertExamples.ACKNOWLEDGED, AlertDTO.class));
-        for (String json : List.of(AlertExamples.ERROR_STREAM, AlertExamples.ERROR_RULE_NOT_FOUND,
-                AlertExamples.ERROR_NOT_FOUND)) {
+        for (String json : List.of(AlertExamples.ERROR_STREAM, AlertExamples.ERROR_SCENARIO,
+                AlertExamples.ERROR_RULE_NOT_FOUND, AlertExamples.ERROR_NOT_FOUND)) {
             assertValid(fromJson(json, ErrorDTO.class));
         }
     }

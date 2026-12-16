@@ -30,6 +30,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import com.merlab.stackflow.domain.error.ConflictException;
 import com.merlab.stackflow.domain.error.CapabilityNotSupportedException;
 import com.merlab.stackflow.domain.error.NotFoundException;
 import com.merlab.stackflow.domain.error.UnauthorizedException;
@@ -102,6 +103,22 @@ class OrchestratorServiceBeanTest {
         assertEquals(JobStatus.PENDING, saved.status());
         assertEquals("c0ffee", saved.correlationId());
         assertEquals("ana", saved.createdBy());
+    }
+
+    @Test
+    void anEventStartsAJobOrTellsWhyNot() {
+        OrchestratorService.Triggered started = orchestrator.triggerEvent("alert-7", JobType.TEST_ECHO, null, "ana", null);
+        assertEquals(null, started.error());
+        ArgumentCaptor<Job> stored = ArgumentCaptor.forClass(Job.class);
+        verify(jobs).save(stored.capture());
+        assertEquals(started.job(), stored.getValue().id());
+        assertEquals("alert-7", stored.getValue().correlationId());
+        assertEquals(new OrchestratorService.Triggered(null, "not ready"),
+                orchestrator.triggerEvent("alert-8", JobType.TEST_ECHO, null, "ana", () -> {
+                    throw new ConflictException("not ready");
+                }));
+        assertEquals(null, orchestrator.triggerEvent("alert-9", JobType.TEST_ECHO, null, "gone", null).job());
+        verify(jobs).save(any()); // only the first one
     }
 
     @Test

@@ -19,8 +19,10 @@ import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.notNullValue;
 import static org.hamcrest.Matchers.nullValue;
+import static org.hamcrest.Matchers.startsWith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -189,5 +191,68 @@ class AlertResourceTest {
                 .statusCode(400).body("details[0].field", equalTo("streamId"));
         as(owner).when().get(ALERTS + "?from=yesterday").then().statusCode(400).body("details[0].field", equalTo("from"));
         as(owner).when().get(ALERTS + "?state=NEW").then().statusCode(400);
+    }
+
+    private int created(String path, String body) {
+        return as(owner).body(body).when().post("/api/v1" + path).then().statusCode(201).extract().path("id");
+    }
+
+    private void waitFor(String job) throws Exception {
+        for (int i = 0; i < 400; i++) {
+            String status = as(owner).when().get("/api/v1/jobs/" + job).then().statusCode(200)
+                    .body("correlationId", startsWith("alert-")).extract().path("status");
+            if ("COMPLETED".equals(status)) {
+                return;
+            }
+            Thread.sleep(25);
+        }
+        throw new AssertionError("the job did not end well");
+    }
+
+    @Test
+    void anAlertSaysSellAndRunsAScenarioAndAUseCase() throws Exception {
+        int scenario = created("/scenarios", "{\"name\":\"check\",\"projectId\":" + project
+                + ",\"stackSnapshot\":[{\"type\":\"SIGNAL\",\"value\":[1.1,1.2,1.3]}]}");
+        int useCase = created("/usecases", "{\"name\":\"check\",\"steps\":[{\"name\":\"mean\",\"kind\":\"SCENARIO\","
+                + "\"id\":" + scenario + "}],\"output\":\"mean\"}");
+        String body = AlertExamples.CREATE_ACTIONS.replace("\"streamId\":3", "\"streamId\":" + stream)
+                .replace("\"scenarioId\":12", "\"scenarioId\":" + scenario)
+                .replace("\"useCaseId\":5", "\"useCaseId\":" + useCase);
+        as(owner).body(body.replace("\"scenarioId\":" + scenario, "\"scenarioId\":999999")).when().post(RULES).then()
+                .statusCode(400).body("details[0].field", equalTo("scenarioId"));
+        as(owner).body(body.replace("\"useCaseId\":" + useCase, "\"useCaseId\":999999")).when().post(RULES).then()
+                .statusCode(400).body("details[0].field", equalTo("useCaseId"));
+        as(owner).body(body.replace("SELL", "ORDER")).when().post(RULES).then().statusCode(400);
+        String rule = RULES + "/" + as(owner).body(body).when().post(RULES).then().statusCode(201)
+                .body("signal", equalTo("SELL"), "scenarioId", equalTo(scenario), "useCaseId", equalTo(useCase))
+                .extract().path("id");
+
+        JobSocketClient mine = listen(owner, "?after=0");
+        send(1, 2);
+        JsonNode alert = read(mine);
+        assertEquals("SELL", alert.get("signal").asText());
+        assertFalse(alert.has("actionError"), alert.toString());
+        waitFor(alert.get("scenarioJobId").asText());
+        waitFor(alert.get("useCaseJobId").asText());
+        as(owner).when().put(ALERTS + "/" + alert.get("id").asText() + "/ack").then().statusCode(200)
+                .body("scenarioJobId", equalTo(alert.get("scenarioJobId").asText()));
+
+        as(owner).when().delete("/api/v1/usecases/" + useCase).then().statusCode(204);
+        as(owner).when().get(rule).then().statusCode(200).body("useCaseId", nullValue(), "signal", equalTo("SELL"));
+        List<Integer> signals = as(owner).when().get("/api/v1/signals?limit=50").then().extract().path("items.id");
+        signals.forEach(id -> as(owner).when().delete("/api/v1/signals/" + id));
+    }
+
+    @Test
+    void theAlertTellsWhyItCouldNotRunTheScenario() throws Exception {
+        int scenario = created("/scenarios", "{\"name\":\"draft without a project\"}");
+        created("/alert-rules", AlertExamples.CREATE.replace("\"streamId\":3", "\"streamId\":" + stream)
+                .replace("\"severity\"", "\"scenarioId\":" + scenario + ",\"severity\""));
+        JobSocketClient mine = listen(owner, "?after=0");
+        send(2);
+        JsonNode alert = read(mine);
+        assertFalse(alert.has("scenarioJobId"));
+        assertTrue(alert.get("actionError").asText().startsWith("Scenario " + scenario + ": "), alert.toString());
+        as(owner).when().get(STREAMS + "/" + stream).then().statusCode(200).body("state", equalTo("RUNNING"));
     }
 }

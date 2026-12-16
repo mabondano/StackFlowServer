@@ -51,6 +51,13 @@ public interface AlertDao {
     /** With the filters of {@link #findAlerts}. */
     long countAlerts(Long userId, String state, Instant from);
 
+    /**
+     * What the alert has started; changes nothing else.
+     *
+     * @param error why something did not start; otherwise {@code null}
+     */
+    void setActions(long id, String scenarioJobId, String useCaseJobId, String error);
+
     /** The alerts behind an id, the oldest first. */
     List<AlertEvents> findAlertsAfter(Long userId, long id, int limit);
 

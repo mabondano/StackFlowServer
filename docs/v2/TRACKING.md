@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **I3.3**    |
-| Último terminado     | I3.2       |
+| Siguiente micropaso  | **I4.1**    |
+| Último terminado     | I3.3       |
 | Última actualización | 16.12.2026 |
 
 ## Resumen por milestone
@@ -103,7 +103,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | U     | U2        | Trading                                              | 5/5   | Terminado  |
 | I     | I1        | Streams                                              | 4/4   | Terminado  |
 | I     | I2        | Ingesta                                              | 3/3   | Terminado  |
-| I     | I3        | Alertas                                              | 2/3   | En proceso |
+| I     | I3        | Alertas                                              | 3/3   | Terminado  |
 | I     | I4        | Fuentes externas (opcional)                          | 0/4   | Pendiente |
 | H     | H1        | Modelos y archivos                                   | 0/2   | Pendiente |
 | H     | H2        | Inferencia local (MerLabCore)                        | 0/3   | Pendiente |
@@ -1103,7 +1103,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 |---|---|---|---|---|---|---|
 | I3.1 | AlertRuleEvaluator (Java puro: GT, LT, RATE). |  | Terminado | 16.12.2026 | [I3.1] | Pruebas unitarias |
 | I3.2 | AlertServiceBean + AlertResource + AlertSocketEndpoint (/ws/alerts, ack). |  | Terminado | 16.12.2026 | [I3.2] | Pruebas HTTP y WebSocket |
-| I3.3 | OrchestratorServiceBean.triggerEvent: una alerta lanza algo (recalcular, revisar una decisión, señal «comprar» / «vender»). |  | Pendiente |  |  | Antes de programar: decidir con la usuaria las acciones de una regla |
+| I3.3 | OrchestratorServiceBean.triggerEvent: una alerta lanza algo (recalcular, revisar una decisión, señal «comprar» / «vender»). |  | Terminado | 16.12.2026 | [I3.3] | Pruebas con jobs reales |
 
 ### I4 · Fuentes externas (opcional)
 

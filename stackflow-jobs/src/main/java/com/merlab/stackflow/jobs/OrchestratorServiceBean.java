@@ -15,6 +15,7 @@
  */
 package com.merlab.stackflow.jobs;
 
+import com.merlab.stackflow.domain.error.StackflowException;
 import com.merlab.stackflow.domain.error.UnauthorizedException;
 import com.merlab.stackflow.domain.job.Job;
 import com.merlab.stackflow.domain.job.JobId;
@@ -25,10 +26,14 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Instant;
 import java.util.Map;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /** {@link OrchestratorService}. Every change is committed before the worker hears of it. */
 @ApplicationScoped
 public class OrchestratorServiceBean implements OrchestratorService {
+
+    private static final Logger LOG = Logger.getLogger(OrchestratorServiceBean.class.getName());
 
     private final WorkerService worker;
     private final JobLifecycleBean lifecycle;
@@ -50,6 +55,21 @@ public class OrchestratorServiceBean implements OrchestratorService {
         worker.validate(type, job.payload());
         lifecycle.create(job);
         return new StartedJob(job.id(), worker.execute(job.id()));
+    }
+
+    @Override
+    public Triggered triggerEvent(String cause, JobType type, Map<String, Object> payload, String user, Runnable check) {
+        try {
+            if (check != null) {
+                check.run();
+            }
+            return new Triggered(scheduleJob(type, payload, cause, user), null);
+        } catch (StackflowException e) {
+            return new Triggered(null, e.getMessage());
+        } catch (RuntimeException e) {
+            LOG.log(Level.SEVERE, "The job for " + cause + " could not be started", e);
+            return new Triggered(null, "Unexpected error. The server log has the cause.");
+        }
     }
 
     @Override

@@ -42,12 +42,17 @@ public class AlertServiceBean implements AlertService {
     private final AlertDao alerts;
     private final UserDao users;
     private final StreamService streams;
+    private final ScenarioManager scenarios;
+    private final UseCaseService useCases;
 
     @Inject
-    public AlertServiceBean(AlertDao alerts, UserDao users, StreamService streams) {
+    public AlertServiceBean(AlertDao alerts, UserDao users, StreamService streams, ScenarioManager scenarios,
+            UseCaseService useCases) {
         this.alerts = alerts;
         this.users = users;
         this.streams = streams;
+        this.scenarios = scenarios;
+        this.useCases = useCases;
     }
 
     @Override
@@ -89,6 +94,12 @@ public class AlertServiceBean implements AlertService {
         } catch (NotFoundException e) {
             throw invalid("streamId", "there is no stream " + content.streamId() + " that you can see");
         }
+        if (content.scenarioId() != null && !scenarios.isVisible(username, admin, content.scenarioId())) {
+            throw invalid("scenarioId", "there is no scenario " + content.scenarioId() + " that you can see");
+        }
+        if (content.useCaseId() != null && !useCases.isVisible(username, admin, content.useCaseId())) {
+            throw invalid("useCaseId", "there is no use case " + content.useCaseId() + " that you can see");
+        }
         rule.setName(content.name());
         rule.setStreamId(content.streamId());
         rule.setMetric(content.metric());
@@ -97,6 +108,9 @@ public class AlertServiceBean implements AlertService {
         rule.setSeverity(content.severity());
         rule.setCooldownSeconds(content.cooldownSeconds());
         rule.setEnabled(content.enabled());
+        rule.setSignal(content.signal());
+        rule.setScenarioId(content.scenarioId());
+        rule.setUseCaseId(content.useCaseId());
     }
 
     @Override

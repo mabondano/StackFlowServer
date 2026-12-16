@@ -29,7 +29,8 @@ import jakarta.validation.constraints.Size;
  *
  * <p>The metric is one of the {@code metrics} of a stream's window results ({@code StreamResultDTO}) when
  * {@code streamId} is set, or {@code output}: the last number of the last output, such as a mean or the last
- * forecast price (DA-020). Without {@code streamId} it is a server metric of the monitor (group K); until then 400. Conditions:</p>
+ * forecast price (DA-020). Without {@code streamId} it is a server metric of the monitor (group K); until then 400.
+ * Conditions:</p>
  * <ul>
  *   <li>{@code GT}: value {@code > threshold};</li>
  *   <li>{@code LT}: value {@code < threshold};</li>
@@ -53,6 +54,9 @@ import jakarta.validation.constraints.Size;
  * @param cooldownSeconds quiet time after an alert, 0 to {@value #MAX_COOLDOWN_SECONDS}; optional,
  *                        {@value #DEFAULT_COOLDOWN_SECONDS} when missing
  * @param enabled         whether the rule is checked; optional, {@code true} when missing
+ * @param signal          {@code BUY}, {@code SELL} or {@code REVIEW}, optional; every alert carries it
+ * @param scenarioId      scenario that an alert runs; optional
+ * @param useCaseId       use case that an alert runs; optional
  */
 @NonNegativeRate
 public record AlertRuleDTO(
@@ -64,10 +68,16 @@ public record AlertRuleDTO(
         @NotNull Double threshold,
         @NotBlank @Pattern(regexp = SEVERITY_PATTERN) String severity,
         @Min(0) @Max(MAX_COOLDOWN_SECONDS) Integer cooldownSeconds,
-        Boolean enabled) {
+        Boolean enabled,
+        @Pattern(regexp = SIGNAL_PATTERN) String signal,
+        @Positive Long scenarioId,
+        @Positive Long useCaseId) {
 
     /** Severities of rules and alerts. */
     public static final String SEVERITY_PATTERN = "INFO|WARNING|CRITICAL";
+
+    /** What an alert may say (DA-020). It is only a word: the server never sends an order. */
+    public static final String SIGNAL_PATTERN = "BUY|SELL|REVIEW";
 
     /** Quiet time when not given. */
     public static final int DEFAULT_COOLDOWN_SECONDS = 60;
@@ -78,7 +88,8 @@ public record AlertRuleDTO(
     /** A request body for a stream rule, with default cooldown, enabled. */
     public static AlertRuleDTO forStream(String name, long streamId, String metric, String condition,
             double threshold, String severity) {
-        return new AlertRuleDTO(null, name, streamId, metric, condition, threshold, severity, null, null);
+        return new AlertRuleDTO(null, name, streamId, metric, condition, threshold, severity, null, null, null, null,
+                null);
     }
 
     /** {@code cooldownSeconds}, or {@link #DEFAULT_COOLDOWN_SECONDS} when not given. */

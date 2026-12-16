@@ -5632,3 +5632,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Cada usuario ve las alertas de sus reglas; un ADMIN, todas. Un error en una regla no molesta al stream.
 - **Commit:** `[I3.2] …`, con push de `v2`
 - **Siguiente:** I3.3
+
+### [I3.3] Lo que una alerta pone en marcha · 16.12.2026
+- **Agente:** Claude.
+- Una regla puede llevar `signal`, `scenarioId` y `useCaseId`. `OrchestratorService.triggerEvent` crea los jobs; la alerta guarda sus números o por qué no se pudo.
+- Migración `V020__alert_actions.sql`. El servidor nunca envía una orden.
+- **Pruebas:** completo, 1650 en verde y 51 de integración; log limpio.
+- **Commit:** `[I3.3] …`, con push de `v2`
+- **Siguiente:** I4.1 (espera ROGER)

@@ -71,3 +71,22 @@ stateDiagram-v2
 Los WebSockets empiezan en `ws://localhost:8090/stackflow`, no en `/api/v1`. El token va como en los de jobs: cabecera `Authorization`, o en un navegador como segundo subprotocolo (`bearer`, token).
 
 Cada ventana deja una fila en `stream_results`: la pila final (`outputs`), los números del pipeline (`metrics`) o su error. Se borran al pasar `retentionDays`; el servidor lo comprueba como mucho una vez por hora, mientras calcula, y al arrancar.
+
+## Alertas
+
+Una regla (`/alert-rules`) vigila un número de cada ventana de un stream (DA-020).
+
+| Campo | Significado |
+|---|---|
+| `metric` | el nombre de una métrica, o `output`: el último número de lo que queda arriba en la pila |
+| `condition` | `GT` mayor que `threshold`, `LT` menor, `RATE` ha cambiado más que `threshold` desde la ventana anterior |
+| `cooldownSeconds` | descanso después de una alerta (60) |
+| `signal` | `BUY`, `SELL` o `REVIEW`: solo una palabra, **nunca una orden** |
+| `scenarioId`, `useCaseId` | lo que la alerta ejecuta, con sus propios datos, no con la ventana |
+
+- Las alertas se leen en `GET /alerts`, se marcan como vistas con `PUT /alerts/{id}/ack` y llegan en directo por `/ws/alerts` (`?after=<id>` para no perder ninguna).
+- Cada usuario ve las alertas de sus reglas; un ADMIN, todas. Quien deja el proyecto ya no recibe alertas de sus streams.
+- El escenario y el caso de uso son jobs normales, con los permisos de quien creó la regla. La alerta guarda `scenarioJobId` y `useCaseJobId`, o en `actionError` por qué no se pudo.
+- La comprobación va en el mismo hilo que el stream, después de guardar el resultado. Un error en una regla no para el stream.
+- Con `cooldownSeconds` 0 y una acción, cada ventana que cumple la regla crea un job.
+- Si se borra el escenario o el caso de uso, la regla sigue y solo avisa.
