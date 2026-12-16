@@ -124,12 +124,12 @@ class OrchestratorTest {
 
     @Test
     void aWaitingJobNeverStarts() throws Exception {
-        JobId first = scheduled(JobType.RAG_INDEXING, Map.of());
-        JobId second = scheduled(JobType.RAG_INDEXING, Map.of());
+        JobId first = scheduled(JobType.POST_PROCESS, Map.of());
+        JobId second = scheduled(JobType.POST_PROCESS, Map.of());
         assertTrue(orchestrator.cancel(second));
         assertEquals(JobStatus.CANCELLED, status(second));
         waitFor(first, JobStatus.COMPLETED);
-        JobId third = scheduled(JobType.RAG_INDEXING, Map.of());
+        JobId third = scheduled(JobType.POST_PROCESS, Map.of());
         waitFor(third, JobStatus.COMPLETED); // the second one has had its turn
         assertEquals(JobStatus.CANCELLED, status(second));
         assertNull(jobs.find(second).orElseThrow().startedAt());
@@ -141,7 +141,7 @@ class OrchestratorTest {
         long before = jobs.count(all);
         assertThrows(ValidationFailedException.class,
                 () -> scheduled(JobType.TEST_ECHO, Map.of("wrong", true)));
-        assertThrows(CapabilityNotSupportedException.class, () -> scheduled(JobType.RAG_QUERY, Map.of()));
+        assertThrows(CapabilityNotSupportedException.class, () -> scheduled(JobType.MODELFORGE_TRAIN, Map.of()));
         assertEquals(before, jobs.count(all));
     }
 }

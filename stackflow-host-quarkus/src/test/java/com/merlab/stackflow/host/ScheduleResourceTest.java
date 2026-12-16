@@ -138,7 +138,7 @@ class ScheduleResourceTest {
         refused("{\"name\":\"x\",\"cron\":\"0 8 * * *\",\"jobType\":\"COFFEE\"}", 400, "details[0].field", "jobType");
         refused("{\"name\":\"x\",\"cron\":\"0 8 * * *\",\"jobType\":\"TEST_ECHO\",\"payload\":{\"wrong\":1}}", 400, "code",
                 "VALIDATION_FAILED");
-        refused("{\"name\":\"x\",\"cron\":\"0 8 * * *\",\"jobType\":\"RAG_QUERY\"}", 409, "code",
+        refused("{\"name\":\"x\",\"cron\":\"0 8 * * *\",\"jobType\":\"MODELFORGE_TRAIN\"}", 409, "code",
                 "CAPABILITY_NOT_SUPPORTED");
         as(owner).when().get(PATH).then().statusCode(200).body("size()", equalTo(0));
     }

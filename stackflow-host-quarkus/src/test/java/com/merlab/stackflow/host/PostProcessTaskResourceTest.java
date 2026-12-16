@@ -223,7 +223,7 @@ class PostProcessTaskResourceTest {
         as(owner).body("{}").when().post(path(parent)).then().statusCode(400);
         as(owner).body("{\"jobType\":\"TEST_ECHO\",\"payload\":{\"wrong\":1}}").when().post(path(parent)).then()
                 .statusCode(400);
-        as(owner).body("{\"jobType\":\"RAG_QUERY\"}").when().post(path(parent)).then().statusCode(409)
+        as(owner).body("{\"jobType\":\"MODELFORGE_TRAIN\"}").when().post(path(parent)).then().statusCode(409)
                 .body("code", equalTo("CAPABILITY_NOT_SUPPORTED"));
         as(owner).when().get(path(parent)).then().statusCode(200).body("size()", equalTo(0));
     }

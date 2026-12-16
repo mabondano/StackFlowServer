@@ -5775,3 +5775,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - J1.4 va antes que J1.3, porque las rutas arrancan esos jobs.
 - **Commit:** `[J1.2] …`, con push de `v2`
 - **Siguiente:** J1.4
+
+### [J1.4] Jobs RAG_QUERY, RAG_SCENARIO y RAG_INDEXING · 16.12.2026
+- **Agente:** Claude.
+- El resultado tiene los campos de `RagResponseDTO`. Sin Pegasus no se crea ningún job: 503.
+- Preguntas y escenarios en paralelo; la indexación, de una en una (dos podrían tocar la misma colección).
+- Los tests que usaban `RAG_QUERY` como tipo sin handler usan ahora `MODELFORGE_TRAIN`, y `SerialCheckHandler` usa `POST_PROCESS`.
+- **Commit:** `[J1.4] …`, con push de `v2`
+- **Siguiente:** J1.3

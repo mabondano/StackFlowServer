@@ -32,7 +32,7 @@ public class SerialCheckHandler implements JobHandler {
 
     @Override
     public JobType type() {
-        return JobType.RAG_INDEXING; // has no handler of its own before group J
+        return JobType.POST_PROCESS; // has no handler of its own
     }
 
     @Override
