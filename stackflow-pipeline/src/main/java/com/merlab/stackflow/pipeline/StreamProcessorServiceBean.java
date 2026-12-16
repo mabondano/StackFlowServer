@@ -28,6 +28,7 @@ import com.merlab.stackflow.storage.dao.StreamDao;
 import com.merlab.stackflow.storage.data.DataManagerServiceBean;
 import com.merlab.stackflow.storage.entity.StreamResults;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import java.time.Duration;
 import java.time.Instant;
@@ -58,23 +59,25 @@ public class StreamProcessorServiceBean implements StreamProcessorService {
     private final PipelineExecutor pipeline;
     private final StreamLimitsBean limits;
     private final StreamResultBus bus;
+    private final Event<StreamResult> results;
     private final Executor threads;
     private final Map<Long, Running> running = new ConcurrentHashMap<>();
     private Instant cleaned = Instant.EPOCH;
 
     @Inject
     public StreamProcessorServiceBean(StreamServiceBean streams, StreamDao dao, PipelineExecutor pipeline,
-            StreamLimitsBean limits, StreamResultBus bus) {
-        this(streams, dao, pipeline, limits, bus, WorkerServiceBean.ownThreads(limits.parallelism()));
+            StreamLimitsBean limits, StreamResultBus bus, Event<StreamResult> results) {
+        this(streams, dao, pipeline, limits, bus, results, WorkerServiceBean.ownThreads(limits.parallelism()));
     }
 
     StreamProcessorServiceBean(StreamServiceBean streams, StreamDao dao, PipelineExecutor pipeline,
-            StreamLimitsBean limits, StreamResultBus bus, Executor threads) {
+            StreamLimitsBean limits, StreamResultBus bus, Event<StreamResult> results, Executor threads) {
         this.streams = streams;
         this.dao = dao;
         this.pipeline = pipeline;
         this.limits = limits;
         this.bus = bus;
+        this.results = results;
         this.threads = threads;
     }
 
@@ -196,6 +199,10 @@ public class StreamProcessorServiceBean implements StreamProcessorService {
             }
             one.windowIndex++;
         }
+        // first the alerts (I3.2), so who sees the result finds them
+        results.fire(new StreamResult(one.id, result.getWindowIndex(), window.start(), window.end(), result.getPointCount(),
+                outcome == null ? null : outcome.stack(), outcome == null ? null : outcome.metrics(),
+                result.getErrorCode(), result.getErrorMessage(), result.getProducedAt()));
         bus.publish(one.id);
         clean();
     }

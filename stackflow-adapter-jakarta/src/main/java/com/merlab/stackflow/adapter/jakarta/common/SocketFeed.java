@@ -13,35 +13,37 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.merlab.stackflow.adapter.jakarta.stream;
+package com.merlab.stackflow.adapter.jakarta.common;
 
-import com.merlab.stackflow.contract.stream.StreamResultDTO;
 import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.LongFunction;
+import java.util.function.ToLongFunction;
 
 /**
- * What one client of {@code /ws/streams/{id}/results} gets (I2.2): one message for each window, in order. Pure Java (R8).
+ * What one client of a WebSocket gets (I2.2, I3.2): one message for each stored thing, such as the result of a window or an
+ * alert, in the order of their numbers. Pure Java (R8).
  *
- * <p>The next message goes out when the client has taken the last one. So a slow client holds up neither the stream nor a
+ * <p>The next message goes out when the client has taken the last one. So a slow client holds up neither the server nor a
  * thread, and it misses nothing that is still stored.</p>
  */
-final class StreamResultFeed {
+public final class SocketFeed<T> {
 
     /** The connection to the client. */
-    interface Channel {
+    public interface Channel<T> {
 
         /** @param sent called once, when the client has taken the message; never if it is gone */
-        void send(StreamResultDTO result, Runnable sent);
+        void send(T news, Runnable sent);
 
-        /** The results could not be read. */
+        /** The news could not be read. */
         void fail(RuntimeException error);
     }
 
-    private final LongFunction<List<StreamResultDTO>> reader;
-    private final Channel channel;
+    private final LongFunction<List<T>> reader;
+    private final ToLongFunction<T> number;
+    private final Channel<T> channel;
     private final Executor executor;
 
     /** Signals not worked off yet; above 0 somebody is busy with them, so there is never a second one. */
@@ -50,18 +52,21 @@ final class StreamResultFeed {
     private long after;
 
     /**
-     * @param after  the client gets the windows behind this one
-     * @param reader some results behind a window, the oldest first; none if there is nothing new
+     * @param after  the client gets what comes behind this number
+     * @param reader some things behind a number, the smallest first; none if there is nothing new
+     * @param number the number of a thing
      */
-    StreamResultFeed(long after, LongFunction<List<StreamResultDTO>> reader, Channel channel, Executor executor) {
+    public SocketFeed(long after, LongFunction<List<T>> reader, ToLongFunction<T> number, Channel<T> channel,
+            Executor executor) {
         this.after = after;
         this.reader = reader;
+        this.number = number;
         this.channel = channel;
         this.executor = executor;
     }
 
     /** There may be something new. Never waits; any thread may call it. */
-    void signal() {
+    public void signal() {
         if (signals.getAndIncrement() == 0) {
             executor.execute(this::read);
         }
@@ -69,7 +74,7 @@ final class StreamResultFeed {
 
     private void read() {
         int seen = signals.get();
-        List<StreamResultDTO> news;
+        List<T> news;
         try {
             news = reader.apply(after);
         } catch (RuntimeException e) {
@@ -83,13 +88,13 @@ final class StreamResultFeed {
         }
     }
 
-    private void send(Iterator<StreamResultDTO> rest) {
+    private void send(Iterator<T> rest) {
         if (!rest.hasNext()) {
             executor.execute(this::read); // perhaps there are more
             return;
         }
-        StreamResultDTO result = rest.next();
-        after = result.windowIndex();
+        T result = rest.next();
+        after = number.applyAsLong(result);
         channel.send(result, () -> send(rest));
     }
 }

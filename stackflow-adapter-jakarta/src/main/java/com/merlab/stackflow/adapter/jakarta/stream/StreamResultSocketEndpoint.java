@@ -15,16 +15,15 @@
  */
 package com.merlab.stackflow.adapter.jakarta.stream;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.merlab.stackflow.adapter.jakarta.auth.SocketLogin;
+import com.merlab.stackflow.adapter.jakarta.common.SocketFeed;
 import com.merlab.stackflow.adapter.jakarta.common.Sockets;
 import com.merlab.stackflow.contract.common.ApiPaths;
 import com.merlab.stackflow.contract.stream.StreamResultDTO;
 import com.merlab.stackflow.pipeline.StreamResultBus;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import jakarta.websocket.CloseReason.CloseCodes;
 import jakarta.websocket.OnClose;
 import jakarta.websocket.OnError;
 import jakarta.websocket.OnOpen;
@@ -54,9 +53,6 @@ public class StreamResultSocketEndpoint {
     /** In the user properties of the session; they belong to one connection. */
     private static final String SUBSCRIPTION = "stackflow.subscription";
 
-    /** A client that takes nothing for so long is gone. */
-    private static final long SEND_TIMEOUT_MS = 30_000;
-
     private final StreamSocketAccess access;
     private final StreamResultBus bus;
     private final ObjectMapper json;
@@ -84,11 +80,10 @@ public class StreamResultSocketEndpoint {
     }
 
     private void follow(Session session, long id) {
-        String name = StreamSocketAccess.name(session);
+        String name = Sockets.user(session);
         long after = Sockets.after(session, -1, access.lastWindow(name, id));
-        session.getAsyncRemote().setSendTimeout(SEND_TIMEOUT_MS);
-        StreamResultFeed feed = new StreamResultFeed(after, last -> access.results(name, id, last),
-                new SessionChannel(session), executor);
+        SocketFeed<StreamResultDTO> feed = new SocketFeed<>(after, last -> access.results(name, id, last),
+                StreamResultDTO::windowIndex, Sockets.channel(session, json), executor);
         // first subscribe, then read: a result in between is heard
         session.getUserProperties().put(SUBSCRIPTION, bus.subscribe(id, feed::signal));
         if (!session.isOpen()) {
@@ -109,38 +104,5 @@ public class StreamResultSocketEndpoint {
     @OnError
     public void onError(Session session, Throwable error) {
         LOG.log(Level.FINE, "Connection of a stream lost", error);
-    }
-
-    private final class SessionChannel implements StreamResultFeed.Channel {
-
-        private final Session session;
-
-        private SessionChannel(Session session) {
-            this.session = session;
-        }
-
-        @Override
-        public void send(StreamResultDTO message, Runnable sent) {
-            String text;
-            try {
-                text = json.writeValueAsString(message);
-            } catch (JsonProcessingException e) {
-                fail(new IllegalStateException(e));
-                return;
-            }
-            session.getAsyncRemote().sendText(text, result -> {
-                if (result.isOK()) {
-                    sent.run();
-                } else {
-                    LOG.log(Level.FINE, "Connection of a stream lost", result.getException());
-                    Sockets.close(session, CloseCodes.GOING_AWAY, "The client does not take the messages");
-                }
-            });
-        }
-
-        @Override
-        public void fail(RuntimeException error) {
-            Sockets.refuse(session, error);
-        }
     }
 }

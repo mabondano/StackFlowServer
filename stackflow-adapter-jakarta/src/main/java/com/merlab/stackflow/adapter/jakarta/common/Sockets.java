@@ -15,12 +15,15 @@
  */
 package com.merlab.stackflow.adapter.jakarta.common;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.merlab.stackflow.domain.error.StackflowException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
 import jakarta.websocket.CloseReason;
 import jakarta.websocket.CloseReason.CloseCodes;
 import jakarta.websocket.Session;
 import java.io.IOException;
+import java.security.Principal;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -30,7 +33,47 @@ public final class Sockets {
 
     private static final Logger LOG = Logger.getLogger(Sockets.class.getName());
 
+    /** A client that takes nothing for so long is gone. */
+    private static final long SEND_TIMEOUT_MS = 30_000;
+
     private Sockets() {
+    }
+
+    /** The name from the handshake; {@code null} without one. */
+    public static String user(Session session) {
+        Principal user = session.getUserPrincipal();
+        return user == null ? null : user.getName();
+    }
+
+    /** Sends everything as JSON and closes the connection of a client that does not take it. */
+    public static <T> SocketFeed.Channel<T> channel(Session session, ObjectMapper json) {
+        session.getAsyncRemote().setSendTimeout(SEND_TIMEOUT_MS);
+        return new SocketFeed.Channel<>() {
+
+            @Override
+            public void send(T news, Runnable sent) {
+                String text;
+                try {
+                    text = json.writeValueAsString(news);
+                } catch (JsonProcessingException e) {
+                    fail(new IllegalStateException(e));
+                    return;
+                }
+                session.getAsyncRemote().sendText(text, result -> {
+                    if (result.isOK()) {
+                        sent.run();
+                    } else {
+                        LOG.log(Level.FINE, "Connection lost", result.getException());
+                        close(session, CloseCodes.GOING_AWAY, "The client does not take the messages");
+                    }
+                });
+            }
+
+            @Override
+            public void fail(RuntimeException error) {
+                refuse(session, error);
+            }
+        };
     }
 
     /** Closes with 1008 and the message of an expected error, or with 1011 and an entry in the log. */

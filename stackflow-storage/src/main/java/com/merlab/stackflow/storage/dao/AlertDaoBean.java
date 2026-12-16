@@ -93,6 +93,18 @@ public class AlertDaoBean implements AlertDao {
     }
 
     @Override
+    public List<AlertEvents> findAlertsAfter(Long userId, long id, int limit) {
+        return em.createNamedQuery("AlertEvents.findAfter", AlertEvents.class).setParameter(USER, userId)
+                .setParameter("after", id).setMaxResults(limit).getResultList();
+    }
+
+    @Override
+    public long lastAlertId(Long userId) {
+        Long last = em.createNamedQuery("AlertEvents.lastId", Long.class).setParameter(USER, userId).getSingleResult();
+        return last == null ? 0 : last;
+    }
+
+    @Override
     public Instant lastAlert(long ruleId) {
         return em.createNamedQuery("AlertEvents.last", Instant.class).setParameter("rule", ruleId).getSingleResult();
     }

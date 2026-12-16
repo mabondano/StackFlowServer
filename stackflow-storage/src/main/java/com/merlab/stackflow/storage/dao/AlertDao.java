@@ -51,6 +51,12 @@ public interface AlertDao {
     /** With the filters of {@link #findAlerts}. */
     long countAlerts(Long userId, String state, Instant from);
 
+    /** The alerts behind an id, the oldest first. */
+    List<AlertEvents> findAlertsAfter(Long userId, long id, int limit);
+
+    /** 0 without any alert. */
+    long lastAlertId(Long userId);
+
     /** When the rule raised its last alert; {@code null} if it never did. */
     Instant lastAlert(long ruleId);
 

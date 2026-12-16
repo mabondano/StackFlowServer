@@ -13,13 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.merlab.stackflow.adapter.jakarta.stream;
+package com.merlab.stackflow.adapter.jakarta.common;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.merlab.stackflow.contract.stream.StreamResultDTO;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,20 +26,20 @@ import java.util.Queue;
 import java.util.stream.LongStream;
 import org.junit.jupiter.api.Test;
 
-/** {@link StreamResultFeed} and {@link SerialQueue} (I2.2). */
-class StreamResultFeedTest {
+/** {@link SocketFeed} and {@link SerialQueue} (I2.2). */
+class SocketFeedTest {
 
     private final Queue<Runnable> tasks = new ArrayDeque<>();
     private final List<Long> sent = new ArrayList<>();
     private Runnable taken;
     private long stored;
 
-    private final StreamResultFeed feed = new StreamResultFeed(1, after -> LongStream.range(after + 1, stored).limit(2)
-            .mapToObj(StreamResultFeedTest::result).toList(), new StreamResultFeed.Channel() {
+    private final SocketFeed<Long> feed = new SocketFeed<>(1, after -> LongStream.range(after + 1, stored).limit(2)
+            .boxed().toList(), number -> number, new SocketFeed.Channel<>() {
 
                 @Override
-                public void send(StreamResultDTO result, Runnable done) {
-                    sent.add(result.windowIndex());
+                public void send(Long number, Runnable done) {
+                    sent.add(number);
                     taken = done;
                 }
 
@@ -49,10 +48,6 @@ class StreamResultFeedTest {
                     throw error;
                 }
             }, tasks::add);
-
-    private static StreamResultDTO result(long index) {
-        return new StreamResultDTO(3L, index, index, index + 1, 1, null, null, null, "2026-12-16T12:00:00Z");
-    }
 
     private void work() {
         while (!tasks.isEmpty()) {

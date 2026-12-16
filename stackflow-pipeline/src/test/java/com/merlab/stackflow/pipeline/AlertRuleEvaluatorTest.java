@@ -31,7 +31,8 @@ import org.junit.jupiter.api.Test;
 class AlertRuleEvaluatorTest {
 
     private static StreamResult result(StackElement... outputs) {
-        return new StreamResult(1, 0, 0, 1, 1, List.of(outputs), Map.of("mean", 1.5, "broken", Double.NaN), null, null, null);
+        return new StreamResult(1, 0, 0, 1, 1, List.of(outputs), Map.of("mean", 1.5, "broken", Double.NaN), null, null,
+                null);
     }
 
     @Test

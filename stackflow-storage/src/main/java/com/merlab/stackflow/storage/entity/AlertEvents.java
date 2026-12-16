@@ -35,6 +35,10 @@ import java.time.Instant;
     @NamedQuery(name = "AlertEvents.count",
             query = "SELECT COUNT(a) FROM AlertEvents a WHERE (:user IS NULL OR a.userId = :user) "
             + "AND (:state IS NULL OR a.state = :state) AND (:since IS NULL OR a.triggeredAt >= :since)"),
+    @NamedQuery(name = "AlertEvents.findAfter", query = "SELECT a FROM AlertEvents a "
+            + "WHERE (:user IS NULL OR a.userId = :user) AND a.id > :after ORDER BY a.id"),
+    @NamedQuery(name = "AlertEvents.lastId",
+            query = "SELECT MAX(a.id) FROM AlertEvents a WHERE :user IS NULL OR a.userId = :user"),
     @NamedQuery(name = "AlertEvents.last", query = "SELECT MAX(a.triggeredAt) FROM AlertEvents a WHERE a.ruleId = :rule")})
 public class AlertEvents implements Serializable {
 

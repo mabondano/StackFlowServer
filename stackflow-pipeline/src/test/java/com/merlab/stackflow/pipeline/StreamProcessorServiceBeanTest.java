@@ -27,6 +27,7 @@ import com.merlab.stackflow.domain.pipeline.PipelineDefinition;
 import com.merlab.stackflow.pipeline.WindowSpec.Unit;
 import com.merlab.stackflow.storage.dao.StreamDao;
 import com.merlab.stackflow.storage.entity.StreamResults;
+import jakarta.enterprise.event.Event;
 import java.util.ArrayDeque;
 import java.util.Collections;
 import java.util.List;
@@ -45,6 +46,7 @@ class StreamProcessorServiceBeanTest {
     private StreamProcessorServiceBean processor;
 
     @BeforeEach
+    @SuppressWarnings("unchecked")
     void theServerStarts() {
         StreamServiceBean streams = mock(StreamServiceBean.class);
         StreamLimitsBean limits = mock(StreamLimitsBean.class);
@@ -55,7 +57,8 @@ class StreamProcessorServiceBeanTest {
         when(limits.bufferPoints()).thenReturn(3);
         when(pipeline.run(eq("ada"), any(), any())).thenReturn(new PipelineRun(4, 1, new PipelineDefinition(List.of()),
                 Map.of(), List.of(), new PipelineOutcome(List.of(), Map.of(), List.of())));
-        processor = new StreamProcessorServiceBean(streams, dao, pipeline, limits, new StreamResultBus(), waiting::add);
+        processor = new StreamProcessorServiceBean(streams, dao, pipeline, limits, new StreamResultBus(), mock(Event.class),
+                waiting::add);
         processor.resume();
     }
 

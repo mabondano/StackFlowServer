@@ -23,8 +23,6 @@ import com.merlab.stackflow.pipeline.StreamService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.context.control.ActivateRequestContext;
 import jakarta.inject.Inject;
-import jakarta.websocket.Session;
-import java.security.Principal;
 import java.util.List;
 
 /**
@@ -45,12 +43,6 @@ public class StreamSocketAccess {
     public StreamSocketAccess(SocketUsers users, StreamService streams) {
         this.users = users;
         this.streams = streams;
-    }
-
-    /** The name from the handshake; {@code null} without one. */
-    static String name(Session session) {
-        Principal user = session.getUserPrincipal();
-        return user == null ? null : user.getName();
     }
 
     /** @throws NotFoundException if it is no number */

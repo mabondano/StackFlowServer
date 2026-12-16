@@ -28,7 +28,8 @@ import jakarta.validation.constraints.Size;
  * {@link AlertDTO} is raised.
  *
  * <p>The metric is one of the {@code metrics} of a stream's window results ({@code StreamResultDTO}) when
- * {@code streamId} is set, or a server metric of the monitor (group K) when it is not. Conditions:</p>
+ * {@code streamId} is set, or {@code output}: the last number of the last output, such as a mean or the last
+ * forecast price (DA-020). Without {@code streamId} it is a server metric of the monitor (group K); until then 400. Conditions:</p>
  * <ul>
  *   <li>{@code GT}: value {@code > threshold};</li>
  *   <li>{@code LT}: value {@code < threshold};</li>

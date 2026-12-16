@@ -18,6 +18,7 @@ package com.merlab.stackflow.adapter.jakarta.stream;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.merlab.stackflow.adapter.jakarta.auth.SocketLogin;
+import com.merlab.stackflow.adapter.jakarta.common.SerialQueue;
 import com.merlab.stackflow.adapter.jakarta.common.Sockets;
 import com.merlab.stackflow.adapter.jakarta.error.ErrorDTOFactory;
 import com.merlab.stackflow.contract.common.ApiPaths;
@@ -93,7 +94,7 @@ public class StreamIngestSocketEndpoint {
         session.getUserProperties().put(QUEUE, queue);
         queue.add(() -> {
             try {
-                access.checkMaySend(StreamSocketAccess.name(session), StreamSocketAccess.id(id));
+                access.checkMaySend(Sockets.user(session), StreamSocketAccess.id(id));
                 session.getUserProperties().put(ALLOWED, true);
             } catch (RuntimeException e) {
                 Sockets.refuse(session, e);

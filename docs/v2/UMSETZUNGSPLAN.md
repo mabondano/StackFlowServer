@@ -5625,3 +5625,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Decidido por el usuario (DA-020):** una regla vigila una métrica o `output`; puede dar una señal, ejecutar un escenario o un caso de uso.
 - **Commit:** `[I3.1] …`, con push de `v2`
 - **Siguiente:** I3.2
+
+### [I3.2] Reglas, alertas y aviso en directo · 16.12.2026
+- **Agente:** Claude.
+- `/alert-rules` (crear, ver, cambiar, borrar), `GET /alerts`, `PUT /alerts/{id}/ack` y `/ws/alerts`, con ejemplos en Swagger.
+- Cada usuario ve las alertas de sus reglas; un ADMIN, todas. Un error en una regla no molesta al stream.
+- **Commit:** `[I3.2] …`, con push de `v2`
+- **Siguiente:** I3.3

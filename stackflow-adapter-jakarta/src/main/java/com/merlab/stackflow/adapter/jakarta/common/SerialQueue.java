@@ -13,14 +13,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.merlab.stackflow.adapter.jakarta.stream;
+package com.merlab.stackflow.adapter.jakarta.common;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.concurrent.Executor;
 
 /** Works off what one client sends, one after the other and in order, without blocking a network thread (I2.2). */
-final class SerialQueue {
+public final class SerialQueue {
 
     private final Executor executor;
     private final int most;
@@ -28,13 +28,13 @@ final class SerialQueue {
     private boolean busy;
 
     /** @param most most tasks that wait */
-    SerialQueue(Executor executor, int most) {
+    public SerialQueue(Executor executor, int most) {
         this.executor = executor;
         this.most = most;
     }
 
     /** @return {@code false} if too many wait; then the task is not done */
-    synchronized boolean add(Runnable task) {
+    public synchronized boolean add(Runnable task) {
         if (waiting.size() >= most) {
             return false;
         }
