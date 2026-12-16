@@ -20,6 +20,7 @@
 10. [Lista de control](#10-lista-de-control)
 11. [Audio: qué hay y qué falta](#11-audio-qué-hay-y-qué-falta-u11-15122026)
 12. [Trading: qué hay y qué falta](#12-trading-qué-hay-y-qué-falta-u21-15122026)
+13. [Guardar y leer modelos entrenados: ONNX](#13-guardar-y-leer-modelos-entrenados-onnx-h21-16122026)
 
 ---
 
@@ -570,3 +571,23 @@ Comprobado con `merlab-core` 0.5.0 y 240 velas inventadas. El ejemplo acordado e
 | Clasificar (sube o baja) | `RandomForestProcessor`, `GradientBoostingProcessor`, `AdaBoostProcessor`… | ✅ Necesitan una tabla con características; nada en MerLabCore la construye a partir de velas |
 
 MACD y RSI compuestos coinciden con el cálculo hecho aparte. Para el ejemplo no falta nada.
+
+## 13. Guardar y leer modelos entrenados: ONNX (H2.1, 16.12.2026)
+
+**Nota del usuario: pendiente para MerLabCore, no olvidar.** Se hace en el proyecto MerLabCore, no en el REST.
+
+Comprobado en MerLabCore `d279cda`:
+
+- Ningún algoritmo tiene una función para guardar o cargar lo aprendido, y ninguna clase es `Serializable`.
+- Los pesos se pueden leer en algunas clases (`getWeights` en `LinearSVMProcessor`, `PolynomialSVMProcessor`, `SOMProcessor2`, `LinearProcessor`, `LogisticRegressionProcessor`, `ConfigPerceptronProcessor`, `Layer` y `RegressionModel`), pero no hay funciones para ponerlos de nuevo.
+
+Qué falta:
+
+| Qué | Para qué |
+|---|---|
+| Guardar un modelo entrenado en **ONNX** y leerlo | que otros programas lo usen, y usar aquí modelos entrenados fuera |
+| Empezar por redes sencillas (`MultiLayerPerceptronProcessor`, `LogisticRegressionProcessor`), árboles y SVM | ONNX ya tiene operaciones para ellos |
+| Un formato propio para los que no encajan en ONNX | por ejemplo Adaptive Resonance Theory o las memorias de Turing |
+| La misma predicción antes de guardar y después de leer | la prueba de que funciona |
+
+Mientras tanto el REST guarda la receta y repite el entrenamiento (DA-022).

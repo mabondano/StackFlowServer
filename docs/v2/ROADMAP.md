@@ -1284,8 +1284,8 @@ G1 (pipelines) y G2 (su ejecución) se hacen en **GSM2** y **GSM3**; G4 (escenar
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
 | H2.1 | **Spike:** qué algoritmos de MerLabCore permiten guardar/cargar un modelo entrenado y predecir. | Umsetzungsplan | tabla |
-| H2.2 | `MLCoreServiceBean.predictLocal` + caché LRU con límite de memoria. | `application` | unit tests |
-| H2.3 | `POST /models/{id}/predict` (sync o job `PREDICT`). | `adapter-jakarta` | IT |
+| H2.2 | Entrenar y predecir en este servidor con la receta (DA-022) + caché LRU con límite de memoria. | `ports`, `adapter-merlabcore`, `application`, `pipeline` | unit tests |
+| H2.3 | `POST /models/{id}/train` para `MERLABCORE` (job `ML_ALGORITHM`) y `POST /models/{id}/predict` (sync o job `ML_PREDICT`). | `adapter-jakarta` | IT |
 
 ### H3 · ModelForge remoto (Mac mini)
 **Objetivo:** entrenar por API sin usar el PC. **Depende de:** H1, D4. **Diseño:** R2 §8

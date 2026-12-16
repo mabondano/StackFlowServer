@@ -389,3 +389,16 @@ Como traducción: las reglas sobre valores del servidor (sin `streamId`) llegan 
 3. El precio de Kraken o Binance es el de ese mercado; no es exactamente el de Dukascopy.
 4. El SDK de Dukascopy no entra en el servidor. Los precios de `merlab-trading` llegan por `/ws/streams/{id}/ingest` en UC1.
 5. Kafka y RabbitMQ no se necesitan ahora.
+
+## DA-022 · Modelos entrenados de MerLabCore
+
+**Fecha:** 16.12.2026 · **Estado:** decidido por el usuario en H2.1.
+
+MerLabCore no puede guardar ni leer un modelo entrenado. Pero si se repite el entrenamiento con los mismos datos, el resultado es igual.
+
+1. **Se guarda la receta**, no lo aprendido: un archivo JSON con el algoritmo, sus opciones, las acciones de entrenamiento con sus datos, y cómo se predice. Es un archivo del modelo (`format` = `recipe`), uno por versión.
+2. **El modelo entrenado queda en memoria**, con un límite (`stackflow.ml.modelCacheBytes`). Si no está, por ejemplo después de reiniciar, se entrena otra vez con la receta.
+3. **`POST /models/{id}/train` también entrena los modelos `MERLABCORE` en este servidor.** Es solo para modelos pequeños; los grandes van a ModelForge, en el Mac mini.
+4. **ONNX queda para más adelante:** MerLabCore debe aprender a guardar y leer modelos en ese formato (`ACOMODO_MERLABCORE.md` §13). Entonces se añade, sin quitar la receta.
+
+Dentro de la receta se escribe como en un paso `ALGORITHM` de un pipeline: `"$stack"` son los datos de entrenamiento, o la entrada al predecir; `"$stack.inputs"` y `"$stack.targets"` son las dos tablas de un dataset.

@@ -5686,3 +5686,14 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** completo, 1671 en verde y 53 de integración; log limpio.
 - **Commit:** `[H1.2] …`, con push de `v2`
 - **Siguiente:** H2.1 (espera ROGER)
+
+### [H2.1] Spike: guardar y usar modelos entrenados · 16.12.2026
+- **Agente:** Claude.
+- Comprobado con MerLabCore `d279cda`, sin código de producción:
+- Se pueden ejecutar 333 algoritmos. 124 aprenden (tienen `fit`, `train`, `learn` o `adapt`); de ellos, 57 tienen en la misma clase una función para usar lo aprendido (`predict`, `transform`…). Muchos de los demás son entrenadores, que entregan un modelo.
+- Guardan o cargan lo aprendido: ninguno.
+- Dan lo mismo si se repite el entrenamiento: 131 de los 131 ejemplos que aprenden, comparando la respuesta completa. El más lento tarda 0,9 s.
+- Decisión (DA-022): se guarda la receta, y el servidor repite el entrenamiento cuando el modelo no está en memoria. El usuario aprobó también `POST /models/{id}/train` en este servidor.
+- Nota para MerLabCore, pedida por el usuario: aprender a guardar y leer ONNX (`ACOMODO_MERLABCORE.md` §13).
+- **Commit:** `[H2.1] …`, con push de `v2`
+- **Siguiente:** H2.2
