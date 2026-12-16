@@ -1373,6 +1373,50 @@ Todo lo de CL §3.6, §3.9, §3.10, §4.2–4.6 y §5.1/§5.6 sigue válido con 
 | J6.1 | IT por cada fila Pegasus de RU §5.6 (`-Ppegasus`). | `PegasusParityIT` | verde |
 | J6.2 | `NoPegasusIT` con `-P!pegasus` (sin regresión). | `NoPegasusIT` | verde |
 
+### J7 · Documentos para UseCase Factory
+**Objetivo:** subir documentos y ver el análisis antes de publicar. **Depende de:** J6. **Diseño:** DA-024
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| J7.1 | `UseCaseFactoryPort` y dominio; catálogo de plantillas y operaciones (`GET /rag/factory/catalog`). | `adapter-pegasus` | tests |
+| J7.2 | `POST /rag/factory/drafts`: archivos de `/files` → borrador analizado con su índice. | `adapter-pegasus` | tests |
+| J7.3 | 👤 Prueba real con el Mac mini. | `adapter-pegasus` | tests |
+
+### J8 · Publicar y borrar casos de uso
+**Objetivo:** un borrador aprobado pasa a ser un caso de uso, y se borra de forma segura. **Depende de:** J7. **Diseño:** DA-024
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| J8.1 | 👤 MinIO alcanzable desde este servidor, y las contraseñas que falten. | `adapter-pegasus` | tests |
+| J8.2 | Publicar un borrador y listar las publicaciones (Qdrant, Neo4j o los dos). | `adapter-pegasus` | tests |
+| J8.3 | Vista previa del borrado, desactivar y limpiar. | `adapter-pegasus` | tests |
+
+### J9 · Recetas (UserCompose)
+**Objetivo:** casos de uso hechos de pasos. **Depende de:** J8. **Diseño:** DA-024
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| J9.1 | Publicar con una receta, también copiada de Research Report. | `adapter-pegasus` | tests |
+| J9.2 | Comprobar una receta antes de publicarla. | `adapter-pegasus` | tests |
+
+### J10 · Scripts en los casos de uso
+**Objetivo:** Groovy, JavaScript y Python en los workers aislados de Pegasus. **Depende de:** J9. **Diseño:** DA-024
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| J10.1 | 👤 Docker y las imágenes de los tres workers. | `adapter-pegasus` | tests |
+| J10.2 | Script de un informe: cambiar y volver al anterior. | `adapter-pegasus` | tests |
+| J10.3 | Scripts como pasos de una receta. | `adapter-pegasus` | tests |
+
+### J11 · Herramientas, imagen y audio
+**Objetivo:** las MiniTools de Pegasus y sus resultados como archivos. **Depende de:** J8. **Diseño:** DA-024
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| J11.1 | `GET /rag/tools` y ejecutar una herramienta. | `adapter-pegasus` | tests |
+| J11.2 | Los archivos que crea Pegasus (MIDI, PNG, WAV, informes) entran en `/files`. | `adapter-pegasus` | tests |
+| J11.3 | 👤 Casos de uso con imagen y audio. | `adapter-pegasus` | tests |
+
 **DoD del grupo J:** PegasusRAG opcional, separado y conectado al stack solo mediante datos.
 
 ---

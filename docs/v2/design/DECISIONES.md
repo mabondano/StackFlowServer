@@ -412,3 +412,16 @@ Dentro de la receta se escribe como en un paso `ALGORITHM` de un pipeline: `"$st
 3. **El servidor añade `GET /modelforge/models`**, que no estaba en el diseño, junto a `GET /modelforge/status`.
 4. **Entrenar por API no se quita.** Pasa a H4 y espera hasta que el Mac mini tenga un entrenamiento que se repita solo.
 5. MerLabCore no depende de ModelForge. Los LLM los usa el RAG.
+
+---
+
+## DA-024 · Un solo REST con Pegasus dentro, y UseCase Factory en dos tandas
+
+**Fecha:** 16.12.2026 · **Estado:** decidido por el usuario antes de J1 («el plan inicial es el que quiero», «empieza todo lo que puedas»).
+
+1. **Un solo REST.** Pegasus sigue entrando como JAR en este servidor. No hay un segundo REST, y Pegasus no se reescribe ni se cambia: aquí solo se hacen los endpoints.
+2. El documento `PegasusRAG_Standalone_API_Implementation_Handoff` (Obsidian) sirve como lista de funciones, no como plan.
+3. **Dos tandas.** J1–J6 como estaban: preguntas, casos de uso, logs, indexado y el puente a MerLabCore. Nuevos J7–J11: documentos, publicar y borrar, recetas, scripts, herramientas, imagen y audio.
+4. **UserFactory no se puede llamar desde fuera de su paquete**, pero `MiniServerRunner` y `DevAppRuntimeFactory` son públicos. Se arrancan dentro de este proceso, en un puerto interno de `localhost`, y el adaptador los llama. Se comprueba en J2; si no funciona, se pregunta.
+5. Los modelos corren en el Mac mini, y también Qdrant, PostgreSQL, Neo4j y MinIO (Docker). El servidor no valida ni repara respuestas: las entrega.
+6. Pegasus no tiene memoria de conversación en los casos normales. Los endpoints de conversaciones se quedan y lo dicen (`memoryConfigured=false`). Brain queda fuera de este plan.

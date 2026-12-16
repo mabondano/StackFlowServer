@@ -5759,3 +5759,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Verificado: con ModelForge 1704 tests; sin ModelForge 1694 tests y 55 ITs; todo en verde. Swagger no se abrió en el navegador.
 - **Commit:** `[H3.4] …`, con push de `v2`
 - **Siguiente:** J1 (espera la información del usuario). H3.5 queda aplazado por decisión del usuario (16.12.2026): el programa pequeño en Python del Mac mini lee las fichas `model.json` y responde `/health`, `/models` y `/models/{name}`; contrato en `design/MODELFORGE_API.md`.
+
+### [J1.1] PegasusRagPort y dominio RAG · 16.12.2026
+- **Agente:** Claude.
+- DA-024: un solo REST con Pegasus dentro; J1–J6 como estaban y nuevos J7–J11 para UseCase Factory.
+- `PegasusRagPort` y `domain.rag` (pregunta, respuesta, fuentes, traza, conversaciones, logs, indexado), sin clases de Pegasus.
+- El modo de orquestación queda como texto hasta decidir O1 en J3.1.
+- **Commit:** `[J1.1] …`, con push de `v2`
+- **Siguiente:** J1.2

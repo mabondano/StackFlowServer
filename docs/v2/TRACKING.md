@@ -8,55 +8,55 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **J1.1** (espera la información del usuario) |
-| Último terminado     | H3.4       |
+| Siguiente micropaso  | **J1.2**                                     |
+| Último terminado     | J1.1       |
 | Última actualización | 16.12.2026 |
 
 ## Resumen por milestone
 
-| Grupo | Milestone | Título                                               | Pasos | Estado    |
-| ----- | --------- | ---------------------------------------------------- | ----- | --------- |
-| 0     | 0.1       | Rama v2 y retirada del código v1                     | 5/5   | Terminado |
-| 0     | 0.2       | Proyecto Maven multi-módulo                          | 6/6   | Terminado |
-| 0     | 0.3       | NetBeans y WildFly                                   | 5/5   | Terminado |
-| 0     | 0.4       | Guardarraíles                                        | 4/4   | Terminado |
-| 0     | 0.5       | Documentación de trabajo                             | 4/4   | Terminado |
-| A     | A0        | Soporte de pruebas                                   | 2/2   | Terminado |
-| A     | A1        | Comunes                                              | 5/5   | Terminado |
-| A     | A2        | Seguridad y administración                           | 6/6   | Terminado |
-| A     | A3        | Jobs                                                 | 6/6   | Terminado |
-| A     | A4        | Operaciones, stack RPN y ML                          | 6/6   | Terminado |
-| A     | A5        | Archivos y datos                                     | 5/5   | Terminado |
-| A     | A6        | Pipelines, escenarios y archivo                      | 5/5   | Terminado |
-| A     | A7        | Streaming y alertas                                  | 4/4   | Terminado |
-| A     | A8        | Modelos y ModelForge                                 | 4/4   | Terminado |
-| A     | A9        | PegasusRAG                                           | 6/6   | Terminado |
-| A     | A10       | Administración y plugins                             | 2/2   | Terminado |
-| Q     | Q0        | PoC Quarkus frente a WildFly                         | 8/8   | Terminado |
-| B     | B0        | Base Quarkus                                         | 5/5   | Terminado |
-| B     | B1        | Aplicación JAX-RS                                    | 2/2   | Terminado |
-| B     | B2        | Modelo de errores                                    | 4/4   | Terminado |
-| B     | B3        | Filtros                                              | 3/3   | Terminado |
-| B     | B4        | Health, info y OpenAPI                               | 4/4   | Terminado |
-| B     | B5        | ITs base                                             | 2/2   | Terminado |
-| C     | C1        | Base de datos y migraciones                          | 7/7   | Terminado |
-| C     | C2        | Usuarios y roles                                     | 3/3   | Terminado |
-| C     | C3        | Autenticación                                        | 5/5   | Terminado |
-| C     | C4        | Ajustes y proyectos                                  | 4/4   | Terminado |
-| C     | C5        | Configuración e historial                            | 4/4   | Terminado |
-| D     | D1        | Dominio de jobs                                      | 2/2   | Terminado |
-| D     | D2        | Persistencia                                         | 2/2   | Terminado |
-| D     | D3        | Ejecución                                            | 7/7   | Terminado |
-| D     | D4        | REST de jobs                                         | 2/2   | Terminado |
-| D     | D5        | Eventos en tiempo real                               | 1/1   | Terminado |
-| D     | D6        | Post-proceso y schedules                             | 4/4   | Terminado |
-| E     | E1        | Integración de MerLabCore                            | 7/7   | Terminado |
-| E     | E2        | Motor RPN y sesiones                                 | 5/5   | Terminado |
-| E     | E3        | Registry de operaciones                              | 4/4   | Terminado |
-| E     | E4        | Catálogo, demos y forma común de ejecutar algoritmos | 11/11 | Terminado |
-| E     | E5        | Operaciones RPN, una por una                         | 15/15 | Terminado |
-| E     | E6        | Señales: generar, procesar y medir                   | 7/7   | Terminado |
-| E     | E7        | Gráficos, carga de datos y persistencia              | 8/8   | Terminado |
+| Grupo | Milestone | Título                                               | Pasos | Estado     |
+| ----- | --------- | ---------------------------------------------------- | ----- | ---------- |
+| 0     | 0.1       | Rama v2 y retirada del código v1                     | 5/5   | Terminado  |
+| 0     | 0.2       | Proyecto Maven multi-módulo                          | 6/6   | Terminado  |
+| 0     | 0.3       | NetBeans y WildFly                                   | 5/5   | Terminado  |
+| 0     | 0.4       | Guardarraíles                                        | 4/4   | Terminado  |
+| 0     | 0.5       | Documentación de trabajo                             | 4/4   | Terminado  |
+| A     | A0        | Soporte de pruebas                                   | 2/2   | Terminado  |
+| A     | A1        | Comunes                                              | 5/5   | Terminado  |
+| A     | A2        | Seguridad y administración                           | 6/6   | Terminado  |
+| A     | A3        | Jobs                                                 | 6/6   | Terminado  |
+| A     | A4        | Operaciones, stack RPN y ML                          | 6/6   | Terminado  |
+| A     | A5        | Archivos y datos                                     | 5/5   | Terminado  |
+| A     | A6        | Pipelines, escenarios y archivo                      | 5/5   | Terminado  |
+| A     | A7        | Streaming y alertas                                  | 4/4   | Terminado  |
+| A     | A8        | Modelos y ModelForge                                 | 4/4   | Terminado  |
+| A     | A9        | PegasusRAG                                           | 6/6   | Terminado  |
+| A     | A10       | Administración y plugins                             | 2/2   | Terminado  |
+| Q     | Q0        | PoC Quarkus frente a WildFly                         | 8/8   | Terminado  |
+| B     | B0        | Base Quarkus                                         | 5/5   | Terminado  |
+| B     | B1        | Aplicación JAX-RS                                    | 2/2   | Terminado  |
+| B     | B2        | Modelo de errores                                    | 4/4   | Terminado  |
+| B     | B3        | Filtros                                              | 3/3   | Terminado  |
+| B     | B4        | Health, info y OpenAPI                               | 4/4   | Terminado  |
+| B     | B5        | ITs base                                             | 2/2   | Terminado  |
+| C     | C1        | Base de datos y migraciones                          | 7/7   | Terminado  |
+| C     | C2        | Usuarios y roles                                     | 3/3   | Terminado  |
+| C     | C3        | Autenticación                                        | 5/5   | Terminado  |
+| C     | C4        | Ajustes y proyectos                                  | 4/4   | Terminado  |
+| C     | C5        | Configuración e historial                            | 4/4   | Terminado  |
+| D     | D1        | Dominio de jobs                                      | 2/2   | Terminado  |
+| D     | D2        | Persistencia                                         | 2/2   | Terminado  |
+| D     | D3        | Ejecución                                            | 7/7   | Terminado  |
+| D     | D4        | REST de jobs                                         | 2/2   | Terminado  |
+| D     | D5        | Eventos en tiempo real                               | 1/1   | Terminado  |
+| D     | D6        | Post-proceso y schedules                             | 4/4   | Terminado  |
+| E     | E1        | Integración de MerLabCore                            | 7/7   | Terminado  |
+| E     | E2        | Motor RPN y sesiones                                 | 5/5   | Terminado  |
+| E     | E3        | Registry de operaciones                              | 4/4   | Terminado  |
+| E     | E4        | Catálogo, demos y forma común de ejecutar algoritmos | 11/11 | Terminado  |
+| E     | E5        | Operaciones RPN, una por una                         | 15/15 | Terminado  |
+| E     | E6        | Señales: generar, procesar y medir                   | 7/7   | Terminado  |
+| E     | E7        | Gráficos, carga de datos y persistencia              | 8/8   | Terminado  |
 | E     | E8        | Redes neuronales básicas                             | 14/14 | Terminado  |
 | E     | E9        | Clasificación clásica                                | 12/12 | Terminado  |
 | E     | E10       | Agrupar y reducir dimensiones                        | 6/6   | Terminado  |
@@ -108,25 +108,30 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | H     | H1        | Modelos y archivos                                   | 2/2   | Terminado  |
 | H     | H2        | Inferencia local (MerLabCore)                        | 3/3   | Terminado  |
 | H     | H3        | ModelForge remoto (Mac mini)                         | 4/5   | En proceso |
-| H     | H4        | Entrenar en ModelForge por API                       | 0/2   | Pendiente |
-| J     | J1        | API Pegasus sin Pegasus                              | 0/5   | Pendiente |
-| J     | J2        | Perfil `pegasus` y arranque                          | 0/5   | Pendiente |
-| J     | J3        | Consultas                                            | 0/4   | Pendiente |
-| J     | J4        | Casos de uso, memoria, logs e indexado               | 0/4   | Pendiente |
-| J     | J5        | Exportar resultados al stack (puente S5)             | 0/3   | Pendiente |
-| J     | J6        | Paridad y regresión                                  | 0/2   | Pendiente |
-| K     | K1        | Métricas y Monitor                                   | 0/4   | Pendiente |
-| K     | K2        | Administración y logs                                | 0/3   | Pendiente |
-| L     | L1        | Plugins                                              | 0/5   | Pendiente |
-| M     | M1        | Pruebas y rendimiento                                | 0/3   | Pendiente |
-| M     | M2        | Documentación y seguridad                            | 0/3   | Pendiente |
-| M     | M3        | Release                                              | 0/3   | Pendiente |
-| M     | M4        | Ejemplos guardados en la base de datos               | 0/3   | Pendiente |
-| UC    | UC1       | Trading con datos en tiempo real                     | 0/4   | Pendiente |
-| N     | N1        | Diseño del lenguaje                                  | 0/2   | Pendiente |
-| N     | N2        | Integración                                          | 0/4   | Pendiente |
+| H     | H4        | Entrenar en ModelForge por API                       | 0/2   | Pendiente  |
+| J     | J1        | API Pegasus sin Pegasus                              | 1/5   | En proceso |
+| J     | J2        | Perfil `pegasus` y arranque                          | 0/5   | Pendiente  |
+| J     | J3        | Consultas                                            | 0/4   | Pendiente  |
+| J     | J4        | Casos de uso, memoria, logs e indexado               | 0/4   | Pendiente  |
+| J     | J5        | Exportar resultados al stack (puente S5)             | 0/3   | Pendiente  |
+| J     | J6        | Paridad y regresión                                  | 0/2   | Pendiente  |
+| J     | J7        | Documentos para UseCase Factory                      | 0/3   | Pendiente  |
+| J     | J8        | Publicar y borrar casos de uso                       | 0/3   | Pendiente  |
+| J     | J9        | Recetas (UserCompose)                                | 0/2   | Pendiente  |
+| J     | J10       | Scripts en los casos de uso                          | 0/3   | Pendiente  |
+| J     | J11       | Herramientas, imagen y audio                         | 0/3   | Pendiente  |
+| K     | K1        | Métricas y Monitor                                   | 0/4   | Pendiente  |
+| K     | K2        | Administración y logs                                | 0/3   | Pendiente  |
+| L     | L1        | Plugins                                              | 0/5   | Pendiente  |
+| M     | M1        | Pruebas y rendimiento                                | 0/3   | Pendiente  |
+| M     | M2        | Documentación y seguridad                            | 0/3   | Pendiente  |
+| M     | M3        | Release                                              | 0/3   | Pendiente  |
+| M     | M4        | Ejemplos guardados en la base de datos               | 0/3   | Pendiente  |
+| UC    | UC1       | Trading con datos en tiempo real                     | 0/4   | Pendiente  |
+| N     | N1        | Diseño del lenguaje                                  | 0/2   | Pendiente  |
+| N     | N2        | Integración                                          | 0/4   | Pendiente  |
 
-Total: 109 milestones, 582 micropasos.
+Total: 114 milestones, 596 micropasos.
 
 ---
 
@@ -1156,7 +1161,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| J1.1 | PegasusRagPort + dominio RAG (RagQuery, RagResult, ConversationInfo…). |  | Pendiente |  |  |  |
+| J1.1 | PegasusRagPort + dominio RAG (RagQuery, RagResult, ConversationInfo…). |  | Terminado | 16.12.2026 | [J1.1] | `PegasusRagPort` y `domain.rag`; DA-024 y nuevos J7–J11 |
 | J1.2 | UnavailablePegasusRag + PegasusRagServiceBean + guarda de jobs PEGASUS_*. |  | Pendiente |  |  |  |
 | J1.3 | PegasusRagMapper + todos los resources RAG (query, usecases, flows, conversations ×4, scenarios, run-logs ×… |  | Pendiente |  |  |  |
 | J1.4 | Handlers PegasusQueryJobHandler, PegasusScenarioJobHandler, PegasusIndexingJobHandler. |  | Pendiente |  |  |  |
@@ -1204,6 +1209,45 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 |---|---|---|---|---|---|---|
 | J6.1 | IT por cada fila Pegasus de RU §5.6 (-Ppegasus). |  | Pendiente |  |  |  |
 | J6.2 | NoPegasusIT con -P!pegasus (sin regresión). |  | Pendiente |  |  |  |
+
+### J7 · Documentos para UseCase Factory
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| J7.1 | UseCaseFactoryPort y dominio; catálogo de plantillas y operaciones (GET /rag/factory/catalog). |  | Pendiente |  |  |  |
+| J7.2 | POST /rag/factory/drafts: archivos de /files → borrador analizado con su índice. |  | Pendiente |  |  |  |
+| J7.3 | Prueba real con el Mac mini. | 👤 | Pendiente |  |  |  |
+
+### J8 · Publicar y borrar casos de uso
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| J8.1 | MinIO alcanzable desde este servidor, y las contraseñas que falten. | 👤 | Pendiente |  |  |  |
+| J8.2 | Publicar un borrador y listar las publicaciones (Qdrant, Neo4j o los dos). |  | Pendiente |  |  |  |
+| J8.3 | Vista previa del borrado, desactivar y limpiar. |  | Pendiente |  |  |  |
+
+### J9 · Recetas (UserCompose)
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| J9.1 | Publicar con una receta, también copiada de Research Report. |  | Pendiente |  |  |  |
+| J9.2 | Comprobar una receta antes de publicarla. |  | Pendiente |  |  |  |
+
+### J10 · Scripts en los casos de uso
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| J10.1 | Docker y las imágenes de los tres workers. | 👤 | Pendiente |  |  |  |
+| J10.2 | Script de un informe: cambiar y volver al anterior. |  | Pendiente |  |  |  |
+| J10.3 | Scripts como pasos de una receta. |  | Pendiente |  |  |  |
+
+### J11 · Herramientas, imagen y audio
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| J11.1 | GET /rag/tools y ejecutar una herramienta. |  | Pendiente |  |  |  |
+| J11.2 | Los archivos que crea Pegasus (MIDI, PNG, WAV, informes) entran en /files. |  | Pendiente |  |  |  |
+| J11.3 | Casos de uso con imagen y audio. | 👤 | Pendiente |  |  |  |
 
 ## Grupo K · Observabilidad y operación
 
