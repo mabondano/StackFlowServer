@@ -20,6 +20,7 @@ import com.merlab.stackflow.domain.health.EngineHealth;
 import com.merlab.stackflow.domain.health.HealthState;
 import com.merlab.stackflow.domain.job.JobContext;
 import com.merlab.stackflow.domain.rag.Conversation;
+import com.merlab.stackflow.domain.rag.RagDocument;
 import com.merlab.stackflow.domain.rag.RagIndexing;
 import com.merlab.stackflow.domain.rag.RagQuery;
 import com.merlab.stackflow.domain.rag.RagResult;
@@ -80,7 +81,7 @@ public class UnavailablePegasusRag implements PegasusRagPort {
     }
 
     @Override
-    public Map<String, Object> index(RagIndexing indexing, JobContext context) {
+    public Map<String, Object> index(RagIndexing indexing, List<RagDocument> documents, JobContext context) {
         throw missing();
     }
 

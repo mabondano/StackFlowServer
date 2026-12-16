@@ -23,31 +23,32 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Body of {@code POST /rag/indexing} (ADMIN): indexes stored files into a PegasusRAG collection. The server
- * answers {@code 202} with a {@code RAG_INDEXING} job; the indexing runs in the engine, never in MerLabCore.
+ * Body of {@code POST /rag/indexing} (ADMIN): stored files become a new use case of PegasusRAG that can be asked about
+ * them. The server answers {@code 202} with a {@code RAG_INDEXING} job; the indexing runs in the engine, never in
+ * MerLabCore.
  *
- * <p>The files are uploaded first ({@code POST /files}) and named here by id. With {@code rebuild=true} the
- * collection is emptied first; otherwise the files are added (a file already indexed is indexed again).
- * {@code options} go to the engine as they are (chunking, embedding model…); how the engine indexes is settled in
- * the spike of step J4.4, so this contract only fixes the shape.</p>
+ * <p>The files are uploaded first ({@code POST /files}) and named here by id. PegasusRAG reads txt, md, html and pdf, at
+ * most 20 MB each and 100 MB together. It can neither add files to a use case nor replace one: an id that exists is
+ * {@code 409}, also with {@code rebuild}.</p>
  *
- * <p>Example: {@code {"collection":"bible-es","fileIds":["7","8"],"rebuild":false,"options":{"chunkSize":800}}}</p>
+ * <p>Example: {@code {"collection":"pump-manuals","fileIds":["7","8"],"options":{"title":"Pump manuals"}}}</p>
  *
- * @param collection name of the collection: lower case, digits, {@code -} and {@code _}, at most 100 characters
+ * @param collection id of the new use case: small letters and digits, with {@code -} between words, at most 63
  * @param fileIds    stored files to index, 1 to {@value #MAX_FILES}
- * @param rebuild    whether to empty the collection first; optional, {@code false} when missing
- * @param options    engine options; optional
+ * @param rebuild    optional; changes nothing yet
+ * @param options    optional texts: {@code title}, {@code exampleQuestion} and {@code target}, where to search:
+ *                   {@code QDRANT} (default), {@code NEO4J} or {@code HYBRID}
  */
 public record RagIndexingDTO(
-        @NotBlank @Size(max = 100) @Pattern(regexp = "[a-z0-9][a-z0-9_-]*") String collection,
+        @NotBlank @Size(max = 63) @Pattern(regexp = "[a-z][a-z0-9]*(-[a-z0-9]+)*") String collection,
         @NotEmpty @Size(max = MAX_FILES) List<@NotBlank @Size(max = 64) String> fileIds,
         Boolean rebuild,
         Map<String, Object> options) {
 
     /** Most files in one indexing request. */
-    public static final int MAX_FILES = 1_000;
+    public static final int MAX_FILES = 500;
 
-    /** A request that adds these files to the collection. */
+    /** A request with these files and no options. */
     public static RagIndexingDTO add(String collection, String... fileIds) {
         return new RagIndexingDTO(collection, List.of(fileIds), null, null);
     }

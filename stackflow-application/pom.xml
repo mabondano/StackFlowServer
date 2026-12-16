@@ -47,6 +47,12 @@
             <artifactId>stackflow-jobs</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- Answers of PegasusRAG as JSON (J5.1); the Quarkus host brings Jackson at runtime -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <scope>provided</scope>
+        </dependency>
         <!-- CDI and JTA annotations; the Quarkus host provides the container -->
         <dependency>
             <groupId>jakarta.platform</groupId>

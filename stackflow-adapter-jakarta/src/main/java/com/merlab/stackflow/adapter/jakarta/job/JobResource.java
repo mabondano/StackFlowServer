@@ -32,6 +32,7 @@ import com.merlab.stackflow.contract.job.JobStatuses;
 import com.merlab.stackflow.contract.job.JobTypes;
 import com.merlab.stackflow.domain.error.ConflictException;
 import com.merlab.stackflow.domain.job.Job;
+import com.merlab.stackflow.domain.error.ForbiddenException;
 import com.merlab.stackflow.domain.job.JobId;
 import com.merlab.stackflow.domain.job.JobQuery;
 import com.merlab.stackflow.domain.job.JobResult;
@@ -138,7 +139,11 @@ public class JobResource {
                             value = JobExamples.ERROR_TYPE)))
     public Response create(@Valid @NotNull CreateJobDTO body, @Context SecurityContext security,
             @Context HttpHeaders headers, @Context UriInfo uri) {
-        JobId id = orchestrator.scheduleJob(JobType.valueOf(body.type()), body.payload(),
+        JobType type = JobType.valueOf(body.type());
+        if (type == JobType.RAG_INDEXING && !admin(security)) {
+            throw new ForbiddenException("Only an ADMIN indexes files, as at /rag/indexing");
+        }
+        JobId id = orchestrator.scheduleJob(type, body.payload(),
                 headers.getHeaderString(CorrelationIds.HEADER), name(security));
         return Response.accepted(JobMapper.toDTO(jobs.get(name(security), admin(security), id)))
                 .location(uri.getAbsolutePathBuilder().path(id.toString()).build())

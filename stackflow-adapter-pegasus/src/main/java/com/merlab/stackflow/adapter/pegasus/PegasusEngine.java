@@ -18,6 +18,7 @@ package com.merlab.stackflow.adapter.pegasus;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.merlab.stackflow.domain.error.ConflictException;
 import com.merlab.stackflow.domain.error.EngineUnavailableException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.job.JobContext;
@@ -65,7 +66,7 @@ final class PegasusEngine implements AutoCloseable {
     private final Semaphore questions = new Semaphore(1, true);
     private final HttpClient http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build();
 
-    private PegasusEngine(HttpServer server, ExecutorService threads) {
+    PegasusEngine(HttpServer server, ExecutorService threads) {
         this.server = server;
         this.threads = threads;
         this.address = URI.create("http://" + MiniServerRunner.HOST + ":" + server.getAddress().getPort());
@@ -131,17 +132,31 @@ final class PegasusEngine implements AutoCloseable {
 
     /** A question; it waits until the ones before it are done. */
     JsonNode ask(String path, Map<String, String> fields, JobContext context) {
-        HttpRequest request = post(path, JSON.valueToTree(fields).toString());
+        return ask(post(path, JSON.valueToTree(fields).toString()), context, context);
+    }
+
+    /**
+     * Something of UseCase Factory; it waits like a question.
+     *
+     * @param waiting cancels it before it starts
+     * @param running cancels it later too; {@code null} to wait for its end
+     */
+    JsonNode factory(String path, String type, HttpRequest.BodyPublisher body, JobContext waiting, JobContext running) {
+        return ask(HttpRequest.newBuilder(address.resolve(path)).header("Content-Type", type).POST(body).build(),
+                waiting, running);
+    }
+
+    private JsonNode ask(HttpRequest request, JobContext waiting, JobContext running) {
         try {
             while (!questions.tryAcquire(CHECK_MILLIS, TimeUnit.MILLISECONDS)) {
-                stopIfCancelled(context);
+                stopIfCancelled(waiting);
             }
         } catch (InterruptedException e) {
             throw interrupted();
         }
         CompletableFuture<HttpResponse<String>> answer = send(request);
         answer.whenComplete((response, error) -> questions.release());
-        return body(wait(answer, context));
+        return body(wait(answer, running));
     }
 
     private HttpRequest post(String path, String json) {
@@ -189,9 +204,12 @@ final class PegasusEngine implements AutoCloseable {
         if (answer.statusCode() == 400) {
             throw new ValidationFailedException(body.path("error").asText("PegasusRAG refuses the request"), List.of());
         }
+        if (answer.statusCode() == 409) {
+            throw new ConflictException(body.path("error").asText("PegasusRAG refuses the request"));
+        }
         if (answer.statusCode() != 200) {
             throw new EngineUnavailableException(PegasusRagPort.ENGINE,
-                    "PegasusRAG answered with HTTP " + answer.statusCode());
+                    "PegasusRAG answered with HTTP " + answer.statusCode() + ": " + body.path("error").asText("-"));
         }
         return body;
     }

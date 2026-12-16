@@ -36,20 +36,20 @@ class RagIndexingExportDTOTest {
     @Test
     void indexingReadsTheDocumentedJson() {
         RagIndexingDTO indexing = fromJson("{\"collection\":\"bible-es\",\"fileIds\":[\"7\",\"8\"],\"rebuild\":false,"
-                + "\"options\":{\"chunkSize\":800}}", RagIndexingDTO.class);
-        assertEquals(new RagIndexingDTO("bible-es", List.of("7", "8"), false, Map.of("chunkSize", 800)), indexing);
+                + "\"options\":{\"target\":\"HYBRID\"}}", RagIndexingDTO.class);
+        assertEquals(new RagIndexingDTO("bible-es", List.of("7", "8"), false, Map.of("target", "HYBRID")), indexing);
         assertEquals(indexing, roundTrip(indexing, RagIndexingDTO.class));
         assertValid(indexing);
         assertFalse(indexing.rebuildOrDefault());
-        RagIndexingDTO add = RagIndexingDTO.add("music_scores", "12");
-        assertEquals("{\"collection\":\"music_scores\",\"fileIds\":[\"12\"]}", toJson(add));
+        RagIndexingDTO add = RagIndexingDTO.add("music-scores", "12");
+        assertEquals("{\"collection\":\"music-scores\",\"fileIds\":[\"12\"]}", toJson(add));
         assertFalse(add.rebuildOrDefault());
         assertTrue(new RagIndexingDTO("c", List.of("1"), true, null).rebuildOrDefault());
     }
 
     @Test
     void indexingIsChecked() {
-        for (String collection : new String[] {"", "Bible", "-x", "bible es", "../x", "c".repeat(101)}) {
+        for (String collection : new String[] {"", "Bible", "-x", "bible es", "../x", "a_b", "a--b", "c".repeat(64)}) {
             assertEquals(Set.of("collection"), violatedFields(RagIndexingDTO.add(collection, "7")), collection);
         }
         assertEquals(Set.of("fileIds"), violatedFields(new RagIndexingDTO("c", List.of(), null, null)));

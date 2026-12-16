@@ -5900,3 +5900,14 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Bloqueado: MinIO corre en la Mac, pero solo escucha en `127.0.0.1`. Es el mismo requisito que J8.1. `POST /rag/indexing` sigue en 409.
 - **Commit:** `[J4.4] …`, con push de `v2`
 - **Siguiente:** J5.1
+
+### [J4.4] Indexar archivos propios · 16.12.2026
+- **Agente:** Claude.
+- Decisión del usuario (16.12.2026): indexar crea también el caso de uso. MinIO quedó alcanzable desde este PC; el usuario puso las cinco variables de Pegasus con `setx`.
+- `PegasusFactory` llama a `/user-factory/analyze` y `/publish` del MiniServer. Antes se comprueban los archivos, el nombre y las opciones. Un nombre que ya existe da 409.
+- Con MinIO y las variables aparecen los 11 casos que el usuario publicó con UserFactory: 83 en total, 84 con el ejemplo.
+- Seguridad: `POST /jobs` dejaba a un ANALYST indexar; ahora pide ADMIN, como `/rag/indexing`.
+- Probado con el Mac mini real: `ejemplo-manuales-bomba`, con dos manuales de `docs/v2/examples/rag`. Los trozos están bien en Qdrant y Pegasus los encuentra; `llama3.2:3b` contestó que no tiene bastante información. Es cosa del modelo y no se repara.
+- Este commit lleva también el código de producción de J5, porque comparte clases.
+- **Commit:** `[J4.4] …`, con push de `v2`
+- **Siguiente:** J5.1

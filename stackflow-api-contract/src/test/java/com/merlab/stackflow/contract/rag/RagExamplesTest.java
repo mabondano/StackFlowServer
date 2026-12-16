@@ -39,6 +39,7 @@ class RagExamplesTest {
         assertValid(fromJson(RagExamples.FLOWS, FlowListDTO.class));
         assertValid(fromJson(RagExamples.RELOADED, ComponentHealthDTO.class));
         assertValid(fromJson(RagExamples.INDEXING, RagIndexingDTO.class));
+        assertValid(fromJson(RagExamples.EXPORT_FILE, RagExportDTO.class));
         assertValid(fromJson(RagExamples.EXPORT, RagExportDTO.class));
         assertValid(fromJson(RagExamples.EXPORTED, RagExportDTO.class));
         assertValid(fromJson(RagExamples.CONVERSATIONS, ConversationListDTO.class));

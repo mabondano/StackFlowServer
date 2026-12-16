@@ -30,6 +30,7 @@ import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.job.JobContext;
 import com.merlab.stackflow.domain.job.JobEvent;
 import com.merlab.stackflow.domain.rag.RagAudit;
+import com.merlab.stackflow.domain.rag.RagDocument;
 import com.merlab.stackflow.domain.rag.RagIndexing;
 import com.merlab.stackflow.domain.rag.RagIssue;
 import com.merlab.stackflow.domain.rag.RagOutcome;
@@ -39,6 +40,7 @@ import com.merlab.stackflow.domain.rag.RagSource;
 import com.merlab.stackflow.domain.rag.RagTrace;
 import com.merlab.stackflow.jobs.JobHandler;
 import com.merlab.stackflow.ports.PegasusRagPort;
+import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -93,9 +95,13 @@ class PegasusJobHandlersTest {
     void indexesStoredFiles() throws Exception {
         Map<String, Object> payload = Map.of("collection", "notes", "fileIds", List.of("7", 8), "rebuild", true);
         RagIndexing expected = new RagIndexing("notes", List.of("7", "8"), true, null);
-        when(pegasus.index(expected, context)).thenReturn(Map.of("chunks", 12));
+        List<RagDocument> documents = List.of(new RagDocument("a.txt", 3, InputStream::nullInputStream));
+        when(service.checkIndexing(expected)).thenReturn(documents);
+        when(pegasus.index(expected, documents, context)).thenReturn(Map.of("chunks", 12));
         indexing.validate(payload);
         verify(service).checkIndexing(expected);
+        indexing.validate(Map.of("collection", "my-notes", "fileIds", List.of("7"),
+                "options", Map.of("title", "My notes", "target", "HYBRID", "exampleQuestion", "Why?")));
         assertEquals(Map.of("chunks", 12), indexing.execute(payload, context).value());
     }
 
@@ -110,6 +116,9 @@ class PegasusJobHandlersTest {
         assertThrows(ValidationFailedException.class, () -> scenario.validate(Map.of("name", "")));
         for (Map<String, Object> wrong : List.<Map<String, Object>>of(Map.of("collection", "notes"),
                 Map.of("collection", "notes", "fileIds", List.of()),
+                Map.of("collection", "My_Notes", "fileIds", List.of("7")),
+                Map.of("collection", "notes", "fileIds", List.of("7"), "options", Map.of("target", "ORACLE")),
+                Map.of("collection", "notes", "fileIds", List.of("7"), "options", Map.of("chunkSize", 800)),
                 Map.of("collection", "notes", "fileIds", List.of("7"), "rebuild", "yes"))) {
             assertThrows(ValidationFailedException.class, () -> indexing.validate(wrong), wrong.toString());
         }

@@ -33,6 +33,9 @@ import jakarta.validation.constraints.Size;
  *   <li>{@code CSV}: one row per artifact ({@code type}, {@code id}, {@code score}, {@code text}).</li>
  * </ul>
  *
+ * <p>A dataset has only numbers. With {@code JSON} the answer itself must be a table of numbers (such as a list of objects);
+ * with {@code CSV} it gets the {@code score} of the artifacts. Without them it is 422; a file takes every answer.</p>
+ *
  * <p>Example: {@code {"format":"CSV","target":"DATASET","name":"chapter 9 sources","ref":"dataset:14"}}</p>
  *
  * @param format {@code JSON} or {@code CSV}

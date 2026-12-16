@@ -15,28 +15,56 @@
  */
 package com.merlab.stackflow.application.rag;
 
+import com.merlab.stackflow.domain.error.ConflictException;
 import com.merlab.stackflow.domain.error.EngineNotInstalledException;
 import com.merlab.stackflow.domain.error.ErrorDetail;
 import com.merlab.stackflow.domain.error.NotFoundException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
+import com.merlab.stackflow.domain.file.StoredFile;
+import com.merlab.stackflow.domain.job.Job;
+import com.merlab.stackflow.domain.job.JobId;
+import com.merlab.stackflow.domain.job.JobResult;
+import com.merlab.stackflow.domain.job.JobType;
+import com.merlab.stackflow.domain.rag.RagDocument;
 import com.merlab.stackflow.domain.rag.RagIndexing;
+import com.merlab.stackflow.domain.stack.StackElement;
+import com.merlab.stackflow.jobs.JobQueueService;
 import com.merlab.stackflow.ports.PegasusRagPort;
+import com.merlab.stackflow.storage.data.DataManagerService;
 import com.merlab.stackflow.storage.file.FileStorageService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import java.io.ByteArrayInputStream;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Pattern;
 
 /** {@link PegasusRagService}. */
 @ApplicationScoped
 public class PegasusRagServiceBean implements PegasusRagService {
 
+    /** What PegasusRAG takes; it checks it again. */
+    private static final Pattern DOCUMENT =
+            Pattern.compile("[^\\p{Cntrl}:]+\\.(txt|md|html|htm|pdf)", Pattern.CASE_INSENSITIVE);
+    private static final long MAX_FILE = 20L << 20;
+    private static final long MAX_ALL = 100L << 20;
+
     private final PegasusRagPort pegasus;
     private final FileStorageService files;
+    private final DataManagerService data;
+    private final JobQueueService jobs;
 
     @Inject
-    public PegasusRagServiceBean(PegasusRagPort pegasus, FileStorageService files) {
+    public PegasusRagServiceBean(PegasusRagPort pegasus, FileStorageService files, DataManagerService data,
+            JobQueueService jobs) {
         this.pegasus = pegasus;
         this.files = files;
+        this.data = data;
+        this.jobs = jobs;
     }
 
     @Override
@@ -54,12 +82,61 @@ public class PegasusRagServiceBean implements PegasusRagService {
     }
 
     @Override
-    public void checkIndexing(RagIndexing indexing) {
+    public List<RagDocument> checkIndexing(RagIndexing indexing) {
+        List<RagDocument> documents = new ArrayList<>();
+        Set<String> names = new HashSet<>();
+        long all = 0;
         for (String id : indexing.fileIds()) {
             if (!id.matches("[1-9][0-9]{0,17}") || !files.exists(Long.parseLong(id))) {
-                throw new ValidationFailedException("Request is invalid",
-                        List.of(new ErrorDetail("fileIds", "there is no file " + id)));
+                throw wrongFile("there is no file " + id);
             }
+            StoredFile file = files.find(Long.parseLong(id));
+            String name = file.fileName();
+            if (!DOCUMENT.matcher(name).matches()) {
+                throw wrongFile("PegasusRAG reads txt, md, html and pdf, not " + name);
+            }
+            if (!names.add(name)) {
+                throw wrongFile("two files have the name " + name);
+            }
+            all += file.sizeBytes();
+            if (file.sizeBytes() == 0 || file.sizeBytes() > MAX_FILE || all > MAX_ALL) {
+                throw wrongFile(name + ": a file must have 1 byte to 20 MB, and all together 100 MB");
+            }
+            documents.add(new RagDocument(name, file.sizeBytes(), () -> files.open(Long.parseLong(id))));
         }
+        if (pegasus.useCases().stream().anyMatch(useCase -> useCase.id().equals(indexing.collection()))) {
+            throw new ConflictException("PegasusRAG has a use case " + indexing.collection()
+                    + "; it cannot add files to it or replace it. Take another name");
+        }
+        return documents;
+    }
+
+    @Override
+    public String export(String username, boolean admin, JobId id, String format, boolean dataset, String name) {
+        Job job = jobs.get(username, admin, id);
+        if (job.type() != JobType.RAG_QUERY && job.type() != JobType.RAG_SCENARIO) {
+            throw new ConflictException("Job " + id + " is " + job.type() + ", not a question to PegasusRAG");
+        }
+        if (!(jobs.result(username, admin, id).filter(result -> result.success()).map(JobResult::value).orElse(null)
+                instanceof Map<?, ?> answer)) {
+            throw new ConflictException("Job " + id + " has no answer: it failed or was cancelled");
+        }
+        String called = name == null || name.isBlank() ? "rag-" + id : name.strip();
+        if (dataset) {
+            StackElement table = RagResultExporter.dataset(answer, format);
+            Map<String, Object> meta = new LinkedHashMap<>(table.meta());
+            meta.put("format", format);
+            meta.put("origin", "JOB");
+            meta.put("jobId", id.toString());
+            return data.save(username, new StackElement(table.type(), null, table.value(), meta), "dataset:" + called);
+        }
+        boolean json = RagResultExporter.JSON.equals(format);
+        String ending = json ? ".json" : ".csv";
+        return "file:" + files.store(new ByteArrayInputStream(RagResultExporter.file(answer, format)),
+                called.endsWith(ending) ? called : called + ending, json ? "application/json" : "text/csv", username).id();
+    }
+
+    private static ValidationFailedException wrongFile(String message) {
+        return new ValidationFailedException("Request is invalid", List.of(new ErrorDetail("fileIds", message)));
     }
 }

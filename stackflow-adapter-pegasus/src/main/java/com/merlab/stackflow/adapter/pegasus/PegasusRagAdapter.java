@@ -25,6 +25,7 @@ import com.merlab.stackflow.domain.health.EngineHealth;
 import com.merlab.stackflow.domain.health.HealthState;
 import com.merlab.stackflow.domain.job.JobContext;
 import com.merlab.stackflow.domain.rag.Conversation;
+import com.merlab.stackflow.domain.rag.RagDocument;
 import com.merlab.stackflow.domain.rag.RagIndexing;
 import com.merlab.stackflow.domain.rag.RagOutcome;
 import com.merlab.stackflow.domain.rag.RagQuery;
@@ -221,11 +222,9 @@ public class PegasusRagAdapter implements PegasusRagPort, AutoCloseable {
                 null, null);
     }
 
-    /** Use cases index their own documents when they run; there is no call for other files yet (J4.4). */
     @Override
-    public Map<String, Object> index(RagIndexing indexing, JobContext context) {
-        address();
-        throw new CapabilityNotSupportedException("Files cannot be indexed in PegasusRAG yet (step J4.4)");
+    public Map<String, Object> index(RagIndexing indexing, List<RagDocument> documents, JobContext context) {
+        return new PegasusFactory(engine()).publish(indexing, documents, context);
     }
 
     @Override

@@ -105,7 +105,7 @@ class PegasusRagAdapterTest {
         assertThrows(ValidationFailedException.class, () -> pegasus.runScenario("coffee", null));
         assertThrows(CapabilityNotSupportedException.class,
                 () -> pegasus.query(new RagQuery("simple-qa", "test", "Hi", "FULL_RAG"), null));
-        assertThrows(CapabilityNotSupportedException.class, () -> pegasus.index(null, null));
+        assertThrows(CapabilityNotSupportedException.class, () -> pegasus.index(null, List.of(), null));
         assertThrows(CapabilityNotSupportedException.class, pegasus::conversations);
         assertEquals(Conversation.State.MEMORY_NOT_CONFIGURED, pegasus.conversation("test").state());
         assertEquals(0, pegasus.messages("test", 5).total());

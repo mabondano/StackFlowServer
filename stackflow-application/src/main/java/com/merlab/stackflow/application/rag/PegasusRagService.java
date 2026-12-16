@@ -15,7 +15,10 @@
  */
 package com.merlab.stackflow.application.rag;
 
+import com.merlab.stackflow.domain.job.JobId;
+import com.merlab.stackflow.domain.rag.RagDocument;
 import com.merlab.stackflow.domain.rag.RagIndexing;
+import java.util.List;
 
 /**
  * What is checked before PegasusRAG gets work (J1.2), so a mistake is answered at once and gives no failed job. The
@@ -34,9 +37,26 @@ public interface PegasusRagService {
     void checkUseCase(String useCaseId);
 
     /**
-     * Checks that the files are there.
+     * Checks that PegasusRAG can index these files under this id.
      *
-     * @throws com.merlab.stackflow.domain.error.ValidationFailedException if an id is no stored file
+     * @return the files, in the order of the request
+     * @throws com.merlab.stackflow.domain.error.ValidationFailedException if an id is no stored file, or PegasusRAG does
+     *                                                                     not take such a file
+     * @throws com.merlab.stackflow.domain.error.ConflictException         if there is a use case with this id
      */
-    void checkIndexing(RagIndexing indexing);
+    List<RagDocument> checkIndexing(RagIndexing indexing);
+
+    /**
+     * Saves the answer of a finished job (J5.2), so that a pipeline can load it. It is the only way from PegasusRAG to
+     * MerLabCore.
+     *
+     * @param format  {@code JSON} or {@code CSV}
+     * @param dataset whether it becomes a dataset; otherwise a file
+     * @param name    of the dataset or file; {@code null} or blank for one with the id of the job
+     * @return the reference of what is new, such as {@code dataset:14}
+     * @throws com.merlab.stackflow.domain.error.NotFoundException            if there is no such job, or it is not yours
+     * @throws com.merlab.stackflow.domain.error.ConflictException            if it is no question that has its answer
+     * @throws com.merlab.stackflow.domain.error.UnprocessableResultException if the answer has no numbers for a dataset
+     */
+    String export(String username, boolean admin, JobId id, String format, boolean dataset, String name);
 }

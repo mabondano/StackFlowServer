@@ -68,9 +68,13 @@ public final class RagExamples {
 
     /** Files to index. */
     public static final String INDEXING = """
-            {"collection":"pump-manuals","fileIds":["7","8"],"rebuild":false}""";
+            {"collection":"pump-manuals","fileIds":["7","8"],"options":{"title":"Pump manuals"}}""";
 
-    /** What to do with an answer. */
+    /** An answer as a file; that works for every answer. */
+    public static final String EXPORT_FILE = """
+            {"format":"JSON","target":"FILE","name":"pump answer"}""";
+
+    /** The scores of the sources of an answer as a dataset. */
     public static final String EXPORT = """
             {"format":"CSV","target":"DATASET","name":"pump answers"}""";
 

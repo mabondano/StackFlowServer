@@ -32,8 +32,8 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * {@code RAG_INDEXING} (J1.4): puts stored files into a collection of PegasusRAG. Payload: the fields of
- * {@code RagIndexingDTO}; the result is what the engine says. One at a time: two could change the same collection.
+ * {@code RAG_INDEXING} (J1.4): indexes stored files as a new use case of PegasusRAG. Payload: the fields of
+ * {@code RagIndexingDTO}; the result is what the engine says. One at a time: two could want the same id.
  */
 @ApplicationScoped
 public class PegasusIndexingJobHandler implements JobHandler {
@@ -42,8 +42,13 @@ public class PegasusIndexingJobHandler implements JobHandler {
     private static final String FILE_IDS = "fileIds";
     private static final String REBUILD = "rebuild";
     private static final String OPTIONS = "options";
-    private static final int MAX_NAME = 100;
-    private static final int MAX_FILES = 1_000;
+    private static final int MAX_NAME = 63;
+    private static final int MAX_FILES = 500;
+
+    /** Ids of use cases in PegasusRAG. */
+    private static final String ID = "[a-z][a-z0-9]*(-[a-z0-9]+)*";
+    private static final Map<String, String> OPTION_VALUES = Map.of("title", ".{0,240}", "target", "QDRANT|NEO4J|HYBRID",
+            "exampleQuestion", "(?s).{0,1000}");
 
     private final PegasusRagPort pegasus;
     private final PegasusRagService service;
@@ -78,15 +83,30 @@ public class PegasusIndexingJobHandler implements JobHandler {
         }
         @SuppressWarnings("unchecked") // JSON objects have texts as names
         Map<String, Object> options = RagPayload.optional(payload, OPTIONS, Map.class, "an object");
-        return new RagIndexing(RagPayload.text(payload, COLLECTION, MAX_NAME), files.stream().map(String::valueOf).toList(),
+        String collection = RagPayload.text(payload, COLLECTION, MAX_NAME);
+        if (!collection.matches(ID)) {
+            throw RagPayload.invalid(COLLECTION, "must be small letters and digits, with - between words");
+        }
+        if (options != null) {
+            options.forEach(PegasusIndexingJobHandler::checkOption);
+        }
+        return new RagIndexing(collection, files.stream().map(String::valueOf).toList(),
                 Boolean.TRUE.equals(RagPayload.optional(payload, REBUILD, Boolean.class, "true or false")), options);
+    }
+
+    private static void checkOption(String name, Object value) {
+        String allowed = OPTION_VALUES.get(name);
+        if (allowed == null || !(value instanceof String text) || !text.matches(allowed)) {
+            throw RagPayload.invalid(OPTIONS + "." + name,
+                    "options are the texts title, exampleQuestion and target (QDRANT, NEO4J or HYBRID)");
+        }
     }
 
     @Override
     public JobResult execute(Map<String, Object> payload, JobContext context) {
         RagIndexing indexing = toIndexing(payload);
         context.emit(JobEvent.of(Instant.now(), indexing.collection(), "STARTED", null));
-        Map<String, Object> result = pegasus.index(indexing, context);
+        Map<String, Object> result = pegasus.index(indexing, service.checkIndexing(indexing), context);
         context.emit(JobEvent.of(Instant.now(), indexing.collection(), "COMPLETED", null));
         return JobResult.success(result);
     }

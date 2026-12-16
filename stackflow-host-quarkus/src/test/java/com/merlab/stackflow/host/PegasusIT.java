@@ -40,11 +40,16 @@ class PegasusIT extends AbstractExampleIT {
 
     private static final String JOBS = ApiPaths.API_BASE + ApiPaths.Jobs.RESOURCE;
     private static final int LONGEST_SECONDS = 300;
+    private static final String QUESTION = "\u00bfCada cu\u00e1ntos d\u00edas se cambia el filtro de la bomba B?";
 
     /** As a job, because a model needs longer than a test waits for an answer. */
     private static JsonNode ask(String question) throws Exception {
         String job = read(202, sendJson("POST", JOBS, "{\"type\":\"RAG_QUERY\",\"payload\":" + question + "}"))
                 .get("jobId").asText();
+        return end(job);
+    }
+
+    private static JsonNode end(String job) throws Exception {
         for (int second = 0; second < LONGEST_SECONDS; second++) {
             HttpResponse<String> answer = get(JOBS + "/" + job + "/result");
             if (answer.statusCode() != 409) {
@@ -86,6 +91,10 @@ class PegasusIT extends AbstractExampleIT {
         assertTrue(result.at("/trace/events").size() > 1, result.toString());
         String job = answer.headers().firstValue("Location").orElseThrow().replaceAll(".*/", "");
         assertTrue(read(200, get(JOBS + "/" + job + "/events")).findValuesAsText("node").contains("llm-generation"));
+        JsonNode file = read(201, sendJson("POST", RAG + "/runs/" + job + "/export", RagExamples.EXPORT_FILE));
+        String stored = ApiPaths.API_BASE + "/files/" + file.get("ref").asText().substring("file:".length());
+        assertEquals("pump answer.json", read(200, get(stored)).get("fileName").asText());
+        assertEquals(204, send("DELETE", stored).statusCode());
     }
 
     /** One or two of each family (J4.2). Those that read files of the user are not here: the files are not ours. */
@@ -108,6 +117,25 @@ class PegasusIT extends AbstractExampleIT {
         assertEquals(200, get(log + "/raw").statusCode());
         assertEquals("MEMORY_NOT_CONFIGURED", read(200, get(RAG + "/conversations/it")).get("state").asText());
         assertEquals(409, get(RAG + "/conversations").statusCode());
+    }
+
+    /** Two manuals become a use case that knows what is in them (J4.4). It stays, as an example. */
+    @Test
+    void filesBecomeAUseCase() throws Exception {
+        String id = "ejemplo-manuales-bomba";
+        if (!read(200, get(RAG + "/usecases")).toString().contains(id)) {
+            String body = "{\"collection\":\"" + id + "\",\"fileIds\":[\"" + upload("rag/bomba-manual-a.md", "text/markdown")
+                    + "\",\"" + upload("rag/bomba-manual-b.md", "text/markdown") + "\"],\"options\":{\"title\":"
+                    + "\"Ejemplo: manuales de dos bombas\",\"exampleQuestion\":\"" + QUESTION + "\"}}";
+            JsonNode job = end(read(202, sendJson("POST", RAG + "/indexing", body)).get("jobId").asText());
+            assertEquals(2, job.get("documents").size(), job.toString());
+        }
+        JsonNode answer = ask("{\"useCaseId\":\"" + id + "\",\"sessionId\":\"it\",\"userInput\":\"" + QUESTION + "\"}");
+        assertFalse(answer.get("finalOutput").asText().isBlank(), answer.toString());
+        long again = upload("rag/bomba-manual-a.md", "text/markdown");
+        assertEquals(409, sendJson("POST", RAG + "/indexing", "{\"collection\":\"" + id + "\",\"fileIds\":[\"" + again
+                + "\"]}").statusCode());
+        delete(ApiPaths.API_BASE + "/files", again);
     }
 
     /** The library checks its databases itself. */

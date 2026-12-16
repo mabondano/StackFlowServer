@@ -18,6 +18,7 @@ package com.merlab.stackflow.ports;
 import com.merlab.stackflow.domain.health.EngineHealth;
 import com.merlab.stackflow.domain.job.JobContext;
 import com.merlab.stackflow.domain.rag.Conversation;
+import com.merlab.stackflow.domain.rag.RagDocument;
 import com.merlab.stackflow.domain.rag.RagIndexing;
 import com.merlab.stackflow.domain.rag.RagQuery;
 import com.merlab.stackflow.domain.rag.RagResult;
@@ -69,8 +70,14 @@ public interface PegasusRagPort {
      */
     RagResult runScenario(String name, JobContext context);
 
-    /** Indexes stored files and says what was done. */
-    Map<String, Object> index(RagIndexing indexing, JobContext context);
+    /**
+     * Indexes the files as a new use case and says what was done.
+     *
+     * @param documents the files of {@code indexing}, in its order
+     * @throws com.merlab.stackflow.domain.error.CapabilityNotSupportedException if the engine has no place for files
+     * @throws com.merlab.stackflow.domain.error.ConflictException               if it refuses the id
+     */
+    Map<String, Object> index(RagIndexing indexing, List<RagDocument> documents, JobContext context);
 
     /**
      * All conversations.

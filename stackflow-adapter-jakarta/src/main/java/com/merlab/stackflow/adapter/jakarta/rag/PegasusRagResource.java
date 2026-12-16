@@ -31,7 +31,6 @@ import com.merlab.stackflow.contract.rag.RagIndexingDTO;
 import com.merlab.stackflow.contract.rag.RagRequestDTO;
 import com.merlab.stackflow.contract.rag.RagResponseDTO;
 import com.merlab.stackflow.contract.rag.UseCaseListDTO;
-import com.merlab.stackflow.domain.error.CapabilityNotSupportedException;
 import com.merlab.stackflow.domain.job.Job;
 import com.merlab.stackflow.domain.job.JobResult;
 import com.merlab.stackflow.domain.job.JobType;
@@ -126,7 +125,8 @@ public class PegasusRagResource {
             examples = {
                 @ExampleObject(name = "summary", summary = "Summarize a text", value = RagExamples.QUERY),
                 @ExampleObject(name = "model", summary = "Ask the language model", value = RagExamples.QUERY_LIVE),
-                @ExampleObject(name = "bible", summary = "Ask the Bible (needs its files on the server)", value = RagExamples.QUERY_BIBLE)}))
+                @ExampleObject(name = "bible", summary = "Ask the Bible (needs its files on the server)",
+                        value = RagExamples.QUERY_BIBLE)}))
     @APIResponse(responseCode = "200", description = "The answer",
             headers = @Header(name = HttpHeaders.LOCATION, description = "The job of this question",
                     schema = @Schema(implementation = String.class)),
@@ -211,14 +211,19 @@ public class PegasusRagResource {
     @Path(ApiPaths.Rag.INDEXING)
     @Consumes(MediaType.APPLICATION_JSON)
     @RolesAllowed(Roles.ADMIN)
-    @Operation(summary = "Index files", description = "Puts files of GET /files into a collection of PegasusRAG. You get a "
-            + "job; its result is at GET /jobs/{id}/result.")
+    @Operation(summary = "Index files", description = "Files of GET /files (txt, md, html or pdf) become a new use case "
+            + "of PegasusRAG: collection is its id. You get a job; when it is COMPLETED, ask the use case with POST "
+            + "/rag/query. PegasusRAG keeps the files in its MinIO. It cannot add files to a use case later.")
     @RequestBody(required = true, content = @Content(mediaType = MediaType.APPLICATION_JSON,
             schema = @Schema(implementation = RagIndexingDTO.class),
             examples = @ExampleObject(name = "manuals", summary = "Two files", value = RagExamples.INDEXING)))
     @APIResponse(responseCode = "202", description = "The job",
             content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = JobDTO.class),
                     examples = @ExampleObject(name = "job", summary = "The job", value = RagExamples.JOB)))
+    @APIResponse(responseCode = "400", description = "An id is no file, or PegasusRAG does not read such a file",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = ErrorDTO.class)))
+    @APIResponse(responseCode = "409", description = "There is a use case with this id",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = ErrorDTO.class)))
     public Response index(@Valid @NotNull RagIndexingDTO body, @Context SecurityContext security,
             @Context HttpHeaders headers, @Context UriInfo uri) {
         return accepted(start(JobType.RAG_INDEXING, PegasusRagMapper.toPayload(body), security, headers), security, uri);
@@ -229,19 +234,34 @@ public class PegasusRagResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @RolesAllowed(Roles.ANALYST)
     @Operation(summary = "Save an answer for a pipeline", description = "Makes a dataset or a file from the answer of a "
-            + "finished job, so a pipeline can LOAD it. Comes with step J5; until then it answers 409.")
+            + "finished job, so a pipeline can LOAD it with the ref you get. A file takes every "
+            + "answer: JSON is all of it, CSV its sources. A dataset has only numbers: JSON if the answer itself is a table "
+            + "of numbers, CSV for the scores of the sources.")
     @RequestBody(required = true, content = @Content(mediaType = MediaType.APPLICATION_JSON,
             schema = @Schema(implementation = RagExportDTO.class),
-            examples = @ExampleObject(name = "dataset", summary = "As a dataset", value = RagExamples.EXPORT)))
+            examples = {
+                @ExampleObject(name = "file", summary = "As a file; works for every answer",
+                        value = RagExamples.EXPORT_FILE),
+                @ExampleObject(name = "dataset", summary = "The scores of its sources as a dataset",
+                        value = RagExamples.EXPORT)}))
     @APIResponse(responseCode = "201", description = "What was created",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
                     schema = @Schema(implementation = RagExportDTO.class),
                     examples = @ExampleObject(name = "created", summary = "A dataset", value = RagExamples.EXPORTED)))
+    @APIResponse(responseCode = "409", description = "The job is no question, has not finished or has no answer",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = ErrorDTO.class)))
+    @APIResponse(responseCode = "422", description = "The answer has no numbers for a dataset",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = ErrorDTO.class)))
     public Response export(
             @Parameter(description = "Id of the job of the question") @PathParam(ApiPaths.Params.JOB_ID) String jobId,
-            @Valid @NotNull RagExportDTO body) {
+            @Valid @NotNull RagExportDTO body, @Context SecurityContext security, @Context UriInfo uri) {
         service.requireInstalled();
-        throw new CapabilityNotSupportedException("Answers of PegasusRAG cannot be exported yet (step J5)");
+        boolean dataset = "DATASET".equals(body.target());
+        String ref = service.export(security.getUserPrincipal().getName(), security.isUserInRole(Roles.ADMIN),
+                JobMapper.toId(jobId), body.format(), dataset, body.name());
+        URI address = uri.getBaseUriBuilder().path(dataset ? ApiPaths.Datasets.RESOURCE : ApiPaths.Files.RESOURCE)
+                .path(ref.substring(ref.indexOf(':') + 1)).build();
+        return Response.created(address).entity(body.created(ref)).build();
     }
 
     private StartedJob start(JobType type, Map<String, Object> payload, SecurityContext security, HttpHeaders headers) {

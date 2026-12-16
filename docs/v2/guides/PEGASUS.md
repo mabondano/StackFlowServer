@@ -6,11 +6,14 @@ Pegasus corre **dentro** de este servidor, como JAR y sin cambios (DA-024). Los 
 
 | Dónde | Qué |
 |---|---|
-| Mac mini | `ollama serve` con `OLLAMA_HOST=0.0.0.0`, y Docker con Qdrant, PostgreSQL, Neo4j y Redis |
+| Mac mini | `ollama serve` con `OLLAMA_HOST=0.0.0.0`, y Docker con Qdrant, PostgreSQL, Neo4j, Redis y MinIO (puerto 9000 abierto a la red: `-p 9000:9000`) |
 | Mac mini | que no se duerma: `caffeinate -dims` en una ventana de Terminal |
 | Este PC | Pegasus instalado en `~/.m2` (`mvn install` en `MerLabRAG`). El perfil `pegasus` se activa solo si está |
 | `config/stackflow.local.properties` | `stackflow.pegasus.host=` la IP o el nombre del Mac mini |
 | `stackflow-host-quarkus/data/pegasus/config/local-secrets.properties` | las contraseñas, con los mismos nombres que en Pegasus. Fuera de git |
+| Windows, variables de usuario | Pegasus las lee solo de ahí: `PEGASUS_MINIO_ENDPOINT` (`http://<IP>:9000`), `PEGASUS_MINIO_BUCKET` (`pegasus-drafts`) y, para los casos con scripts, `PEGASUS_GROOVY_WORKER_IMAGE`, `PEGASUS_GRAALJS_WORKER_IMAGE` y `PEGASUS_GRAALPY_WORKER_IMAGE` (`pegasus-…-worker:m70`) |
+
+Las variables se ponen con `setx` y valen para los programas abiertos después. Sin ellas no salen los casos publicados con UserFactory: Pegasus los carga todos o ninguno.
 
 Si cambia la IP o una contraseña: cambia el archivo y llama a `POST /admin/pegasus/reload`. No hace falta parar el servidor. Un cambio en `config/stackflow.local.properties` sí necesita un reinicio.
 
@@ -31,6 +34,8 @@ Si cambia la IP o una contraseña: cambia el archivo y llama a `POST /admin/pega
 |---|---|
 | `GET /rag/usecases` | qué se puede preguntar |
 | `POST /rag/query` | preguntar. Más de dos minutos: 202 con un job |
+| `POST /rag/indexing` | archivos de `/files` (txt, md, html, pdf) → un caso de uso nuevo, con `collection` como nombre (§8) |
+| `POST /rag/runs/{jobId}/export` | guardar una respuesta para un pipeline (§9) |
 | `GET /rag/run-logs` | los 50 últimos logs, con su texto y su análisis |
 | `POST /rag/scenarios/{name}/runs` | `simple-qa`, `flowgraph-smoke`, `hybrid-retrieval-live`, `qdrant-live-smoke`, `neo4j-live-smoke` |
 
@@ -42,9 +47,9 @@ Respuestas de `POST /rag/query`: 200 respuesta válida; 422 Pegasus no acepta su
 
 - **Casos de exégesis (33):** leen tus archivos. Sin ellos, 422 con el nombre del archivo que falta. Están en la Mac; se copian una vez (§6).
 - **Casos con imagen o audio de entrada (3):** leen de una carpeta fija de la Mac, `\Users\merlyabondano\Docs\atlas-resources`. Se miran en J11.3.
-- **Casos publicados con UserFactory:** Pegasus los carga todos o ninguno, y alguno necesita MinIO. Hasta J8, donde MinIO será alcanzable, la lista solo tiene los que vienen con Pegasus.
+- **Casos publicados con scripts:** aparecen, pero sus scripts necesitan Docker en este PC (J10).
 - **Conversaciones:** Pegasus no guarda ninguna; las rutas lo dicen.
-- **Indexar archivos propios:** Pegasus solo indexa al publicar un caso de uso con UserFactory, y para eso exige MinIO. J4.4 espera a eso.
+- **Borrar o cambiar un caso indexado:** J8.3. Pegasus no puede añadir archivos a un caso ni reemplazarlo; un nombre que ya existe da 409.
 - **Qdrant:** al comprobar Qdrant, Pegasus no cierra una de sus conexiones. En el log puede salir `Previous channel … was garbage collected without being shut down`. No afecta a las respuestas.
 - Los logs están en `target/run-logs`, bajo la carpeta donde corre el servidor. Pegasus no deja cambiarla desde fuera; `mvn clean` los borra.
 
@@ -81,3 +86,32 @@ Probados los 72 con el Mac mini (16.12.2026). Todos llegan a Pegasus; el reparto
 | Exegesis | 33 | una pregunta sobre un pasaje | necesitan sus archivos |
 
 Los módulos de diagnóstico (industrial y software) están en el servidor, pero el perfil `local-ollama` no tiene ningún caso de uso con ellos.
+
+## 8. Indexar archivos propios (J4.4)
+
+1. `POST /files` con cada archivo; apunta el `id`.
+2. `POST /rag/indexing` (ADMIN):
+
+```json
+{"collection":"manuales-bomba","fileIds":["7","8"],
+ "options":{"title":"Manuales de bombas","target":"QDRANT","exampleQuestion":"¿Cada cuántos días se cambia el filtro?"}}
+```
+
+3. Sigue el job. Al terminar, pregunta con `POST /rag/query` y `"useCaseId":"manuales-bomba"`.
+
+`target` dice dónde se busca: `QDRANT` (por defecto), `NEO4J` o `HYBRID`. El nombre lleva letras minúsculas, números y guiones. Límites de Pegasus: 500 archivos, 20 MB cada uno y 100 MB juntos. Los originales quedan en MinIO.
+
+Ejemplo guardado: el caso `ejemplo-manuales-bomba`, con los archivos de `docs/v2/examples/rag`. El modelo pequeño (`llama3.2:3b`) contesta a veces que no tiene bastante información aunque los trozos correctos estén ahí; eso depende del modelo.
+
+## 9. Guardar una respuesta para un pipeline (J5)
+
+`POST /rag/runs/{jobId}/export`. El `jobId` está al final de la cabecera `Location` de `POST /rag/query`. La respuesta trae `ref`, que sirve tal cual en un paso `LOAD`.
+
+| `target` | `format` | Qué se guarda |
+|---|---|---|
+| `FILE` | `JSON` | la respuesta entera |
+| `FILE` | `CSV` | una línea por fuente |
+| `DATASET` | `JSON` | la respuesta, si ella misma es una tabla de números; si no, 422 |
+| `DATASET` | `CSV` | los `score` de las fuentes; sin fuentes, 422 |
+
+Un dataset solo tiene números. Para un texto, usa `FILE`: en el pipeline entra como `TEXT`. Pegasus no da un `score` a sus fuentes, así que hoy valen 0.

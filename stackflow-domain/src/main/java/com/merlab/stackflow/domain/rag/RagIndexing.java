@@ -22,12 +22,12 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Stored files that PegasusRAG shall index (step J4.4).
+ * Stored files that PegasusRAG shall index (J4.4): they become a new use case that can be asked about them.
  *
- * @param collection name of the collection
+ * @param collection id of the new use case
  * @param fileIds    files of {@code /files}
- * @param rebuild    whether the collection is emptied first
- * @param options    for the engine, as they are
+ * @param rebuild    whether it shall replace a use case with this id
+ * @param options    for the engine: {@code title}, {@code target} and {@code exampleQuestion}
  */
 public record RagIndexing(String collection, List<String> fileIds, boolean rebuild, Map<String, Object> options) {
 
