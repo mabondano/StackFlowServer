@@ -120,11 +120,12 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | M     | M1        | Pruebas y rendimiento                                | 0/3   | Pendiente |
 | M     | M2        | Documentación y seguridad                            | 0/3   | Pendiente |
 | M     | M3        | Release                                              | 0/3   | Pendiente |
+| M     | M4        | Ejemplos guardados en la base de datos               | 0/3   | Pendiente |
 | UC    | UC1       | Trading con datos en tiempo real                     | 0/4   | Pendiente |
 | N     | N1        | Diseño del lenguaje                                  | 0/2   | Pendiente |
 | N     | N2        | Integración                                          | 0/4   | Pendiente |
-c
-Total: 107 milestones, 577 micropasos.
+
+Total: 108 milestones, 580 micropasos.
 
 ---
 
@@ -1252,6 +1253,14 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 | M3.1 | Versión 2.0.0, README y CHANGELOG. |  | Pendiente |  |  |  |
 | M3.2 | Tag v2.0.0 y push (con aprobación). | 👤 | Pendiente |  |  |  |
 | M3.3 | Rama por defecto en GitHub. | 👤 | Pendiente |  |  |  |
+
+### M4 · Ejemplos guardados en la base de datos
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| M4.1 | Elegir qué funciones llevan ejemplo. | 👤 | Pendiente |  |  |  |
+| M4.2 | Crearlos por la API en stackflowdb, probarlos y dejarlos parados. |  | Pendiente |  |  |  |
+| M4.3 | Abrirlos en Swagger y escribir la lista con sus ids. |  | Pendiente |  |  |  |
 
 ## Grupo UC · Primer use case real
 

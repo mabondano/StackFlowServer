@@ -1430,6 +1430,15 @@ Todo lo de CL §3.6, §3.9, §3.10, §4.2–4.6 y §5.1/§5.6 sigue válido con 
 | M3.2 | 👤 Tag `v2.0.0` y push (con aprobación). | git | tag remoto |
 | M3.3 | 👤 Rama por defecto en GitHub. | GitHub | decisión |
 
+### M4 · Ejemplos guardados en la base de datos
+**Objetivo:** ejemplos de algunas funciones, no de todas, que se abren con Swagger. **Depende de:** el REST terminado. Va antes de probar el frontend (usuario, 16.12.2026).
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| M4.1 | 👤 Elegir qué funciones llevan ejemplo. Propuesta: un proyecto de trading y uno de audio, escenarios, un caso de uso, un workspace, una regla de alerta y los streams de Kraken, Binance y CSV. | Umsetzungsplan | lista aprobada |
+| M4.2 | Crearlos por la API en `stackflowdb`, con nombres claros, probarlos y dejarlos parados. | `stackflowdb` | cada uno da su resultado |
+| M4.3 | Abrirlos en Swagger y escribir la lista: qué es cada uno, su id y qué llamada lo muestra. | `docs/v2/EXAMPLES.md` | Swagger |
+
 ---
 
 ## Grupo UC · Primer use case real
