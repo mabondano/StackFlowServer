@@ -80,6 +80,11 @@ public class PegasusQueryJobHandler implements JobHandler {
         RagQuery query = toQuery(payload);
         context.emit(JobEvent.of(Instant.now(), query.useCaseId(), "STARTED", null));
         RagResult result = pegasus.query(query, context);
+        if (result.trace() != null) {
+            // The engine tells its steps only at the end
+            result.trace().events().forEach(step -> context.emit(
+                    JobEvent.of(Instant.now(), step.operator(), step.type(), step.durationMs() + " ms")));
+        }
         context.emit(JobEvent.of(Instant.now(), query.useCaseId(), result.outcome().name(), null));
         return JobResult.success(RagPayload.toMap(result));
     }

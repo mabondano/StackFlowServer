@@ -206,6 +206,8 @@
                 <configuration>
                     <systemPropertyVariables>
                         <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
+                        <!-- The tests never call the Mac mini, even if config/stackflow.local.properties names it -->
+                        <stackflow.pegasus.host></stackflow.pegasus.host>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>
@@ -223,6 +225,22 @@
     </build>
 
     <profiles>
+        <profile>
+            <!-- PegasusRAG inside this server (step J2.2); without it, UnavailablePegasusRag answers. Active if its jar is installed -->
+            <id>pegasus</id>
+            <activation>
+                <file>
+                    <exists>${user.home}/.m2/repository/com/merlab/rag/merlab-rag-distribution/0.1.0-SNAPSHOT/merlab-rag-distribution-0.1.0-SNAPSHOT.jar</exists>
+                </file>
+            </activation>
+            <dependencies>
+                <dependency>
+                    <groupId>com.merlab</groupId>
+                    <artifactId>stackflow-adapter-pegasus</artifactId>
+                    <version>${project.version}</version>
+                </dependency>
+            </dependencies>
+        </profile>
         <profile>
             <!-- The connection to ModelForge on a Mac mini (step H3.3); without it, UnavailableModelForge answers -->
             <id>modelforge</id>

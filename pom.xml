@@ -178,15 +178,16 @@
             <!--
               Active automatically when the PegasusRAG jar (MerLabRAG) is installed in the local repository.
               Maven only interpolates system properties here, so the version is written literally;
-              update it when merlab-rag changes version. Force: -Ppegasus. Disable: -P!pegasus.
+              update it when merlab-rag changes version, also in the host and in the architecture tests.
+              Force: -Ppegasus. Disable: -P!pegasus.
             -->
             <activation>
                 <file>
-                    <exists>${user.home}/.m2/repository/com/merlab/rag/merlab-rag/0.1.0-SNAPSHOT/merlab-rag-0.1.0-SNAPSHOT.jar</exists>
+                    <exists>${user.home}/.m2/repository/com/merlab/rag/merlab-rag-distribution/0.1.0-SNAPSHOT/merlab-rag-distribution-0.1.0-SNAPSHOT.jar</exists>
                 </file>
             </activation>
             <modules>
-                <!-- <module>stackflow-adapter-pegasus</module>  (added in step J2.2) -->
+                <module>stackflow-adapter-pegasus</module>
             </modules>
         </profile>
         <profile>

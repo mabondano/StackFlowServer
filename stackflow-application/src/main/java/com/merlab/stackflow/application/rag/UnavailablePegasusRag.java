@@ -55,6 +55,11 @@ public class UnavailablePegasusRag implements PegasusRagPort {
     }
 
     @Override
+    public EngineHealth reload() {
+        throw missing();
+    }
+
+    @Override
     public List<RagUseCase> useCases() {
         throw missing();
     }

@@ -25,7 +25,11 @@ public final class RagExamples {
             {"useCaseId":"doc-summary","sessionId":"first-steps",
              "userInput":"The pump runs at 1500 rpm. The filter must be changed every 30 days. Wear gloves."}""";
 
-    /** A question about the Bible. */
+    /** A question to the language model. */
+    public static final String QUERY_LIVE = """
+            {"useCaseId":"simple-qa-live","sessionId":"first-steps","userInput":"What is RAG?"}""";
+
+    /** A question about the Bible; its files must be on the computer of the server. */
     public static final String QUERY_BIBLE = """
             {"useCaseId":"bible-qa","sessionId":"first-steps","userInput":"What does Romans 9 say about election?"}""";
 
@@ -57,6 +61,10 @@ public final class RagExamples {
     /** The flows. */
     public static final String FLOWS = """
             {"flows":["simple-qa","simple-qa-live","technical-validation-fail"]}""";
+
+    /** PegasusRAG after a new start. */
+    public static final String RELOADED = """
+            {"name":"pegasus","status":"UP"}""";
 
     /** Files to index. */
     public static final String INDEXING = """

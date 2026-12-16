@@ -120,6 +120,20 @@ public final class ConfigKeys {
     /** Key of {@link #MODELFORGE_URL}, only in {@code config/stackflow.local.properties} or the environment. */
     public static final String MODELFORGE_API_KEY = "stackflow.modelforge.apiKey";
 
+    /**
+     * Name or IP address of the computer with the models and the databases of PegasusRAG (J2.3), such as
+     * {@code mac-mini.local}. Only used by a build with the profile {@code pegasus}. Without it, PegasusRAG counts as not
+     * installed. A change works after {@code POST /admin/pegasus/reload}.
+     */
+    public static final String PEGASUS_HOST = "stackflow.pegasus.host";
+
+    /**
+     * The folder with the configuration of PegasusRAG (J2.3). Its passwords are in
+     * {@code config/local-secrets.properties} of this folder. Default: {@code data/pegasus}, below the folder where the
+     * server runs.
+     */
+    public static final String PEGASUS_DIR = "stackflow.pegasus.dir";
+
     private static final String JOB_TIMEOUT = "stackflow.jobs.timeout.";
     private static final String JOB_RETRIES = "stackflow.jobs.retries.";
 
@@ -139,6 +153,7 @@ public final class ConfigKeys {
             Map.entry(STREAM_BINANCE_URL, "wss://data-stream.binance.vision/ws"),
             Map.entry(ML_MODEL_CACHE_BYTES, "268435456"),
             Map.entry(ML_FILES_DIR, "data/ml-files"),
+            Map.entry(PEGASUS_DIR, "data/pegasus"),
             Map.entry(STORAGE_DIR, "data/files"),
             Map.entry(STORAGE_MAX_BYTES, "104857600"),
             Map.entry(ML_HTTP_HOSTS, "localhost:8090"),

@@ -46,6 +46,9 @@ public interface PegasusRagPort {
     /** State of the engine and of its parts. Never throws. */
     EngineHealth health();
 
+    /** Starts the engine again, so it reads its configuration once more; a running question gets its answer. */
+    EngineHealth reload();
+
     /** The use cases that can be asked, in the order of the engine. */
     List<RagUseCase> useCases();
 

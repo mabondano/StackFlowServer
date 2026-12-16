@@ -18,6 +18,7 @@ package com.merlab.stackflow.contract.rag;
 import static com.merlab.stackflow.contract.support.JsonTestSupport.fromJson;
 import static com.merlab.stackflow.contract.support.ValidationTestSupport.assertValid;
 
+import com.merlab.stackflow.contract.common.ComponentHealthDTO;
 import com.merlab.stackflow.contract.common.ErrorDTO;
 import com.merlab.stackflow.contract.job.JobDTO;
 import java.util.List;
@@ -29,12 +30,14 @@ class RagExamplesTest {
     @Test
     void theExamplesFitTheirClasses() {
         assertValid(fromJson(RagExamples.QUERY, RagRequestDTO.class));
+        assertValid(fromJson(RagExamples.QUERY_LIVE, RagRequestDTO.class));
         assertValid(fromJson(RagExamples.QUERY_BIBLE, RagRequestDTO.class));
         assertValid(fromJson(RagExamples.RESPONSE, RagResponseDTO.class));
         assertValid(fromJson(RagExamples.RESPONSE_INVALID, RagResponseDTO.class));
         assertValid(fromJson(RagExamples.JOB, JobDTO.class));
         assertValid(fromJson(RagExamples.USE_CASES, UseCaseListDTO.class));
         assertValid(fromJson(RagExamples.FLOWS, FlowListDTO.class));
+        assertValid(fromJson(RagExamples.RELOADED, ComponentHealthDTO.class));
         assertValid(fromJson(RagExamples.INDEXING, RagIndexingDTO.class));
         assertValid(fromJson(RagExamples.EXPORT, RagExportDTO.class));
         assertValid(fromJson(RagExamples.EXPORTED, RagExportDTO.class));

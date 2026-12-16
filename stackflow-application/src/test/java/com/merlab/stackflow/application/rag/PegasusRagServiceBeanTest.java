@@ -45,7 +45,7 @@ class PegasusRagServiceBeanTest {
         PegasusRagPort none = new UnavailablePegasusRag();
         assertFalse(none.installed());
         assertEquals(EngineHealth.of("pegasus", HealthState.NOT_INSTALLED), none.health());
-        for (Executable call : List.<Executable>of(none::useCases, none::flows, () -> none.query(null, null),
+        for (Executable call : List.<Executable>of(none::reload, none::useCases, none::flows, () -> none.query(null, null),
                 () -> none.runScenario("simple-qa", null), () -> none.index(null, null), none::conversations,
                 () -> none.conversation("s1"), () -> none.messages("s1", 1), () -> none.clearConversation("s1"),
                 () -> none.runLogs(1), () -> none.runLog("a"), () -> none.runLogText("a"), () -> none.analyzeRunLog("a"),

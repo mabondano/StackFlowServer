@@ -21,12 +21,14 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.merlab.stackflow.domain.error.EngineNotInstalledException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.job.JobContext;
+import com.merlab.stackflow.domain.job.JobEvent;
 import com.merlab.stackflow.domain.rag.RagAudit;
 import com.merlab.stackflow.domain.rag.RagIndexing;
 import com.merlab.stackflow.domain.rag.RagIssue;
@@ -40,6 +42,7 @@ import com.merlab.stackflow.ports.PegasusRagPort;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 /** The three {@code RAG_…} handlers with a simulated PegasusRAG (J1.4). */
 class PegasusJobHandlersTest {
@@ -72,6 +75,10 @@ class PegasusJobHandlersTest {
                         "events", List.of(Map.of("operator", "retrieve", "type", "OK", "durationMs", 3L))),
                 "auditResponse", Map.of("validation", "PASSED", "quality", Map.of())),
                 query.execute(QUESTION, context).value());
+        ArgumentCaptor<JobEvent> events = ArgumentCaptor.forClass(JobEvent.class);
+        verify(context, times(3)).emit(events.capture());
+        assertEquals(List.of("STARTED", "OK", "COMPLETED"),
+                events.getAllValues().stream().map(JobEvent::status).toList());
     }
 
     @Test

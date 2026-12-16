@@ -5804,3 +5804,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - `git pull --ff-only` y `mvn install` de MerLabRAG (`73891c8`), con permiso del usuario. El repositorio de Pegasus queda sin cambios.
 - **Commit:** `[J2.1] …`, con push de `v2`
 - **Siguiente:** J2.2
+
+### [J2.2] Módulo `stackflow-adapter-pegasus` · 16.12.2026
+- **Agente:** Claude.
+- Completo: la distribución y los dos módulos de diagnóstico, sin exclusiones. El perfil se activa solo si el JAR está en `~/.m2`.
+- Versiones: mandan las del BOM de Quarkus (Jackson 2.21, Netty 4.1, gRPC 1.81, Protobuf 4.35). LangChain4j 1.13.0. Comprobado en vivo con Qdrant y Neo4j.
+- SLF4J elige el registro de Quarkus; `slf4j-simple` sigue en el classpath.
+- `PegasusEngine` llama a `MiniServerRunner` por HTTP en un puerto libre de `localhost`. Sustituye a las clases de reparto del diseño (DA-024, punto 4).
+- **Commit:** `[J2.2] …`, con push de `v2`
+- **Siguiente:** J2.3
