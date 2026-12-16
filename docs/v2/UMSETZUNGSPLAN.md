@@ -5791,3 +5791,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - `POST /rag/runs/{jobId}/export` responde 409 hasta J5.
 - **Commit:** `[J1.3] …`, con push de `v2`
 - **Siguiente:** J1.5
+
+### [J1.5] Sin Pegasus el servidor sigue en pie · 16.12.2026
+- **Agente:** Claude.
+- `NoPegasusTest` (todas las rutas) y `NoPegasusIT` (servidor en marcha): 503 `ENGINE_NOT_INSTALLED`, y `/health/ready` está `UP`.
+- Build completo: 1713 tests y 56 IT, sin errores en el log.
+- **Commit:** `[J1.5] …`, con push de `v2`
+- **Siguiente:** J2.1

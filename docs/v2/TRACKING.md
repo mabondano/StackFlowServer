@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **J1.5**                                     |
-| Último terminado     | J1.3       |
+| Siguiente micropaso  | **J2.1**                                     |
+| Último terminado     | J1.5       |
 | Última actualización | 16.12.2026 |
 
 ## Resumen por milestone
@@ -109,7 +109,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | H     | H2        | Inferencia local (MerLabCore)                        | 3/3   | Terminado  |
 | H     | H3        | ModelForge remoto (Mac mini)                         | 4/5   | En proceso |
 | H     | H4        | Entrenar en ModelForge por API                       | 0/2   | Pendiente  |
-| J     | J1        | API Pegasus sin Pegasus                              | 4/5   | En proceso |
+| J     | J1        | API Pegasus sin Pegasus                              | 5/5   | Terminado  |
 | J     | J2        | Perfil `pegasus` y arranque                          | 0/5   | Pendiente  |
 | J     | J3        | Consultas                                            | 0/4   | Pendiente  |
 | J     | J4        | Casos de uso, memoria, logs e indexado               | 0/4   | Pendiente  |
@@ -1165,7 +1165,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 | J1.2 | UnavailablePegasusRag + PegasusRagServiceBean + guarda de jobs PEGASUS_*. |  | Terminado | 16.12.2026 | [J1.2] | `UnavailablePegasusRag`, `PegasusRagService` y `pegasus` en `/health/ready` |
 | J1.3 | PegasusRagMapper + todos los resources RAG (query, usecases, flows, conversations ×4, scenarios, run-logs ×… |  | Terminado | 16.12.2026 | [J1.3] | 14 rutas de `/rag`, con ejemplos en Swagger |
 | J1.4 | Handlers PegasusQueryJobHandler, PegasusScenarioJobHandler, PegasusIndexingJobHandler. |  | Terminado | 16.12.2026 | [J1.4] | Los tres handlers de `/rag` con un Pegasus simulado |
-| J1.5 | IT sin Pegasus: todo /rag/* → 503 ENGINE_NOT_INSTALLED; /health/ready UP. |  | Pendiente |  |  |  |
+| J1.5 | IT sin Pegasus: todo /rag/* → 503 ENGINE_NOT_INSTALLED; /health/ready UP. |  | Terminado | 16.12.2026 | [J1.5] | 1713 tests y 56 IT en verde |
 
 ### J2 · Perfil `pegasus` y arranque
 
