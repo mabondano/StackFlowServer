@@ -373,3 +373,19 @@ Además, como traducción: la fuente `JMS` se llama `MESSAGING`; los resultados 
 3. El escenario y el caso de uso se ejecutan con los datos que ya tienen, no con la ventana, y con los permisos de quien creó la regla.
 
 Como traducción: las reglas sobre valores del servidor (sin `streamId`) llegan con el grupo K; hasta entonces dan 400.
+
+## DA-021 · Fuentes en vivo
+
+**Fecha:** 16.12.2026 · **Estado:** decidido por el usuario en I4.2.
+
+| `sourceType` | Qué da | Cuenta |
+|---|---|---|
+| `FILE` | un CSV guardado en `/files`, enviado como si fuera en vivo; sirve con el mercado cerrado | no |
+| `KRAKEN` | precios de compra y venta de Kraken: EUR/USD, otras divisas y criptomonedas | no |
+| `BINANCE` | precios de compra y venta de Binance: criptomonedas y EUR/USDT | no |
+
+1. El servidor solo lee precios públicos. No envía datos del usuario ni órdenes.
+2. Solo se conecta a internet si hay un stream en marcha con esa fuente.
+3. El precio de Kraken o Binance es el de ese mercado; no es exactamente el de Dukascopy.
+4. El SDK de Dukascopy no entra en el servidor. Los precios de `merlab-trading` llegan por `/ws/streams/{id}/ingest` en UC1.
+5. Kafka y RabbitMQ no se necesitan ahora.

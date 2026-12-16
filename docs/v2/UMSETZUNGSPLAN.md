@@ -5647,3 +5647,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - `source` en `/streams`: los ajustes de la fuente (migración `V021__stream_source.sql`). Si la fuente se acaba, el stream calcula lo que falta y queda `STOPPED`. Si pierde la conexión sigue `RUNNING` y `error` dice por qué.
 - **Commit:** `[I4.1] …`, con push de `v2`
 - **Siguiente:** I4.2
+
+### [I4.2] Elección de las fuentes · 16.12.2026
+- **Agente:** Claude.
+- **Decidido por el usuario (DA-021):** un archivo CSV que simula el mercado y fuentes públicas gratuitas sin cuenta.
+- **Probado el 16.12.2026:** Kraken da EUR/USD (65 mensajes en 20 s), Binance da EUR/USDT, Coinbase da BTC-EUR. Se programan Kraken y Binance.
+- **Commit:** `[I4.2] …`, con push de `v2`
+- **Siguiente:** I4.3
