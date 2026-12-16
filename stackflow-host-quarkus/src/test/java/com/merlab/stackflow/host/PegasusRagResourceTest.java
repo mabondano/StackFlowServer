@@ -230,6 +230,8 @@ class PegasusRagResourceTest {
         givenAs("VIEWER").contentType("application/json").body(RagExamples.QUERY).when().post(RAG + "/query")
                 .then().statusCode(403);
         givenAs("ANALYST").when().get(RAG + "/run-logs").then().statusCode(403);
+        givenAs("ANALYST").contentType("application/json").body(RagExamples.DRAFT).when().post(RAG + "/factory/drafts")
+                .then().statusCode(403);
         givenAs("ANALYST").contentType("application/json").body(RagExamples.INDEXING).when().post(RAG + "/indexing")
                 .then().statusCode(403);
         givenAs("AUDITOR").when().get(RAG + "/run-logs").then().statusCode(200);

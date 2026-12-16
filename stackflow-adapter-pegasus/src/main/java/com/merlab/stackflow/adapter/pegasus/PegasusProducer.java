@@ -18,29 +18,53 @@ package com.merlab.stackflow.adapter.pegasus;
 import com.merlab.stackflow.domain.config.ConfigKeys;
 import com.merlab.stackflow.domain.config.ConfigProvider;
 import com.merlab.stackflow.ports.PegasusRagPort;
+import com.merlab.stackflow.ports.UseCaseFactoryPort;
+import jakarta.annotation.PreDestroy;
 import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Alternative;
-import jakarta.enterprise.inject.Disposes;
 import jakarta.enterprise.inject.Produces;
+import jakarta.inject.Inject;
 import java.nio.file.Path;
 
-/** Offers the {@link PegasusRagAdapter} as a CDI bean (R3), in the place of {@code UnavailablePegasusRag}. */
+/**
+ * Offers the {@link PegasusRagAdapter} and its UseCase Factory as CDI beans (R3), in the place of
+ * {@code UnavailablePegasusRag} and {@code UnavailableUseCaseFactory}. Both use the same engine.
+ */
 @ApplicationScoped
 public class PegasusProducer {
+
+    private final PegasusRagAdapter adapter;
+
+    /** Only for the CDI proxy. */
+    protected PegasusProducer() {
+        this.adapter = null;
+    }
+
+    @Inject
+    public PegasusProducer(ConfigProvider config) {
+        this.adapter = new PegasusRagAdapter(() -> config.find(ConfigKeys.PEGASUS_HOST).filter(host -> !host.isBlank()),
+                () -> Path.of(config.find(ConfigKeys.PEGASUS_DIR).orElseThrow()));
+    }
 
     @Produces
     @Alternative
     @Priority(1)
     @ApplicationScoped
-    PegasusRagPort pegasus(ConfigProvider config) {
-        return new PegasusRagAdapter(() -> config.find(ConfigKeys.PEGASUS_HOST).filter(host -> !host.isBlank()),
-                () -> Path.of(config.find(ConfigKeys.PEGASUS_DIR).orElseThrow()));
+    PegasusRagPort pegasus() {
+        return adapter;
     }
 
-    void stop(@Disposes PegasusRagPort pegasus) throws Exception {
-        if (pegasus instanceof AutoCloseable running) {
-            running.close();
-        }
+    @Produces
+    @Alternative
+    @Priority(1)
+    @ApplicationScoped
+    UseCaseFactoryPort factory() {
+        return adapter.factory();
+    }
+
+    @PreDestroy
+    void stop() {
+        adapter.close();
     }
 }

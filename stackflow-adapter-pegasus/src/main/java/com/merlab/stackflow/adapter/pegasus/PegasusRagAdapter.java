@@ -33,6 +33,7 @@ import com.merlab.stackflow.domain.rag.RagResult;
 import com.merlab.stackflow.domain.rag.RagUseCase;
 import com.merlab.stackflow.domain.rag.RunLog;
 import com.merlab.stackflow.ports.PegasusRagPort;
+import com.merlab.stackflow.ports.UseCaseFactoryPort;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
@@ -79,6 +80,8 @@ public class PegasusRagAdapter implements PegasusRagPort, AutoCloseable {
     private final HttpClient http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1)
             .connectTimeout(OLLAMA_TIMEOUT).build();
 
+    private final PegasusFactory factory = new PegasusFactory(this::engine);
+
     private volatile Running running;
     private volatile Check last;
 
@@ -89,6 +92,11 @@ public class PegasusRagAdapter implements PegasusRagPort, AutoCloseable {
     public PegasusRagAdapter(Supplier<Optional<String>> host, Supplier<Path> folder) {
         this.host = host;
         this.folder = folder;
+    }
+
+    /** Its UseCase Factory; it starts the engine at the first call. */
+    UseCaseFactoryPort factory() {
+        return factory;
     }
 
     private Running running() {
@@ -224,7 +232,7 @@ public class PegasusRagAdapter implements PegasusRagPort, AutoCloseable {
 
     @Override
     public Map<String, Object> index(RagIndexing indexing, List<RagDocument> documents, JobContext context) {
-        return new PegasusFactory(engine()).publish(indexing, documents, context);
+        return factory.publish(indexing, documents, context);
     }
 
     @Override

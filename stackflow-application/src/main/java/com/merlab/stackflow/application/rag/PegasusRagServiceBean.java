@@ -83,10 +83,20 @@ public class PegasusRagServiceBean implements PegasusRagService {
 
     @Override
     public List<RagDocument> checkIndexing(RagIndexing indexing) {
+        List<RagDocument> documents = checkFiles(indexing.fileIds());
+        if (pegasus.useCases().stream().anyMatch(useCase -> useCase.id().equals(indexing.collection()))) {
+            throw new ConflictException("PegasusRAG has a use case " + indexing.collection()
+                    + "; it cannot add files to it or replace it. Take another name");
+        }
+        return documents;
+    }
+
+    @Override
+    public List<RagDocument> checkFiles(List<String> fileIds) {
         List<RagDocument> documents = new ArrayList<>();
         Set<String> names = new HashSet<>();
         long all = 0;
-        for (String id : indexing.fileIds()) {
+        for (String id : fileIds) {
             if (!id.matches("[1-9][0-9]{0,17}") || !files.exists(Long.parseLong(id))) {
                 throw wrongFile("there is no file " + id);
             }
@@ -103,10 +113,6 @@ public class PegasusRagServiceBean implements PegasusRagService {
                 throw wrongFile(name + ": a file must have 1 byte to 20 MB, and all together 100 MB");
             }
             documents.add(new RagDocument(name, file.sizeBytes(), () -> files.open(Long.parseLong(id))));
-        }
-        if (pegasus.useCases().stream().anyMatch(useCase -> useCase.id().equals(indexing.collection()))) {
-            throw new ConflictException("PegasusRAG has a use case " + indexing.collection()
-                    + "; it cannot add files to it or replace it. Take another name");
         }
         return documents;
     }

@@ -5946,3 +5946,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Verificado: 1734 tests con Pegasus, 1719 sin él y 56 ITs; `PegasusIT` y `PegasusParityIT` con 24 pruebas contra el Mac mini. Swagger no se abrió en el navegador.
 - **Commit:** `[J6.2] …`, con push de `v2`
 - **Siguiente:** J7.1
+
+### [J7.1] Catálogo de UseCase Factory · 17.12.2026
+- **Agente:** Claude.
+- `PegasusFactory` es ahora el adaptador de `UseCaseFactoryPort`; `PegasusProducer` ofrece los dos puertos con el mismo motor.
+- El catálogo trae plantillas, pasos de recetas, lenguajes y tipos de script. Los informes ya publicados que Pegasus mete en esa respuesta se dejan para J10.
+- Este commit lleva también el código de J7.2, porque comparte clases.
+- **Commit:** `[J7.1] …`, con push de `v2`
+- **Siguiente:** J7.2

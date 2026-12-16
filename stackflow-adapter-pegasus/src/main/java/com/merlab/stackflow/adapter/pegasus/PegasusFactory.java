@@ -20,8 +20,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.merlab.stackflow.domain.error.CapabilityNotSupportedException;
 import com.merlab.stackflow.domain.job.JobContext;
+import com.merlab.stackflow.domain.rag.FactoryCatalog;
+import com.merlab.stackflow.domain.rag.FactoryDraft;
 import com.merlab.stackflow.domain.rag.RagDocument;
 import com.merlab.stackflow.domain.rag.RagIndexing;
+import com.merlab.stackflow.ports.UseCaseFactoryPort;
 import java.net.http.HttpRequest.BodyPublisher;
 import java.net.http.HttpRequest.BodyPublishers;
 import java.nio.ByteBuffer;
@@ -29,41 +32,91 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 /**
- * Files become a use case with the UseCase Factory of PegasusRAG (J4.4): first it reads the files and keeps them in MinIO
- * as a draft, then it indexes the draft and publishes it. PegasusRAG has no other way to index files of a user.
+ * The UseCase Factory of PegasusRAG (J4.4, J7): first it reads the files and keeps them in MinIO as a draft, then it
+ * indexes the draft and publishes it. PegasusRAG has no other way to index files of a user.
  */
-final class PegasusFactory {
+final class PegasusFactory implements UseCaseFactoryPort {
 
     private static final String PATH = "/user-factory/";
     private static final String DOCUMENTS = "application/vnd.pegasus.documents";
     private static final String PUBLISH = "application/vnd.pegasus.publish+json";
+    private static final String CATALOG = PATH + "catalog";
     private static final String TARGET = "target";
+    private static final String ID = "id";
+    private static final String INPUT_TYPE = "inputType";
     private static final ObjectMapper JSON = new ObjectMapper();
 
-    private final PegasusEngine engine;
+    private final Supplier<PegasusEngine> engine;
 
-    PegasusFactory(PegasusEngine engine) {
+    /** @param engine the one that runs now; it changes with a reload */
+    PegasusFactory(Supplier<PegasusEngine> engine) {
         this.engine = engine;
     }
 
     Map<String, Object> publish(RagIndexing indexing, List<RagDocument> documents, JobContext context) {
-        JsonNode catalog = engine.get(PATH + "catalog");
-        if (!catalog.path("minioConfigured").asBoolean() || !catalog.path("publicationConfigured").asBoolean()) {
+        PegasusEngine running = engine.get();
+        if (!publishing(running.get(CATALOG))) {
             throw new CapabilityNotSupportedException("PegasusRAG needs MinIO and PostgreSQL to index files: set "
                     + "PEGASUS_MINIO_ENDPOINT, PEGASUS_MINIO_BUCKET and the passwords, and start the server again");
         }
-        JsonNode draft = engine.factory(PATH + "analyze", DOCUMENTS, upload(documents), context, context);
+        JsonNode draft = running.factory(PATH + "analyze", DOCUMENTS, upload(documents, true), context, context);
         // A publication that has begun is finished: half of one would only be in the way
-        JsonNode published = engine.factory(PATH + "publish", PUBLISH,
+        JsonNode published = running.factory(PATH + "publish", PUBLISH,
                 BodyPublishers.ofString(request(indexing, draft.path("draftId").asText()).toString()), context, null);
         return result(draft, published);
     }
 
+    private static boolean publishing(JsonNode catalog) {
+        return catalog.path("minioConfigured").asBoolean() && catalog.path("publicationConfigured").asBoolean();
+    }
+
+    @Override
+    public FactoryCatalog catalog() {
+        JsonNode catalog = engine.get().get(CATALOG);
+        JsonNode recipes = catalog.path("compose");
+        List<FactoryCatalog.Template> templates = new ArrayList<>();
+        // "localInventory" marks the templates its own page offers for documents
+        catalog.path("templates").forEach(one -> templates.add(new FactoryCatalog.Template(one.path(ID).asText(),
+                one.path("family").asText(), one.path("installed").asBoolean(), one.path("localInventory").asBoolean())));
+        // The library lists this one apart
+        templates.add(new FactoryCatalog.Template(recipes.path("templateId").asText(), "Document", true, true));
+        List<FactoryCatalog.Operation> operations = new ArrayList<>();
+        recipes.path("operations").forEach(one -> operations.add(new FactoryCatalog.Operation(one.path(ID).asText(),
+                one.path(INPUT_TYPE).asText(), one.path("outputType").asText(),
+                PegasusAnswers.texts(one.path("requiredParameters")),
+                PegasusAnswers.texts(one.path("optionalParameters")))));
+        List<FactoryCatalog.Language> languages = new ArrayList<>();
+        catalog.path("scriptLanguages").forEach(one -> languages.add(new FactoryCatalog.Language(one.path(ID).asText(),
+                one.path("label").asText(), one.path("suffix").asText())));
+        List<String> scriptTypes = new ArrayList<>();
+        recipes.path("scriptContracts").forEach(one -> scriptTypes.add(one.path(INPUT_TYPE).asText()));
+        return new FactoryCatalog(publishing(catalog), templates, recipes.path("maxSteps").asInt(), operations, languages,
+                scriptTypes);
+    }
+
+    @Override
+    public FactoryDraft draft(List<RagDocument> documents) {
+        PegasusEngine running = engine.get();
+        boolean keep = publishing(running.get(CATALOG));
+        JsonNode draft = running.factory(PATH + "analyze", DOCUMENTS, upload(documents, keep));
+        List<FactoryDraft.Document> read = new ArrayList<>();
+        for (JsonNode document : draft.path("documents")) {
+            List<FactoryDraft.Reference> references = new ArrayList<>();
+            document.path("references").forEach(link -> references.add(new FactoryDraft.Reference(
+                    PegasusAnswers.text(link, "href"), PegasusAnswers.text(link, TARGET),
+                    PegasusAnswers.text(link, "status"))));
+            read.add(new FactoryDraft.Document(document.path("path").asText(), document.path("sections").asInt(),
+                    PegasusAnswers.texts(document.path("warnings")), references));
+        }
+        return new FactoryDraft(draft.path("draftId").asText(), keep, draft.path("index").asText(), read);
+    }
+
     /** The size of the list as four bytes, the list, and then the files one after the other. */
-    private static BodyPublisher upload(List<RagDocument> documents) {
-        ObjectNode header = JSON.createObjectNode().put("mode", "minio");
+    private static BodyPublisher upload(List<RagDocument> documents, boolean keep) {
+        ObjectNode header = JSON.createObjectNode().put("mode", keep ? "minio" : "local");
         var files = header.putArray("files");
         documents.forEach(file -> files.addObject().put("path", file.name()).put("size", file.sizeBytes()));
         byte[] list = header.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);

@@ -37,6 +37,15 @@ public interface PegasusRagService {
     void checkUseCase(String useCaseId);
 
     /**
+     * Checks that PegasusRAG can read these files.
+     *
+     * @return the files, in the same order
+     * @throws com.merlab.stackflow.domain.error.ValidationFailedException if an id is no stored file, or PegasusRAG does
+     *                                                                     not take such a file
+     */
+    List<RagDocument> checkFiles(List<String> fileIds);
+
+    /**
      * Checks that PegasusRAG can index these files under this id.
      *
      * @return the files, in the order of the request

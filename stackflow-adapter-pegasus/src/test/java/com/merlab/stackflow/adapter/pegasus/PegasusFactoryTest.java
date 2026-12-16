@@ -17,9 +17,12 @@ package com.merlab.stackflow.adapter.pegasus;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.merlab.stackflow.domain.error.CapabilityNotSupportedException;
 import com.merlab.stackflow.domain.error.ConflictException;
+import com.merlab.stackflow.domain.rag.FactoryCatalog;
+import com.merlab.stackflow.domain.rag.FactoryDraft;
 import com.merlab.stackflow.domain.rag.RagDocument;
 import com.merlab.stackflow.domain.rag.RagIndexing;
 import com.sun.net.httpserver.HttpServer;
@@ -75,7 +78,8 @@ class PegasusFactoryTest {
     }
 
     private Map<String, Object> publish() {
-        return new PegasusFactory(engine).publish(NOTES, List.of(file("a.txt", "one"), file("\u00e4.md", "three")), null);
+        return new PegasusFactory(() -> engine).publish(NOTES,
+                List.of(file("a.txt", "one"), file("\u00e4.md", "three")), null);
     }
 
     private static RagDocument file(String name, String text) {
@@ -103,6 +107,34 @@ class PegasusFactoryTest {
                 new String(received.get("publish"), StandardCharsets.UTF_8));
         assertEquals("application/vnd.pegasus.documents", types.get("analyze"));
         assertEquals("application/vnd.pegasus.publish+json", types.get("publish"));
+    }
+
+    @Test
+    void theCatalogSaysWhatThereIs() {
+        answer("catalog", 200, """
+                {"minioConfigured":true,"publicationConfigured":false,"compose":{"templateId":"c","maxSteps":20,
+                 "operations":[{"id":"o","inputType":"a","outputType":"b","requiredParameters":["p"],
+                  "optionalParameters":[]}],"scriptContracts":[{"inputType":"a","outputType":"a"}]},
+                 "scriptLanguages":[{"id":"python","label":"Python","suffix":".py"}],
+                 "templates":[{"id":"t","family":"Music","installed":true,"localInventory":false}]}""");
+        assertEquals(new FactoryCatalog(false, List.of(new FactoryCatalog.Template("t", "Music", true, false),
+                new FactoryCatalog.Template("c", "Document", true, true)), 20,
+                List.of(new FactoryCatalog.Operation("o", "a", "b", List.of("p"), List.of())),
+                List.of(new FactoryCatalog.Language("python", "Python", ".py")), List.of("a")),
+                new PegasusFactory(() -> engine).catalog());
+    }
+
+    /** Without MinIO the files can still be analyzed, but PegasusRAG does not keep them. */
+    @Test
+    void aDraftIsOnlyPublishableIfItIsKept() {
+        answer("catalog", 200, "{\"minioConfigured\":false,\"publicationConfigured\":true}");
+        answer("analyze", 200, """
+                {"draftId":"d1","index":"# I","documents":[{"path":"a.txt","sections":0,"warnings":["w"],
+                 "references":[{"href":"b.md","target":null,"status":"MISSING"}]}]}""");
+        FactoryDraft draft = new PegasusFactory(() -> engine).draft(List.of(file("a.txt", "one")));
+        assertEquals(new FactoryDraft("d1", false, "# I", List.of(new FactoryDraft.Document("a.txt", 0, List.of("w"),
+                List.of(new FactoryDraft.Reference("b.md", null, "MISSING"))))), draft);
+        assertTrue(new String(received.get("analyze"), StandardCharsets.UTF_8).contains("\"mode\":\"local\""));
     }
 
     @Test

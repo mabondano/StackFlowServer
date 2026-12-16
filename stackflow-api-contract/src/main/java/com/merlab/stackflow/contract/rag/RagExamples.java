@@ -70,6 +70,29 @@ public final class RagExamples {
     public static final String INDEXING = """
             {"collection":"pump-manuals","fileIds":["7","8"],"options":{"title":"Pump manuals"}}""";
 
+    /** Files for a draft. */
+    public static final String DRAFT = """
+            {"fileIds":["7","8"]}""";
+
+    /** What PegasusRAG read in them. */
+    public static final String DRAFTED = """
+            {"draftId":"b47110c9-5a0e-4f0c-9f0e-2d1c6a7b8e90","publishable":true,
+             "index":"# Document index\\n\\n- pump-a.md: Pump A","documents":[
+              {"path":"pump-a.md","sections":4,"warnings":[],"references":[
+               {"href":"pump-b.md","target":"pump-b.md","status":"RESOLVED"}]},
+              {"path":"pump-b.md","sections":0,"warnings":["No extractable text"],"references":[]}]}""";
+
+    /** A short catalog. */
+    public static final String CATALOG = """
+            {"publishing":true,"templates":[
+              {"id":"document.corpus-qa:v1","family":"Document","installed":true,"documents":true}],
+             "maxSteps":20,"operations":[
+              {"id":"document.qa:v1","inputType":"question-request","outputType":"cited-answer","requiredParameters":[],
+               "optionalParameters":[]},
+              {"id":"document.filter-evidence:v1","inputType":"cited-answer","outputType":"evidence-selection",
+               "requiredParameters":[],"optionalParameters":["paths","locators"]}],
+             "languages":[{"id":"python","label":"Python","suffix":".py"}],"scriptTypes":["timeline"]}""";
+
     /** An answer as a file; that works for every answer. */
     public static final String EXPORT_FILE = """
             {"format":"JSON","target":"FILE","name":"pump answer"}""";

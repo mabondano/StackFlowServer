@@ -19,6 +19,13 @@ import com.merlab.stackflow.contract.rag.ConversationDTO;
 import com.merlab.stackflow.contract.rag.ConversationListDTO;
 import com.merlab.stackflow.contract.rag.ConversationMessageDTO;
 import com.merlab.stackflow.contract.rag.ConversationMessagesDTO;
+import com.merlab.stackflow.contract.rag.FactoryCatalogDTO;
+import com.merlab.stackflow.contract.rag.FactoryDocumentDTO;
+import com.merlab.stackflow.contract.rag.FactoryDraftDTO;
+import com.merlab.stackflow.contract.rag.FactoryLanguageDTO;
+import com.merlab.stackflow.contract.rag.FactoryOperationDTO;
+import com.merlab.stackflow.contract.rag.FactoryReferenceDTO;
+import com.merlab.stackflow.contract.rag.FactoryTemplateDTO;
 import com.merlab.stackflow.contract.rag.RagIndexingDTO;
 import com.merlab.stackflow.contract.rag.RagRequestDTO;
 import com.merlab.stackflow.contract.rag.RunLogAnalysisDTO;
@@ -28,6 +35,8 @@ import com.merlab.stackflow.contract.rag.RunLogListDTO;
 import com.merlab.stackflow.contract.rag.UseCaseDTO;
 import com.merlab.stackflow.contract.rag.UseCaseListDTO;
 import com.merlab.stackflow.domain.rag.Conversation;
+import com.merlab.stackflow.domain.rag.FactoryCatalog;
+import com.merlab.stackflow.domain.rag.FactoryDraft;
 import com.merlab.stackflow.domain.rag.RagUseCase;
 import com.merlab.stackflow.domain.rag.RunLog;
 import java.util.LinkedHashMap;
@@ -62,6 +71,25 @@ final class PegasusRagMapper {
             payload.put("options", indexing.options());
         }
         return payload;
+    }
+
+    static FactoryCatalogDTO toDTO(FactoryCatalog catalog) {
+        return new FactoryCatalogDTO(catalog.publishing(),
+                catalog.templates().stream().map(one -> new FactoryTemplateDTO(one.id(), one.family(), one.installed(),
+                        one.documents())).toList(),
+                catalog.maxSteps(),
+                catalog.operations().stream().map(one -> new FactoryOperationDTO(one.id(), one.inputType(),
+                        one.outputType(), one.requiredParameters(), one.optionalParameters())).toList(),
+                catalog.languages().stream().map(one -> new FactoryLanguageDTO(one.id(), one.label(), one.suffix()))
+                        .toList(),
+                catalog.scriptTypes());
+    }
+
+    static FactoryDraftDTO toDTO(FactoryDraft draft) {
+        return new FactoryDraftDTO(draft.id(), draft.publishable(), draft.index(), draft.documents().stream()
+                .map(one -> new FactoryDocumentDTO(one.path(), one.sections(), one.warnings(), one.references().stream()
+                        .map(link -> new FactoryReferenceDTO(link.href(), link.target(), link.status())).toList()))
+                .toList());
     }
 
     static UseCaseListDTO toUseCases(List<RagUseCase> useCases) {

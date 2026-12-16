@@ -146,6 +146,12 @@ final class PegasusEngine implements AutoCloseable {
                 waiting, running);
     }
 
+    /** Something of UseCase Factory that needs no model, so it does not wait for a question. */
+    JsonNode factory(String path, String type, HttpRequest.BodyPublisher body) {
+        return body(wait(send(HttpRequest.newBuilder(address.resolve(path)).header("Content-Type", type).POST(body)
+                .build()), null));
+    }
+
     private JsonNode ask(HttpRequest request, JobContext waiting, JobContext running) {
         try {
             while (!questions.tryAcquire(CHECK_MILLIS, TimeUnit.MILLISECONDS)) {

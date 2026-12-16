@@ -384,6 +384,8 @@ public final class ApiPaths {
         public static final String RUN_LOG_RAW = "/run-logs/{id}/raw";
         public static final String RUN_LOG_ANALYSIS = "/run-logs/{id}/analysis";
         public static final String INDEXING = "/indexing";
+        public static final String FACTORY_CATALOG = "/factory/catalog";
+        public static final String FACTORY_DRAFTS = "/factory/drafts";
         public static final String RUN_EXPORT = "/runs/{jobId}/export";
 
         private Rag() {
