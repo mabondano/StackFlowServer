@@ -26,6 +26,8 @@ out/
 **/data/ml-files/
 # Stored files of POST /files (F1.2), where the server runs
 **/data/files/
+# PegasusRAG: its profile for this computer and its passwords (J2.3, stackflow.pegasus.dir)
+**/data/pegasus/
 
 # Local configuration and secrets (never commit)
 *.local.properties

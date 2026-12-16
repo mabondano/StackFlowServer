@@ -5813,3 +5813,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - `PegasusEngine` llama a `MiniServerRunner` por HTTP en un puerto libre de `localhost`. Sustituye a las clases de reparto del diseño (DA-024, punto 4).
 - **Commit:** `[J2.2] …`, con push de `v2`
 - **Siguiente:** J2.3
+
+### [J2.3] Configuración de Pegasus · 16.12.2026
+- **Agente:** Claude.
+- `PegasusServerConfig` copia el perfil `local-ollama` con la dirección del Mac mini en `data/pegasus`, fuera de git. Pegasus lo lee con su propio mecanismo.
+- Las contraseñas las lee solo Pegasus, de `config/local-secrets.properties` de esa carpeta. El usuario dio el archivo; los valores no se mostraron.
+- Los tests de Maven nunca llaman al Mac mini, aunque la configuración local lo nombre.
+- **Commit:** `[J2.3] …`, con push de `v2`
+- **Siguiente:** J2.4

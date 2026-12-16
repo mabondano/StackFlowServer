@@ -63,6 +63,12 @@ stackflow.jwt.secret=CHANGE_ME
 # language models run on a Mac mini or a Linux computer. Its native libraries of MerLabCore exist only for Windows.
 #stackflow.ml.nativeModels=false
 
+# PegasusRAG (J2.3): the computer with Ollama, Qdrant, PostgreSQL, Neo4j and Redis, name or IP address. Without it the server
+# says that PegasusRAG is not installed. Its passwords go into config/local-secrets.properties of the folder dir (default
+# data/pegasus, below stackflow-host-quarkus in development); never into the database.
+#stackflow.pegasus.host=mac-mini.local
+#stackflow.pegasus.dir=C:/merLab/data/pegasus
+
 # ModelForge on the Mac mini (H3.3): its address and its key. Only for a build with -Pmodelforge. Without the address the
 # server says that ModelForge is not installed. The key never goes into the database.
 #stackflow.modelforge.url=http://mac-mini.local:8095
