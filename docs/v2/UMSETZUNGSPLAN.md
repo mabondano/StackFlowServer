@@ -5852,3 +5852,9 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Las pruebas HTTP esperan ahora hasta 130 segundos, porque el servidor retiene una pregunta hasta dos minutos.
 - **Commit:** `[J3.2] …`, con push de `v2`
 - **Siguiente:** J3.3
+
+### [J3.3] Reparto por caso de uso · 16.12.2026
+- **Agente:** Claude.
+- Sin código nuevo: el reparto por caso de uso ya lo hace el MiniServer, para todos los casos. Sustituye a `FlowUseCaseExecutor` y `RagUseCaseDispatcher`.
+- **Commit:** `[J3.3] …`, con push de `v2`
+- **Siguiente:** J3.4
