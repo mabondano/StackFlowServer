@@ -23,7 +23,8 @@ import jakarta.validation.constraints.Size;
  * Response of {@code GET /modelforge/status}: whether the remote ModelForge (Mac mini) can be used.
  *
  * <p>This endpoint always answers 200, even without the {@code modelforge} profile, so a client can ask before
- * training: {@code installed=false} means the server was built without the adapter (other ModelForge calls give
+ * training: {@code installed=false} means the server was built without the adapter or does not
+ * know the address (other ModelForge calls give
  * 503 {@code ENGINE_NOT_INSTALLED}); {@code reachable=false} means the adapter is there but the Mac mini did not
  * answer. {@code version} and {@code queue} come from ModelForge, so they are only known when it is reachable.
  * The ModelForge address is never shown.</p>

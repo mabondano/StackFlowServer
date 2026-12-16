@@ -5749,3 +5749,13 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Verificado: con ModelForge 1699 tests; sin ModelForge 1689 tests y 54 ITs; todo en verde.
 - **Commit:** `[H3.3] …`, con push de `v2`
 - **Siguiente:** H3.4
+
+### [H3.4] Estado y lista de modelos del Mac mini · 16.12.2026
+- **Agente:** Claude.
+- `GET /modelforge/status` responde siempre 200 y dice por qué no se puede usar. `GET /modelforge/models` da la lista, o 503 o 504. Rol ANALYST, como `/models`.
+- Guía `docs/v2/guides/MODELFORGE.md`: cómo activarlo y qué significa cada mensaje.
+- Probado con el servidor empaquetado y un Mac mini simulado por HTTP: con él encendido, `UP` y la lista; apagado, `DEGRADED` y el servidor sigue.
+- `-Dstackflow.it.modelforge=true` hace que `ModelForgeIT` exija un Mac mini que responda; sirve para H3.5.
+- Verificado: con ModelForge 1704 tests; sin ModelForge 1694 tests y 55 ITs; todo en verde. Swagger no se abrió en el navegador.
+- **Commit:** `[H3.4] …`, con push de `v2`
+- **Siguiente:** H3.5 (espera al usuario)

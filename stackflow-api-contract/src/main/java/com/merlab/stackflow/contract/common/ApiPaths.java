@@ -332,6 +332,7 @@ public final class ApiPaths {
     public static final class ModelForge {
         public static final String RESOURCE = "/modelforge";
         public static final String STATUS = "/status";
+        public static final String MODELS = "/models";
 
         private ModelForge() {
         }
