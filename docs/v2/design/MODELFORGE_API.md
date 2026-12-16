@@ -1,6 +1,6 @@
-# ModelForge · propuesta
+# ModelForge · API
 
-**Estado:** propuesta del 16.12.2026. Falta la decisión del usuario (H3.2). Todavía no hay nada programado de lo que se propone aquí.
+**Estado:** decidido por el usuario el 16.12.2026 (DA-023): se empieza con la lista de modelos. El programa del Mac mini todavía no existe.
 
 ## Qué hay hoy
 
@@ -20,9 +20,9 @@ El diseño del servidor iba por delante: describe una API que nadie ha construid
 - **El RAG, sí, más adelante.** Es quien usa los LLM. Podría usar un modelo adaptado, por ejemplo el de preguntas a SQL.
 - **FlowScope, un poco.** Podría mostrar qué modelos hay y qué tan buenos son.
 
-## Propuesta: ModelForge es el taller, y empieza con una lista de modelos
+## ModelForge es el taller, y empieza con una lista de modelos
 
-ModelForge sería el nombre del proyecto en Python del Mac mini, con dos partes:
+ModelForge es el nombre del proyecto en Python del Mac mini, con dos partes:
 
 1. **El taller:** los scripts de Python que ya se usan o se vayan haciendo. Cada uno sigue funcionando como ahora.
 2. **La lista de modelos:** una ficha pequeña por modelo y un programa que las muestra por HTTP. Solo informa; no entrena ni ejecuta nada.
@@ -59,6 +59,8 @@ Un archivo `model.json` en la carpeta de cada modelo. Solo `name`, `task` y `sta
 | GET | `/models` | todas las fichas |
 | GET | `/models/{name}` | una ficha |
 
+Las fichas llegan como una lista JSON: `[{…}, {…}]`. `/health` responde `{"status":"UP","version":"0.1.0"}`.
+
 Solo en la red de casa y con una clave en la cabecera `X-API-Key`. La clave va en la configuración local, nunca en git.
 
 ### En StackFlowServer
@@ -66,7 +68,7 @@ Solo en la red de casa y con una clave en la cabecera `X-API-Key`. La clave va e
 | Método | Ruta | Respuesta | ¿Estaba en el diseño? |
 |---|---|---|---|
 | GET | `/modelforge/status` | si está instalado y si responde | sí |
-| GET | `/modelforge/models` | la lista del Mac mini | **no, es nuevo** |
+| GET | `/modelforge/models` | la lista del Mac mini | no, se añade con DA-023 |
 
 Si el Mac mini está apagado, el servidor sigue funcionando y lo dice en `/modelforge/status`.
 
@@ -74,19 +76,18 @@ Si el Mac mini está apagado, el servidor sigue funcionando y lo dice en `/model
 
 Nada se quita del diseño. **Entrenar por API** (enviar la orden, ver el progreso, descargar el modelo) espera hasta que haya en el Mac mini un entrenamiento que se repita y funcione solo. Hacerlo antes obliga a inventar los ajustes sin conocerlos.
 
-## Cómo quedaría H3
+## Cómo queda H3
 
-| Paso | Ahora | Con la propuesta |
+| Paso | Antes | Ahora |
 |---|---|---|
-| H3.1 | puerto, y el servidor dice que no está instalado | igual (hecho) |
+| H3.1 | puerto, y el servidor dice que no está instalado | igual |
 | H3.2 | decidir la API con el usuario | este documento |
 | H3.3 | módulo que habla con el Mac mini | lee el estado y la lista; tests con un Mac mini simulado |
 | H3.4 | entrenar por API + `/modelforge/status` | `/modelforge/status` y `/modelforge/models` |
 | H3.5 | prueba real | leer la lista real del Mac mini |
-| nuevo | — | entrenar por API, cuando el taller esté maduro |
+| H4 | — | entrenar por API, cuando el taller esté maduro |
 
-## Qué falta decidir
+## Qué falta para H3.5
 
-1. **¿Empezamos con la lista de modelos?** Recomendado. La alternativa es dejar H3 en espera: MerLabCore no pierde nada, porque no depende de ModelForge.
-2. **¿Quién hace el programa pequeño del Mac mini?** No es parte de este repositorio. Claude puede escribirlo en una carpeta aparte y el usuario lo copia al Mac mini. Antes hay que ver los scripts que ya existen allí.
-3. **¿En qué Mac mini?** Según los documentos sería Coddy.
+1. **Quién hace el programa pequeño del Mac mini.** No es parte de este repositorio. Antes hay que ver los scripts de Python que ya existen allí.
+2. **En qué Mac mini corre.** Según los documentos sería Coddy.

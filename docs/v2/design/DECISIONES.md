@@ -402,3 +402,13 @@ MerLabCore no puede guardar ni leer un modelo entrenado. Pero si se repite el en
 4. **ONNX queda para más adelante:** MerLabCore debe aprender a guardar y leer modelos en ese formato (`ACOMODO_MERLABCORE.md` §13). Entonces se añade, sin quitar la receta.
 
 Dentro de la receta se escribe como en un paso `ALGORITHM` de un pipeline: `"$stack"` son los datos de entrenamiento, o la entrada al predecir; `"$stack.inputs"` y `"$stack.targets"` son las dos tablas de un dataset.
+
+## DA-023 · ModelForge empieza con una lista de modelos
+
+**Fecha:** 16.12.2026 · **Estado:** decidido por el usuario en H3.2. Detalle en [MODELFORGE_API.md](MODELFORGE_API.md).
+
+1. **ModelForge es el taller en Python del Mac mini.** Todavía no existe un programa que junte los modelos.
+2. **Al principio solo informa:** una ficha por modelo, y una API que las muestra. No entrena ni ejecuta nada por HTTP.
+3. **El servidor añade `GET /modelforge/models`**, que no estaba en el diseño, junto a `GET /modelforge/status`.
+4. **Entrenar por API no se quita.** Pasa a H4 y espera hasta que el Mac mini tenga un entrenamiento que se repita solo.
+5. MerLabCore no depende de ModelForge. Los LLM los usa el RAG.

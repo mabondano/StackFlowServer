@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **H3.2**    |
-| Último terminado     | H3.1       |
+| Siguiente micropaso  | **H3.3**    |
+| Último terminado     | H3.2       |
 | Última actualización | 16.12.2026 |
 
 ## Resumen por milestone
@@ -107,7 +107,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | I     | I4        | Fuentes externas (opcional)                          | 4/4   | Terminado  |
 | H     | H1        | Modelos y archivos                                   | 2/2   | Terminado  |
 | H     | H2        | Inferencia local (MerLabCore)                        | 3/3   | Terminado  |
-| H     | H3        | ModelForge remoto (Mac mini)                         | 1/5   | En proceso |
+| H     | H3        | ModelForge remoto (Mac mini)                         | 2/5   | En proceso |
+| H     | H4        | Entrenar en ModelForge por API                       | 0/2   | Pendiente |
 | J     | J1        | API Pegasus sin Pegasus                              | 0/5   | Pendiente |
 | J     | J2        | Perfil `pegasus` y arranque                          | 0/5   | Pendiente |
 | J     | J3        | Consultas                                            | 0/4   | Pendiente |
@@ -125,7 +126,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | N     | N1        | Diseño del lenguaje                                  | 0/2   | Pendiente |
 | N     | N2        | Integración                                          | 0/4   | Pendiente |
 
-Total: 108 milestones, 580 micropasos.
+Total: 109 milestones, 582 micropasos.
 
 ---
 
@@ -1137,10 +1138,17 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | H3.1 | ModelForgePort (ports) + UnavailableModelForge (por defecto, 503 ENGINE_NOT_INSTALLED). |  | Terminado | 16.12.2026 | [H3.1] | `ModelForgePort` y `UnavailableModelForge`; propuesta en `design/MODELFORGE_API.md` |
-| H3.2 | Spike: contrato de la API de ModelForge con el usuario (endpoints, autenticación, formatos); se documenta e… | 👤 Spike | Pendiente |  |  |  |
-| H3.3 | Crear stackflow-adapter-modelforge (perfil modelforge): ModelForgeRemoteAdapter (cliente HTTP con timeouts,… |  | Pendiente |  |  |  |
-| H3.4 | ModelForgeTrainJobHandler (envía la orden, consulta el estado y descarga el modelo al terminar) + POST /mod… |  | Pendiente |  |  |  |
-| H3.5 | Prueba real contra ModelForge en el Mac mini (cuando exista). | 👤 | Pendiente |  |  |  |
+| H3.2 | Spike: contrato de la API de ModelForge con el usuario (endpoints, autenticación, formatos); se documenta e… | 👤 Spike | Terminado | 16.12.2026 | [H3.2] | DA-023: lista de modelos que solo informa; entrenar por API pasa a H4 |
+| H3.3 | Crear stackflow-adapter-modelforge (perfil modelforge): ModelForgeRemoteAdapter lee el estado y la lista. |  | Pendiente |  |  |  |
+| H3.4 | GET /modelforge/status + GET /modelforge/models. |  | Pendiente |  |  |  |
+| H3.5 | Programa pequeño del Mac mini y prueba real contra él. | 👤 | Pendiente |  |  |  |
+
+### H4 · Entrenar en ModelForge por API
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| H4.1 | API de entrenamiento, ModelForgeTrainJobHandler + POST /models/{id}/train para MODELFORGE. | 👤 | Pendiente |  |  | Espera a un ModelForge maduro (DA-023) |
+| H4.2 | Prueba real de un entrenamiento en el Mac mini. | 👤 | Pendiente |  |  |  |
 
 ## Grupo J · PegasusRAG (opcional y separado)
 

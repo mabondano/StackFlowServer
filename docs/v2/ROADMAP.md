@@ -1288,15 +1288,23 @@ G1 (pipelines) y G2 (su ejecución) se hacen en **GSM2** y **GSM3**; G4 (escenar
 | H2.3 | `POST /models/{id}/train` para `MERLABCORE` (job `ML_ALGORITHM`) y `POST /models/{id}/predict` (sync o job `ML_PREDICT`). | `adapter-jakarta` | IT |
 
 ### H3 · ModelForge remoto (Mac mini)
-**Objetivo:** entrenar por API sin usar el PC. **Depende de:** H1, D4. **Diseño:** R2 §8
+**Objetivo:** ver desde el REST los modelos del Mac mini (DA-023). **Depende de:** H1. **Diseño:** `design/MODELFORGE_API.md`
 
 | ID | Micropaso | Clases / archivos | Verificación |
 |---|---|---|---|
 | H3.1 | `ModelForgePort` (ports) + `UnavailableModelForge` (por defecto, 503 `ENGINE_NOT_INSTALLED`). | `ports`, `application` | unit test |
-| H3.2 | 👤 **Spike:** contrato de la API de ModelForge con el usuario (endpoints, autenticación, formatos); se documenta en `design/MODELFORGE_API.md`. | `design/` | documento aprobado |
-| H3.3 | Crear `stackflow-adapter-modelforge` (perfil `modelforge`): `ModelForgeRemoteAdapter` (cliente HTTP con timeouts, URL de la config). | nuevo módulo | unit tests con servidor simulado (WireMock) |
-| H3.4 | `ModelForgeTrainJobHandler` (envía la orden, consulta el estado y descarga el modelo al terminar) + `POST /models/{id}/train` también para `MODELFORGE` (para `MERLABCORE` existe desde H2.3) + `GET /modelforge/status`. | `jobs`, `adapter-jakarta` | IT con servidor simulado |
-| H3.5 | 👤 Prueba real contra ModelForge en el Mac mini (cuando exista). | — | entrenamiento remoto OK |
+| H3.2 | 👤 **Spike:** contrato de la API de ModelForge con el usuario; se documenta en `design/MODELFORGE_API.md`. | `design/` | documento aprobado |
+| H3.3 | Crear `stackflow-adapter-modelforge` (perfil `modelforge`): `ModelForgeRemoteAdapter` (cliente HTTP con timeouts, URL y clave de la config) lee el estado y la lista de modelos. | nuevo módulo | unit tests con servidor simulado |
+| H3.4 | `GET /modelforge/status` + `GET /modelforge/models`. | `api-contract`, `adapter-jakarta` | tests y prueba con servidor simulado |
+| H3.5 | 👤 Programa pequeño del Mac mini y prueba real contra él. | fuera del repositorio | lista real de modelos |
+
+### H4 · Entrenar en ModelForge por API
+**Objetivo:** entrenar en el Mac mini desde el REST, sin usar el PC. **Depende de:** H3 y un ModelForge que entrene solo (DA-023). **Diseño:** R2 §8
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| H4.1 | 👤 API de entrenamiento con el usuario; `ModelForgeTrainJobHandler` (envía la orden, consulta el estado y descarga el modelo al terminar) + `POST /models/{id}/train` también para `MODELFORGE` (para `MERLABCORE` existe desde H2.3). | `jobs`, `adapter-modelforge`, `adapter-jakarta` | IT con servidor simulado |
+| H4.2 | 👤 Prueba real contra ModelForge en el Mac mini. | — | entrenamiento remoto OK |
 
 **DoD del grupo H:** inferencia local y entrenamiento remoto, sin cargar el PC.
 

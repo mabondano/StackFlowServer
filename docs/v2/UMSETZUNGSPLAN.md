@@ -5729,3 +5729,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Verificado: build completo con 1689 tests y 54 ITs en verde; log sin problemas. Swagger no se abrió en el navegador.
 - **Commit:** `[H3.1] …`, con push de `v2`
 - **Siguiente:** H3.2 (espera la decisión del usuario)
+
+### [H3.2] API de ModelForge · 16.12.2026
+- **Agente:** Claude.
+- **Decidido por el usuario (DA-023):** ModelForge empieza con la lista de modelos. Contrato en `design/MODELFORGE_API.md`.
+- El servidor tendrá `GET /modelforge/status` y `GET /modelforge/models`; el segundo es nuevo.
+- Entrenar por API no se quita: pasa al milestone H4.
+- Abierto para H3.5: quién hace el programa del Mac mini y en cuál corre.
+- **Commit:** `[H3.2] …`, con push de `v2`
+- **Siguiente:** H3.3
