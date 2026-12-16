@@ -8,7 +8,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **H3.5**    |
+| Siguiente micropaso  | **J1.1** (espera la información del usuario) |
 | Último terminado     | H3.4       |
 | Última actualización | 16.12.2026 |
 
@@ -1141,7 +1141,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 | H3.2 | Spike: contrato de la API de ModelForge con el usuario (endpoints, autenticación, formatos); se documenta e… | 👤 Spike | Terminado | 16.12.2026 | [H3.2] | DA-023: lista de modelos que solo informa; entrenar por API pasa a H4 |
 | H3.3 | Crear stackflow-adapter-modelforge (perfil modelforge): ModelForgeRemoteAdapter lee el estado y la lista. |  | Terminado | 16.12.2026 | [H3.3] | `stackflow-adapter-modelforge`: lee el estado y la lista, probado con un Mac mini simulado |
 | H3.4 | GET /modelforge/status + GET /modelforge/models. |  | Terminado | 16.12.2026 | [H3.4] | `GET /modelforge/status` y `/modelforge/models`; guía `MODELFORGE.md` |
-| H3.5 | Programa pequeño del Mac mini y prueba real contra él. | 👤 | Pendiente |  |  |  |
+| H3.5 | Programa pequeño del Mac mini y prueba real contra él. | 👤 | Bloqueado |  |  | Aplazado por el usuario (16.12.2026): más tarde. Falta decidir en qué Mac mini corre y ver sus scripts de Python. No bloquea J1. |
 
 ### H4 · Entrenar en ModelForge por API
 

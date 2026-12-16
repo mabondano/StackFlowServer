@@ -5758,4 +5758,4 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - `-Dstackflow.it.modelforge=true` hace que `ModelForgeIT` exija un Mac mini que responda; sirve para H3.5.
 - Verificado: con ModelForge 1704 tests; sin ModelForge 1694 tests y 55 ITs; todo en verde. Swagger no se abrió en el navegador.
 - **Commit:** `[H3.4] …`, con push de `v2`
-- **Siguiente:** H3.5 (espera al usuario)
+- **Siguiente:** J1 (espera la información del usuario). H3.5 queda aplazado por decisión del usuario (16.12.2026): el programa pequeño en Python del Mac mini lee las fichas `model.json` y responde `/health`, `/models` y `/models/{name}`; contrato en `design/MODELFORGE_API.md`.
