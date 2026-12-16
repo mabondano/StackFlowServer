@@ -5844,3 +5844,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - O1: el MiniServer no recibe ningún modo, así que un alias no tendría efecto. Si el cliente manda `orchestrationMode`, 409. Se informó al usuario al final de J2; siguió con ROGER sin cambiarlo.
 - **Commit:** `[J3.1] …`, con push de `v2`
 - **Siguiente:** J3.2
+
+### [J3.2] Los pasos de Pegasus en el job · 16.12.2026
+- **Agente:** Claude.
+- Los pasos de la pregunta son eventos de su job y están en `trace` de la respuesta. Pegasus los dice solo al final, no mientras trabaja.
+- No hacen falta `CurrentJobContext`, `StackflowObservabilityBridge` ni `StackflowAuditSink`: Pegasus se llama por su MiniServer (DA-024, punto 4), que ya escribe su propio log.
+- Las pruebas HTTP esperan ahora hasta 130 segundos, porque el servidor retiene una pregunta hasta dos minutos.
+- **Commit:** `[J3.2] …`, con push de `v2`
+- **Siguiente:** J3.3

@@ -76,6 +76,17 @@ class PegasusIT extends AbstractExampleIT {
         assertEquals(answer.get("useCaseId").asText(), log.get("useCaseId").asText());
     }
 
+    /** The steps of the run are also events of its job (J3.2). */
+    @Test
+    void aClientMayWaitForTheAnswer() throws Exception {
+        HttpResponse<String> answer = sendJson("POST", RAG + "/query", RagExamples.QUERY_LIVE);
+        JsonNode result = read(200, answer);
+        assertTrue(result.get("valid").asBoolean(), result.toString());
+        assertTrue(result.at("/trace/events").size() > 1, result.toString());
+        String job = answer.headers().firstValue("Location").orElseThrow().replaceAll(".*/", "");
+        assertTrue(read(200, get(JOBS + "/" + job + "/events")).findValuesAsText("node").contains("llm-generation"));
+    }
+
     /** The library checks its databases itself. */
     @ParameterizedTest
     @ValueSource(strings = {"qdrant-live-smoke", "pgvector-live-smoke", "neo4j-live-smoke", "redis-memory-live-smoke"})

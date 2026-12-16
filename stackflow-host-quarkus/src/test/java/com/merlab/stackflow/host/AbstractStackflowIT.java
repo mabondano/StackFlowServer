@@ -62,7 +62,8 @@ public abstract class AbstractStackflowIT {
     /** Local configuration, relative to {@code stackflow-host-quarkus} (where Maven runs the ITs). */
     public static final String LOCAL_CONFIG = "../config/stackflow.local.properties";
 
-    private static final Duration TIMEOUT = Duration.ofSeconds(10);
+    /** The server holds a question to a model for up to two minutes. */
+    private static final Duration TIMEOUT = Duration.ofSeconds(130);
     private static final String AUTHORIZATION = "Authorization";
     private static final Pattern TOKEN = Pattern.compile("\"token\"\\s*:\\s*\"([^\"]+)\"");
 

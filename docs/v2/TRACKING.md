@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **J3.2**                                     |
-| Último terminado     | J3.1       |
+| Siguiente micropaso  | **J3.3**                                     |
+| Último terminado     | J3.2       |
 | Última actualización | 16.12.2026 |
 
 ## Resumen por milestone
@@ -111,7 +111,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | H     | H4        | Entrenar en ModelForge por API                       | 0/2   | Pendiente  |
 | J     | J1        | API Pegasus sin Pegasus                              | 5/5   | Terminado  |
 | J     | J2        | Perfil `pegasus` y arranque                          | 5/5   | Terminado  |
-| J     | J3        | Consultas                                            | 1/4   | En proceso |
+| J     | J3        | Consultas                                            | 2/4   | En proceso |
 | J     | J4        | Casos de uso, memoria, logs e indexado               | 0/4   | Pendiente  |
 | J     | J5        | Exportar resultados al stack (puente S5)             | 0/3   | Pendiente  |
 | J     | J6        | Paridad y regresión                                  | 0/2   | Pendiente  |
@@ -1182,7 +1182,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | J3.1 | PegasusResultMapper y decisión O1 (alias de orchestrationMode). | 👤 | Terminado | 16.12.2026 | [J3.1] | `PegasusAnswers`; sin alias de `orchestrationMode` |
-| J3.2 | CurrentJobContext, StackflowObservabilityBridge, StackflowAuditSink. |  | Pendiente |  |  |  |
+| J3.2 | CurrentJobContext, StackflowObservabilityBridge, StackflowAuditSink. |  | Terminado | 16.12.2026 | [J3.2] | pasos como eventos del job |
 | J3.3 | FlowUseCaseExecutor + RagUseCaseDispatcher. |  | Pendiente |  |  |  |
 | J3.4 | Query extremo a extremo con el LLM del Mac mini (200, 422, 503, 504). | 👤 | Pendiente |  |  |  |
 
