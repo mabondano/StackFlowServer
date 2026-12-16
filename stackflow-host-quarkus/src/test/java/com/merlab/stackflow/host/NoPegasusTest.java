@@ -48,6 +48,7 @@ class NoPegasusTest {
         given().when().delete(RAG + "/conversations/s1").then().statusCode(503);
         TestUser.with("no-pegasus", List.of("ADMIN", "ANALYST"), token -> {
             post(token, "/rag/scenarios/simple-qa/runs", "{}");
+            post(token, "/admin/pegasus/reload", "{}");
             post(token, "/rag/query", RagExamples.QUERY);
             post(token, "/rag/indexing", RagExamples.INDEXING);
             post(token, "/rag/runs/3f2b8c1e-5d47-4a90-8e6b-1c9d7f0a2b34/export", RagExamples.EXPORT);

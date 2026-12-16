@@ -125,7 +125,8 @@ public class PegasusRagResource {
             schema = @Schema(implementation = RagRequestDTO.class),
             examples = {
                 @ExampleObject(name = "summary", summary = "Summarize a text", value = RagExamples.QUERY),
-                @ExampleObject(name = "bible", summary = "Ask the Bible", value = RagExamples.QUERY_BIBLE)}))
+                @ExampleObject(name = "model", summary = "Ask the language model", value = RagExamples.QUERY_LIVE),
+                @ExampleObject(name = "bible", summary = "Ask the Bible (needs its files on the server)", value = RagExamples.QUERY_BIBLE)}))
     @APIResponse(responseCode = "200", description = "The answer",
             headers = @Header(name = HttpHeaders.LOCATION, description = "The job of this question",
                     schema = @Schema(implementation = String.class)),

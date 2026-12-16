@@ -5821,3 +5821,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los tests de Maven nunca llaman al Mac mini, aunque la configuración local lo nombre.
 - **Commit:** `[J2.3] …`, con push de `v2`
 - **Siguiente:** J2.4
+
+### [J2.4] Estado y `POST /admin/pegasus/reload` · 16.12.2026
+- **Agente:** Claude.
+- Sin Ollama, `DEGRADED`: las listas y los logs siguen. El estado vale 30 segundos.
+- `POST /admin/pegasus/reload` (ADMIN) arranca uno nuevo y después cierra el anterior; si el nuevo no arranca, sigue el viejo. La pregunta en curso recibe su respuesta.
+- **Commit:** `[J2.4] …`, con push de `v2`
+- **Siguiente:** J2.5
