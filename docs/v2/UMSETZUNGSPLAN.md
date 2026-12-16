@@ -5669,3 +5669,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** completo, 1664 en verde y 52 de integración; log limpio.
 - **Commit:** `[I4.4] …`, con push de `v2`
 - **Siguiente:** H1.1 (espera ROGER)
+
+### [H1.1] Tablas y DAO de los modelos · 16.12.2026
+- **Agente:** Claude.
+- - `V022__models.sql` amplía las tablas `models` y `model_files` de la v1: origen, estado, versión, métricas y el enlace al archivo guardado. `type` pasa a llamarse `algorithm`.
+- - Los bytes están en `/files`, no en la base de datos. La columna `file` de la v1 se conserva sin uso, para no borrar datos.
+- - Si se borra el usuario, el modelo queda sin dueño, como las señales y los datasets. Si se borra el archivo, desaparece su enlace.
+- **Commit:** `[H1.1] …`, con push de `v2`
+- **Siguiente:** H1.2

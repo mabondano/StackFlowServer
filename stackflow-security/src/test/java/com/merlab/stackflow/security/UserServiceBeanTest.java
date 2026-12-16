@@ -33,6 +33,7 @@ import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.history.EntityChangedEvent;
 import com.merlab.stackflow.storage.dao.ApiKeyDao;
 import com.merlab.stackflow.storage.dao.JobQueueDao;
+import com.merlab.stackflow.storage.dao.ModelDao;
 import com.merlab.stackflow.storage.dao.ProjectDao;
 import com.merlab.stackflow.storage.dao.RoleDao;
 import com.merlab.stackflow.storage.dao.UserDao;
@@ -86,6 +87,9 @@ class UserServiceBeanTest {
     DatasetDao datasetDao;
 
     @Mock
+    ModelDao modelDao;
+
+    @Mock
     DbConnectionDao connectionDao;
 
     @Mock
@@ -108,7 +112,7 @@ class UserServiceBeanTest {
     @BeforeEach
     void setUp() {
         service = new UserServiceBean(userDao, roleDao, apiKeyDao, settingDao, projectDao, signalDao, fileDao,
-                groupDao, datasetDao, connectionDao, jobDao, scenarioDao, streamDao, changes);
+                groupDao, datasetDao, modelDao, connectionDao, jobDao, scenarioDao, streamDao, changes);
     }
 
     private Roles role(long id, String name) {
@@ -248,6 +252,7 @@ class UserServiceBeanTest {
         verify(signalDao).keepWithoutOwner(3L);
         verify(fileDao).keepWithoutOwner(3L);
         verify(datasetDao).keepWithoutOwner(3L);
+        verify(modelDao).keepWithoutOwner(3L);
         verify(groupDao).deleteByUser(3L);
         verify(connectionDao).deleteByUser(3L);
         verify(jobDao).keepWithoutOwner(3L);

@@ -21,6 +21,7 @@ import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.history.EntityChangedEvent;
 import com.merlab.stackflow.storage.dao.ApiKeyDao;
 import com.merlab.stackflow.storage.dao.JobQueueDao;
+import com.merlab.stackflow.storage.dao.ModelDao;
 import com.merlab.stackflow.storage.dao.ProjectDao;
 import com.merlab.stackflow.storage.dao.RoleDao;
 import com.merlab.stackflow.storage.dao.DatasetDao;
@@ -65,6 +66,7 @@ public class UserServiceBean implements UserService {
     private final StoredFileDao fileDao;
     private final SignalGroupDao groupDao;
     private final DatasetDao datasetDao;
+    private final ModelDao modelDao;
     private final DbConnectionDao connectionDao;
     private final JobQueueDao jobDao;
     private final ScenarioDao scenarioDao;
@@ -74,7 +76,8 @@ public class UserServiceBean implements UserService {
     @Inject
     public UserServiceBean(UserDao userDao, RoleDao roleDao, ApiKeyDao apiKeyDao,
             UserSettingDao settingDao, ProjectDao projectDao, SignalDao signalDao, StoredFileDao fileDao,
-            SignalGroupDao groupDao, DatasetDao datasetDao, DbConnectionDao connectionDao, JobQueueDao jobDao,
+            SignalGroupDao groupDao, DatasetDao datasetDao, ModelDao modelDao, DbConnectionDao connectionDao,
+            JobQueueDao jobDao,
             ScenarioDao scenarioDao, StreamDao streamDao, Event<EntityChangedEvent> changes) {
         this.userDao = userDao;
         this.roleDao = roleDao;
@@ -85,6 +88,7 @@ public class UserServiceBean implements UserService {
         this.fileDao = fileDao;
         this.groupDao = groupDao;
         this.datasetDao = datasetDao;
+        this.modelDao = modelDao;
         this.connectionDao = connectionDao;
         this.jobDao = jobDao;
         this.scenarioDao = scenarioDao;
@@ -184,6 +188,7 @@ public class UserServiceBean implements UserService {
             signalDao.keepWithoutOwner(id); // E5.15: stored signals stay, like the jobs
             fileDao.keepWithoutOwner(id); // F1.1: and so do the stored files
             datasetDao.keepWithoutOwner(id); // F2.2: and the datasets
+            modelDao.keepWithoutOwner(id); // H1.1: and the models
             groupDao.deleteByUser(id); // F2.2: a group needs its owner; its signals stay
             connectionDao.deleteByUser(id); // F4.2: the connections hold the passwords of the user
             scenarioDao.deleteWithoutProject(id); // GSM5.2: those in a project stay, without a creator

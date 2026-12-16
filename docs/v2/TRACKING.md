@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **H1.1**    |
-| Último terminado     | I4.4       |
+| Siguiente micropaso  | **H1.2**    |
+| Último terminado     | H1.1       |
 | Última actualización | 16.12.2026 |
 
 ## Resumen por milestone
@@ -105,7 +105,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | I     | I2        | Ingesta                                              | 3/3   | Terminado  |
 | I     | I3        | Alertas                                              | 3/3   | Terminado  |
 | I     | I4        | Fuentes externas (opcional)                          | 4/4   | Terminado  |
-| H     | H1        | Modelos y archivos                                   | 0/2   | Pendiente |
+| H     | H1        | Modelos y archivos                                   | 1/2   | En proceso |
 | H     | H2        | Inferencia local (MerLabCore)                        | 0/3   | Pendiente |
 | H     | H3        | ModelForge remoto (Mac mini)                         | 0/5   | Pendiente |
 | J     | J1        | API Pegasus sin Pegasus                              | 0/5   | Pendiente |
@@ -1121,7 +1121,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| H1.1 | Entidades y DAOs Models, ModelFiles (archivos en FileStorageServiceBean). |  | Pendiente |  |  |  |
+| H1.1 | Entidades y DAOs Models, ModelFiles (archivos en FileStorageServiceBean). |  | Terminado | 16.12.2026 | [H1.1] | Migración V022; `Models`, `ModelFiles` y `ModelDao` |
 | H1.2 | ModelServiceBean + ModelResource (CRUD, archivos). |  | Pendiente |  |  |  |
 
 ### H2 · Inferencia local (MerLabCore)
