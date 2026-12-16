@@ -5858,3 +5858,13 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Sin código nuevo: el reparto por caso de uso ya lo hace el MiniServer, para todos los casos. Sustituye a `FlowUseCaseExecutor` y `RagUseCaseDispatcher`.
 - **Commit:** `[J3.3] …`, con push de `v2`
 - **Siguiente:** J3.4
+
+### [J3.4] Pregunta de extremo a extremo · 16.12.2026
+- **Agente:** Claude.
+- `PegasusQueryTest`: Pegasus de verdad con un Ollama hecho por el test. Comprueba 200, 422, 503, 504 y el 409 de `orchestrationMode` en cada build con Pegasus.
+- `PegasusIT`: 8 pruebas en verde con el Mac mini real.
+- Modelo lento, probado aparte con el servidor empaquetado: 504 a los 60 segundos.
+- `UseCaseResourceTest` fallaba desde que los números de proyecto de la base de pruebas empiezan por 5: el test cambiaba también parte del número. Corregido en el test.
+- Verificado: 1724 tests con Pegasus, 1713 sin él, y 56 ITs en verde. Swagger no se abrió en el navegador.
+- **Commit:** `[J3.4] …`, con push de `v2`
+- **Siguiente:** J4.1

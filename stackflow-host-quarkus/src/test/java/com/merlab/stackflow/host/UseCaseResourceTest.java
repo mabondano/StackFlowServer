@@ -86,7 +86,7 @@ class UseCaseResourceTest {
     }
 
     private String withIds(String example) {
-        return example.replace("\"id\":4", "\"id\":" + project).replaceAll("\"id\":[67]\\b", "\"id\":" + scenario);
+        return example.replaceAll("\"id\":4\\b", "\"id\":" + project).replaceAll("\"id\":[67]\\b", "\"id\":" + scenario);
     }
 
     @Test
@@ -126,7 +126,7 @@ class UseCaseResourceTest {
 
         as(owner).body(withIds(UseCaseExamples.CREATE_TRADING)).when().post(USE_CASES).then().statusCode(201)
                 .body("missing", contains("steps[0].scenario.projectId", "steps[1].scenario.projectId"));
-        String audio = withIds(UseCaseExamples.CREATE_AUDIO).replace("\"id\":5", "\"id\":" + scenario);
+        String audio = withIds(UseCaseExamples.CREATE_AUDIO.replace("\"id\":5", "\"id\":" + scenario));
         as(owner).body(audio).when().post(USE_CASES).then().statusCode(201)
                 .body("missing", contains("steps[0].scenario.projectId", "steps[1].project.steps"));
         as(owner).body("{\"steps\":[{\"kind\":\"RPN\",\"operation\":\"norm\"}]}")
@@ -189,7 +189,7 @@ class UseCaseResourceTest {
                 .then().statusCode(201).body("missing", contains("config.movavgg"));
         as(owner).body(UseCaseExamples.CREATE_STEPS.replace("window movavg", "window #")).when().post(USE_CASES).then()
                 .statusCode(400).body("details[0].field", equalTo("steps[1].operation"));
-        as(owner).body(withIds(UseCaseExamples.CREATE_AUDIO).replace("\"id\":5", "\"id\":999999")).when().post(USE_CASES)
+        as(owner).body(withIds(UseCaseExamples.CREATE_AUDIO.replace("\"id\":5", "\"id\":999999"))).when().post(USE_CASES)
                 .then().statusCode(400).body("details[0].field", equalTo("steps[0].id"));
         as(owner).when().get(USE_CASES).then().body("$", hasSize(1));
     }
