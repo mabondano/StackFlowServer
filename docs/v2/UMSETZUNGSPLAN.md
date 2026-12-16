@@ -5708,3 +5708,14 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Verificado: tests unitarios de la memoria, la receta y el algoritmo entrenado. El build completo se hace al final de H2.
 - **Commit:** `[H2.2] …`, con push de `v2`
 - **Siguiente:** H2.3
+
+### [H2.3] Endpoints para entrenar y predecir · 16.12.2026
+- **Agente:** Claude.
+- `POST /models/{id}/train` responde 202 con un job `ML_ALGORITHM`. Un error en la petición se responde antes de crear el job.
+- `POST /models/{id}/predict` responde con las predicciones; con `?mode=async` da un job `ML_PREDICT`. Sin entrenar, 409. Un modelo `MODELFORGE` da 503 hasta H3.
+- Los ejemplos de Swagger usan ahora `RandomForestProcessor`, porque `KMeansProcessor2` agrupa pero no tiene una función para predecir. Nuevos: `docs/v2/examples/flowers.json` y la guía `docs/v2/guides/MODELS.md`.
+- Un dataset de CSV no tiene `targets`; para aprender con respuestas correctas se importa un JSON con `inputs` y `targets`.
+- Tres tests usaban `ML_PREDICT` como tipo de job sin programar; ahora usan `RAG_QUERY`.
+- Verificado: build completo con 1688 tests y 54 ITs en verde; log sin problemas. Swagger no se abrió en el navegador.
+- **Commit:** `[H2.3] …`, con push de `v2`
+- **Siguiente:** H3.1 (espera ROGER)

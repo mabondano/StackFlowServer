@@ -41,7 +41,7 @@ class ModelResourceTest {
     private static final String FILES = "/api/v1/files";
     private static final String USERS = "/api/v1/users";
     private static final String PASSWORD = "Model-Test-2026";
-    private static final String K_MEANS = "com.merlab.signals.ml.KMeansProcessor2";
+    private static final String FOREST = "com.merlab.signals.ml.RandomForestProcessor";
 
     private final Map<String, Integer> users = new LinkedHashMap<>();
     private String owner;
@@ -90,8 +90,8 @@ class ModelResourceTest {
         String path = MODELS + "/" + model;
         as(owner).when().get(MODELS).then().statusCode(200).body("id", contains(model)).body("[0]", not(hasKey("version")))
                 .body("[0]", not(hasKey("metrics")));
-        as(owner).body(ModelExamples.UPDATE.replace(K_MEANS, K_MEANS.toUpperCase())).when().put(path).then().statusCode(200)
-                .body("name", equalTo("EURUSD regimes, hourly"), "algorithm", equalTo(K_MEANS));
+        as(owner).body(ModelExamples.UPDATE.replace(FOREST, FOREST.toUpperCase())).when().put(path).then().statusCode(200)
+                .body("name", equalTo("Kinds of flowers"), "algorithm", equalTo(FOREST));
         as(owner).body(ModelExamples.CREATE_MODELFORGE).when().put(path).then().statusCode(409);
         as(owner).body(attachment()).when().post(path + "/files").then().statusCode(201);
         as(owner).when().delete(path).then().statusCode(204);
@@ -136,7 +136,7 @@ class ModelResourceTest {
 
     @Test
     void theAlgorithmMustBeOneOfMerLabCore() {
-        as(owner).body(ModelExamples.CREATE.replace(K_MEANS, "kmeans")).when().post(MODELS).then().statusCode(400)
+        as(owner).body(ModelExamples.CREATE.replace(FOREST, "kmeans")).when().post(MODELS).then().statusCode(400)
                 .body("details[0].field", equalTo("algorithm"));
         as(owner).body(ModelExamples.CREATE.replace("MERLABCORE", "OTHER")).when().post(MODELS).then().statusCode(400);
     }

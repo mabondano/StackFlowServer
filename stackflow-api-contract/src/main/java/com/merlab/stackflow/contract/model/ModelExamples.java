@@ -20,8 +20,8 @@ public final class ModelExamples {
 
     /** Body of {@code POST /models}: an algorithm of MerLabCore. */
     public static final String CREATE = """
-            {"name":"EURUSD regimes","description":"Quiet, rising and falling hours","origin":"MERLABCORE",
-             "algorithm":"com.merlab.signals.ml.KMeansProcessor2"}""";
+            {"name":"Flowers","description":"The kind of a flower by the size of its petals","origin":"MERLABCORE",
+             "algorithm":"com.merlab.signals.ml.RandomForestProcessor"}""";
 
     /** Body of {@code POST /models}: to train on the Mac mini. */
     public static final String CREATE_MODELFORGE = """
@@ -29,13 +29,13 @@ public final class ModelExamples {
 
     /** Body of {@code PUT /models/{id}}. */
     public static final String UPDATE = """
-            {"name":"EURUSD regimes, hourly","description":"Quiet, rising and falling hours","origin":"MERLABCORE",
-             "algorithm":"com.merlab.signals.ml.KMeansProcessor2"}""";
+            {"name":"Kinds of flowers","description":"The kind of a flower by the size of its petals","origin":"MERLABCORE",
+             "algorithm":"com.merlab.signals.ml.RandomForestProcessor"}""";
 
     /** A new model: it cannot predict yet. */
     public static final String CREATED = """
-            {"id":2,"name":"EURUSD regimes","description":"Quiet, rising and falling hours","origin":"MERLABCORE",
-             "algorithm":"com.merlab.signals.ml.KMeansProcessor2","status":"CREATED","createdAt":"2026-12-16T12:00:00Z"}""";
+            {"id":2,"name":"Flowers","description":"The kind of a flower by the size of its petals","origin":"MERLABCORE",
+             "algorithm":"com.merlab.signals.ml.RandomForestProcessor","status":"CREATED","createdAt":"2026-12-16T12:00:00Z"}""";
 
     /** Answer of {@code GET /models}. */
     public static final String LIST = "[" + CREATED + "]";
@@ -50,6 +50,67 @@ public final class ModelExamples {
 
     /** Answer of {@code GET /models/{id}/files}. */
     public static final String FILES = "[" + FILE + "]";
+
+    /** The same model after its training. */
+    public static final String READY = """
+            {"id":2,"name":"Flowers","description":"The kind of a flower by the size of its petals","origin":"MERLABCORE",
+             "algorithm":"com.merlab.signals.ml.RandomForestProcessor","status":"READY","version":1,
+             "createdAt":"2026-12-16T12:00:00Z"}""";
+
+    /** Body of {@code POST /models/{id}/train}: many trees that vote. */
+    public static final String TRAIN = """
+            {"datasetRef":"dataset:3",
+             "params":{
+               "params":{"treeCount":15,"maxDepth":3,"minSamplesSplit":2,"seed":42},
+               "actions":[{"name":"train","data":{"data":"$stack","epochs":1,"learningRate":0.1}}],
+               "predict":{"name":"predict","data":{"features":"$stack"}}}}""";
+
+    /** 202 of {@code POST /models/{id}/train}. */
+    public static final String TRAIN_JOB = """
+            {"jobId":"6d2f9b40-71c8-4e5a-b3d6-0a9e58c7f412","type":"ML_ALGORITHM","status":"PENDING",
+             "createdAt":"2026-12-16T12:10:00Z","correlationId":"b81e4c07-5f3a-4d92-8c60-e7a1d2f9b354"}""";
+
+    /** Body of {@code POST /models/{id}/predict}: the petals of two flowers, length and width in centimetres. */
+    public static final String PREDICT = """
+            {"inputs":[{"type":"VECTOR","value":[1.5,0.3]},{"type":"VECTOR","value":[5.8,2.2]}]}""";
+
+    /** Its answer: the first one is of kind 0, the second one of kind 2. */
+    public static final String PREDICTION = """
+            {"modelId":2,"modelVersion":1,"outputs":[{"type":"VECTOR","value":[0.0]},{"type":"VECTOR","value":[2.0]}],
+             "latencyMs":4}""";
+
+    /** 202 of {@code POST /models/{id}/predict?mode=async}. */
+    public static final String PREDICT_JOB = """
+            {"jobId":"e07b3a95-2c6d-4f18-9e41-5d8c0b7a6f23","type":"ML_PREDICT","status":"PENDING",
+             "createdAt":"2026-12-16T12:20:00Z","correlationId":"1c95d7e2-6a08-4b3f-a7d4-f2e9b05c8136"}""";
+
+    /** 400: the recipe does not say how to predict. */
+    public static final String ERROR_RECIPE = """
+            {"code":"VALIDATION_FAILED","status":400,"message":"Request is invalid",
+             "correlationId":"92e6b1d8-0f47-4ac5-b7e3-4d10c8a5f96b",
+             "details":[{"field":"params.predict.data","message":"must use the input: \\"$stack\\""}]}""";
+
+    /** 400: the model cannot work with this input. */
+    public static final String ERROR_INPUT = """
+            {"code":"VALIDATION_FAILED","status":400,"message":"Request is invalid",
+             "correlationId":"c3a80f5e-9d21-4b76-8e04-71f6d2b9a5c8",
+             "details":[{"field":"version","message":"the model has no version 7"}]}""";
+
+    /** 409: somebody is training it. */
+    public static final String ERROR_TRAINING = """
+            {"code":"CONFLICT","status":409,"message":"Model 2 is being trained",
+             "correlationId":"57d9e3b2-a64c-4f01-92b8-0c7e5a1d8f46","details":[]}""";
+
+    /** 409: nobody has trained it. */
+    public static final String ERROR_NOT_TRAINED = """
+            {"code":"CONFLICT","status":409,"message":"Model 2 has not been trained; use POST /models/2/train first",
+             "correlationId":"08b4f6c1-3e7d-4a59-b1c2-d95e0a8f7b63","details":[]}""";
+
+    /** 503: ModelForge is on the Mac mini. */
+    public static final String ERROR_MODELFORGE = """
+            {"code":"ENGINE_NOT_INSTALLED","status":503,
+             "message":"Engine 'modelforge' is not installed",
+             "correlationId":"4f7a2c9e-b05d-4183-a6f7-e1d8c3b09a52","details":[]}""";
 
     /** 400: unknown algorithm. */
     public static final String ERROR_ALGORITHM = """

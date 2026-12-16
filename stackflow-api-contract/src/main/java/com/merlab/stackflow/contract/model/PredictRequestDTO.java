@@ -35,7 +35,7 @@ import java.util.List;
  *
  * <p>Example: {@code {"inputs":[{"type":"VECTOR","value":[1.0841,0.012,0.32]}]}}</p>
  *
- * @param inputs  inputs, bottom of the stack first, 1 to {@value #MAX_INPUTS}
+ * @param inputs  each one is predicted by itself, 1 to {@value #MAX_INPUTS}
  * @param version model version to use; optional, the latest when missing
  */
 public record PredictRequestDTO(

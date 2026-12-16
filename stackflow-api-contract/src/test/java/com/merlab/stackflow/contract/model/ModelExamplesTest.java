@@ -19,6 +19,7 @@ import static com.merlab.stackflow.contract.support.JsonTestSupport.fromJson;
 import static com.merlab.stackflow.contract.support.ValidationTestSupport.assertValid;
 
 import com.merlab.stackflow.contract.common.ErrorDTO;
+import com.merlab.stackflow.contract.job.JobDTO;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -28,13 +29,20 @@ class ModelExamplesTest {
     @Test
     void theExamplesFitTheirClasses() {
         for (String json : List.of(ModelExamples.CREATE, ModelExamples.CREATE_MODELFORGE, ModelExamples.UPDATE,
-                ModelExamples.CREATED)) {
+                ModelExamples.CREATED, ModelExamples.READY)) {
             assertValid(fromJson(json, ModelDTO.class));
         }
         assertValid(fromJson(ModelExamples.ATTACH, ModelFileDTO.class));
         assertValid(fromJson(ModelExamples.FILE, ModelFileDTO.class));
+        assertValid(fromJson(ModelExamples.TRAIN, TrainRequestDTO.class));
+        assertValid(fromJson(ModelExamples.PREDICT, PredictRequestDTO.class));
+        assertValid(fromJson(ModelExamples.PREDICTION, PredictResultDTO.class));
+        assertValid(fromJson(ModelExamples.TRAIN_JOB, JobDTO.class));
+        assertValid(fromJson(ModelExamples.PREDICT_JOB, JobDTO.class));
         for (String json : List.of(ModelExamples.ERROR_ALGORITHM, ModelExamples.ERROR_FILE, ModelExamples.ERROR_NOT_FOUND,
-                ModelExamples.ERROR_NO_SUCH_FILE, ModelExamples.ERROR_ORIGIN)) {
+                ModelExamples.ERROR_NO_SUCH_FILE, ModelExamples.ERROR_ORIGIN, ModelExamples.ERROR_RECIPE,
+                ModelExamples.ERROR_INPUT, ModelExamples.ERROR_TRAINING, ModelExamples.ERROR_NOT_TRAINED,
+                ModelExamples.ERROR_MODELFORGE)) {
             assertValid(fromJson(json, ErrorDTO.class));
         }
     }

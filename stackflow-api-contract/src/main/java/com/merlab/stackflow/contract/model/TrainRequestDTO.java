@@ -28,10 +28,17 @@ import java.util.Map;
  *
  * <p>{@code datasetRef} is the training data: a dataset, a signal or, for ModelForge, a stored file (e.g. an
  * archive of audio files). {@code algorithm} is optional; when given it must be the model's own (409
- * otherwise), so a client cannot train the wrong model by mistake. {@code params} are the algorithm's options,
- * as {@code GET /ml/algorithms} describes them for MerLabCore.</p>
+ * otherwise), so a client cannot train the wrong model by mistake.</p>
  *
- * <p>Example: {@code {"datasetRef":"dataset:3","algorithm":"kmeans","params":{"k":3,"maxIterations":200}}}</p>
+ * <p>For a {@code MERLABCORE} model {@code params} say how to train and how to predict (H2.3, DA-022), with the names of
+ * {@code GET /ml/algorithms/{id}}: {@code create}, {@code params} and {@code actions} as in {@code AlgorithmRunDTO};
+ * {@code predict}, the action that uses the model; and {@code output}, only if the prediction is not the value of that
+ * action, such as {@code state.labels}. {@code "$stack"} is the training data, and in {@code predict} the input;
+ * {@code "$stack.inputs"} and {@code "$stack.targets"} are the two tables of a dataset.</p>
+ *
+ * <p>Example: {@code {"datasetRef":"dataset:3","params":{"params":{"treeCount":15,"maxDepth":3,"minSamplesSplit":2,
+ * "seed":42},"actions":[{"name":"train","data":{"data":"$stack","epochs":1,"learningRate":0.1}}],
+ * "predict":{"name":"predict","data":{"features":"$stack"}}}}}</p>
  *
  * @param datasetRef training data: {@code dataset:<id>}, {@code signal:<id>} or {@code file:<id>}
  * @param algorithm  the model's algorithm, as a check; optional, at most 100 characters

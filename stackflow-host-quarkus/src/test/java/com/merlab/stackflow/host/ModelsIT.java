@@ -18,14 +18,16 @@ package com.merlab.stackflow.host;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.merlab.stackflow.contract.common.ApiPaths;
 import com.merlab.stackflow.contract.model.ModelExamples;
 import org.junit.jupiter.api.Test;
 
-/** {@code /models} over HTTP (H1.2): a model gets a file and gives it back. */
+/** {@code /models} over HTTP (H1.2, H2.3): a model gets a file and gives it back; it learns and predicts. */
 class ModelsIT extends AbstractExampleIT {
 
     private static final String MODELS = ApiPaths.API_BASE + ApiPaths.Models.RESOURCE;
+    private static final String DATASETS = ApiPaths.API_BASE + ApiPaths.Datasets.RESOURCE;
 
     @Test
     void aModelHasAFile() throws Exception {
@@ -39,6 +41,32 @@ class ModelsIT extends AbstractExampleIT {
             assertTrue(get(files + "/" + file).body().startsWith("time,open,high,low,close,volume"));
         } finally {
             delete(MODELS, model);
+            delete(FILES, file);
+        }
+    }
+
+    @Test
+    void aModelLearnsAndPredicts() throws Exception {
+        long file = upload("flowers.json", "application/json");
+        long dataset = 0;
+        long model = 0;
+        long recipe = 0;
+        try {
+            dataset = read(201, sendJson("POST", DATASETS + "/import", "{\"fileId\":\"" + file
+                    + "\",\"format\":\"JSON\",\"options\":{\"name\":\"flowers\"}}")).get("id").asLong();
+            model = read(201, sendJson("POST", MODELS, ModelExamples.CREATE)).get("id").asLong();
+            JsonNode trained = result(read(202, sendJson("POST", MODELS + "/" + model + "/train",
+                    ModelExamples.TRAIN.replace("dataset:3", "dataset:" + dataset))).get("jobId").asText());
+            recipe = trained.get("fileId").asLong();
+            assertEquals(1, trained.get("modelVersion").asInt());
+            JsonNode outputs = read(200, sendJson("POST", MODELS + "/" + model + "/predict", ModelExamples.PREDICT))
+                    .get("outputs");
+            assertEquals(0, outputs.get(0).get("value").get(0).asInt());
+            assertEquals(2, outputs.get(1).get("value").get(0).asInt());
+        } finally {
+            delete(MODELS, model);
+            delete(DATASETS, dataset);
+            delete(FILES, recipe);
             delete(FILES, file);
         }
     }

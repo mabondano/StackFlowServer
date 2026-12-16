@@ -33,7 +33,7 @@ import java.util.List;
  *
  * @param modelId      model used
  * @param modelVersion version used, from 1
- * @param outputs      outputs, bottom of the stack first
+ * @param outputs      one for each input, in the same order
  * @param latencyMs    time the prediction took, in milliseconds
  */
 public record PredictResultDTO(

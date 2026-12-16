@@ -170,11 +170,18 @@ public class LocalModelServiceBean implements LocalModelService {
     }
 
     @Override
-    public Prediction predict(String username, boolean admin, long id, Integer version, List<StackElement> inputs) {
-        long start = System.nanoTime();
+    public void checkPrediction(String username, boolean admin, long id, Integer version) {
+        recipeOf(username, admin, id, version);
+    }
+
+    /** Which recipe predicts. */
+    private record Used(int version, long file) {
+    }
+
+    private Used recipeOf(String username, boolean admin, long id, Integer version) {
         Models model = local(username, admin, id);
         if (model.getVersion() == null) {
-            throw new ConflictException("Model " + id + " has not been trained; use POST /models/{id}/train first");
+            throw new ConflictException("Model " + id + " has not been trained; use POST /models/" + id + "/train first");
         }
         if (version != null && version > model.getVersion()) {
             throw new ValidationFailedException("Request is invalid",
@@ -185,8 +192,15 @@ public class LocalModelServiceBean implements LocalModelService {
                 .filter(one -> ModelRecipe.FORMAT.equals(one.getFormat()) && Integer.valueOf(used).equals(one.getVersion()))
                 .findFirst().map(ModelFiles::getFile).orElseThrow(() -> new ConflictException("The recipe of version " + used
                         + " was deleted; train model " + id + " again")).getId();
-        ModelRecipe recipe = read(file);
-        TrainedAlgorithm trained = cache.get(file, () -> train(recipe).model());
+        return new Used(used, file);
+    }
+
+    @Override
+    public Prediction predict(String username, boolean admin, long id, Integer version, List<StackElement> inputs) {
+        long start = System.nanoTime();
+        Used used = recipeOf(username, admin, id, version);
+        ModelRecipe recipe = read(used.file());
+        TrainedAlgorithm trained = cache.get(used.file(), () -> train(recipe).model());
         List<StackElement> outputs = new ArrayList<>();
         for (StackElement input : inputs) {
             AlgorithmOutcome outcome = trained.run(recipe.toPrediction(
@@ -194,7 +208,7 @@ public class LocalModelServiceBean implements LocalModelService {
             storesNothing(outcome);
             outputs.add(recipe.output(outcome));
         }
-        return new Prediction(id, used, outputs, (System.nanoTime() - start) / 1_000_000);
+        return new Prediction(id, used.version(), outputs, (System.nanoTime() - start) / 1_000_000);
     }
 
     private ModelRecipe read(long file) {

@@ -64,6 +64,9 @@ public interface LocalModelService {
      */
     Trained train(String username, long id, Order order, BooleanSupplier cancelled);
 
+    /** Whether the model can predict, with the same exceptions as {@link #predict}, without calculating. */
+    void checkPrediction(String username, boolean admin, long id, Integer version);
+
     /**
      * Predicts each input by itself.
      *
