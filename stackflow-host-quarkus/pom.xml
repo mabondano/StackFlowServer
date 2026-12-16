@@ -96,6 +96,12 @@
             <artifactId>quarkus-websockets</artifactId>
         </dependency>
 
+        <!-- Messages with points for the streams (SignalProcessorConsumer, step I2.3); the channel is in the memory -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-messaging</artifactId>
+        </dependency>
+
         <!-- Timers of the schedules (QuarkusScheduleTimers, step D6.3) -->
         <dependency>
             <groupId>io.quarkus</groupId>

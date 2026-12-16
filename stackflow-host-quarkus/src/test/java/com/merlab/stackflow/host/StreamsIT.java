@@ -16,6 +16,7 @@
 package com.merlab.stackflow.host;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.merlab.stackflow.contract.common.ApiPaths;
 import com.merlab.stackflow.contract.stream.StreamExamples;
@@ -39,12 +40,13 @@ class StreamsIT extends AbstractExampleIT {
             String path = STREAMS + "/" + stream;
             assertEquals("RUNNING", read(200, send("POST", path + "/start")).get("state").asText());
             assertEquals(409, send("DELETE", path).statusCode());
+            JobSocketClient results = JobSocketClient.connect(http, baseUrl + "/ws/streams/" + stream + "/results",
+                    "Authorization", "Bearer " + token());
             String prices = "{\"values\":[1.0841]},{\"values\":[1.0843]},".repeat(30);
             assertEquals(202, sendJson("POST", path + "/events",
                     "{\"points\":[" + prices.substring(0, prices.length() - 1) + "]}").statusCode());
-            for (int i = 0; i < 200 && read(200, get(path + "/results")).get("total").asInt() == 0; i++) {
-                Thread.sleep(50);
-            }
+            assertTrue(results.nextText().contains("\"windowIndex\":0"));
+            results.close();
             assertEquals("STOPPED", read(200, send("POST", path + "/stop")).get("state").asText());
             assertEquals(5, read(200, get(path + "/results")).get("items").get(0).get("outputs").get(0).get("value").size());
         } finally {

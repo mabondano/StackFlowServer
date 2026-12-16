@@ -116,6 +116,13 @@
             <scope>provided</scope>
         </dependency>
 
+        <!-- @Incoming and Emitter (SignalProcessorConsumer, I2.3); provided by the host -->
+        <dependency>
+            <groupId>io.smallrye.reactive</groupId>
+            <artifactId>smallrye-reactive-messaging-api</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
         <!-- Unit tests of the pure Java helpers (R8) -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>

@@ -5610,3 +5610,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Dos fallos de I1 corregidos:** borrar un proyecto (o a un usuario) mientras su stream calculaba daba 500; y al apagar el servidor un stream podía quedar en `FAILED` en vez de seguir después.
 - **Commit:** `[I2.2] …`, con push de `v2`
 - **Siguiente:** I2.3
+
+### [I2.3] Canal de mensajes interno · 16.12.2026
+- **Agente:** Claude.
+- `SignalProcessorConsumer` recibe puntos del canal `stream-points`, en memoria; `StreamPointPublisher` los envía. Es la puerta para las fuentes en vivo (I4).
+- Dependencia nueva: `quarkus-messaging`, de la misma versión de Quarkus.
+- **Pruebas:** completo, 1638 en verde y 51 de integración; log limpio.
+- **Commit:** `[I2.3] …`, con push de `v2`
+- **Siguiente:** I3.1 (espera ROGER)
