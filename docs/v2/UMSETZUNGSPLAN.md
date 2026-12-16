@@ -5962,3 +5962,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Pegasus no lista ni borra borradores: los que no se publican se quedan en MinIO.
 - **Commit:** `[J7.2] …`, con push de `v2`
 - **Siguiente:** J7.3
+
+### [J7.3] Prueba con el Mac mini · 17.12.2026
+- **Agente:** Claude.
+- La hizo el agente: dos manuales de `docs/v2/examples/rag` analizados, guardados en MinIO y sin caso de uso nuevo. Cada ejecución de `PegasusIT` deja un borrador pequeño en MinIO.
+- Verificado: 1736 tests con Pegasus, 1719 sin él y 56 ITs; 25 pruebas contra el Mac mini. Swagger no se abrió en el navegador.
+- **Commit:** `[J7.3] …`, con push de `v2`
+- **Siguiente:** J8.1

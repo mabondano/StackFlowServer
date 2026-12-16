@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **J7.3**   |
-| Último terminado     | J7.2       |
+| Siguiente micropaso  | **J8.1**   |
+| Último terminado     | J7.3       |
 | Última actualización | 17.12.2026 |
 
 ## Resumen por milestone
@@ -115,7 +115,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | J     | J4        | Casos de uso, memoria, logs e indexado               | 4/4   | Terminado  |
 | J     | J5        | Exportar resultados al stack (puente S5)             | 3/3   | Terminado  |
 | J     | J6        | Paridad y regresión                                  | 2/2   | Terminado  |
-| J     | J7        | Documentos para UseCase Factory                      | 2/3   | En proceso |
+| J     | J7        | Documentos para UseCase Factory                      | 3/3   | Terminado  |
 | J     | J8        | Publicar y borrar casos de uso                       | 0/3   | Pendiente  |
 | J     | J9        | Recetas (UserCompose)                                | 0/2   | Pendiente  |
 | J     | J10       | Scripts en los casos de uso                          | 0/3   | Pendiente  |
@@ -1216,7 +1216,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 |---|---|---|---|---|---|---|
 | J7.1 | UseCaseFactoryPort y dominio; catálogo de plantillas y operaciones (GET /rag/factory/catalog). |  | Terminado | 17.12.2026 | [J7.1] | `UseCaseFactoryPort` y `GET /rag/factory/catalog` |
 | J7.2 | POST /rag/factory/drafts: archivos de /files → borrador analizado con su índice. |  | Terminado | 17.12.2026 | [J7.2] | `POST /rag/factory/drafts`: archivos → índice, avisos y enlaces |
-| J7.3 | Prueba real con el Mac mini. | 👤 | Pendiente |  |  |  |
+| J7.3 | Prueba real con el Mac mini. | 👤 | Terminado | 17.12.2026 | [J7.3] | catálogo y borrador contra el Mac mini real |
 
 ### J8 · Publicar y borrar casos de uso
 

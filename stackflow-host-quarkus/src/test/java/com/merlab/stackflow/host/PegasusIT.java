@@ -138,6 +138,28 @@ class PegasusIT extends AbstractExampleIT {
         delete(ApiPaths.API_BASE + "/files", again);
     }
 
+    /** Documents are read and nothing is published (J7). */
+    @Test
+    void documentsAreAnalyzedBeforeTheyArePublished() throws Exception {
+        JsonNode catalog = read(200, get(RAG + "/factory/catalog"));
+        assertTrue(catalog.get("publishing").asBoolean(), catalog.toString());
+        assertTrue(catalog.get("templates").findValuesAsText("id").contains("document.compose:v1"), catalog.toString());
+        assertTrue(catalog.get("operations").size() > 20, catalog.toString());
+        int before = read(200, get(RAG + "/usecases")).get("useCases").size();
+        long a = upload("rag/bomba-manual-a.md", "text/markdown");
+        long b = upload("rag/bomba-manual-b.md", "text/markdown");
+        JsonNode draft = read(201, sendJson("POST", RAG + "/factory/drafts",
+                "{\"fileIds\":[\"" + a + "\",\"" + b + "\"]}"));
+        assertTrue(draft.get("publishable").asBoolean(), draft.toString());
+        assertTrue(draft.get("index").asText().contains("bomba-manual-a.md"), draft.toString());
+        assertEquals(2, draft.get("documents").size(), draft.toString());
+        assertTrue(draft.at("/documents/0/sections").asInt() > 0, draft.toString());
+        assertEquals(before, read(200, get(RAG + "/usecases")).get("useCases").size());
+        assertEquals(400, sendJson("POST", RAG + "/factory/drafts", "{\"fileIds\":[\"999999999\"]}").statusCode());
+        delete(ApiPaths.API_BASE + "/files", a);
+        delete(ApiPaths.API_BASE + "/files", b);
+    }
+
     /** The library checks its databases itself. */
     @ParameterizedTest
     @ValueSource(strings = {"qdrant-live-smoke", "pgvector-live-smoke", "neo4j-live-smoke", "redis-memory-live-smoke"})
