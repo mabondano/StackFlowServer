@@ -5697,3 +5697,14 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Nota para MerLabCore, pedida por el usuario: aprender a guardar y leer ONNX (`ACOMODO_MERLABCORE.md` §13).
 - **Commit:** `[H2.1] …`, con push de `v2`
 - **Siguiente:** H2.2
+
+### [H2.2] Entrenar y predecir en este servidor · 16.12.2026
+- **Agente:** Claude.
+- `MerLabCorePort.trainAlgorithm` devuelve el algoritmo entrenado (`TrainedAlgorithm`), que queda en memoria y predice muchas veces. MerLabCore no cambia.
+- `TrainedModelCache`: si los modelos ocupan más de `stackflow.ml.modelCacheBytes` (256 MiB), sale el que lleva más tiempo sin usarse. Dos usuarios nunca entrenan el mismo a la vez. `ObjectSize` calcula cuánto ocupa cada uno, aproximadamente.
+- `LocalModelService` está en `application`; su bean y `ModelRecipe` están en `pipeline`, porque la receta usa las mismas reglas que un paso `ALGORITHM`.
+- El job `ML_ALGORITHM` con `modelId` entrena un modelo; el job `ML_PREDICT` predice. Cada entrada de una predicción da una salida.
+- Si un entrenamiento falla o se cancela, el modelo queda `FAILED`, pero sus versiones anteriores siguen sirviendo. Al arrancar, lo que estaba a medias también pasa a `FAILED`.
+- Verificado: tests unitarios de la memoria, la receta y el algoritmo entrenado. El build completo se hace al final de H2.
+- **Commit:** `[H2.2] …`, con push de `v2`
+- **Siguiente:** H2.3

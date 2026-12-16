@@ -25,6 +25,7 @@ import com.merlab.stackflow.domain.ml.CatalogEntry.Kind;
 import com.merlab.stackflow.domain.ml.CatalogQuery;
 import com.merlab.stackflow.domain.ml.ExampleRun;
 import com.merlab.stackflow.ports.MerLabCorePort;
+import com.merlab.stackflow.ports.TrainedAlgorithm;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.util.List;
@@ -82,6 +83,11 @@ public class MLCoreServiceBean implements MLCoreService {
     @Override
     public AlgorithmOutcome runAlgorithm(AlgorithmRun run) {
         return merLabCore.runAlgorithm(executable(run));
+    }
+
+    @Override
+    public TrainedAlgorithm.Training trainAlgorithm(AlgorithmRun run) {
+        return merLabCore.trainAlgorithm(executable(run));
     }
 
     /** The same run, with the id written as in the catalog. */

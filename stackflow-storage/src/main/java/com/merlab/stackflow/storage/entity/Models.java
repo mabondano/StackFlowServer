@@ -37,7 +37,11 @@ import java.util.Objects;
 @NamedQueries({
     @NamedQuery(name = "Models.findAll", query = "SELECT m FROM Models m ORDER BY m.id"),
     @NamedQuery(name = "Models.findByUser", query = "SELECT m FROM Models m WHERE m.user.id = :userId ORDER BY m.id"),
-    @NamedQuery(name = "Models.keepWithoutOwner", query = "UPDATE Models m SET m.user = NULL WHERE m.user.id = :userId")})
+    @NamedQuery(name = "Models.keepWithoutOwner", query = "UPDATE Models m SET m.user = NULL WHERE m.user.id = :userId"),
+    @NamedQuery(name = "Models.startTraining",
+            query = "UPDATE Models m SET m.status = 'TRAINING' WHERE m.id = :id AND m.status <> 'TRAINING'"),
+    @NamedQuery(name = "Models.failTrainings", query = "UPDATE Models m SET m.status = 'FAILED' "
+            + "WHERE m.status = 'TRAINING' AND m.origin = 'MERLABCORE' AND (:id IS NULL OR m.id = :id)")})
 public class Models implements Serializable {
 
     private static final long serialVersionUID = 1L;

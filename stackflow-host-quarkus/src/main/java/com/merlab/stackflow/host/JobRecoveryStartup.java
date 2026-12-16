@@ -15,6 +15,7 @@
  */
 package com.merlab.stackflow.host;
 
+import com.merlab.stackflow.application.ml.ModelService;
 import com.merlab.stackflow.jobs.JobRecoveryBean;
 import com.merlab.stackflow.jobs.PostProcessService;
 import com.merlab.stackflow.jobs.ScheduleService;
@@ -27,15 +28,16 @@ import jakarta.enterprise.event.Observes;
 
 /**
  * At start, after Flyway and before the first request: looks after the jobs of the last run (D3.6) and their follow-ups
- * (D6.1) and scenario runs (GSM6.1), sets the timers of the schedules (D6.3), and goes on with the streams (I1.3).
+ * (D6.1), scenario runs (GSM6.1) and trainings (H2.2), sets the timers of the schedules (D6.3), and goes on with the streams (I1.3).
  */
 @ApplicationScoped
 public class JobRecoveryStartup {
 
     void onStart(@Observes StartupEvent event, JobRecoveryBean recovery, PostProcessService followUps,
-            ScheduleService schedules, ScenarioRunCloser runs, StreamProcessorService streams) {
+            ScheduleService schedules, ScenarioRunCloser runs, StreamProcessorService streams, ModelService models) {
         recovery.recoverOrphans();
         runs.closeLeftBehind();
+        models.closeLeftBehind();
         followUps.startLeftBehind();
         schedules.startTimers();
         streams.resume();

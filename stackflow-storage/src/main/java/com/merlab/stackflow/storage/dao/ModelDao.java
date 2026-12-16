@@ -44,4 +44,13 @@ public interface ModelDao {
     List<ModelFiles> files(Long modelId);
 
     void saveFile(ModelFiles file);
+
+    /** Reads it again; nobody else changes it before the end of the transaction (H2.2). */
+    void lock(Models model);
+
+    /** @return {@code false} if it is already {@code TRAINING}, or if there is none */
+    boolean startTraining(Long id);
+
+    /** What is {@code TRAINING} becomes {@code FAILED}; with {@code null} every model of this server. */
+    void failTrainings(Long id);
 }

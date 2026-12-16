@@ -18,10 +18,11 @@ package com.merlab.stackflow.application.ml;
 import com.merlab.stackflow.storage.entity.ModelFiles;
 import com.merlab.stackflow.storage.entity.Models;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Models and their files (H1.2). A user sees the own models, an ADMIN all; for the others a model does not exist
- * ({@link com.merlab.stackflow.domain.error.NotFoundException}). Training and prediction come with H2 and H3.
+ * ({@link com.merlab.stackflow.domain.error.NotFoundException}). {@link LocalModelService} trains them and predicts with them.
  */
 public interface ModelService {
 
@@ -61,4 +62,26 @@ public interface ModelService {
      *     such version
      */
     ModelFiles attach(String username, boolean admin, long id, String fileId, String format, Integer version);
+
+    /**
+     * The model is {@code TRAINING} from now on (H2.2). The caller has checked who asks.
+     *
+     * @return {@code false} if it already was, or if it is gone
+     */
+    boolean startTraining(long id);
+
+    /**
+     * The model is {@code READY}, with a new version.
+     *
+     * @param fileId what the training stored, linked to the new version
+     * @return the number of the version
+     * @throws com.merlab.stackflow.domain.error.NotFoundException if the model was deleted in the meantime
+     */
+    int trained(long id, long fileId, String format, Map<String, Double> metrics);
+
+    /** The model is {@code FAILED}; its versions stay usable. */
+    void trainingFailed(long id);
+
+    /** At the start of the server: what was being trained on it when it stopped has failed. */
+    void closeLeftBehind();
 }

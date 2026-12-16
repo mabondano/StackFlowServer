@@ -21,6 +21,7 @@ import com.merlab.stackflow.domain.ml.AlgorithmShape;
 import com.merlab.stackflow.domain.ml.CatalogEntry;
 import com.merlab.stackflow.domain.ml.CatalogQuery;
 import com.merlab.stackflow.domain.ml.ExampleRun;
+import com.merlab.stackflow.ports.TrainedAlgorithm;
 import java.util.List;
 import java.util.Optional;
 
@@ -70,6 +71,9 @@ public interface MLCoreService {
      * @throws com.merlab.stackflow.domain.error.UnprocessableResultException if MerLabCore cannot calculate with the values
      */
     AlgorithmOutcome runAlgorithm(AlgorithmRun run);
+
+    /** As {@link #runAlgorithm}, but the algorithm stays in memory with what it has learned (H2.2). */
+    TrainedAlgorithm.Training trainAlgorithm(AlgorithmRun run);
 
     /**
      * One demo that this server can run.

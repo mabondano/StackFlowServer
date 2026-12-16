@@ -108,6 +108,9 @@ public final class ConfigKeys {
     /** Where the prices of Binance come from (I4.3); the symbol follows. Default: wss://data-stream.binance.vision/ws. */
     public static final String STREAM_BINANCE_URL = "stackflow.stream.binanceUrl";
 
+    /** Most memory for the trained models of MerLabCore (H2.2, DA-022), in bytes; 0 keeps none. Default: 256 MiB. */
+    public static final String ML_MODEL_CACHE_BYTES = "stackflow.ml.modelCacheBytes";
+
     private static final String JOB_TIMEOUT = "stackflow.jobs.timeout.";
     private static final String JOB_RETRIES = "stackflow.jobs.retries.";
 
@@ -125,6 +128,7 @@ public final class ConfigKeys {
             Map.entry(STREAM_BUFFER_POINTS, "50000"),
             Map.entry(STREAM_KRAKEN_URL, "wss://ws.kraken.com/v2"),
             Map.entry(STREAM_BINANCE_URL, "wss://data-stream.binance.vision/ws"),
+            Map.entry(ML_MODEL_CACHE_BYTES, "268435456"),
             Map.entry(ML_FILES_DIR, "data/ml-files"),
             Map.entry(STORAGE_DIR, "data/files"),
             Map.entry(STORAGE_MAX_BYTES, "104857600"),

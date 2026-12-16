@@ -19,6 +19,7 @@ import com.merlab.stackflow.storage.entity.ModelFiles;
 import com.merlab.stackflow.storage.entity.Models;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.PersistenceContext;
 import jakarta.transaction.Transactional;
 import java.util.List;
@@ -82,5 +83,20 @@ public class ModelDaoBean implements ModelDao {
     @Override
     public void saveFile(ModelFiles file) {
         insert(file);
+    }
+
+    @Override
+    public void lock(Models model) {
+        em.refresh(model, LockModeType.PESSIMISTIC_WRITE);
+    }
+
+    @Override
+    public boolean startTraining(Long id) {
+        return em.createNamedQuery("Models.startTraining").setParameter("id", id).executeUpdate() == 1;
+    }
+
+    @Override
+    public void failTrainings(Long id) {
+        em.createNamedQuery("Models.failTrainings").setParameter("id", id).executeUpdate();
     }
 }

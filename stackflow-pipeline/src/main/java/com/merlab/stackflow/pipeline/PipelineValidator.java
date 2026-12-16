@@ -139,7 +139,8 @@ public class PipelineValidator {
         }
     }
 
-    private void checkAlgorithm(PipelineStep step) {
+    /** Also for the recipe of a model (H2.2). */
+    void checkAlgorithm(PipelineStep step) {
         CatalogEntry algorithm;
         try {
             algorithm = mlCore.algorithm(step.operation());

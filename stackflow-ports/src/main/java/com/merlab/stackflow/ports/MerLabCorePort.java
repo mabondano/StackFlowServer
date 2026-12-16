@@ -128,6 +128,11 @@ public interface MerLabCorePort {
      */
     AlgorithmOutcome runAlgorithm(AlgorithmRun run);
 
+    /** As {@link #runAlgorithm}, but the algorithm stays in memory with what it has learned (H2.2, DA-022). */
+    default TrainedAlgorithm.Training trainAlgorithm(AlgorithmRun run) {
+        throw new CapabilityNotSupportedException("This engine cannot keep a trained algorithm");
+    }
+
     /** Whether MerLabCore works: it calculates something small and checks the result. */
     EngineHealth health();
 

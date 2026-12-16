@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **H2.2**    |
-| Último terminado     | H2.1       |
+| Siguiente micropaso  | **H2.3**    |
+| Último terminado     | H2.2       |
 | Última actualización | 16.12.2026 |
 
 ## Resumen por milestone
@@ -106,7 +106,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | I     | I3        | Alertas                                              | 3/3   | Terminado  |
 | I     | I4        | Fuentes externas (opcional)                          | 4/4   | Terminado  |
 | H     | H1        | Modelos y archivos                                   | 2/2   | Terminado  |
-| H     | H2        | Inferencia local (MerLabCore)                        | 1/3   | En proceso |
+| H     | H2        | Inferencia local (MerLabCore)                        | 2/3   | En proceso |
 | H     | H3        | ModelForge remoto (Mac mini)                         | 0/5   | Pendiente |
 | J     | J1        | API Pegasus sin Pegasus                              | 0/5   | Pendiente |
 | J     | J2        | Perfil `pegasus` y arranque                          | 0/5   | Pendiente |
@@ -1129,7 +1129,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | H2.1 | Spike: qué algoritmos de MerLabCore permiten guardar/cargar un modelo entrenado y predecir. | Spike | Terminado | 16.12.2026 | [H2.1] | Entrenar y predecir con la receta, con caché LRU |
-| H2.2 | MLCoreServiceBean.predictLocal + caché LRU con límite de memoria. |  | Pendiente |  |  |  |
+| H2.2 | MLCoreServiceBean.predictLocal + caché LRU con límite de memoria. |  | Terminado | 16.12.2026 | [H2.2] | Receta, `LocalModelService`, `ML_PREDICT` y memoria con límite |
 | H2.3 | POST /models/{id}/predict (sync o job PREDICT). |  | Pendiente |  |  |  |
 
 ### H3 · ModelForge remoto (Mac mini)

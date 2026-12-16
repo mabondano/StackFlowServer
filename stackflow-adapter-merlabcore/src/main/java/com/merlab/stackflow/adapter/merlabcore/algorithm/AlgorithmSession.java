@@ -40,7 +40,7 @@ final class AlgorithmSession {
     private static final int MOST_ERRORS = 10_000;
 
     private final AlgorithmEngine engine;
-    private final AlgorithmRun run;
+    private AlgorithmRun run;
     private final boolean rehearsal;
 
     /** The algorithm, and its class: in a rehearsal there is only the class. */
@@ -75,6 +75,37 @@ final class AlgorithmSession {
         for (Action action : run.actions()) {
             results.add(perform(action, "actions[" + results.size() + "]"));
         }
+        run = new AlgorithmRun(run.algorithm(), null, null, List.of()); // a trained one does not keep its data
+        return outcome(results);
+    }
+
+    /** Uses what it has learned (H2.2). Afterwards it is the same algorithm as before, also if an action gave another one. */
+    synchronized AlgorithmOutcome goOn(List<Action> actions) {
+        Object selfBefore = self;
+        Class<?> typeBefore = type;
+        Object otherBefore = other;
+        Class<?> otherTypeBefore = otherType;
+        databases.clear();
+        try {
+            List<ActionResult> results = new ArrayList<>();
+            for (Action action : actions) {
+                results.add(perform(action, action.name()));
+            }
+            return outcome(results);
+        } finally {
+            self = selfBefore;
+            type = typeBefore;
+            other = otherBefore;
+            otherType = otherTypeBefore;
+        }
+    }
+
+    /** About how much memory the algorithm needs. */
+    synchronized long bytes() {
+        return ObjectSize.of(self, other);
+    }
+
+    private AlgorithmOutcome outcome(List<ActionResult> results) {
         Map<String, Object> state = new LinkedHashMap<>(self == null ? Map.of() : JavaToJson.state(self));
         if (pipeline != null) {
             state.put("signalStack", pipeline.stack());

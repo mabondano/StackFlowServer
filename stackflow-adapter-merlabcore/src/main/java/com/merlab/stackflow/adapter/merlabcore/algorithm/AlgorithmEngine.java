@@ -23,6 +23,7 @@ import com.merlab.stackflow.domain.ml.AlgorithmRun;
 import com.merlab.stackflow.domain.ml.AlgorithmShape;
 import com.merlab.stackflow.domain.ml.AlgorithmShape.Call;
 import com.merlab.stackflow.domain.ml.AlgorithmShape.Input;
+import com.merlab.stackflow.ports.TrainedAlgorithm;
 import java.lang.reflect.Executable;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
@@ -153,7 +154,7 @@ public final class AlgorithmEngine {
      * @throws UnprocessableResultException if an object of the request cannot be created, for example from a missing file
      */
     public void check(AlgorithmRun run) {
-        calculate(run, true);
+        calculate(() -> new AlgorithmSession(this, run, true).run());
     }
 
     /**
@@ -163,12 +164,29 @@ public final class AlgorithmEngine {
      * @throws UnprocessableResultException if MerLabCore cannot calculate with the values
      */
     public AlgorithmOutcome run(AlgorithmRun run) {
-        return calculate(run, false);
+        return calculate(() -> new AlgorithmSession(this, run, false).run());
     }
 
-    private AlgorithmOutcome calculate(AlgorithmRun run, boolean rehearsal) {
+    /** As {@link #run}, but the algorithm stays. */
+    public TrainedAlgorithm.Training train(AlgorithmRun run) {
+        AlgorithmSession session = new AlgorithmSession(this, run, false);
+        return new TrainedAlgorithm.Training(calculate(session::run), new TrainedAlgorithm() {
+
+            @Override
+            public AlgorithmOutcome run(List<AlgorithmRun.Action> actions) {
+                return calculate(() -> session.goOn(actions));
+            }
+
+            @Override
+            public long bytes() {
+                return session.bytes();
+            }
+        });
+    }
+
+    private AlgorithmOutcome calculate(Supplier<AlgorithmOutcome> work) {
         try {
-            return guard(() -> new AlgorithmSession(this, run, rehearsal).run());
+            return guard(work);
         } catch (UnprocessableResultException e) {
             throw new UnprocessableResultException(folder.hide(e.getMessage()), e.getCause());
         }

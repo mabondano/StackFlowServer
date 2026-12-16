@@ -23,6 +23,7 @@ import com.merlab.stackflow.domain.ml.CatalogEntry;
 import com.merlab.stackflow.storage.dao.ModelDao;
 import com.merlab.stackflow.storage.dao.StoredFileDao;
 import com.merlab.stackflow.storage.dao.UserDao;
+import com.merlab.stackflow.storage.data.DataManagerServiceBean;
 import com.merlab.stackflow.storage.entity.ModelFiles;
 import com.merlab.stackflow.storage.entity.Models;
 import com.merlab.stackflow.storage.entity.StoredFiles;
@@ -31,6 +32,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import java.util.List;
+import java.util.Map;
 
 @ApplicationScoped
 @Transactional
@@ -79,6 +81,7 @@ public class ModelServiceBean implements ModelService {
         if (!model.getOrigin().equals(content.origin())) {
             throw new ConflictException("The origin of model " + id + " is " + model.getOrigin() + " and cannot change");
         }
+        models.lock(model); // a training may end at the same time
         model.setAlgorithm(algorithm(content));
         model.setName(content.name().strip());
         model.setDescription(content.description());
@@ -109,6 +112,36 @@ public class ModelServiceBean implements ModelService {
         ModelFiles link = new ModelFiles(id, version == null ? model.getVersion() : version, format, file);
         models.saveFile(link);
         return link;
+    }
+
+    @Override
+    public boolean startTraining(long id) {
+        return models.startTraining(id);
+    }
+
+    @Override
+    public int trained(long id, long fileId, String format, Map<String, Double> metrics) {
+        Models model = models.findById(id);
+        if (model == null) {
+            throw new NotFoundException("Model " + id + " was deleted while it was being trained");
+        }
+        models.lock(model);
+        model.setVersion(model.getVersion() == null ? 1 : model.getVersion() + 1);
+        model.setStatus("READY");
+        model.setMetricsJson(metrics.isEmpty() ? null : DataManagerServiceBean.write(metrics));
+        models.update(model);
+        models.saveFile(new ModelFiles(id, model.getVersion(), format, files.findById(fileId)));
+        return model.getVersion();
+    }
+
+    @Override
+    public void trainingFailed(long id) {
+        models.failTrainings(id);
+    }
+
+    @Override
+    public void closeLeftBehind() {
+        models.failTrainings(null);
     }
 
     private StoredFiles file(String id) {

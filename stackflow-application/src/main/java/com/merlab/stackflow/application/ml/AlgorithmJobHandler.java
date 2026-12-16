@@ -15,6 +15,8 @@
  */
 package com.merlab.stackflow.application.ml;
 
+import com.merlab.stackflow.application.ml.LocalModelService.Order;
+import com.merlab.stackflow.application.ml.LocalModelService.Trained;
 import com.merlab.stackflow.domain.error.ErrorDetail;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.job.JobContext;
@@ -43,6 +45,10 @@ import java.util.Set;
  * "com.merlab.signals.ml.KMeansProcessor2","params":{…},"actions":[{"name":"fit","data":{…}}]}}. Result, with the fields
  * of {@code AlgorithmResultDTO}: {@code {"success":true,"results":[…],"state":{…}}}, and {@code saved} with
  * the references of the signals that it was asked to store.</p>
+ *
+ * <p>With {@code modelId} it trains a model instead (H2.2, DA-022): {@code {"modelId":2,"datasetRef":"dataset:3",
+ * "params":{…}}}, as in {@link LocalModelService.Order}. Result: {@code {"modelId":2,"modelVersion":1,"fileId":"12",
+ * "metrics":{…}}}.</p>
  */
 @ApplicationScoped
 public class AlgorithmJobHandler implements JobHandler {
@@ -56,14 +62,18 @@ public class AlgorithmJobHandler implements JobHandler {
     public static final String TRAINER = "trainer";
     public static final String TRAINER_PARAMS = "trainerParams";
     public static final String ERROR_EVERY = "errorEvery";
+    public static final String MODEL_ID = "modelId";
+    public static final String DATASET_REF = "datasetRef";
 
     private final MLCoreService mlCore;
     private final SignalStore signals;
+    private final LocalModelService models;
 
     @Inject
-    public AlgorithmJobHandler(MLCoreService mlCore, SignalStore signals) {
+    public AlgorithmJobHandler(MLCoreService mlCore, SignalStore signals, LocalModelService models) {
         this.mlCore = mlCore;
         this.signals = signals;
+        this.models = models;
     }
 
     @Override
@@ -78,11 +88,55 @@ public class AlgorithmJobHandler implements JobHandler {
 
     @Override
     public void validate(Map<String, Object> payload) {
-        mlCore.checkAlgorithm(toRun(payload));
+        if (payload.containsKey(MODEL_ID)) {
+            modelId(payload);
+            toOrder(payload);
+        } else {
+            mlCore.checkAlgorithm(toRun(payload));
+        }
+    }
+
+    /** The payload that trains a model. */
+    public static Map<String, Object> toPayload(long modelId, Order order) {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put(MODEL_ID, modelId);
+        payload.put(DATASET_REF, order.datasetRef());
+        putIfThere(payload, ALGORITHM, order.algorithm());
+        putIfThere(payload, PARAMS, order.params());
+        return payload;
+    }
+
+    private static Order toOrder(Map<String, Object> payload) {
+        onlyKnown(payload, Set.of(MODEL_ID, DATASET_REF, ALGORITHM, PARAMS), "payload");
+        return new Order(text(payload, DATASET_REF, "payload"), read(payload, ALGORITHM, String.class, "a text", "payload"),
+                values(payload, PARAMS, "payload"));
+    }
+
+    private static long modelId(Map<String, Object> payload) {
+        if (payload.get(MODEL_ID) instanceof Number number && number.longValue() > 0) {
+            return number.longValue();
+        }
+        throw invalid("payload." + MODEL_ID, "must be the id of a model");
+    }
+
+    private JobResult train(Map<String, Object> payload, JobContext context) {
+        long id = modelId(payload);
+        context.emit(JobEvent.of(Instant.now(), "model:" + id, "STARTED", null));
+        Trained trained = models.train(context.username(), id, toOrder(payload), context::isCancellationRequested);
+        context.emit(JobEvent.of(Instant.now(), "model:" + id, "COMPLETED", "version " + trained.version()));
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put(MODEL_ID, id);
+        result.put("modelVersion", trained.version());
+        result.put("fileId", String.valueOf(trained.fileId()));
+        result.put("metrics", trained.metrics());
+        return JobResult.success(result);
     }
 
     @Override
     public JobResult execute(Map<String, Object> payload, JobContext context) {
+        if (payload.containsKey(MODEL_ID)) {
+            return train(payload, context);
+        }
         AlgorithmRun run = toRun(payload);
         context.emit(JobEvent.of(Instant.now(), run.algorithm(), "STARTED", null));
         AlgorithmOutcome outcome = mlCore.runAlgorithm(run);

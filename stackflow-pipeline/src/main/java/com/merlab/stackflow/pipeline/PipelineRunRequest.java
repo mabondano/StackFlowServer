@@ -55,6 +55,8 @@ public record PipelineRunRequest(long projectId, Integer version, List<String> d
     public static final String VALUE = "value";
     public static final String META = "meta";
 
+    private static final String STORED_DATA = "must be stored data: signal:12, dataset:3 or file:7";
+
     public PipelineRunRequest {
         data = List.copyOf(data);
         config = Collections.unmodifiableMap(new LinkedHashMap<>(config)); // ProgramCheck names a null inside
@@ -151,10 +153,14 @@ public record PipelineRunRequest(long projectId, Integer version, List<String> d
     private static String reference(Object one, String at) {
         Map<?, ?> fields = object(one, at);
         onlyKnown(fields, Set.of(REF, ROLE), at + ".");
-        if (fields.get(REF) instanceof String ref && PipelineValidator.isStoredData(ref)) {
-            return ref;
+        if (isStoredData(fields.get(REF))) {
+            return (String) fields.get(REF);
         }
-        throw invalid(at + "." + REF, "must be stored data: signal:12, dataset:3 or file:7");
+        throw invalid(at + "." + REF, STORED_DATA);
+    }
+
+    private static boolean isStoredData(Object ref) {
+        return ref instanceof String text && PipelineValidator.isStoredData(text);
     }
 
     private static StackElement element(Object one, String at) {
@@ -162,6 +168,12 @@ public record PipelineRunRequest(long projectId, Integer version, List<String> d
         if (fields.get(REF) != null) {
             throw invalid(at + "." + REF, "stored data goes into " + DATA);
         }
+        return anyElement(one, at);
+    }
+
+    /** A value or a reference of stored data. */
+    static StackElement anyElement(Object one, String at) {
+        Map<?, ?> fields = object(one, at);
         onlyKnown(fields, Set.of(TYPE, REF, VALUE, META), at + ".");
         ElementType type;
         try {
@@ -170,7 +182,10 @@ public record PipelineRunRequest(long projectId, Integer version, List<String> d
             throw invalid(at + "." + TYPE, "there is no type " + fields.get(TYPE));
         }
         try {
-            return new StackElement(type, null, fields.get(VALUE), map(fields, META, at + "."));
+            if (fields.get(REF) != null && !isStoredData(fields.get(REF))) {
+                throw invalid(at + "." + REF, STORED_DATA);
+            }
+            return new StackElement(type, (String) fields.get(REF), fields.get(VALUE), map(fields, META, at + "."));
         } catch (IllegalArgumentException e) {
             throw invalid(at + "." + VALUE, type + ": " + e.getMessage());
         }

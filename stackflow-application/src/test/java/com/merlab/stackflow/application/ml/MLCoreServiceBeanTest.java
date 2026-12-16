@@ -54,7 +54,8 @@ class MLCoreServiceBeanTest {
     private final MLCoreServiceBean service = new MLCoreServiceBean(merLabCore);
     private final SignalStore signals = mock(SignalStore.class);
     private final ExampleJobHandler handler = new ExampleJobHandler(service);
-    private final AlgorithmJobHandler algorithms = new AlgorithmJobHandler(service, signals);
+    private final AlgorithmJobHandler algorithms = new AlgorithmJobHandler(service, signals,
+            mock(LocalModelService.class));
 
     private static CatalogEntry entry(String id, Kind kind, boolean executable) {
         return new CatalogEntry(id, kind, List.of(), id, "c", "d", "IMPLEMENTED", List.of(), executable);

@@ -42,6 +42,7 @@ import com.merlab.stackflow.domain.operation.OperationSource;
 import com.merlab.stackflow.domain.stack.RpnResult;
 import com.merlab.stackflow.domain.stack.StackElement;
 import com.merlab.stackflow.ports.MerLabCorePort;
+import com.merlab.stackflow.ports.TrainedAlgorithm;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -161,6 +162,24 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
     @Override
     public AlgorithmOutcome runAlgorithm(AlgorithmRun run) {
         return QuietConsole.quietly(() -> algorithms.run(run));
+    }
+
+    @Override
+    public TrainedAlgorithm.Training trainAlgorithm(AlgorithmRun run) {
+        TrainedAlgorithm.Training training = QuietConsole.quietly(() -> algorithms.train(run));
+        TrainedAlgorithm model = training.model();
+        return new TrainedAlgorithm.Training(training.outcome(), new TrainedAlgorithm() {
+
+            @Override
+            public AlgorithmOutcome run(List<AlgorithmRun.Action> actions) {
+                return QuietConsole.quietly(() -> model.run(actions));
+            }
+
+            @Override
+            public long bytes() {
+                return model.bytes();
+            }
+        });
     }
 
     private static UnprocessableResultException failed(String key, String message) {
