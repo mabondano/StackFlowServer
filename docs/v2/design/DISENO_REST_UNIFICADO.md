@@ -538,7 +538,7 @@ sequenceDiagram
 
 ## 12. Decisiones abiertas
 
-> **Estado al 15.10.2026:** O2 resuelta (lectura del catálogo existente). O3 resuelta: todo bajo `/api/v1`. O4 resuelta: ML asíncrono por defecto con `?mode=sync` opcional. O5 resuelta: JWT + API key ahora; OIDC opcional (roadmap M4.2). **O1 sigue abierta** (alias de `orchestrationMode`); se decide en el paso J3.1.
+> **Estado al 15.10.2026:** O2 resuelta (lectura del catálogo existente). O3 resuelta: todo bajo `/api/v1`. O4 resuelta: ML asíncrono por defecto con `?mode=sync` opcional. O5 resuelta: JWT + API key ahora; OIDC opcional (roadmap M4.2). **O1 cerrada en J3.1 (16.12.2026):** sin alias; el modo lo decide cada caso de uso de Pegasus (DA-024, punto 9).
 
 | # | Pregunta |
 |---|---|

@@ -5837,3 +5837,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Verificado: 1723 tests con Pegasus, 1713 sin él, y 56 ITs en verde. Swagger no se abrió en el navegador.
 - **Commit:** `[J2.5] …`, con push de `v2`
 - **Siguiente:** J3.1
+
+### [J3.1] Respuesta de Pegasus y decisión O1 · 16.12.2026
+- **Agente:** Claude.
+- `PegasusAnswers` (escrito en J2) lee el texto y los datos del MiniServer: respuesta, pasos, fuentes nombradas y errores. No juzga ni repara nada.
+- O1: el MiniServer no recibe ningún modo, así que un alias no tendría efecto. Si el cliente manda `orchestrationMode`, 409. Se informó al usuario al final de J2; siguió con ROGER sin cambiarlo.
+- **Commit:** `[J3.1] …`, con push de `v2`
+- **Siguiente:** J3.2
