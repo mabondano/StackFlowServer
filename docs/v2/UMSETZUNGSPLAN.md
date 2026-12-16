@@ -5931,3 +5931,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Verificado: 1734 tests con Pegasus, 1719 sin él y 56 ITs; `PegasusIT` con 16 pruebas contra el Mac mini. Swagger no se abrió en el navegador.
 - **Commit:** `[J5.3] …`, con push de `v2`
 - **Siguiente:** J6.1
+
+### [J6.1] Paridad con el miniserver de Pegasus · 16.12.2026
+- **Agente:** Claude.
+- Las 8 pruebas cubren las filas de RU §5.6 y pasan contra el Mac mini: salud, flujos, casos, preguntas, escenarios, órdenes, última ejecución y logs.
+- `/` y `/ui` no aplican (FlowScope). `/user-factory/*` no está en la tabla: llega con J7 y J8.
+- La consola opcional `POST /admin/console` del diseño no existe: cada orden es una pregunta a un caso de uso, por `/rag/query` o `/jobs`.
+- **Commit:** `[J6.1] …`, con push de `v2`
+- **Siguiente:** J6.2
