@@ -52,15 +52,17 @@ public class StreamServiceBean implements StreamService {
     private final ProjectService projects;
     private final PipelineService pipelines;
     private final PipelineExecutor executor;
+    private final StreamSources sources;
 
     @Inject
     public StreamServiceBean(StreamDao streams, UserDao users, ProjectService projects, PipelineService pipelines,
-            PipelineExecutor executor) {
+            PipelineExecutor executor, StreamSources sources) {
         this.streams = streams;
         this.users = users;
         this.projects = projects;
         this.pipelines = pipelines;
         this.executor = executor;
+        this.sources = sources;
     }
 
     @Override
@@ -111,6 +113,7 @@ public class StreamServiceBean implements StreamService {
                             : "the pipeline of project " + content.projectId() + " has no version "
                                     + content.pipelineVersion())));
         }
+        sources.check(users.findById(stream.getCreatorId()).getUsername(), content);
         stream.setName(content.name());
         stream.setDescription(content.description());
         stream.setSourceType(content.sourceType());
@@ -122,6 +125,7 @@ public class StreamServiceBean implements StreamService {
         stream.setPipelineVersion(toRun.pipeline().version());
         stream.setConfigJson(content.config().isEmpty() ? null : DataManagerServiceBean.write(content.config()));
         stream.setRetentionDays(content.retentionDays());
+        stream.setSourceJson(content.source().isEmpty() ? null : DataManagerServiceBean.write(content.source()));
         executor.validate(request(saved(stream, 0)));
     }
 
@@ -188,6 +192,7 @@ public class StreamServiceBean implements StreamService {
             throw new ConflictException("Stream " + id + " cannot run; missing: "
                     + missing.stream().map(ErrorDetail::field).collect(Collectors.joining(", ")), missing);
         }
+        sources.check(creator.getUsername(), saved(stream).content()); // a file may be gone
         streams.setState(id, RUNNING, null);
         return saved(streams.findById(id));
     }
@@ -228,7 +233,7 @@ public class StreamServiceBean implements StreamService {
                 stream.getWindowType(), new WindowSpec(WindowSpec.Unit.valueOf(stream.getWindowUnit()),
                         stream.getWindowSize(), stream.getWindowSlide()),
                 stream.getProjectId(), stream.getPipelineVersion(), DataManagerServiceBean.object(stream.getConfigJson()),
-                stream.getRetentionDays());
+                stream.getRetentionDays(), DataManagerServiceBean.object(stream.getSourceJson()));
         return new SavedStream(id, content, stream.getState(), stream.getErrorMessage(), stream.getNextWindow(),
                 stream.getNextPosition(), stream.getDroppedPoints(), stream.getCreatorId(), stream.getCreatedAt());
     }

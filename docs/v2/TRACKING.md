@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **I4.1**    |
-| Último terminado     | I3.3       |
+| Siguiente micropaso  | **I4.2**    |
+| Último terminado     | I4.1       |
 | Última actualización | 16.12.2026 |
 
 ## Resumen por milestone
@@ -104,7 +104,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | I     | I1        | Streams                                              | 4/4   | Terminado  |
 | I     | I2        | Ingesta                                              | 3/3   | Terminado  |
 | I     | I3        | Alertas                                              | 3/3   | Terminado  |
-| I     | I4        | Fuentes externas (opcional)                          | 0/4   | Pendiente |
+| I     | I4        | Fuentes externas (opcional)                          | 1/4   | En proceso |
 | H     | H1        | Modelos y archivos                                   | 0/2   | Pendiente |
 | H     | H2        | Inferencia local (MerLabCore)                        | 0/3   | Pendiente |
 | H     | H3        | ModelForge remoto (Mac mini)                         | 0/5   | Pendiente |
@@ -1109,7 +1109,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| I4.1 | StreamSourcePort (ports). |  | Pendiente |  |  |  |
+| I4.1 | StreamSourcePort (ports). |  | Terminado | 16.12.2026 | [I4.1] | Pruebas unitarias y con base de datos |
 | I4.2 | Spike: fuente de trading en vivo (JForex SDK, proxy REST/WS u otra); decidir. | Spike | Pendiente |  |  |  |
 | I4.3 | Adaptador elegido en un módulo con perfil propio. |  | Pendiente |  |  |  |
 | I4.4 | Kafka / RabbitMQ (perfiles kafka / rabbit), si se necesitan. |  | Pendiente |  |  |  |

@@ -84,6 +84,10 @@ public class Streams implements Serializable {
     @Column(name = "pipeline_version")
     private int pipelineVersion;
 
+    /** Settings of a source that feeds the stream by itself; otherwise {@code null}. */
+    @Column(name = "source_json", length = Integer.MAX_VALUE)
+    private String sourceJson;
+
     @Column(name = "config_json", length = Integer.MAX_VALUE)
     private String configJson;
 
@@ -198,6 +202,14 @@ public class Streams implements Serializable {
 
     public void setPipelineVersion(int pipelineVersion) {
         this.pipelineVersion = pipelineVersion;
+    }
+
+    public String getSourceJson() {
+        return sourceJson;
+    }
+
+    public void setSourceJson(String sourceJson) {
+        this.sourceJson = sourceJson;
     }
 
     public String getConfigJson() {

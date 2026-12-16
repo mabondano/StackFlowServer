@@ -104,7 +104,7 @@ class StreamProcessorTest {
 
     private StreamContent content(WindowSpec window, Map<String, Object> config) {
         return new StreamContent("prices", null, "REST", window.slide() == window.size() ? "TUMBLING" : "SLIDING", window,
-                project, null, config, 7);
+                project, null, config, 7, null);
     }
 
     private long started(WindowSpec window) {
@@ -219,7 +219,7 @@ class StreamProcessorTest {
                 .details().get(0).field());
         streams.update(OWNER, false, id, content(window, Map.of("window", 2)));
         assertEquals("RUNNING", processor.start(OWNER, false, id).state());
-        StreamContent wrong = new StreamContent("x", null, "REST", "TUMBLING", window, project, 99, Map.of(), 7);
+        StreamContent wrong = new StreamContent("x", null, "REST", "TUMBLING", window, project, 99, Map.of(), 7, null);
         assertThrows(ValidationFailedException.class, () -> streams.create(OWNER, false, wrong));
     }
 

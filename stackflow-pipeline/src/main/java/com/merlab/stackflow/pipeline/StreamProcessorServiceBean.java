@@ -24,6 +24,7 @@ import com.merlab.stackflow.domain.pipeline.PipelineStep;
 import com.merlab.stackflow.domain.stack.StackElement;
 import com.merlab.stackflow.jobs.WorkerServiceBean;
 import com.merlab.stackflow.ports.MerLabCorePort;
+import com.merlab.stackflow.ports.StreamSourcePort;
 import com.merlab.stackflow.storage.dao.StreamDao;
 import com.merlab.stackflow.storage.data.DataManagerServiceBean;
 import com.merlab.stackflow.storage.entity.StreamResults;
@@ -58,6 +59,7 @@ public class StreamProcessorServiceBean implements StreamProcessorService {
     private final StreamDao dao;
     private final PipelineExecutor pipeline;
     private final StreamLimitsBean limits;
+    private final StreamSources sources;
     private final StreamResultBus bus;
     private final Event<StreamResult> results;
     private final Executor threads;
@@ -66,16 +68,19 @@ public class StreamProcessorServiceBean implements StreamProcessorService {
 
     @Inject
     public StreamProcessorServiceBean(StreamServiceBean streams, StreamDao dao, PipelineExecutor pipeline,
-            StreamLimitsBean limits, StreamResultBus bus, Event<StreamResult> results) {
-        this(streams, dao, pipeline, limits, bus, results, WorkerServiceBean.ownThreads(limits.parallelism()));
+            StreamLimitsBean limits, StreamSources sources, StreamResultBus bus, Event<StreamResult> results) {
+        this(streams, dao, pipeline, limits, sources, bus, results,
+                WorkerServiceBean.ownThreads(limits.parallelism()));
     }
 
     StreamProcessorServiceBean(StreamServiceBean streams, StreamDao dao, PipelineExecutor pipeline,
-            StreamLimitsBean limits, StreamResultBus bus, Event<StreamResult> results, Executor threads) {
+            StreamLimitsBean limits, StreamSources sources, StreamResultBus bus, Event<StreamResult> results,
+            Executor threads) {
         this.streams = streams;
         this.dao = dao;
         this.pipeline = pipeline;
         this.limits = limits;
+        this.sources = sources;
         this.bus = bus;
         this.results = results;
         this.threads = threads;
@@ -89,7 +94,16 @@ public class StreamProcessorServiceBean implements StreamProcessorService {
     }
 
     private void open(SavedStream stream) {
-        running.put(stream.id(), new Running(stream, streams.creator(stream), limits.bufferPoints()));
+        Running one = new Running(stream, streams.creator(stream), limits.bufferPoints());
+        running.put(stream.id(), one);
+        StreamSourcePort source = sources.find(one.source);
+        if (source != null) {
+            try {
+                one.follow(source.open(one.username, stream.content().source(), new SourceReceiver(one)));
+            } catch (RuntimeException e) {
+                fail(one, e);
+            }
+        }
     }
 
     @Override
@@ -152,17 +166,20 @@ public class StreamProcessorServiceBean implements StreamProcessorService {
     private void work(Running one) {
         boolean more = false;
         try {
+            boolean last = one.sourceEnded;
             StreamWindow window = one.ended ? null : one.nextWindow();
             if (window != null) {
                 calculate(one, window);
                 more = true;
+            } else if (last) {
+                finish(one);
             }
         } catch (RuntimeException | Error e) {
             fail(one, e);
         } finally {
             one.scheduled.set(false);
         }
-        if (!one.ended && (more || one.buffer.size() > 0)) {
+        if (!one.ended && (more || one.sourceEnded || one.buffer.size() > 0)) {
             schedule(one);
         }
     }
@@ -194,7 +211,7 @@ public class StreamProcessorServiceBean implements StreamProcessorService {
                 return; // half a result is none
             }
             if (!dao.saveResult(result, one.position, one.takeLost())) {
-                one.ended = true; // deleted with its project
+                one.end(); // deleted with its project
                 running.remove(one.id, one);
             }
             one.windowIndex++;
@@ -213,15 +230,98 @@ public class StreamProcessorServiceBean implements StreamProcessorService {
             if (one.ended) {
                 return;
             }
-            one.ended = true;
+            one.end();
             running.remove(one.id, one);
             boolean known = error instanceof IllegalStateException;
-            LOG.log(Level.SEVERE, "Stream " + one.id + " has failed", error);
+            if (error instanceof SourceException) { // nothing wrong with the server
+                LOG.warning("Stream " + one.id + " has failed: " + error.getMessage());
+            } else {
+                LOG.log(Level.SEVERE, "Stream " + one.id + " has failed", error);
+            }
             try {
                 dao.setState(one.id, StreamServiceBean.FAILED, known ? cut(error.getMessage())
                         : "Unexpected error in window " + one.windowIndex + "; the server log has the cause.");
             } catch (RuntimeException e) {
                 LOG.log(Level.SEVERE, "The end of stream " + one.id + " could not be stored", e);
+            }
+        }
+    }
+
+    /** The source has nothing more, and everything is calculated. */
+    private synchronized void finish(Running one) {
+        if (one.ended) {
+            return;
+        }
+        running.remove(one.id, one);
+        long lost = one.end();
+        if (lost > 0) {
+            dao.addDropped(one.id, lost);
+        }
+        dao.setState(one.id, StreamServiceBean.STOPPED, null);
+        LOG.info("Stream " + one.id + " has stopped: its source has come to its end");
+    }
+
+    /** The source has a problem, or none any more ({@code null}); the stream runs on. */
+    private synchronized void problem(Running one, String message) {
+        if (one.ended) {
+            return;
+        }
+        if (message == null) {
+            LOG.info("The source of stream " + one.id + " sends again");
+        } else {
+            LOG.warning("The source of stream " + one.id + " sends nothing: " + message);
+        }
+        try {
+            dao.setState(one.id, StreamServiceBean.RUNNING, cut(message));
+        } catch (RuntimeException e) {
+            LOG.log(Level.WARNING, "The problem of stream " + one.id + " could not be stored", e);
+        }
+    }
+
+    /** Why a source gives up. */
+    private static final class SourceException extends IllegalStateException {
+
+        private static final long serialVersionUID = 1L;
+
+        private SourceException(String message) {
+            super(message);
+        }
+    }
+
+    /** From a source to its stream (I4.1). */
+    private final class SourceReceiver implements StreamSourcePort.Receiver {
+
+        private final Running one;
+
+        private SourceReceiver(Running one) {
+            this.one = one;
+        }
+
+        @Override
+        public void point(Long timestamp, List<Double> values) {
+            if (!one.ended) {
+                one.lost.addAndGet(one.buffer.add(List.of(new StreamPoint(timestamp, values))));
+                schedule(one);
+            }
+        }
+
+        @Override
+        public int room() {
+            return one.buffer.room();
+        }
+
+        @Override
+        public void problem(String message) {
+            StreamProcessorServiceBean.this.problem(one, message);
+        }
+
+        @Override
+        public void ended(String error) {
+            if (error == null) {
+                one.sourceEnded = true;
+                schedule(one);
+            } else {
+                fail(one, new SourceException(error));
             }
         }
     }
@@ -260,6 +360,8 @@ public class StreamProcessorServiceBean implements StreamProcessorService {
         private long windowIndex;
         private long position;
         private volatile boolean ended;
+        private volatile boolean sourceEnded;
+        private StreamSourcePort.Connection connection;
 
         private Running(SavedStream stream, String username, int bufferPoints) {
             this.id = stream.id();
@@ -271,6 +373,14 @@ public class StreamProcessorServiceBean implements StreamProcessorService {
             this.assembler = new WindowAssembler(window, stream.nextPosition(), MerLabCorePort.MAX_VALUES);
             this.windowIndex = stream.nextWindow();
             this.position = stream.nextPosition();
+        }
+
+        /** The source may have ended before it is here. */
+        private synchronized void follow(StreamSourcePort.Connection source) {
+            connection = source;
+            if (ended) {
+                source.close();
+            }
         }
 
         /** Takes points until a window is complete; {@code null} if there are not enough. */
@@ -292,6 +402,9 @@ public class StreamProcessorServiceBean implements StreamProcessorService {
         /** Points that were lost and not stored yet; the late ones of the last window are not worth a lock. */
         private synchronized long end() {
             ended = true;
+            if (connection != null) {
+                connection.close();
+            }
             return lost.getAndSet(0);
         }
 

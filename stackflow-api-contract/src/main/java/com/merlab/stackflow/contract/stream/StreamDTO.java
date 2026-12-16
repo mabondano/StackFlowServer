@@ -34,12 +34,12 @@ import java.util.Map;
  *
  * <p>Used in requests and responses. {@code POST /streams} and {@code PUT /streams/{id}} read {@code name},
  * {@code description}, {@code sourceType}, {@code window}, {@code projectId}, {@code pipelineVersion},
- * {@code config} and {@code retentionDays}; a running stream must be stopped before it is changed (409).
+ * {@code config}, {@code retentionDays} and {@code source}; a running stream must be stopped before it is changed (409).
  * {@code state} changes only with {@code POST /streams/{id}/start} and {@code /stop}, or when the stream fails.</p>
  *
  * <p>Sources: {@code REST} = {@code POST /streams/{id}/events}; {@code WEBSOCKET} =
- * {@code /ws/streams/{id}/ingest}; {@code MESSAGING} = a channel inside the server. Live market sources come with
- * group I4.</p>
+ * {@code /ws/streams/{id}/ingest}; {@code MESSAGING} = a channel inside the server. The sources that feed a
+ * stream by themselves (I4) have their settings in {@code source}.</p>
  *
  * <p>Example: {@code {"id":3,"name":"EURUSD ticks","sourceType":"WEBSOCKET","window":{"type":"SLIDING",
  * "unit":"MILLISECONDS","size":3600000,"slide":60000},"projectId":4,"pipelineVersion":1,"retentionDays":30,
@@ -56,10 +56,11 @@ import java.util.Map;
  * @param retentionDays days the window results are kept, 1 to {@value #MAX_RETENTION_DAYS}; optional,
  *                      {@value #DEFAULT_RETENTION_DAYS} when missing
  * @param state         {@code CREATED}, {@code RUNNING}, {@code STOPPED} or {@code FAILED}; only in responses
- * @param error         why it has {@code FAILED}; only then
+ * @param error         why it has {@code FAILED}, or why its source sends nothing at the moment
  * @param droppedPoints points that came too fast or too late; only in responses
  * @param createdBy     id of the user whose rights count; only in responses
  * @param createdAt     when it was created (ISO-8601); only in responses
+ * @param source        settings of a source that feeds the stream by itself (I4); empty if somebody sends the points
  */
 public record StreamDTO(
         @Positive Long id,
@@ -75,7 +76,8 @@ public record StreamDTO(
         String error,
         @PositiveOrZero Long droppedPoints,
         @Positive Long createdBy,
-        String createdAt) {
+        String createdAt,
+        @Size(max = 20) Map<@NotBlank @Size(max = 50) String, @NotNull Object> source) {
 
     /** Where a stream's points come from. */
     public static final String SOURCE_TYPE_PATTERN = "REST|WEBSOCKET|MESSAGING";
@@ -93,7 +95,7 @@ public record StreamDTO(
     public static StreamDTO request(String name, String sourceType, WindowSpecDTO window, Long projectId,
             Integer retentionDays) {
         return new StreamDTO(null, name, null, sourceType, window, projectId, null, null, retentionDays, null, null, null,
-                null, null);
+                null, null, null);
     }
 
     /** {@code retentionDays}, or {@link #DEFAULT_RETENTION_DAYS} when not given. */

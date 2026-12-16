@@ -55,6 +55,11 @@ public final class Buffer {
         return points.pollFirst();
     }
 
+    /** How many points find room without losing others. */
+    public synchronized int room() {
+        return capacity - points.size();
+    }
+
     public synchronized int size() {
         return points.size();
     }

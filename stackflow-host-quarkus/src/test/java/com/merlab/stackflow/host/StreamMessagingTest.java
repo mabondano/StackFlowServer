@@ -87,7 +87,7 @@ class StreamMessagingTest {
 
     private long started(String source) {
         long id = streams.create(OWNER, false, new StreamContent("live", null, source, "TUMBLING",
-                new WindowSpec(Unit.COUNT, 2, 2), project, null, Map.of(), 7)).id();
+                new WindowSpec(Unit.COUNT, 2, 2), project, null, Map.of(), 7, null)).id();
         processor.start(OWNER, false, id);
         return id;
     }

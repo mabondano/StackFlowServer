@@ -28,9 +28,10 @@ import java.util.Map;
  * @param retentionDays   how long the results stay
  */
 public record StreamContent(String name, String description, String sourceType, String windowType, WindowSpec window,
-        long projectId, Integer pipelineVersion, Map<String, Object> config, int retentionDays) {
+        long projectId, Integer pipelineVersion, Map<String, Object> config, int retentionDays, Map<String, Object> source) {
 
     public StreamContent {
         config = config == null ? Map.of() : config;
+        source = source == null ? Map.of() : source;
     }
 }

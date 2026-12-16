@@ -50,7 +50,7 @@ public final class StreamMapper {
                 new WindowSpec(WindowSpec.Unit.valueOf(window.unit()), window.size(), window.slideOrSize()),
                 body.projectId(), body.pipelineVersion(),
                 PipelineMapper.toRequest(1, new PipelineRunRequestDTO(null, null, body.config(), null, null)).config(),
-                body.retentionDaysOrDefault());
+                body.retentionDaysOrDefault(), body.source());
     }
 
     public static List<StreamPoint> toPoints(StreamEventBatchDTO body) {
@@ -64,7 +64,8 @@ public final class StreamMapper {
                 new WindowSpecDTO(content.windowType(), window.unit().name(), window.size(),
                         TUMBLING.equals(content.windowType()) ? null : window.slide()),
                 content.projectId(), content.pipelineVersion(), content.config(), content.retentionDays(), stream.state(),
-                stream.errorMessage(), stream.droppedPoints(), stream.createdBy(), stream.createdAt().toString());
+                stream.errorMessage(), stream.droppedPoints(), stream.createdBy(), stream.createdAt().toString(),
+                content.source().isEmpty() ? null : content.source());
     }
 
     public static StreamResultDTO toDTO(StreamResult result) {

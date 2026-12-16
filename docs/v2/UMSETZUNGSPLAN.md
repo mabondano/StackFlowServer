@@ -5640,3 +5640,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** completo, 1650 en verde y 51 de integración; log limpio.
 - **Commit:** `[I3.3] …`, con push de `v2`
 - **Siguiente:** I4.1 (espera ROGER)
+
+### [I4.1] Puerto común para las fuentes · 16.12.2026
+- **Agente:** Claude.
+- `StreamSourcePort`: algo que alimenta un stream por sí mismo. El stream lo abre al arrancar y lo cierra al parar, al fallar y al apagar el servidor.
+- `source` en `/streams`: los ajustes de la fuente (migración `V021__stream_source.sql`). Si la fuente se acaba, el stream calcula lo que falta y queda `STOPPED`. Si pierde la conexión sigue `RUNNING` y `error` dice por qué.
+- **Commit:** `[I4.1] …`, con push de `v2`
+- **Siguiente:** I4.2
