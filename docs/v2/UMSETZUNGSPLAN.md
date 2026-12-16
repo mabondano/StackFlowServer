@@ -5911,3 +5911,9 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Este commit lleva también el código de producción de J5, porque comparte clases.
 - **Commit:** `[J4.4] …`, con push de `v2`
 - **Siguiente:** J5.1
+
+### [J5.1] `RagResultExporter` · 16.12.2026
+- **Agente:** Claude.
+- Archivo: JSON con todo o CSV con las fuentes. Dataset: solo números, leídos con los importadores que ya existen.
+- **Commit:** `[J5.1] …`, con push de `v2`
+- **Siguiente:** J5.2
