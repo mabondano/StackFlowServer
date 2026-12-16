@@ -5828,3 +5828,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - `POST /admin/pegasus/reload` (ADMIN) arranca uno nuevo y después cierra el anterior; si el nuevo no arranca, sigue el viejo. La pregunta en curso recibe su respuesta.
 - **Commit:** `[J2.4] …`, con push de `v2`
 - **Siguiente:** J2.5
+
+### [J2.5] Pegasus de verdad en `/rag` · 16.12.2026
+- **Agente:** Claude.
+- `PegasusIT` con el servidor empaquetado y el Mac mini real: 7 pruebas en verde (modelo, Qdrant, pgvector, Neo4j, Redis, logs y recarga). Guía `guides/PEGASUS.md`.
+- Adelantado de J3: `POST /rag/query` ya funciona con 200, 422, 503 y 504. El 504 se probó con un Ollama simulado que no contesta.
+- Los 11 casos publicados con UserFactory no se cargan todavía: uno necesita MinIO, y Pegasus los carga todos o ninguno (J8.1). Los de la Biblia necesitan sus archivos en este PC.
+- Verificado: 1723 tests con Pegasus, 1713 sin él, y 56 ITs en verde. Swagger no se abrió en el navegador.
+- **Commit:** `[J2.5] …`, con push de `v2`
+- **Siguiente:** J3.1

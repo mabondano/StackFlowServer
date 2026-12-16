@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **J2.5**                                     |
-| Último terminado     | J2.4       |
+| Siguiente micropaso  | **J3.1**                                     |
+| Último terminado     | J2.5       |
 | Última actualización | 16.12.2026 |
 
 ## Resumen por milestone
@@ -110,7 +110,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | H     | H3        | ModelForge remoto (Mac mini)                         | 4/5   | En proceso |
 | H     | H4        | Entrenar en ModelForge por API                       | 0/2   | Pendiente  |
 | J     | J1        | API Pegasus sin Pegasus                              | 5/5   | Terminado  |
-| J     | J2        | Perfil `pegasus` y arranque                          | 4/5   | En proceso |
+| J     | J2        | Perfil `pegasus` y arranque                          | 5/5   | Terminado  |
 | J     | J3        | Consultas                                            | 0/4   | Pendiente  |
 | J     | J4        | Casos de uso, memoria, logs e indexado               | 0/4   | Pendiente  |
 | J     | J5        | Exportar resultados al stack (puente S5)             | 0/3   | Pendiente  |
@@ -1175,7 +1175,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 | J2.2 | Crear stackflow-adapter-pegasus (perfil pegasus): completo, sin exclusiones (DA-008); elegir el logging de Quarkus sin quitar slf4j-simple; revisar las versiones de LangChain4j y Jackson frente al BOM de Quarkus. |  | Terminado | 16.12.2026 | [J2.2] | el MiniServer de Pegasus corre dentro de este proceso |
 | J2.3 | PegasusServerConfig (URL de Ollama en el Mac mini, vector store, memoria, perfiles de casos de uso). |  | Terminado | 16.12.2026 | [J2.3] | `stackflow.pegasus.host` y `.dir` |
 | J2.4 | PegasusRuntimeProducer (RagApplicationBuilder, adaptadores de la librería, UseCaseRegistry) + RuntimeState… |  | Terminado | 16.12.2026 | [J2.4] | UP, DEGRADED o DOWN |
-| J2.5 | PegasusRagAdapter (@Alternative @Priority): health, use cases y flows. |  | Pendiente |  |  |  |
+| J2.5 | PegasusRagAdapter (@Alternative @Priority): health, use cases y flows. |  | Terminado | 16.12.2026 | [J2.5] | 72 casos de uso; `PegasusIT` en verde con el Mac mini |
 
 ### J3 · Consultas
 

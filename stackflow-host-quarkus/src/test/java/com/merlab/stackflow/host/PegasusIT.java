@@ -1,0 +1,87 @@
+/*
+ * Copyright 2026 Merly Abondano
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.merlab.stackflow.host;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.merlab.stackflow.contract.common.ApiPaths;
+import com.merlab.stackflow.contract.rag.RagExamples;
+import java.net.http.HttpResponse;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+/**
+ * {@code /rag} with the real PegasusRAG and the real Mac mini (J2.5). Only with {@code -Dstackflow.it.pegasus=true}: Ollama
+ * and Docker must run there. What a model answers is not checked, only that it answers.
+ */
+@EnabledIfSystemProperty(named = "stackflow.it.pegasus", matches = "true")
+class PegasusIT extends AbstractExampleIT {
+
+    private static final String RAG = ApiPaths.API_BASE + ApiPaths.Rag.RESOURCE;
+
+    private static final String JOBS = ApiPaths.API_BASE + ApiPaths.Jobs.RESOURCE;
+    private static final int LONGEST_SECONDS = 300;
+
+    /** As a job, because a model needs longer than a test waits for an answer. */
+    private static JsonNode ask(String question) throws Exception {
+        String job = read(202, sendJson("POST", JOBS, "{\"type\":\"RAG_QUERY\",\"payload\":" + question + "}"))
+                .get("jobId").asText();
+        for (int second = 0; second < LONGEST_SECONDS; second++) {
+            HttpResponse<String> answer = get(JOBS + "/" + job + "/result");
+            if (answer.statusCode() != 409) {
+                JsonNode end = read(200, answer);
+                assertTrue(end.hasNonNull("result"), end.toString());
+                return end.get("result");
+            }
+            Thread.sleep(1000);
+        }
+        throw new AssertionError("job " + job + " does not end");
+    }
+
+    @Test
+    void itWorks() throws Exception {
+        assertEquals("UP", read(200, sendJson("POST", ApiPaths.API_BASE + "/admin/pegasus/reload", "{}"))
+                .get("status").asText());
+        assertEquals("UP", read(200, get(ApiPaths.API_BASE + "/info")).at("/engines/pegasus").asText());
+        assertTrue(read(200, get(RAG + "/usecases")).get("useCases").size() > 60);
+        assertEquals(3, read(200, get(RAG + "/flows")).get("flows").size());
+        String question = "{\"useCaseId\":\"simple-qa\",\"sessionId\":\"it\",\"userInput\":\"What is RAG?\"}";
+        assertTrue(read(200, sendJson("POST", RAG + "/query", question)).get("valid").asBoolean());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {RagExamples.QUERY, RagExamples.QUERY_LIVE})
+    void theModelsAnswerTheExamples(String question) throws Exception {
+        JsonNode answer = ask(question);
+        assertFalse(answer.get("finalOutput").asText().isBlank(), answer.toString());
+        JsonNode log = read(200, get(RAG + "/run-logs?limit=1")).get("items").get(0);
+        assertEquals(answer.get("useCaseId").asText(), log.get("useCaseId").asText());
+    }
+
+    /** The library checks its databases itself. */
+    @ParameterizedTest
+    @ValueSource(strings = {"qdrant-live-smoke", "pgvector-live-smoke", "neo4j-live-smoke", "redis-memory-live-smoke"})
+    void theDatabasesAnswer(String useCase) throws Exception {
+        JsonNode answer = ask("{\"useCaseId\":\"" + useCase + "\",\"sessionId\":\"it\",\"userInput\":\"smoke\"}");
+        assertTrue(answer.get("valid").asBoolean(), answer.toString());
+        assertFalse(answer.get("finalOutput").asText().contains("NOT_AVAILABLE"), answer.toString());
+    }
+}
