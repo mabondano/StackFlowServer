@@ -136,14 +136,23 @@ public class StreamResource {
     @POST
     @Operation(summary = "Create a stream", description = "The project needs a saved pipeline; without pipelineVersion the "
             + "stream keeps the version in use now. A point with several values puts one signal for each on the stack; the "
-            + "last one lies on top. The stream does nothing before POST /streams/{id}/start.")
+            + "last one lies on top. The stream does nothing before POST /streams/{id}/start. With "
+            + "the sourceType FILE, KRAKEN or BINANCE the points come by themselves: source has a fileId from GET /files "
+            + "and the columns in values, or a symbol such as EUR/USD. Kraken and Binance are public and need no account; "
+            + "the server only reads prices.")
     @RequestBody(required = true, content = @Content(mediaType = MediaType.APPLICATION_JSON,
             schema = @Schema(implementation = StreamDTO.class),
             examples = {
                 @ExampleObject(name = "count", summary = "The last 60 prices, again with each new one; use your project id",
                         value = StreamExamples.CREATE),
                 @ExampleObject(name = "time", summary = "Every minute; the points need a timestamp",
-                        value = StreamExamples.CREATE_TIME)}))
+                        value = StreamExamples.CREATE_TIME),
+                @ExampleObject(name = "kraken", summary = "Live prices of EUR/USD, without an account",
+                        value = StreamExamples.CREATE_KRAKEN),
+                @ExampleObject(name = "binance", summary = "Live prices of Bitcoin, without an account",
+                        value = StreamExamples.CREATE_BINANCE),
+                @ExampleObject(name = "file", summary = "A CSV file as if it were live; use your file id",
+                        value = StreamExamples.CREATE_FILE)}))
     @APIResponse(responseCode = "201", description = "Created, not started",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
                     schema = @Schema(implementation = StreamDTO.class),

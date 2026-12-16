@@ -42,6 +42,7 @@ class ArchitectureTest {
     static final String ADAPTER_JAKARTA = "com.merlab.stackflow.adapter.jakarta..";
     static final String HOST = "com.merlab.stackflow.host..";
     static final String ADAPTER_MERLABCORE = "com.merlab.stackflow.adapter.merlabcore..";
+    static final String ADAPTER_MARKET = "com.merlab.stackflow.adapter.market..";
     static final String ADAPTER_PEGASUS = "com.merlab.stackflow.adapter.pegasus..";
     static final String ADAPTER_MODELFORGE = "com.merlab.stackflow.adapter.modelforge..";
     static final String RPN = "com.merlab.stackflow.rpn..";
@@ -92,7 +93,7 @@ class ArchitectureTest {
 
     /** R3: engine adapters are plain Java classes, not EJBs. */
     static final ArchRule ENGINE_ADAPTERS_ARE_NOT_EJBS =
-            noClasses().that().resideInAnyPackage(ADAPTER_MERLABCORE, ADAPTER_PEGASUS, ADAPTER_MODELFORGE)
+            noClasses().that().resideInAnyPackage(ADAPTER_MERLABCORE, ADAPTER_MARKET, ADAPTER_PEGASUS, ADAPTER_MODELFORGE)
                     .should().dependOnClassesThat().resideInAPackage("jakarta.ejb..")
                     .because("engine adapters are plain Java, exposed by a small CDI producer (R3)")
                     .allowEmptyShould(true);
@@ -114,7 +115,7 @@ class ArchitectureTest {
     /** R7: pure Java code does not use JBoss Logging. */
     static final ArchRule PURE_CODE_DOES_NOT_USE_JBOSS_LOGGING =
             noClasses().that().resideInAnyPackage(DOMAIN, PORTS, RPN,
-                            ADAPTER_MERLABCORE, ADAPTER_PEGASUS, ADAPTER_MODELFORGE)
+                            ADAPTER_MERLABCORE, ADAPTER_MARKET, ADAPTER_PEGASUS, ADAPTER_MODELFORGE)
                     .should().dependOnClassesThat().resideInAPackage("org.jboss.logging..")
                     .because("pure Java code uses java.util.logging or SLF4J (R7)")
                     .allowEmptyShould(true);

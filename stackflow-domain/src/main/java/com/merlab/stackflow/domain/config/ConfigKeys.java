@@ -102,6 +102,12 @@ public final class ConfigKeys {
     /** Most points of one stream that wait for the calculation (I1.3), 1 to 1000000. Default: 50000. */
     public static final String STREAM_BUFFER_POINTS = "stackflow.stream.bufferPoints";
 
+    /** Where the prices of Kraken come from (I4.3); public, without an account. Default: wss://ws.kraken.com/v2. */
+    public static final String STREAM_KRAKEN_URL = "stackflow.stream.krakenUrl";
+
+    /** Where the prices of Binance come from (I4.3); the symbol follows. Default: wss://data-stream.binance.vision/ws. */
+    public static final String STREAM_BINANCE_URL = "stackflow.stream.binanceUrl";
+
     private static final String JOB_TIMEOUT = "stackflow.jobs.timeout.";
     private static final String JOB_RETRIES = "stackflow.jobs.retries.";
 
@@ -117,6 +123,8 @@ public final class ConfigKeys {
             Map.entry(ARCHIVE_MAX_VERSIONS, "50"),
             Map.entry(STREAM_PARALLELISM, "4"),
             Map.entry(STREAM_BUFFER_POINTS, "50000"),
+            Map.entry(STREAM_KRAKEN_URL, "wss://ws.kraken.com/v2"),
+            Map.entry(STREAM_BINANCE_URL, "wss://data-stream.binance.vision/ws"),
             Map.entry(ML_FILES_DIR, "data/ml-files"),
             Map.entry(STORAGE_DIR, "data/files"),
             Map.entry(STORAGE_MAX_BYTES, "104857600"),

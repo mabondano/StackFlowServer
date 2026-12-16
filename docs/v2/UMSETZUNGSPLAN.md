@@ -5654,3 +5654,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Probado el 16.12.2026:** Kraken da EUR/USD (65 mensajes en 20 s), Binance da EUR/USDT, Coinbase da BTC-EUR. Se programan Kraken y Binance.
 - **Commit:** `[I4.2] …`, con push de `v2`
 - **Siguiente:** I4.3
+
+### [I4.3] Archivo CSV simulado, Kraken y Binance · 16.12.2026
+- **Agente:** Claude.
+- `FILE` (un CSV de `/files` al ritmo que se quiera), `KRAKEN` y `BINANCE` (módulo `stackflow-adapter-market`, WebSocket del JDK, sin librerías nuevas). Si se corta internet, el stream sigue y el servidor lo intenta otra vez.
+- En Windows usa los certificados de Windows, como el navegador; los de Java fallan en este PC.
+- **Probado con internet el 16.12.2026:** EUR/USD de Kraken en ventanas de 5 segundos y BTC/USDT de Binance en ventanas de 10 precios. Las pruebas automáticas usan un Kraken simulado y no necesitan internet.
+- **Commit:** `[I4.3] …`, con push de `v2`
+- **Siguiente:** I4.4

@@ -48,7 +48,8 @@ import java.util.Map;
  * @param id            stream id; {@code null} in a request
  * @param name          name, at most 150 characters
  * @param description   free text, at most 4000 characters; optional
- * @param sourceType    {@code REST}, {@code WEBSOCKET} or {@code MESSAGING}
+ * @param sourceType    {@code REST}, {@code WEBSOCKET}, {@code MESSAGING}, {@code FILE}, {@code KRAKEN} or
+ *                      {@code BINANCE}
  * @param window        how points are cut into windows
  * @param projectId     project whose pipeline runs on each window; the window lies on the stack, one signal per channel
  * @param pipelineVersion version of that pipeline; optional, the one in use when it is saved
@@ -80,7 +81,7 @@ public record StreamDTO(
         @Size(max = 20) Map<@NotBlank @Size(max = 50) String, @NotNull Object> source) {
 
     /** Where a stream's points come from. */
-    public static final String SOURCE_TYPE_PATTERN = "REST|WEBSOCKET|MESSAGING";
+    public static final String SOURCE_TYPE_PATTERN = "REST|WEBSOCKET|MESSAGING|FILE|KRAKEN|BINANCE";
 
     /** States of a stream (I1.3). */
     public static final String STATE_PATTERN = "CREATED|RUNNING|STOPPED|FAILED";

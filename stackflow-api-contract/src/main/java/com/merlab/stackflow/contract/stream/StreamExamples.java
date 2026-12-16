@@ -30,6 +30,23 @@ public final class StreamExamples {
              "window":{"type":"TUMBLING","unit":"MILLISECONDS","size":60000},"projectId":4,
              "config":{"window":5,"horizon":5}}""";
 
+    /** Body of {@code POST /streams}: live prices of Kraken, the mean of every 10 seconds or what the pipeline does. */
+    public static final String CREATE_KRAKEN = """
+            {"name":"EURUSD live","sourceType":"KRAKEN","source":{"symbol":"EUR/USD"},
+             "window":{"type":"TUMBLING","unit":"MILLISECONDS","size":10000},"projectId":4}""";
+
+    /** Body of {@code POST /streams}: live prices of Binance; buy and sell are two signals. */
+    public static final String CREATE_BINANCE = """
+            {"name":"BTC live","sourceType":"BINANCE","source":{"symbol":"BTC/USDT","values":["bid","ask"]},
+             "window":{"type":"SLIDING","unit":"COUNT","size":100,"slide":20},"projectId":4}""";
+
+    /** Body of {@code POST /streams}: a stored CSV as if it were live, ten hours in a second. */
+    public static final String CREATE_FILE = """
+            {"name":"EURUSD from a file","sourceType":"FILE",
+             "source":{"fileId":7,"values":["close"],"timeColumn":"time","speed":36000},
+             "window":{"type":"SLIDING","unit":"COUNT","size":60,"slide":1},"projectId":4,
+             "config":{"window":5,"horizon":5}}""";
+
     /** Body of {@code PUT /streams/{id}}. */
     public static final String UPDATE = """
             {"name":"EURUSD close","description":"The next 10 prices after every 120 candles","sourceType":"REST",

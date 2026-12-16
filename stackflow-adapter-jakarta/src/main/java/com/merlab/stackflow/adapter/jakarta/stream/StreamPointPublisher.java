@@ -23,7 +23,7 @@ import java.util.concurrent.CompletionStage;
 import org.eclipse.microprofile.reactive.messaging.Channel;
 import org.eclipse.microprofile.reactive.messaging.Emitter;
 
-/** Sends points to a stream from inside the server (I2.3), for example from a source of live prices (I4). */
+/** Sends points to a stream from inside the server (I2.3), for example from a message broker. */
 @ApplicationScoped
 public class StreamPointPublisher {
 

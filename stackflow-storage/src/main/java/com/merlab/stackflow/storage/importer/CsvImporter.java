@@ -114,7 +114,7 @@ public class CsvImporter implements FileImporter {
     }
 
     /** The cells of one line; a cell in double quotes may hold the delimiter, and "" is one quote. */
-    static List<String> split(String line, char delimiter) {
+    public static List<String> split(String line, char delimiter) {
         List<String> cells = new ArrayList<>();
         StringBuilder cell = new StringBuilder();
         boolean quoted = false;

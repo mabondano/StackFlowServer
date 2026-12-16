@@ -55,6 +55,12 @@
             <artifactId>stackflow-adapter-merlabcore</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- Live prices of Kraken and Binance for the streams (step I4.3) -->
+        <dependency>
+            <groupId>com.merlab</groupId>
+            <artifactId>stackflow-adapter-market</artifactId>
+            <version>${project.version}</version>
+        </dependency>
         <!-- The RPN stack: expressions and sessions (step E2.1) -->
         <dependency>
             <groupId>com.merlab</groupId>

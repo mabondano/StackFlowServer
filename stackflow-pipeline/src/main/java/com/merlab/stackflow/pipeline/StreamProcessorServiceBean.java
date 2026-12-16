@@ -123,6 +123,9 @@ public class StreamProcessorServiceBean implements StreamProcessorService {
     public synchronized void resume() {
         for (SavedStream stream : streams.leftRunning()) {
             if (!running.containsKey(stream.id())) {
+                if (stream.errorMessage() != null) { // a problem of its source before
+                    dao.setState(stream.id(), StreamServiceBean.RUNNING, null);
+                }
                 open(stream);
                 LOG.info("Stream " + stream.id() + " goes on with window " + stream.nextWindow());
             }

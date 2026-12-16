@@ -27,7 +27,8 @@ class StreamExamplesTest {
 
     @Test
     void theExamplesFitTheirClasses() {
-        for (String json : List.of(StreamExamples.CREATE, StreamExamples.CREATE_TIME, StreamExamples.UPDATE,
+        for (String json : List.of(StreamExamples.CREATE, StreamExamples.CREATE_TIME, StreamExamples.CREATE_KRAKEN,
+                StreamExamples.CREATE_BINANCE, StreamExamples.CREATE_FILE, StreamExamples.UPDATE,
                 StreamExamples.STREAM, StreamExamples.RUNNING, StreamExamples.STOPPED)) {
             assertValid(fromJson(json, StreamDTO.class));
         }

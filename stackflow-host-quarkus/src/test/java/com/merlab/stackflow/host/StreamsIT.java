@@ -65,4 +65,30 @@ class StreamsIT extends AbstractExampleIT {
             delete(PROJECTS, project);
         }
     }
+
+    /** I4.3: the candles of a file as if they were live, to the end of the file. */
+    @Test
+    void aFileFeedsAStream() throws Exception {
+        long project = read(201, sendJson("POST", PROJECTS, "{\"name\":\"it-stream-file\"}")).get("id").asLong();
+        long stream = 0;
+        long file = upload("eurusd-h1.csv", "text/csv");
+        try {
+            read(200, sendJson("PUT", PROJECTS + "/" + project + "/pipeline",
+                    Files.readString(EXAMPLES.resolve("trading-ma-ml.json"))));
+            stream = read(201, sendJson("POST", STREAMS, StreamExamples.CREATE_FILE
+                    .replace("\"projectId\":4", "\"projectId\":" + project).replace("\"fileId\":7", "\"fileId\":" + file)
+                    .replace("\"slide\":1", "\"slide\":30").replace("36000", "3600000"))).get("id").asLong();
+            String path = STREAMS + "/" + stream;
+            assertEquals("RUNNING", read(200, send("POST", path + "/start")).get("state").asText());
+            for (int i = 0; i < 400 && !"STOPPED".equals(read(200, get(path)).get("state").asText()); i++) {
+                Thread.sleep(50);
+            }
+            assertEquals("STOPPED", read(200, get(path)).get("state").asText());
+            assertEquals(7, read(200, get(path + "/results")).get("total").asInt());
+        } finally {
+            delete(STREAMS, stream);
+            delete(PROJECTS, project);
+            delete(FILES, file);
+        }
+    }
 }

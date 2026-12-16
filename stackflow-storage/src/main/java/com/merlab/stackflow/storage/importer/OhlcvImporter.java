@@ -108,7 +108,7 @@ public class OhlcvImporter implements FileImporter {
     }
 
     /** The time of a candle in milliseconds since 1970, UTC. */
-    static double millis(String text, int line) {
+    public static double millis(String text, int line) {
         String value = text.strip();
         try {
             double number = Double.parseDouble(value);

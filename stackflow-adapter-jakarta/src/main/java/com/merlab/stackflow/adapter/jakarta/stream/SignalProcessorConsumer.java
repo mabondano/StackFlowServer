@@ -22,8 +22,8 @@ import org.eclipse.microprofile.reactive.messaging.Incoming;
 
 /**
  * Takes points from messages (I2.3; {@code SignalProcessorMDB} in v1), for running streams with the {@code sourceType}
- * MESSAGING. The channel lies in the memory of this server; a broker such as Kafka may feed it later (I4.4), only with
- * settings.
+ * MESSAGING. The channel lies in the memory of this server; a broker such as Kafka may feed it later, only with
+ * settings (DA-021).
  */
 @ApplicationScoped
 public class SignalProcessorConsumer {

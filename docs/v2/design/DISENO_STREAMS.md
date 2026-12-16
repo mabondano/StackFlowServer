@@ -18,7 +18,7 @@ flowchart LR
 
 ## Cómo entran los puntos
 
-Cada stream tiene una sola entrada, su `sourceType`. Por otra entrada recibe 409.
+Cada stream tiene una sola entrada, su `sourceType`. Por otra entrada recibe 409. Así envía los puntos alguien de fuera:
 
 | `sourceType` | Entrada | Si algo está mal |
 |---|---|---|
@@ -28,7 +28,34 @@ Cada stream tiene una sola entrada, su `sourceType`. Por otra entrada recibe 409
 
 - Un lote entra entero o no entra.
 - Envían puntos el creador del stream y un ADMIN, también con API key.
-- `MESSAGING` es la puerta para las fuentes en vivo (I4). Nada la usa todavía.
+- `MESSAGING` es la puerta para un repartidor de mensajes como Kafka. Nada la usa todavía (DA-021).
+
+## Fuentes que alimentan el stream solas
+
+Con `FILE`, `KRAKEN` o `BINANCE` nadie envía puntos: el stream los recibe desde `start` hasta `stop`. Los ajustes van en `source` (DA-021).
+
+| `sourceType` | `source` | Puntos |
+|---|---|---|
+| `KRAKEN` | `{"symbol":"EUR/USD"}` | el precio cada vez que cambia, con la hora de Kraken |
+| `BINANCE` | `{"symbol":"BTC/USDT"}` | igual, con la hora de llegada, porque Binance no la envía |
+| `FILE` | `{"fileId":7,"values":["close"],"timeColumn":"time","speed":36000}` | cada fila de un CSV de `/files` |
+
+**Kraken y Binance** son públicos y no piden cuenta. El servidor solo lee.
+
+- `values`: `bid` (venta), `ask` (compra) o `mid` (la media de los dos, si no se dice nada). Cada uno es una señal en el stack.
+- Si se corta la conexión, el stream sigue `RUNNING`, `error` dice por qué y el servidor lo intenta otra vez tras 1, 2, 4… hasta 60 segundos. Los precios de ese rato se pierden.
+- Símbolo desconocido: Kraken lo dice y el stream queda `FAILED`. Binance no lo dice; tras 30 segundos sin precio, `error` lo avisa.
+- Las direcciones se cambian con `stackflow.stream.krakenUrl` y `stackflow.stream.binanceUrl`.
+
+**Un archivo** simula el mercado:
+
+- `values`: las columnas que se envían, por su nombre en la primera línea.
+- `speed`: 1 es el ritmo real, 3600 es una hora por segundo. Necesita `timeColumn`.
+- Sin `speed`, `intervalMs` son los milisegundos entre dos filas (100; con 0, tan rápido como se calcule).
+- Al final del archivo se calcula lo que falta y el stream queda `STOPPED`. `start`, o un reinicio del servidor, empieza otra vez por la primera fila.
+- Las grabaciones de ticks de `merlab-trading` sirven tal cual: `"values":["bid","ask"],"timeColumn":"broker_time_ms"`.
+
+Una fuente nueva es una clase que implementa `StreamSourcePort`.
 
 ## Ventanas
 
