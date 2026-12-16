@@ -196,7 +196,7 @@
               Enable with -Pmodelforge.
             -->
             <modules>
-                <!-- <module>stackflow-adapter-modelforge</module>  (added in step H3.3) -->
+                <module>stackflow-adapter-modelforge</module>
             </modules>
         </profile>
         <profile>

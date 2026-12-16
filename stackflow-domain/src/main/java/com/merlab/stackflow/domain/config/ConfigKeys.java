@@ -111,6 +111,15 @@ public final class ConfigKeys {
     /** Most memory for the trained models of MerLabCore (H2.2, DA-022), in bytes; 0 keeps none. Default: 256 MiB. */
     public static final String ML_MODEL_CACHE_BYTES = "stackflow.ml.modelCacheBytes";
 
+    /**
+     * Address of ModelForge on the Mac mini (H3.3, DA-023), such as {@code http://mac-mini.local:8095}. Only used by a
+     * build with the profile {@code modelforge}. Without it, ModelForge counts as not installed.
+     */
+    public static final String MODELFORGE_URL = "stackflow.modelforge.url";
+
+    /** Key of {@link #MODELFORGE_URL}, only in {@code config/stackflow.local.properties} or the environment. */
+    public static final String MODELFORGE_API_KEY = "stackflow.modelforge.apiKey";
+
     private static final String JOB_TIMEOUT = "stackflow.jobs.timeout.";
     private static final String JOB_RETRIES = "stackflow.jobs.retries.";
 

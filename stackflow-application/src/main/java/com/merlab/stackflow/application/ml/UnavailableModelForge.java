@@ -15,10 +15,14 @@
  */
 package com.merlab.stackflow.application.ml;
 
+import com.merlab.stackflow.domain.error.EngineNotInstalledException;
 import com.merlab.stackflow.domain.health.EngineHealth;
 import com.merlab.stackflow.domain.health.HealthState;
+import com.merlab.stackflow.domain.ml.ForgeModel;
+import com.merlab.stackflow.domain.ml.ForgeStatus;
 import com.merlab.stackflow.ports.ModelForgePort;
 import jakarta.enterprise.context.ApplicationScoped;
+import java.util.List;
 
 /**
  * ModelForge when the server was built without its adapter: the normal case (H3.1). The adapter of the
@@ -31,8 +35,13 @@ import jakarta.enterprise.context.ApplicationScoped;
 public class UnavailableModelForge implements ModelForgePort {
 
     @Override
-    public boolean isInstalled() {
-        return false;
+    public ForgeStatus status() {
+        return ForgeStatus.notInstalled("This server was built without the profile modelforge");
+    }
+
+    @Override
+    public List<ForgeModel> models() {
+        throw new EngineNotInstalledException(ENGINE);
     }
 
     @Override

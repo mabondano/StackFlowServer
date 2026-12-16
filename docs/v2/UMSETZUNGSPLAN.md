@@ -5738,3 +5738,14 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Abierto para H3.5: quién hace el programa del Mac mini y en cuál corre.
 - **Commit:** `[H3.2] …`, con push de `v2`
 - **Siguiente:** H3.3
+
+### [H3.3] Módulo que habla con el Mac mini · 16.12.2026
+- **Agente:** Claude.
+- Módulo `stackflow-adapter-modelforge`, solo en el perfil `modelforge`. Sustituye a `UnavailableModelForge`. Usa el cliente HTTP del JDK, sin librerías nuevas.
+- Ajustes `stackflow.modelforge.url` y `stackflow.modelforge.apiKey` (la clave solo en la configuración local). Sin dirección, ModelForge cuenta como no instalado.
+- Si una ficha está mal escrita, el error dice cuál y qué le falta. Ningún mensaje muestra la dirección ni la clave.
+- Los tests usan el servidor HTTP del JDK como Mac mini simulado, no WireMock: así no hace falta otra librería.
+- `/health/ready` recuerda el estado 30 segundos, para que un Mac mini apagado no lo haga lento.
+- Verificado: con ModelForge 1699 tests; sin ModelForge 1689 tests y 54 ITs; todo en verde.
+- **Commit:** `[H3.3] …`, con push de `v2`
+- **Siguiente:** H3.4

@@ -221,4 +221,18 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <profile>
+            <!-- The connection to ModelForge on a Mac mini (step H3.3); without it, UnavailableModelForge answers -->
+            <id>modelforge</id>
+            <dependencies>
+                <dependency>
+                    <groupId>com.merlab</groupId>
+                    <artifactId>stackflow-adapter-modelforge</artifactId>
+                    <version>${project.version}</version>
+                </dependency>
+            </dependencies>
+        </profile>
+    </profiles>
 </project>

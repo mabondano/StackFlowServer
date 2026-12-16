@@ -63,6 +63,11 @@ stackflow.jwt.secret=CHANGE_ME
 # language models run on a Mac mini or a Linux computer. Its native libraries of MerLabCore exist only for Windows.
 #stackflow.ml.nativeModels=false
 
+# ModelForge on the Mac mini (H3.3): its address and its key. Only for a build with -Pmodelforge. Without the address the
+# server says that ModelForge is not installed. The key never goes into the database.
+#stackflow.modelforge.url=http://mac-mini.local:8095
+#stackflow.modelforge.apiKey=CHANGE_ME
+
 # Account of the black-box tests (C3.3, mvn -Pit verify): a normal user with role ADMIN, created once via
 # POST /users. The ITs log in with it, because every API call except health and login needs a token.
 #stackflow.it.username=it-runner

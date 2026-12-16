@@ -24,6 +24,8 @@ import com.merlab.stackflow.domain.ml.AlgorithmRun;
 import com.merlab.stackflow.domain.ml.AlgorithmShape;
 import com.merlab.stackflow.domain.ml.CatalogEntry;
 import com.merlab.stackflow.domain.ml.ExampleRun;
+import com.merlab.stackflow.domain.ml.ForgeModel;
+import com.merlab.stackflow.domain.ml.ForgeStatus;
 import com.merlab.stackflow.domain.operation.OperationDescriptor;
 import com.merlab.stackflow.domain.stack.RpnResult;
 import com.merlab.stackflow.domain.stack.StackElement;
@@ -51,8 +53,13 @@ class MonitorServiceBeanTest {
     /** The usual server: ModelForge is optional, so it never lowers the state. */
     private static final ModelForgePort NO_MODELFORGE = new ModelForgePort() {
         @Override
-        public boolean isInstalled() {
-            return false;
+        public ForgeStatus status() {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public List<ForgeModel> models() {
+            throw new UnsupportedOperationException();
         }
 
         @Override

@@ -17,7 +17,9 @@ package com.merlab.stackflow.application.ml;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.merlab.stackflow.domain.error.EngineNotInstalledException;
 import com.merlab.stackflow.domain.health.EngineHealth;
 import com.merlab.stackflow.domain.health.HealthState;
 import com.merlab.stackflow.ports.ModelForgePort;
@@ -29,7 +31,9 @@ class UnavailableModelForgeTest {
 
     @Test
     void saysThatModelForgeIsNotInstalled() {
-        assertFalse(modelForge.isInstalled());
+        assertFalse(modelForge.status().installed());
+        assertFalse(modelForge.status().reachable());
         assertEquals(EngineHealth.of("modelforge", HealthState.NOT_INSTALLED), modelForge.health());
+        assertEquals("modelforge", assertThrows(EngineNotInstalledException.class, modelForge::models).engine());
     }
 }

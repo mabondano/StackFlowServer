@@ -151,4 +151,19 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <profile>
+            <!-- The rules also see the adapter of ModelForge when it is built (step H3.3) -->
+            <id>modelforge</id>
+            <dependencies>
+                <dependency>
+                    <groupId>com.merlab</groupId>
+                    <artifactId>stackflow-adapter-modelforge</artifactId>
+                    <version>${project.version}</version>
+                    <scope>test</scope>
+                </dependency>
+            </dependencies>
+        </profile>
+    </profiles>
 </project>
