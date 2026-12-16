@@ -22,6 +22,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.merlab.stackflow.contract.common.ApiPaths;
 import com.merlab.stackflow.contract.rag.RagExamples;
 import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 /** {@code /rag} of a running server without PegasusRAG (J1.5); with it, this test is skipped. */
@@ -39,5 +40,13 @@ class NoPegasusIT extends AbstractExampleIT {
         }
         assertEquals("ENGINE_NOT_INSTALLED",
                 read(503, sendJson("POST", RAG + "/query", RagExamples.QUERY)).get("code").asText());
+        assertEquals("ENGINE_NOT_INSTALLED",
+                read(503, sendJson("POST", RAG + "/indexing", RagExamples.INDEXING)).get("code").asText());
+        assertEquals("ENGINE_NOT_INSTALLED", read(503, sendJson("POST", RAG + "/scenarios/simple-qa/runs", "{}"))
+                .get("code").asText());
+        assertEquals("ENGINE_NOT_INSTALLED", read(503, sendJson("POST", RAG + "/runs/" + UUID.randomUUID() + "/export",
+                RagExamples.EXPORT)).get("code").asText());
+        // MerLabCore does not need it
+        assertEquals(200, get(ApiPaths.API_BASE + "/ml/algorithms?limit=1").statusCode());
     }
 }

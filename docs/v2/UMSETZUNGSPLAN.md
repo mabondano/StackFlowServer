@@ -5939,3 +5939,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - La consola opcional `POST /admin/console` del diseño no existe: cada orden es una pregunta a un caso de uso, por `/rag/query` o `/jobs`.
 - **Commit:** `[J6.1] …`, con push de `v2`
 - **Siguiente:** J6.2
+
+### [J6.2] Sin Pegasus, sin regresión · 16.12.2026
+- **Agente:** Claude.
+- Sin Pegasus, `/rag` responde 503 `ENGINE_NOT_INSTALLED` y MerLabCore sigue funcionando.
+- Verificado: 1734 tests con Pegasus, 1719 sin él y 56 ITs; `PegasusIT` y `PegasusParityIT` con 24 pruebas contra el Mac mini. Swagger no se abrió en el navegador.
+- **Commit:** `[J6.2] …`, con push de `v2`
+- **Siguiente:** J7.1

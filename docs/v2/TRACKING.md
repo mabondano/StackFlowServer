@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **J6.2**   |
-| Último terminado     | J6.1       |
+| Siguiente micropaso  | **J7.1**   |
+| Último terminado     | J6.2       |
 | Última actualización | 16.12.2026 |
 
 ## Resumen por milestone
@@ -114,7 +114,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | J     | J3        | Consultas                                            | 4/4   | Terminado  |
 | J     | J4        | Casos de uso, memoria, logs e indexado               | 4/4   | Terminado  |
 | J     | J5        | Exportar resultados al stack (puente S5)             | 3/3   | Terminado  |
-| J     | J6        | Paridad y regresión                                  | 1/2   | En proceso |
+| J     | J6        | Paridad y regresión                                  | 2/2   | Terminado  |
 | J     | J7        | Documentos para UseCase Factory                      | 0/3   | Pendiente  |
 | J     | J8        | Publicar y borrar casos de uso                       | 0/3   | Pendiente  |
 | J     | J9        | Recetas (UserCompose)                                | 0/2   | Pendiente  |
@@ -1208,7 +1208,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | J6.1 | IT por cada fila Pegasus de RU §5.6 (-Ppegasus). |  | Terminado | 16.12.2026 | [J6.1] | `PegasusParityIT`: una prueba por endpoint |
-| J6.2 | NoPegasusIT con -P!pegasus (sin regresión). |  | Pendiente |  |  |  |
+| J6.2 | NoPegasusIT con -P!pegasus (sin regresión). |  | Terminado | 16.12.2026 | [J6.2] | `NoPegasusIT` también con indexar, escenarios y exportar |
 
 ### J7 · Documentos para UseCase Factory
 
