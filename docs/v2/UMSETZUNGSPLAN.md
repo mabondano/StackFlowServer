@@ -5875,3 +5875,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los 33 de exégesis y 3 de imagen o audio leen archivos que hoy solo están en la Mac: 422 con el nombre del archivo. La guía explica cómo copiarlos.
 - **Commit:** `[J4.1] …`, con push de `v2`
 - **Siguiente:** J4.2
+
+### [J4.2] Casos de uso por familia · 16.12.2026
+- **Agente:** Claude.
+- Sin código nuevo de producción: los executors del diseño los sustituye el MiniServer (DA-024, punto 4). Una pregunta cada vez, como él.
+- `PegasusIT` pregunta a Document, Music, Multimodal y Technical Tests, además de RAG QA. Exégesis no, porque sus archivos son del usuario.
+- Los módulos de diagnóstico están en el servidor, pero el perfil `local-ollama` de Pegasus no tiene casos de uso con ellos.
+- Defecto de Pegasus, solo anotado: su comprobación de Qdrant no cierra una conexión y ensucia el log.
+- **Commit:** `[J4.2] …`, con push de `v2`
+- **Siguiente:** J4.3

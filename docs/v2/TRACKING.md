@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **J4.2**                                     |
-| Último terminado     | J4.1       |
+| Siguiente micropaso  | **J4.3**                                     |
+| Último terminado     | J4.2       |
 | Última actualización | 16.12.2026 |
 
 ## Resumen por milestone
@@ -112,7 +112,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | J     | J1        | API Pegasus sin Pegasus                              | 5/5   | Terminado  |
 | J     | J2        | Perfil `pegasus` y arranque                          | 5/5   | Terminado  |
 | J     | J3        | Consultas                                            | 4/4   | Terminado  |
-| J     | J4        | Casos de uso, memoria, logs e indexado               | 1/4   | En proceso |
+| J     | J4        | Casos de uso, memoria, logs e indexado               | 2/4   | En proceso |
 | J     | J5        | Exportar resultados al stack (puente S5)             | 0/3   | Pendiente  |
 | J     | J6        | Paridad y regresión                                  | 0/2   | Pendiente  |
 | J     | J7        | Documentos para UseCase Factory                      | 0/3   | Pendiente  |
@@ -1191,7 +1191,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | J4.1 | Spike: inventario useCaseId → Runner (lectura del miniserver, sin tocarlo). | Spike | Terminado | 16.12.2026 | [J4.1] | 72 casos, tabla en `guides/PEGASUS.md` §7 |
-| J4.2 | Executors por familia (document, exegesis, music, diagnostics, technical scenarios) + concurrencia. |  | Pendiente |  |  |  |
+| J4.2 | Executors por familia (document, exegesis, music, diagnostics, technical scenarios) + concurrencia. |  | Terminado | 16.12.2026 | [J4.2] | probados por familia; sin executors propios |
 | J4.3 | Conversaciones (MemoryPort; listado por Redis SCAN,  confirmar prefijo) y run-logs completos. | 👤 | Pendiente |  |  |  |
 | J4.4 | Spike + implementación del indexado (RAG_INDEXING). | Spike | Pendiente |  |  |  |
 

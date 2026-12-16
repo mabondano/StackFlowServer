@@ -26,6 +26,7 @@ import java.net.http.HttpResponse;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
@@ -85,6 +86,28 @@ class PegasusIT extends AbstractExampleIT {
         assertTrue(result.at("/trace/events").size() > 1, result.toString());
         String job = answer.headers().firstValue("Location").orElseThrow().replaceAll(".*/", "");
         assertTrue(read(200, get(JOBS + "/" + job + "/events")).findValuesAsText("node").contains("llm-generation"));
+    }
+
+    /** One or two of each family (J4.2). Those that read files of the user are not here: the files are not ours. */
+    @ParameterizedTest
+    @CsvSource({"doc-summary, The pump runs at 1500 rpm.", "m73-manuales-bomba, Compare the manuals.",
+        "midi-progression, C Am F G", "music-arrangement-live, Arrange C Am F G as a calm pop song.",
+        "m58a-ext-text-to-audio-tone, A4", "source-migration-smoke, smoke"})
+    void everyFamilyAnswers(String useCase, String input) throws Exception {
+        JsonNode answer = ask("{\"useCaseId\":\"" + useCase + "\",\"sessionId\":\"it\",\"userInput\":\"" + input + "\"}");
+        assertFalse(answer.get("finalOutput").asText().isBlank(), answer.toString());
+    }
+
+    /** The log of a run as a list entry, as text and analysed; PegasusRAG has no conversations to show (J4.3). */
+    @Test
+    void theLogOfARunCanBeRead() throws Exception {
+        ask(RagExamples.QUERY);
+        String log = RAG + "/run-logs/" + read(200, get(RAG + "/run-logs?limit=1")).at("/items/0/id").asText();
+        assertEquals("doc-summary", read(200, get(log)).get("useCaseId").asText());
+        assertEquals("doc-summary", read(200, get(log + "/analysis")).get("useCaseId").asText());
+        assertEquals(200, get(log + "/raw").statusCode());
+        assertEquals("MEMORY_NOT_CONFIGURED", read(200, get(RAG + "/conversations/it")).get("state").asText());
+        assertEquals(409, get(RAG + "/conversations").statusCode());
     }
 
     /** The library checks its databases itself. */
