@@ -42,16 +42,18 @@ class HealthInfoTest {
 
     /** C1.6: the database (stackflowdb_test) is a component, read from the Quarkus DataSource health check. */
     @Test
-    void readyShowsTheDatabaseAndMerLabCore() {
+    void readyShowsTheDatabaseAndTheEngines() {
         given().when().get("/api/v1/health/ready")
                 .then()
                 .statusCode(200)
                 .body("status", equalTo("UP"))
-                .body("components.size()", equalTo(2))
+                .body("components.size()", equalTo(3))
                 .body("components[0].name", equalTo("database"))
                 .body("components[0].status", equalTo("UP"))
                 .body("components[1].name", equalTo("merlabcore"))
-                .body("components[1].status", equalTo("UP"));
+                .body("components[1].status", equalTo("UP"))
+                .body("components[2].name", equalTo("modelforge"))
+                .body("components[2].status", equalTo("NOT_INSTALLED"));
     }
 
     @Test
@@ -62,6 +64,7 @@ class HealthInfoTest {
                 .body("version", matchesPattern("[0-9]+[.][0-9]+[.][0-9]+.*"))
                 .body("buildTime", matchesPattern("[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z"))
                 .body("engines.merlabcore", equalTo("UP"))
+                .body("engines.modelforge", equalTo("NOT_INSTALLED"))
                 .body("counts", equalTo(Map.of("rpnOperations", 41, "algorithms", 333, "examples", 273)));
     }
 }

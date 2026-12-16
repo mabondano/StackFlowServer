@@ -17,6 +17,7 @@ package com.merlab.stackflow.runtime;
 
 import com.merlab.stackflow.domain.health.EngineHealth;
 import com.merlab.stackflow.ports.MerLabCorePort;
+import com.merlab.stackflow.ports.ModelForgePort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
@@ -30,24 +31,28 @@ import org.eclipse.microprofile.health.Readiness;
  * component and lets {@link HealthAggregator} decide.
  *
  * <p>Components: the database (C1.6), from the DataSource health check of Quarkus ({@link DatabaseHealth}),
- * and MerLabCore (E1.5). The optional engines come with their adapters.</p>
+ * MerLabCore (E1.5) and ModelForge, which is optional (H3.1). PegasusRAG comes with its adapter.</p>
  */
 @ApplicationScoped
 public class MonitorServiceBean implements MonitorService {
 
     private final Iterable<HealthCheck> readinessChecks;
     private final MerLabCorePort merLabCore;
+    private final ModelForgePort modelForge;
 
     @Inject
-    public MonitorServiceBean(@Readiness Instance<HealthCheck> readinessChecks, MerLabCorePort merLabCore) {
+    public MonitorServiceBean(@Readiness Instance<HealthCheck> readinessChecks, MerLabCorePort merLabCore,
+            ModelForgePort modelForge) {
         this.readinessChecks = readinessChecks;
         this.merLabCore = merLabCore;
+        this.modelForge = modelForge;
     }
 
     /** For unit tests: the readiness checks as a plain list. */
-    MonitorServiceBean(List<HealthCheck> readinessChecks, MerLabCorePort merLabCore) {
+    MonitorServiceBean(List<HealthCheck> readinessChecks, MerLabCorePort merLabCore, ModelForgePort modelForge) {
         this.readinessChecks = readinessChecks;
         this.merLabCore = merLabCore;
+        this.modelForge = modelForge;
     }
 
     @Override
@@ -60,6 +65,7 @@ public class MonitorServiceBean implements MonitorService {
         List<EngineHealth> parts = new ArrayList<>();
         DatabaseHealth.from(readinessChecks).ifPresent(parts::add);
         parts.add(merLabCore.health());
+        parts.add(modelForge.health());
         return parts;
     }
 }

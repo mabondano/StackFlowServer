@@ -5719,3 +5719,13 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Verificado: build completo con 1688 tests y 54 ITs en verde; log sin problemas. Swagger no se abrió en el navegador.
 - **Commit:** `[H2.3] …`, con push de `v2`
 - **Siguiente:** H3.1 (espera ROGER)
+
+### [H3.1] Puerto de ModelForge y propuesta · 16.12.2026
+- **Agente:** Claude.
+- `ModelForgePort` solo dice si está instalado y su estado. Las llamadas al Mac mini se añaden cuando el usuario decida la API (H3.2).
+- `/info` y `/health/ready` muestran ahora `modelforge` como `NOT_INSTALLED`. Eso no baja el estado del servidor.
+- Entrenar o usar un modelo `MODELFORGE` sigue dando 503 `ENGINE_NOT_INSTALLED`, como desde H2.3.
+- Propuesta para el usuario: ModelForge es el taller en Python del Mac mini y empieza con una lista de modelos que solo informa. Sin decidir todavía.
+- Verificado: build completo con 1689 tests y 54 ITs en verde; log sin problemas. Swagger no se abrió en el navegador.
+- **Commit:** `[H3.1] …`, con push de `v2`
+- **Siguiente:** H3.2 (espera la decisión del usuario)
