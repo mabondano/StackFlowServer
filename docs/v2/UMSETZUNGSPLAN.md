@@ -5798,3 +5798,9 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Build completo: 1713 tests y 56 IT, sin errores en el log.
 - **Commit:** `[J1.5] …`, con push de `v2`
 - **Siguiente:** J2.1
+
+### [J2.1] Pegasus instalado en `~/.m2` · 16.12.2026
+- **Agente:** Claude.
+- `git pull --ff-only` y `mvn install` de MerLabRAG (`73891c8`), con permiso del usuario. El repositorio de Pegasus queda sin cambios.
+- **Commit:** `[J2.1] …`, con push de `v2`
+- **Siguiente:** J2.2
