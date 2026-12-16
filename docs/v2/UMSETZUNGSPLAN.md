@@ -5767,3 +5767,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - El modo de orquestación queda como texto hasta decidir O1 en J3.1.
 - **Commit:** `[J1.1] …`, con push de `v2`
 - **Siguiente:** J1.2
+
+### [J1.2] UnavailablePegasusRag y comprobaciones · 16.12.2026
+- **Agente:** Claude.
+- Sin Pegasus todo responde 503 `ENGINE_NOT_INSTALLED` y el servidor sigue `UP`. `pegasus` aparece en `/health/ready` y en `/info`.
+- `PegasusRagService` solo tiene las comprobaciones previas (motor, caso de uso, archivos); el motor es el port.
+- J1.4 va antes que J1.3, porque las rutas arrancan esos jobs.
+- **Commit:** `[J1.2] …`, con push de `v2`
+- **Siguiente:** J1.4

@@ -18,6 +18,7 @@ package com.merlab.stackflow.runtime;
 import com.merlab.stackflow.domain.health.EngineHealth;
 import com.merlab.stackflow.ports.MerLabCorePort;
 import com.merlab.stackflow.ports.ModelForgePort;
+import com.merlab.stackflow.ports.PegasusRagPort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
@@ -31,27 +32,31 @@ import org.eclipse.microprofile.health.Readiness;
  * component and lets {@link HealthAggregator} decide.
  *
  * <p>Components: the database (C1.6), from the DataSource health check of Quarkus ({@link DatabaseHealth}),
- * MerLabCore (E1.5) and ModelForge, which is optional (H3.1). PegasusRAG comes with its adapter.</p>
+ * MerLabCore (E1.5), and the optional PegasusRAG (J1.2) and ModelForge (H3.1).</p>
  */
 @ApplicationScoped
 public class MonitorServiceBean implements MonitorService {
 
     private final Iterable<HealthCheck> readinessChecks;
     private final MerLabCorePort merLabCore;
+    private final PegasusRagPort pegasus;
     private final ModelForgePort modelForge;
 
     @Inject
     public MonitorServiceBean(@Readiness Instance<HealthCheck> readinessChecks, MerLabCorePort merLabCore,
-            ModelForgePort modelForge) {
+            PegasusRagPort pegasus, ModelForgePort modelForge) {
         this.readinessChecks = readinessChecks;
         this.merLabCore = merLabCore;
+        this.pegasus = pegasus;
         this.modelForge = modelForge;
     }
 
     /** For unit tests: the readiness checks as a plain list. */
-    MonitorServiceBean(List<HealthCheck> readinessChecks, MerLabCorePort merLabCore, ModelForgePort modelForge) {
+    MonitorServiceBean(List<HealthCheck> readinessChecks, MerLabCorePort merLabCore, PegasusRagPort pegasus,
+            ModelForgePort modelForge) {
         this.readinessChecks = readinessChecks;
         this.merLabCore = merLabCore;
+        this.pegasus = pegasus;
         this.modelForge = modelForge;
     }
 
@@ -65,6 +70,7 @@ public class MonitorServiceBean implements MonitorService {
         List<EngineHealth> parts = new ArrayList<>();
         DatabaseHealth.from(readinessChecks).ifPresent(parts::add);
         parts.add(merLabCore.health());
+        parts.add(pegasus.health());
         parts.add(modelForge.health());
         return parts;
     }

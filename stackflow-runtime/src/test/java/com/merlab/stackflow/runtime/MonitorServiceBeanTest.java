@@ -31,6 +31,8 @@ import com.merlab.stackflow.domain.stack.RpnResult;
 import com.merlab.stackflow.domain.stack.StackElement;
 import com.merlab.stackflow.ports.MerLabCorePort;
 import com.merlab.stackflow.ports.ModelForgePort;
+import com.merlab.stackflow.ports.PegasusRagPort;
+import java.lang.reflect.Proxy;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -67,6 +69,13 @@ class MonitorServiceBeanTest {
             return EngineHealth.of(ENGINE, HealthState.NOT_INSTALLED);
         }
     };
+
+    /** PegasusRAG is optional too; the monitor only asks for its health. */
+    private static final PegasusRagPort NO_PEGASUS = (PegasusRagPort) Proxy.newProxyInstance(
+            PegasusRagPort.class.getClassLoader(), new Class<?>[]{PegasusRagPort.class}, (proxy, method, args) -> {
+                assertEquals("health", method.getName());
+                return EngineHealth.of(PegasusRagPort.ENGINE, HealthState.NOT_INSTALLED);
+            });
 
     private static MerLabCorePort merLabCore(HealthState state) {
         return new MerLabCorePort() {
@@ -125,7 +134,7 @@ class MonitorServiceBeanTest {
     }
 
     private static EngineHealth health(HealthState merLabCore, HealthCheck... checks) {
-        return new MonitorServiceBean(List.of(checks), merLabCore(merLabCore), NO_MODELFORGE).health();
+        return new MonitorServiceBean(List.of(checks), merLabCore(merLabCore), NO_PEGASUS, NO_MODELFORGE).health();
     }
 
     @Test
@@ -134,7 +143,7 @@ class MonitorServiceBeanTest {
         assertEquals("stackflow", health.engine());
         assertEquals(HealthState.UP, health.state());
         assertEquals(Map.of("merlabcore", HealthState.UP,
-                "modelforge", HealthState.NOT_INSTALLED), health.components());
+                "pegasus", HealthState.NOT_INSTALLED, "modelforge", HealthState.NOT_INSTALLED), health.components());
     }
 
     @Test
@@ -142,7 +151,7 @@ class MonitorServiceBeanTest {
         EngineHealth health = health(HealthState.UP, OTHER_UP, DATABASE_UP);
         assertEquals(HealthState.UP, health.state());
         assertEquals(Map.of("database", HealthState.UP, "merlabcore", HealthState.UP,
-                "modelforge", HealthState.NOT_INSTALLED), health.components());
+                "pegasus", HealthState.NOT_INSTALLED, "modelforge", HealthState.NOT_INSTALLED), health.components());
     }
 
     @Test
@@ -151,7 +160,7 @@ class MonitorServiceBeanTest {
                 check(DatabaseHealth.DATASOURCE_CHECK, HealthCheckResponse.Status.DOWN));
         assertEquals(HealthState.DOWN, health.state());
         assertEquals(Map.of("database", HealthState.DOWN, "merlabcore", HealthState.UP,
-                "modelforge", HealthState.NOT_INSTALLED), health.components());
+                "pegasus", HealthState.NOT_INSTALLED, "modelforge", HealthState.NOT_INSTALLED), health.components());
     }
 
     @Test
@@ -161,7 +170,7 @@ class MonitorServiceBeanTest {
         };
         EngineHealth health = health(HealthState.UP, broken, DATABASE_UP);
         assertEquals(Map.of("database", HealthState.UP, "merlabcore", HealthState.UP,
-                "modelforge", HealthState.NOT_INSTALLED), health.components());
+                "pegasus", HealthState.NOT_INSTALLED, "modelforge", HealthState.NOT_INSTALLED), health.components());
     }
 
     /** The database still works, so the server is not down: users, projects and jobs can be read. */
@@ -170,6 +179,6 @@ class MonitorServiceBeanTest {
         EngineHealth health = health(HealthState.DOWN, DATABASE_UP);
         assertEquals(HealthState.DEGRADED, health.state());
         assertEquals(Map.of("database", HealthState.UP, "merlabcore", HealthState.DOWN,
-                "modelforge", HealthState.NOT_INSTALLED), health.components());
+                "pegasus", HealthState.NOT_INSTALLED, "modelforge", HealthState.NOT_INSTALLED), health.components());
     }
 }

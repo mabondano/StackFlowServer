@@ -47,13 +47,15 @@ class HealthInfoTest {
                 .then()
                 .statusCode(200)
                 .body("status", equalTo("UP"))
-                .body("components.size()", equalTo(3))
+                .body("components.size()", equalTo(4))
                 .body("components[0].name", equalTo("database"))
                 .body("components[0].status", equalTo("UP"))
                 .body("components[1].name", equalTo("merlabcore"))
                 .body("components[1].status", equalTo("UP"))
-                .body("components[2].name", equalTo("modelforge"))
-                .body("components[2].status", equalTo("NOT_INSTALLED"));
+                .body("components[2].name", equalTo("pegasus"))
+                .body("components[2].status", equalTo("NOT_INSTALLED"))
+                .body("components[3].name", equalTo("modelforge"))
+                .body("components[3].status", equalTo("NOT_INSTALLED"));
     }
 
     @Test
@@ -64,6 +66,7 @@ class HealthInfoTest {
                 .body("version", matchesPattern("[0-9]+[.][0-9]+[.][0-9]+.*"))
                 .body("buildTime", matchesPattern("[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z"))
                 .body("engines.merlabcore", equalTo("UP"))
+                .body("engines.pegasus", equalTo("NOT_INSTALLED"))
                 .body("engines.modelforge", equalTo("NOT_INSTALLED"))
                 .body("counts", equalTo(Map.of("rpnOperations", 41, "algorithms", 333, "examples", 273)));
     }
