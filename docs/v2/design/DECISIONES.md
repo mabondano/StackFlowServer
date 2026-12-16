@@ -360,3 +360,16 @@ En `ArchiveDTO` y `RollbackDTO` desaparecen `expiresAt`, `restorable` y `newVers
 Además, como traducción: la fuente `JMS` se llama `MESSAGING`; los resultados de las ventanas están en `stream_results`; un stream se borra con su proyecto. Un fallo en una ventana no para el stream (A7).
 
 **Fuente en vivo:** I4.2 ya prevé JForex; al llegar allí se une con UC1.
+
+## DA-020 · Alertas
+
+**Fecha:** 16.12.2026 · **Estado:** decidido por el usuario en I3.
+
+1. **Qué vigila una regla:** una métrica del resultado de un stream, o `output`: el último número de lo que queda arriba en la pila (una media, el último precio previsto).
+2. **Qué hace además de avisar**, todo opcional y combinable:
+   - dar una señal: `BUY`, `SELL` o `REVIEW`. Es solo un aviso; **el servidor nunca envía una orden**;
+   - ejecutar un escenario guardado;
+   - ejecutar un caso de uso guardado.
+3. El escenario y el caso de uso se ejecutan con los datos que ya tienen, no con la ventana, y con los permisos de quien creó la regla.
+
+Como traducción: las reglas sobre valores del servidor (sin `streamId`) llegan con el grupo K; hasta entonces dan 400.

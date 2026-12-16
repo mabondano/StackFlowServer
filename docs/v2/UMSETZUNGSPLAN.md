@@ -5618,3 +5618,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - **Pruebas:** completo, 1638 en verde y 51 de integración; log limpio.
 - **Commit:** `[I2.3] …`, con push de `v2`
 - **Siguiente:** I3.1 (espera ROGER)
+
+### [I3.1] Comparar resultados con las reglas · 16.12.2026
+- **Agente:** Claude.
+- `AlertRuleEvaluator` (Java puro): mayor que, menor que y cambio entre dos ventanas; descanso después de una alerta.
+- **Decidido por el usuario (DA-020):** una regla vigila una métrica o `output`; puede dar una señal, ejecutar un escenario o un caso de uso.
+- **Commit:** `[I3.1] …`, con push de `v2`
+- **Siguiente:** I3.2
