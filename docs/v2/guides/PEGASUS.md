@@ -35,6 +35,8 @@ Si cambia la IP o una contraseña: cambia el archivo y llama a `POST /admin/pega
 | `GET /rag/usecases` | qué se puede preguntar |
 | `POST /rag/query` | preguntar. Más de dos minutos: 202 con un job |
 | `POST /rag/indexing` | archivos de `/files` (txt, md, html, pdf) → un caso de uso nuevo, con `collection` como nombre (§8) |
+| `GET /rag/factory/catalog` | de qué se puede hacer un caso nuevo: plantillas, pasos de recetas y lenguajes (§10) |
+| `POST /rag/factory/drafts` | ver el análisis de unos archivos antes de publicarlos (§10) |
 | `POST /rag/runs/{jobId}/export` | guardar una respuesta para un pipeline (§9) |
 | `GET /rag/run-logs` | los 50 últimos logs, con su texto y su análisis |
 | `POST /rag/scenarios/{name}/runs` | `simple-qa`, `flowgraph-smoke`, `hybrid-retrieval-live`, `qdrant-live-smoke`, `neo4j-live-smoke` |
@@ -115,3 +117,20 @@ Ejemplo guardado: el caso `ejemplo-manuales-bomba`, con los archivos de `docs/v2
 | `DATASET` | `CSV` | los `score` de las fuentes; sin fuentes, 422 |
 
 Un dataset solo tiene números. Para un texto, usa `FILE`: en el pipeline entra como `TEXT`. Pegasus no da un `score` a sus fuentes, así que hoy valen 0.
+
+## 10. Ver el análisis antes de publicar (J7)
+
+1. `POST /files` con cada archivo; apunta el `id`.
+2. `POST /rag/factory/drafts` (ADMIN) con `{"fileIds":["7","8"]}`. Contesta enseguida, sin job, porque no usa ningún modelo.
+3. Mira la respuesta:
+
+| Campo | Qué dice |
+|---|---|
+| `draftId` | el borrador. Apúntalo: Pegasus no tiene una lista de borradores |
+| `publishable` | `true` si Pegasus guardó los archivos en MinIO. Sin MinIO se analizan igual, pero no se pueden publicar |
+| `index` | el índice de todos los documentos, en Markdown |
+| `documents` | por archivo: partes con texto (`sections`), avisos (`warnings`) y enlaces (`references`) |
+
+Con `sections` 0 no hay texto que buscar; por ejemplo, un PDF escaneado. Publicar un borrador llega con J8. Pegasus tampoco puede borrar un borrador que no se publica: se queda en MinIO.
+
+`GET /rag/factory/catalog` enseña las plantillas (`documents=true`: sirven para documentos), los pasos de una receta con lo que reciben y entregan, y los lenguajes de script.

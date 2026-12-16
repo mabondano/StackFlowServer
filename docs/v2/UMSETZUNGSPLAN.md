@@ -5954,3 +5954,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Este commit lleva también el código de J7.2, porque comparte clases.
 - **Commit:** `[J7.1] …`, con push de `v2`
 - **Siguiente:** J7.2
+
+### [J7.2] Borrador analizado · 17.12.2026
+- **Agente:** Claude.
+- Contesta 201 sin job: analizar no usa modelos y no espera a las preguntas. Solo ADMIN. El código está en el commit de J7.1.
+- Con MinIO el borrador queda guardado (`publishable=true`); sin MinIO solo se analiza.
+- Pegasus no lista ni borra borradores: los que no se publican se quedan en MinIO.
+- **Commit:** `[J7.2] …`, con push de `v2`
+- **Siguiente:** J7.3
