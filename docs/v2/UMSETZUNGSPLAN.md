@@ -6014,3 +6014,8 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Probado con el Mac mini y Docker: un script de Python entre la pregunta y el resumen.
 - **Commit:** `[J10.3] …`, con push de `v2`
 - **Siguiente:** J11.1
+### [J11.1] Herramientas · 17.12.2026
+- **Agente:** Claude.
+- Las herramientas usan las mismas carpetas que Pegasus. Los nombres de sus parámetros están escritos en `PegasusTools`, porque la librería no los da. El código está en el commit de J8.2.
+- **Commit:** `[J11.1] …`, con push de `v2`
+- **Siguiente:** J11.2

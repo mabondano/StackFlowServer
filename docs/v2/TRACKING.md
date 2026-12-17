@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **J11.1**  |
-| Último terminado     | J10.3      |
+| Siguiente micropaso  | **J11.2**  |
+| Último terminado     | J11.1      |
 | Última actualización | 17.12.2026 |
 
 ## Resumen por milestone
@@ -119,7 +119,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | J     | J8        | Publicar y borrar casos de uso                       | 3/3   | Terminado  |
 | J     | J9        | Recetas (UserCompose)                                | 2/2   | Terminado  |
 | J     | J10       | Scripts en los casos de uso                          | 3/3   | Terminado  |
-| J     | J11       | Herramientas, imagen y audio                         | 0/3   | Pendiente  |
+| J     | J11       | Herramientas, imagen y audio                         | 1/3   | En proceso |
 | K     | K1        | Métricas y Monitor                                   | 0/4   | Pendiente  |
 | K     | K2        | Administración y logs                                | 0/3   | Pendiente  |
 | L     | L1        | Plugins                                              | 0/5   | Pendiente  |
@@ -1245,7 +1245,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| J11.1 | GET /rag/tools y ejecutar una herramienta. |  | Pendiente |  |  |  |
+| J11.1 | GET /rag/tools y ejecutar una herramienta. |  | Terminado | 17.12.2026 | [J11.1] | `GET /rag/tools` y `POST /rag/tools/{id}/runs` |
 | J11.2 | Los archivos que crea Pegasus (MIDI, PNG, WAV, informes) entran en /files. |  | Pendiente |  |  |  |
 | J11.3 | Casos de uso con imagen y audio. | 👤 | Pendiente |  |  |  |
 
