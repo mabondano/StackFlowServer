@@ -223,6 +223,7 @@
                         <java.util.logging.manager>org.jboss.logmanager.LogManager</java.util.logging.manager>
                         <!-- The tests never call the Mac mini, even if config/stackflow.local.properties names it -->
                         <stackflow.pegasus.host></stackflow.pegasus.host>
+                        <stackflow.modelforge.url></stackflow.modelforge.url>
                     </systemPropertyVariables>
                 </configuration>
             </plugin>
@@ -259,6 +260,11 @@
         <profile>
             <!-- The connection to ModelForge on a Mac mini (step H3.3); without it, UnavailableModelForge answers -->
             <id>modelforge</id>
+            <activation>
+                <property>
+                    <name>!skipModelforge</name>
+                </property>
+            </activation>
             <dependencies>
                 <dependency>
                     <groupId>com.merlab</groupId>

@@ -1,6 +1,6 @@
 # ModelForge · API
 
-**Estado:** decidido por el usuario el 16.12.2026 (DA-023): se empieza con la lista de modelos. El programa del Mac mini todavía no existe.
+**Estado:** decidido por el usuario el 16.12.2026 (DA-023): se empieza con la lista de modelos. El programa del Mac mini está hecho (H3.5).
 
 ## Qué hay hoy
 
@@ -63,6 +63,8 @@ Las fichas llegan como una lista JSON: `[{…}, {…}]`. `/health` responde `{"s
 
 Solo en la red de casa y con una clave en la cabecera `X-API-Key`. La clave va en la configuración local, nunca en git.
 
+Los modelos de Ollama salen también en la lista, sin ficha (usuario, 17.12.2026). `task` se deduce de lo que Ollama dice que saben hacer, `status` es siempre `READY` y `notes` empieza por `Ollama`.
+
 ### En StackFlowServer
 
 | Método | Ruta | Respuesta | ¿Estaba en el diseño? |
@@ -87,7 +89,8 @@ Nada se quita del diseño. **Entrenar por API** (enviar la orden, ver el progres
 | H3.5 | prueba real | leer la lista real del Mac mini |
 | H4 | — | entrenar por API, cuando el taller esté maduro |
 
-## Qué falta para H3.5
+## Cómo quedó H3.5
 
-1. **Quién hace el programa pequeño del Mac mini.** No es parte de este repositorio. Antes hay que ver los scripts de Python que ya existen allí.
-2. **En qué Mac mini corre.** Según los documentos sería Coddy.
+- Corre en **Archi**, el Mac mini que ya usa Pegasus. El mismo programa vale para Coddy.
+- Es un solo archivo de Python, sin librerías. Está fuera de este repositorio, en `C:\merLab\projects\StackFlowServer\modelforge-mac`.
+- El módulo `stackflow-adapter-modelforge` se compila siempre; `-P!modelforge` lo quita.

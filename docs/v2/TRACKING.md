@@ -107,7 +107,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | I     | I4        | Fuentes externas (opcional)                          | 4/4   | Terminado  |
 | H     | H1        | Modelos y archivos                                   | 2/2   | Terminado  |
 | H     | H2        | Inferencia local (MerLabCore)                        | 3/3   | Terminado  |
-| H     | H3        | ModelForge remoto (Mac mini)                         | 4/5   | En proceso |
+| H     | H3        | ModelForge remoto (Mac mini)                         | 5/5   | Terminado  |
 | H     | H4        | Entrenar en ModelForge por API                       | 0/2   | Pendiente  |
 | J     | J1        | API Pegasus sin Pegasus                              | 5/5   | Terminado  |
 | J     | J2        | Perfil `pegasus` y arranque                          | 5/5   | Terminado  |
@@ -1146,7 +1146,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 | H3.2 | Spike: contrato de la API de ModelForge con el usuario (endpoints, autenticación, formatos); se documenta e… | 👤 Spike | Terminado | 16.12.2026 | [H3.2] | DA-023: lista de modelos que solo informa; entrenar por API pasa a H4 |
 | H3.3 | Crear stackflow-adapter-modelforge (perfil modelforge): ModelForgeRemoteAdapter lee el estado y la lista. |  | Terminado | 16.12.2026 | [H3.3] | `stackflow-adapter-modelforge`: lee el estado y la lista, probado con un Mac mini simulado |
 | H3.4 | GET /modelforge/status + GET /modelforge/models. |  | Terminado | 16.12.2026 | [H3.4] | `GET /modelforge/status` y `/modelforge/models`; guía `MODELFORGE.md` |
-| H3.5 | Programa pequeño del Mac mini y prueba real contra él. | 👤 | Bloqueado |  |  | Aplazado por el usuario (16.12.2026): más tarde. Falta decidir en qué Mac mini corre y ver sus scripts de Python. No bloquea J1. |
+| H3.5 | Programa pequeño del Mac mini y prueba real contra él. | 👤 | Terminado | 17.12.2026 | [H3.5] | Corre en Archi: modelos de Ollama y fichas `model.json`. Lista real leída: 8 modelos |
 
 ### H4 · Entrenar en ModelForge por API
 

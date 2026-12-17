@@ -69,7 +69,7 @@ stackflow.jwt.secret=CHANGE_ME
 #stackflow.pegasus.host=mac-mini.local
 #stackflow.pegasus.dir=C:/merLab/data/pegasus
 
-# ModelForge on the Mac mini (H3.3): its address and its key. Only for a build with -Pmodelforge. Without the address the
+# ModelForge on the Mac mini (H3.3): its address and its key. Without the address the
 # server says that ModelForge is not installed. The key never goes into the database.
 #stackflow.modelforge.url=http://mac-mini.local:8095
 #stackflow.modelforge.apiKey=CHANGE_ME

@@ -173,6 +173,11 @@
         <profile>
             <!-- The rules also see the adapter of ModelForge when it is built (step H3.3) -->
             <id>modelforge</id>
+            <activation>
+                <property>
+                    <name>!skipModelforge</name>
+                </property>
+            </activation>
             <dependencies>
                 <dependency>
                     <groupId>com.merlab</groupId>

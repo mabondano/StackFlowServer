@@ -6069,3 +6069,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Verificado: 1763 tests con Pegasus, 1738 sin él y 59 ITs. Swagger no se abrió en el navegador, y Prometheus no se instaló: solo se leyó su texto.
 - **Commit:** `[K2.3] …`, con push de `v2`
 - **Siguiente:** L1.1
+### [H3.5] El programa del Mac mini y la prueba real · 17.12.2026
+- **Agente:** Claude. Instalado en Archi por el usuario.
+- Un archivo de Python sin librerías, fuera del repositorio (`StackFlowServer\modelforge-mac`, con `instalar.cmd`). Muestra los modelos de Ollama y las fichas `model.json`; arranca solo con el usuario del Mac.
+- El módulo `stackflow-adapter-modelforge` se compila siempre. Los tests no llaman nunca al Mac mini, aunque la configuración local lo nombre.
+- Probado con el servidor empaquetado y la configuración real: `/modelforge/status` alcanza el Mac y `/modelforge/models` da sus 8 modelos.
+- Verificado: 1773 tests con Pegasus y ModelForge, 1738 sin ellos y 59 ITs. Swagger no se abrió en el navegador.
+- **Commit:** `[H3.5] …`, con push de `v2`
+- **Siguiente:** L1.1

@@ -412,6 +412,7 @@ Dentro de la receta se escribe como en un paso `ALGORITHM` de un pipeline: `"$st
 3. **El servidor añade `GET /modelforge/models`**, que no estaba en el diseño, junto a `GET /modelforge/status`.
 4. **Entrenar por API no se quita.** Pasa a H4 y espera hasta que el Mac mini tenga un entrenamiento que se repita solo.
 5. MerLabCore no depende de ModelForge. Los LLM los usa el RAG.
+6. **La lista incluye los modelos de Ollama** (usuario, 17.12.2026, H3.5). El programa corre en Archi, y el módulo del servidor se compila siempre: sin dirección, ModelForge cuenta como no instalado.
 
 ---
 

@@ -2,24 +2,25 @@
 
 El servidor puede mostrar qué modelos hay en el Mac mini. Solo los muestra; no los entrena ni los ejecuta. El contrato completo está en [MODELFORGE_API.md](../design/MODELFORGE_API.md).
 
-> El programa del Mac mini todavía no existe (H3.5). Hasta entonces, el servidor responde que ModelForge no está instalado, y todo lo demás funciona igual.
+La lista junta dos cosas: los modelos de Ollama, que salen solos, y los modelos que entrenes tú, con una ficha cada uno.
 
-## Activarlo
+## Activarlo, una sola vez
 
-1. Compila el servidor con ModelForge. En cmd, en la carpeta `stackflow`:
+1. Abre la carpeta `C:\merLab\projects\StackFlowServer\modelforge-mac` y haz doble clic en `instalar.cmd`.
+2. Escribe la contraseña de tu usuario en el Mac y pulsa Enter. No se ve mientras la escribes.
+3. Al final salen los modelos del Mac. Arranca otra vez StackFlowServer.
 
-   ```cmd
-   mvn -P!pegasus,modelforge clean install
-   ```
+El programa crea su propia clave, la pone en los dos ordenadores y añade la dirección a `config/stackflow.local.properties`. En el Mac queda en `~/modelforge` y arranca solo cada vez que entras en tu usuario. Se puede repetir sin estropear nada.
 
-2. Escribe la dirección y la clave en `config/stackflow.local.properties`:
+## Añadir un modelo entrenado
 
-   ```properties
-   stackflow.modelforge.url=http://nombre-del-mac.local:8095
-   stackflow.modelforge.apiKey=la-misma-clave-que-en-el-Mac
-   ```
+En el Mac, crea `~/modelforge/models/<nombre>/model.json`:
 
-3. Arranca el servidor.
+```json
+{"name": "text-to-sql", "task": "Questions to SQL", "status": "READY"}
+```
+
+`status` es `EXPERIMENT`, `READY` o `RETIRED`. Los demás campos están en el contrato. No hay que reiniciar nada. Una ficha con el nombre de un modelo de Ollama sustituye al de Ollama.
 
 ## Usarlo
 
@@ -34,10 +35,12 @@ No son los modelos de `GET /models`: esos son de este servidor.
 
 | Mensaje | Qué hacer |
 |---|---|
-| `This server was built without the profile modelforge` | compila como en el paso 1 |
-| `stackflow.modelforge.url is not set` | escribe la dirección, paso 2 |
-| `ModelForge cannot be reached` | mira si el Mac mini está encendido y el programa en marcha |
+| `This server was built without the profile modelforge` | compila sin `-P!modelforge` |
+| `stackflow.modelforge.url is not set` | ejecuta `instalar.cmd` y arranca otra vez el servidor |
+| `ModelForge cannot be reached` | mira si el Mac mini está encendido y con tu usuario abierto. Si su dirección ha cambiado, corrígela en `config/stackflow.local.properties` |
 | `ModelForge does not accept the key in …` | la clave no es la misma en los dos lados |
 | `Model 2 of ModelForge cannot be read: task is missing` | corrige el `model.json` de ese modelo |
+| `ModelForge answered with HTTP 500` | un `model.json` no es JSON; `~/modelforge/modelforge.log` dice cuál |
+| faltan los modelos de Ollama | Ollama está apagado en el Mac |
 
 Con el Mac mini apagado, `GET /health/ready` dice `DEGRADED`. El servidor sigue funcionando.

@@ -193,9 +193,14 @@
         <profile>
             <id>modelforge</id>
             <!--
-              Never active by default: ModelForge runs remotely on a Mac mini and is reached over HTTP.
-              Enable with -Pmodelforge.
+              Active by default since H3.5: ModelForge runs remotely on a Mac mini and is reached over HTTP.
+              Without stackflow.modelforge.url it counts as not installed. Disable: -P!modelforge.
             -->
+            <activation>
+                <property>
+                    <name>!skipModelforge</name>
+                </property>
+            </activation>
             <modules>
                 <module>stackflow-adapter-modelforge</module>
             </modules>
