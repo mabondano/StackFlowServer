@@ -112,13 +112,13 @@ class JobQueueDaoTest {
     @Test
     void theListHasFiltersAndPages() {
         Job first = stored(JobType.TEST_ECHO, NOW);
-        Job second = stored(JobType.ML_ALGORITHM, NOW.plusSeconds(1));
-        Job third = stored(JobType.TEST_ECHO, NOW.plusSeconds(2));
+        Job second = stored(JobType.ML_ALGORITHM, NOW.plusMillis(1));
+        Job third = stored(JobType.TEST_ECHO, NOW.plusMillis(2));
         jobs.updateStatus(first.id(), JobStatus.RUNNING, NOW.plusSeconds(3));
 
         assertEquals(List.of(third, second), jobs.list(query(null, JobStatus.PENDING, 0, 50)));
         assertEquals(List.of(second), jobs.list(query(JobType.ML_ALGORITHM, null, 0, 50)));
-        assertEquals(List.of(second), jobs.list(query(null, null, 1, 1)), "the newest first");
+        assertEquals(List.of(second), jobs.list(query(null, null, 1, 1)), "the newest first, also within a second");
         assertEquals(3, jobs.count(query(null, null, 1, 1)));
         assertEquals(List.of(first.id()), jobs.findByStatus(JobStatus.RUNNING).stream().map(Job::id)
                 .filter(first.id()::equals).toList());

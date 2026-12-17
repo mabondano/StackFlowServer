@@ -90,7 +90,7 @@ class JobEntitiesTest {
                 .setParameter("job", read).getSingleResult();
         assertEquals(1, event.getSeq());
         assertEquals(CREATED.plusSeconds(2), event.getTs());
-        assertEquals("2026-07-10 12:00:00", em.createNativeQuery(
+        assertEquals("2026-07-10 12:00:00.000", em.createNativeQuery(
                 "SELECT CAST(created_at AS CHAR) FROM job_queue WHERE id = :id", String.class)
                 .setParameter("id", job.getId()).getSingleResult(), "the column holds UTC, also in summer");
     }

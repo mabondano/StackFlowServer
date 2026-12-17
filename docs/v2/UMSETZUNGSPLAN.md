@@ -6112,3 +6112,9 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - En dos endpoints de conversaciones de Pegasus la respuesta correcta es 409.
 - **Commit:** `[M1.1] …`, con push de `v2`
 - **Siguiente:** M1.2
+### [M1.2] Todo con y sin motores · 17.12.2026
+- **Agente:** Claude.
+- Encontrado y arreglado: dos jobs creados en el mismo segundo salían en cualquier orden. V024 guarda las milésimas.
+- Con motores y el Mac mini: 1789 tests y 97 ITs (2 no aplican). Una expectativa de `PegasusIT` estaba mal; corregida, sus 24 pruebas de Pegasus pasan. Sin motores: 1756 tests (2 no aplican) y 88 ITs (23 no aplican).
+- **Commit:** `[M1.2] …`, con push de `v2`
+- **Siguiente:** M1.3
