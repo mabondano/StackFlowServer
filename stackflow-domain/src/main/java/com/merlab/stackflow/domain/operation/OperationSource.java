@@ -20,6 +20,8 @@ public enum OperationSource {
 
     /** An operation of the RPN engine of MerLabCore, such as {@code fft}. */
     MERLABCORE_RPN,
+    /** A word of the stack that MerLabCore does not have, such as {@code dup} or {@code abs} (DA-027). */
+    STACK,
     /** An algorithm of the catalog of MerLabCore, such as K-Means. */
     MERLABCORE_ALGORITHM,
     /** Brought by a plugin (group L). */

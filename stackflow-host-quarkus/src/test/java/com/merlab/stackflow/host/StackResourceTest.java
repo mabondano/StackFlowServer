@@ -52,7 +52,8 @@ class StackResourceTest {
     /** The answers in Swagger are the ones the server really gives. */
     @Test
     void theExamplesWork() {
-        for (Map.Entry<String, String> example : Map.of(StackExamples.EVALUATE_VARIABLES, StackExamples.RESULT_VARIABLES,
+        for (Map.Entry<String, String> example : Map.of(StackExamples.EVALUATE_DUP, StackExamples.RESULT_DUP,
+                StackExamples.EVALUATE_VARIABLES, StackExamples.RESULT_VARIABLES,
                 StackExamples.EVALUATE_FFT, StackExamples.RESULT_FFT).entrySet()) {
             String answer = evaluate(example.getKey()).statusCode(200).extract().asString();
             assertEquals(JsonPath.from(example.getValue()).getMap("$").toString(),
@@ -66,12 +67,19 @@ class StackResourceTest {
                 .body("plots[0].value[7]", equalTo(106.3f)).body("stack", hasSize(2));
     }
 
+    /** The last five changes are -0.6, 1.3, 0.9, -0.8 and 2.1: together 2.9 of 5.7. */
+    @Test
+    void anIndicator() {
+        double rsi = evaluate(StackExamples.EVALUATE_RSI).statusCode(200).extract().jsonPath().getDouble("stack[0].value");
+        assertEquals(50 + 50 * 2.9 / 5.7, rsi, 1e-3);
+    }
+
     @Test
     void wrongExpressionsSayWhy() {
         evaluate("{\"expression\":\"2 3 plus\"}").statusCode(400).body("details[0].field", equalTo("expression"))
                 .body("details[0].message", equalTo("Token 3, plus is no operation, variable or number"));
-        evaluate("{\"expression\":\"2 3 +\"}").statusCode(400)
-                .body("details[0].message", equalTo("Token 3, +: does not work with SCALAR, SCALAR"));
+        evaluate("{\"expression\":\"2 'x' +\"}").statusCode(400)
+                .body("details[0].message", equalTo("Token 3, +: does not work with SCALAR, TEXT"));
         evaluate("{\"expression\":\" \"}").statusCode(400).body("details[0].field", containsString("expression"));
         evaluate("{\"expression\":\"fft\",\"inputs\":[{\"type\":\"SIGNAL\",\"value\":\"abc\"}]}").statusCode(400)
                 .body("details[0].field", equalTo("inputs[0].value"));

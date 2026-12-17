@@ -1,5 +1,10 @@
 # Changelog
 
+## After 2.0.0
+
+- New words for the stack: `dup`, `swap`, `over`, `drop`, `rot`, `abs`, `sqrt`, `shift` and `last`.
+- `+ - * /` also take a number and a signal.
+
 ## 2.0.0 (2026-12)
 
 Version 2 is written from scratch: Quarkus 3.40, Java 21, MariaDB. It shares no code with version 1.

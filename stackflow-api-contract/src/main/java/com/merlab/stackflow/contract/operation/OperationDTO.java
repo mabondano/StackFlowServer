@@ -38,7 +38,8 @@ import jakarta.validation.constraints.Size;
  * @param arity       number of stack elements it takes as input; 0 for algorithms, which do not work on a stack
  * @param description what it does; optional
  * @param example     sample RPN expression using it; optional
- * @param source      where it comes from: {@code MERLABCORE_RPN}, {@code MERLABCORE_ALGORITHM}, {@code PLUGIN}
+ * @param source      where it comes from: {@code MERLABCORE_RPN}, {@code STACK},
+ *                    {@code MERLABCORE_ALGORITHM}, {@code PLUGIN}
  *                    or {@code MERLYNIX}
  * @param sideEffects whether it changes something outside the stack (writes data, calls a remote engine)
  */
@@ -53,5 +54,5 @@ public record OperationDTO(
         boolean sideEffects) {
 
     /** Regular expression that accepts exactly one operation source. */
-    public static final String SOURCE_PATTERN = "MERLABCORE_RPN|MERLABCORE_ALGORITHM|PLUGIN|MERLYNIX";
+    public static final String SOURCE_PATTERN = "MERLABCORE_RPN|STACK|MERLABCORE_ALGORITHM|PLUGIN|MERLYNIX";
 }

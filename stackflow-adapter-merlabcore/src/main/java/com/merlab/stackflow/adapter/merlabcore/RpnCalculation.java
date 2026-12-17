@@ -32,6 +32,8 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Deque;
+import java.util.IdentityHashMap;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -64,7 +66,7 @@ final class RpnCalculation {
     private final Deque<Integer> sizes = new ArrayDeque<>();
     private long values;
     private boolean pad;
-    private boolean withNumbers;
+    private boolean withOptions;
     private AlignmentPolicy alignment;
     private RuntimeException notStored;
 
@@ -112,15 +114,6 @@ final class RpnCalculation {
         }
     }
 
-    /**
-     * For formulas (DA-012, point 4): {@code + - * /} also take numbers. The engine of MerLabCore still calculates: a
-     * number is a signal that repeats it, as long as the other one.
-     */
-    RpnCalculation withNumbers() {
-        withNumbers = true;
-        return this;
-    }
-
     /** @throws Problem if a token is unknown */
     void check(List<String> tokens, Map<String, StackElement> variables) {
         for (int i = 0; i < tokens.size(); i++) {
@@ -134,6 +127,7 @@ final class RpnCalculation {
     void run(String token, Map<String, Object> options) {
         OperationOptions chosen = OperationOptions.of(token, engine.findOperationByName(token), options);
         alignment = chosen.alignment();
+        withOptions = !options.isEmpty();
         if (chosen.variant() != null) {
             engine.register(token, chosen.variant());
         }
@@ -149,14 +143,16 @@ final class RpnCalculation {
     }
 
     private boolean known(String token, Map<String, StackElement> variables) {
-        return engine.hasOp(token) || PAD.equals(token) || variables.containsKey(token) || literal(token) || number(token)
-                || plugins.operation(token) != null;
+        return engine.hasOp(token) || StackWords.find(token) != null || PAD.equals(token)
+                || variables.containsKey(token) || literal(token) || number(token) || plugins.operation(token) != null;
     }
 
     private void step(String token, Map<String, StackElement> variables) {
         if (PAD.equals(token)) {
             pad = true;
-        } else if (withNumbers && ARITHMETIC.contains(token) && stack.size() > 1) {
+        } else if (StackWords.find(token) != null) {
+            word(StackWords.find(token));
+        } else if (!withOptions && ARITHMETIC.contains(token) && stack.size() > 1 && withNumber()) {
             arithmetic(token);
         } else if (engine.hasOp(token)) {
             operation(token);
@@ -169,6 +165,35 @@ final class RpnCalculation {
             grow(1);
         } else {
             apply(token);
+        }
+    }
+
+    /** An operation that MerLabCore does not have (DA-027). */
+    private void word(StackWords.Word word) {
+        int arity = word.arity();
+        if (stack.size() < arity) {
+            throw tooFew(arity);
+        }
+        String types = types(arity);
+        LinkedList<Object> inputs = new LinkedList<>();
+        for (int i = 0; i < arity; i++) {
+            inputs.addFirst(stack.pop());
+        }
+        Map<Object, Integer> known = new IdentityHashMap<>();
+        for (int i = arity - 1; i >= 0; i--) {
+            int size = sizes.pop();
+            known.put(inputs.get(i), size);
+            values -= size;
+        }
+        List<Object> results;
+        try {
+            results = word.calculation().apply(inputs);
+        } catch (ClassCastException ex) {
+            throw new IllegalArgumentException("does not work with " + types, ex);
+        }
+        for (Object result : results) {
+            grow(known.getOrDefault(result, size(result)));
+            stack.push(result);
         }
     }
 
@@ -217,6 +242,18 @@ final class RpnCalculation {
         }
     }
 
+    private boolean withNumber() {
+        Object top = stack.pop();
+        Object below = stack.peek();
+        stack.push(top);
+        return top instanceof Number && (below instanceof Number || below instanceof Signal)
+                || below instanceof Number && top instanceof Signal;
+    }
+
+    /**
+     * {@code + - * /} also take numbers (DA-012, point 4, and DA-027). The engine of MerLabCore still calculates: a number
+     * is a signal that repeats it, as long as the other one.
+     */
     private void arithmetic(String token) {
         Object second = stack.pop();
         Object first = stack.pop();

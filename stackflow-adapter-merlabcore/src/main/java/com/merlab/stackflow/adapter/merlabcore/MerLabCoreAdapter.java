@@ -108,6 +108,7 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
         ServerOperations.engine((title, signal) -> { },
                 signal -> { }).listOperations().stream().map(MerLabCoreAdapter::describe)
                 .forEach(operation -> operations.put(operation.token(), operation));
+        StackWords.descriptors().forEach(word -> operations.put(word.token(), word));
     }
 
     @Override
@@ -227,16 +228,17 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
             throw new ValidationFailedException("Request is invalid",
                     List.of(new ErrorDetail("token", "there is no operation " + token)));
         }
-        if (added != null && !options.isEmpty()) {
-            throw new ValidationFailedException("Request is invalid",
-                    List.of(new ErrorDetail("params", token + " is an operation of a plugin and takes none")));
+        boolean ofMerLabCore = operation.source() == OperationSource.MERLABCORE_RPN;
+        if (!ofMerLabCore && !options.isEmpty()) {
+            throw new ValidationFailedException("Request is invalid", List.of(new ErrorDetail("params",
+                    token + (added != null ? " is an operation of a plugin and takes none" : " takes none"))));
         }
         int rest = Math.max(0, stack.size() - operation.arity());
         try {
             List<StackElement> result = new ArrayList<>(stack.subList(0, rest));
             result.addAll(QuietConsole.quietly(() -> {
                 RpnCalculation calculation = new RpnCalculation(stack.subList(rest, stack.size()), save, plugins);
-                if (added != null) {
+                if (!ofMerLabCore) {
                     calculation.run(List.of(token), Map.of());
                 } else {
                     calculation.run(token, options);

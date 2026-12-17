@@ -22,6 +22,7 @@ import com.merlab.signals.miniserver.AlgorithmCatalog;
 import com.merlab.signals.miniserver.AlgorithmDescriptor;
 import com.merlab.signals.rpn.RPNEngine;
 import com.merlab.stackflow.domain.ml.CatalogEntry;
+import com.merlab.stackflow.domain.operation.OperationSource;
 import java.io.IOException;
 import java.lang.reflect.Modifier;
 import java.net.URISyntaxException;
@@ -80,7 +81,8 @@ class MerLabCoreCoverageTest {
         assertTrue(missing.isEmpty(), missing.toString());
         assertTrue(merLabCore.catalog().stream().filter(entry -> entry.kind() == CatalogEntry.Kind.ALGORITHM)
                 .allMatch(CatalogEntry::executable), "every algorithm runs on the server");
-        assertEquals(41, merLabCore.listRpnOperations().size());
+        assertEquals(41, merLabCore.listRpnOperations().stream()
+                .filter(one -> one.source() == OperationSource.MERLABCORE_RPN).count());
         Set<String> demos = merLabCore.catalog().stream().filter(entry -> entry.kind() == CatalogEntry.Kind.EXAMPLE)
                 .map(CatalogEntry::id).collect(Collectors.toSet());
         assertTrue(demos.containsAll(AlgorithmCatalog.defaultCatalog().list().stream()

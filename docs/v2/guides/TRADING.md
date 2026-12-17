@@ -102,8 +102,28 @@ curl -s %API%/jobs/%JOB%/result -H "Authorization: Bearer %TOKEN%"
 | Indicador | Cómo se calcula hoy |
 |---|---|
 | EMA de 12 | `0.153846 lpf` (el factor es `2 / (12 + 1)`) |
-| MACD | EMA de 12 menos EMA de 26 |
-| RSI | no existe como operación; se compone con `deriv`, `clamp`, `lpf`, `-` y `/` |
+| Dos medias | `dup 5 movavg swap 20 movavg -`: por encima de 0, la rápida va por encima de la lenta |
+| MACD (12, 26) | `dup 0.153846 lpf swap 0.074074 lpf -` |
+| MACD, histograma (9) | lo anterior y después `dup 0.2 lpf -` |
+| RSI (14), de 0 a 100 | `deriv dup 14 movavg swap abs 14 movavg 1e-12 + / 50 * 50 +` |
+| Bollinger, banda de arriba (20, 2) | `dup 20 movavg dup rot dup * 20 movavg swap dup * - sqrt 2 * +` |
+| Bollinger, banda de abajo | lo mismo con `-` al final |
+| Cambio en 10 velas | `dup 10 shift -` |
+| Cuánto se mueve de media | `deriv abs 14 movavg` |
+| ARIMA menos el precio | `dup`, el paso ARIMA, y `last swap last -`: por encima de 0, espera una subida |
+
+Van tal cual en un paso `RPN` de un proyecto, también para un stream. Comprobados el 17.12.2026 con precios grabados de Dukascopy contra una cuenta hecha aparte. El `1e-12` evita dividir por cero si el precio no se mueve. La ventana del stream debe tener más valores que la media más larga.
+
+| Operación | Qué hace |
+|---|---|
+| `dup` | copia lo de arriba |
+| `swap` | cambia el orden de los dos de arriba |
+| `over` | copia el segundo arriba |
+| `rot` | sube el tercero arriba |
+| `drop` | quita lo de arriba |
+| `abs`, `sqrt` | quita el signo, raíz cuadrada |
+| `10 shift` | el valor de hace 10 lugares |
+| `last` | el último valor, como número |
 
 La lista completa está en [ACOMODO_MERLABCORE.md](../design/ACOMODO_MERLABCORE.md), sección 12.
 

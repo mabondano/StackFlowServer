@@ -43,7 +43,7 @@ public final class OperationExamples {
             {"code":"VALIDATION_FAILED","status":400,"message":"Request is invalid",
              "correlationId":"7e41c0b9-28d5-4a17-9f63-c5d8a2e6b104",
              "details":[{"field":"source",
-               "message":"must be one of MERLABCORE_RPN, MERLABCORE_ALGORITHM, PLUGIN, MERLYNIX"}]}""";
+               "message":"must be one of MERLABCORE_RPN, STACK, MERLABCORE_ALGORITHM, PLUGIN, MERLYNIX"}]}""";
 
     /** 404. */
     public static final String ERROR_NOT_FOUND = """

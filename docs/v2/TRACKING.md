@@ -9,7 +9,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | Campo                | Valor      |
 | -------------------- | ---------- |
 | Siguiente micropaso  | **UC1.1**  |
-| Último terminado     | M5.3       |
+| Último terminado     | UC1.5      |
 | Última actualización | 17.12.2026 |
 
 ## Resumen por milestone
@@ -128,11 +128,11 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | M     | M3        | Release                                              | 3/3   | Terminado  |
 | M     | M4        | Ejemplos guardados en la base de datos               | 3/3   | Terminado  |
 | M     | M5        | Todo funciona en NetBeans                            | 3/3   | Terminado  |
-| UC    | UC1       | Trading con datos en tiempo real                     | 0/4   | Pendiente  |
+| UC    | UC1       | Trading con datos en tiempo real                     | 1/5   | En proceso |
 | N     | N1        | Diseño del lenguaje                                  | 0/2   | Pendiente  |
 | N     | N2        | Integración                                          | 0/4   | Pendiente  |
 
-Total: 115 milestones, 599 micropasos.
+Total: 115 milestones, 600 micropasos.
 
 ---
 
@@ -1332,6 +1332,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 | UC1.1 | Spike: cómo entrega merlab-trading los precios al REST (ingesta de I2), qué datos, qué algoritmo y qué señal de salida; qué falta en cada lado. | 👤 Spike | Pendiente |  |  |  |
 | UC1.2 | Conectar el adaptador: precios de una cuenta demo de Dukascopy → merlab-trading → REST. Los cambios del adaptador se hacen en su proyecto. |  | Pendiente |  |  |  |
 | UC1.3 | El use case completo: velas en tiempo real → indicadores → algoritmo → señal, solo como aviso, sin órdenes. |  | Pendiente |  |  |  |
+| UC1.5 | Operaciones del stack para indicadores: dup, swap, over, drop, rot, abs, sqrt, shift, last y números en + - * / (antes de UC1.2). | 👤 | Terminado | 17.12.2026 | [UC1.5] | DA-027, `StackWords` |
 | UC1.4 | Revisar juntos qué hay que acomodar en el REST, en MerLabCore o en el adaptador. | 👤 | Pendiente |  |  |  |
 
 ## Grupo N · Merlynix (después de 2.0)

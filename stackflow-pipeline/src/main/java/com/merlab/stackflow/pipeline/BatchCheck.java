@@ -35,7 +35,7 @@ final class BatchCheck {
 
     static {
         for (String operation : List.of("norm", "fft", "intg", "mean", "var", "std", "median", "min", "max", "range",
-                "acor", "zcr", "skew", "kurt", "lqr")) {
+                "acor", "zcr", "skew", "kurt", "lqr", "last")) {
             NOT_IN_PARTS.put(operation, "needs the whole signal");
         }
         for (String operation : List.of("dec", "ip", "conv", "convR", "convRS")) {

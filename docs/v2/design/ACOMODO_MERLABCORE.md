@@ -591,3 +591,12 @@ Qué falta:
 | La misma predicción antes de guardar y después de leer | la prueba de que funciona |
 
 Mientras tanto el REST guarda la receta y repite el entrenamiento (DA-022).
+
+## 14. Operaciones pequeñas para indicadores (UC1.1, 17.12.2026)
+
+El REST las calcula porque `RPNEngine` no las tiene (DA-027). Si un día existen en MerLabCore, se usan las suyas y las del REST se quitan.
+
+| Qué | Para qué |
+|---|---|
+| `abs`, `sqrt`, `shift`, `last` | RSI, Bollinger, momento, comparar con una predicción |
+| `+ - * /` entre una señal y un número | hoy el REST convierte el número en una señal constante |

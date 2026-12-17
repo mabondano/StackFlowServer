@@ -55,7 +55,7 @@ class OperationExamplesTest {
 
     @Test
     void theNamesAreTheOnesOfThePattern() {
-        assertEquals(OperationDTO.SOURCE_PATTERN, String.join("|", OperationSources.MERLABCORE_RPN,
+        assertEquals(OperationDTO.SOURCE_PATTERN, String.join("|", OperationSources.MERLABCORE_RPN, OperationSources.STACK,
                 OperationSources.MERLABCORE_ALGORITHM, OperationSources.PLUGIN, OperationSources.MERLYNIX));
     }
 }

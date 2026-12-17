@@ -462,3 +462,16 @@ Dentro de la receta se escribe como en un paso `ALGORITHM` de un pipeline: `"$st
 4. **Si falla, lo dice y el servidor sigue:** estado `FAILED` con el motivo. En el siguiente arranque se intenta otra vez.
 5. **Sus operaciones valen en todas partes donde vale una de MerLabCore:** stack, pipelines, escenarios y use cases. Cada vez se pregunta la lista, así que aparecen y desaparecen sin reiniciar.
 6. **Los formatos de importación ya no son una lista cerrada en el contrato:** el servidor responde 400 con los que hay en ese momento.
+
+---
+
+## DA-027 · Operaciones del stack para los indicadores
+
+**Fecha:** 17.12.2026 · **Estado:** decidido por el usuario en UC1.1.
+
+1. **Mueven elementos:** `dup`, `swap`, `over`, `drop` y `rot`. Hacen falta en un stream, donde los precios no tienen nombre y se usan más de una vez.
+2. **Calculan:** `abs`, `sqrt`, `shift` y `last`. MerLabCore no las tiene. Están en el REST (`StackWords`) hasta que existan allí (`ACOMODO_MERLABCORE.md` §14).
+3. **`+ - * /` aceptan también un número** con una señal, o dos números. Sigue calculando MerLabCore: el número se repite como señal.
+4. `shift` solo mira hacia atrás: con un precio del futuro, cualquier indicador parecería mejor de lo que es. La señal conserva su longitud; los primeros lugares repiten el primer valor.
+5. `sqrt` de un número negativo es un error, salvo un resto diminuto de redondeo (hasta -1e-12), que cuenta como 0.
+6. Valen donde vale una operación de MerLabCore: stack, pipelines, streams, escenarios y use cases. En `GET /operations` tienen `source` = `STACK`. Sus nombres ya no sirven para un valor de la configuración.

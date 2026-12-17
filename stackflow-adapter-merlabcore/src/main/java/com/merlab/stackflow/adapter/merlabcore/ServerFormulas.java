@@ -47,6 +47,6 @@ final class ServerFormulas implements RpnFormulas {
     private static RpnCalculation calculation() {
         return new RpnCalculation(List.of(), element -> {
             throw new IllegalStateException("a formula cannot save");
-        }).withNumbers();
+        });
     }
 }

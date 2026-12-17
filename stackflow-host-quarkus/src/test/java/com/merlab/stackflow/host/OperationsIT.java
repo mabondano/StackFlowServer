@@ -54,7 +54,7 @@ class OperationsIT extends AbstractStackflowIT {
         PageDTO<OperationDTO> page = JSON.readValue(ok(get(OPERATIONS + "?limit=1")).body(),
                 new TypeReference<PageDTO<OperationDTO>>() {
                 });
-        assertEquals(page.total(), info.counts().get("rpnOperations") + info.counts().get("algorithms"));
+        assertEquals(page.total() - 9, info.counts().get("rpnOperations") + info.counts().get("algorithms"));
     }
 
     /** The examples of Swagger (E5) against the packaged server; {@code save} would leave a signal in its database. */

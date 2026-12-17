@@ -6176,3 +6176,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Confirmado por el usuario el 17.12.2026. A cinco módulos les faltaba `nb-configuration.xml` (Java 21).
 - **Commit:** `[M5.3] …`, con push de `v2`
 - **Siguiente:** UC1.1
+### [UC1.5] Operaciones del stack para indicadores · 17.12.2026
+- **Agente:** Claude.
+- Pedidas por el usuario al probar UC1.1: `dup`, `swap`, `over`, `drop`, `rot`, `abs`, `sqrt`, `shift`, `last`, y `+ - * /` con un número.
+- RSI, Bollinger, dos medias, MACD y momento, con 164 minutos grabados de Dukascopy, coinciden con una cuenta aparte. RSI, posición en las bandas, cruce y ARIMA menos el precio, también en streams, sin errores.
+- Verificado: 1797 tests con motores, 1764 sin ellos (2 no aplican); 97 ITs con el Mac mini (2 no aplican) y 88 sin motores (23 no aplican). Swagger no se abrió en el navegador.
+- **Commit:** `[UC1.5] …`, con push de `v2`
+- **Siguiente:** UC1.1

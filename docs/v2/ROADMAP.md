@@ -1512,6 +1512,7 @@ Todo lo de CL §3.6, §3.9, §3.10, §4.2–4.6 y §5.1/§5.6 sigue válido con 
 | UC1.1 | 👤 **Spike:** cómo entrega `merlab-trading` los precios al REST (ingesta de I2), qué datos, qué algoritmo y qué señal de salida; qué falta en cada lado. | Umsetzungsplan | decisión |
 | UC1.2 | Conectar el adaptador: precios de una cuenta demo de Dukascopy → `merlab-trading` → REST. Los cambios del adaptador se hacen en su proyecto. | `merlab-trading`, REST | llegan velas reales |
 | UC1.3 | El use case completo: velas en tiempo real → indicadores → algoritmo → señal, solo como aviso, sin órdenes. | use case de trading | de punta a punta |
+| UC1.5 | 👤 Operaciones del stack que faltan para los indicadores: `dup`, `swap`, `over`, `drop`, `rot`, `abs`, `sqrt`, `shift`, `last` y números en `+ - * /`. Va antes de UC1.2. | `RpnCalculation`, DA-027 | indicadores contra una cuenta aparte |
 | UC1.4 | 👤 Revisar juntos qué hay que acomodar en el REST, en MerLabCore o en el adaptador. | Umsetzungsplan | lista aprobada |
 
 **DoD:** una señal calculada por MerLabCore con precios en tiempo real, y la lista de lo que hay que acomodar.

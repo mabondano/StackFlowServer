@@ -90,6 +90,61 @@ class RpnCalculationTest {
     }
 
     /** The shorter signal is filled up with zeros, but only for one addition. */
+    /** DA-027 */
+    @Test
+    void dupAndSwapMoveWhatIsThere() {
+        assertEquals(List.of(signal(1, 2), signal(1, 2)), evaluate("dup", signal(1, 2)).stack());
+        assertEquals(List.of(signal(2), StackElement.scalar(3), signal(1)),
+                evaluate("swap", signal(2), signal(1), StackElement.scalar(3)).stack());
+        assertEquals(top("a 2 movavg a 4 movavg -"), top("a dup 2 movavg swap 4 movavg -"));
+        assertTrue(problem("dup").endsWith("needs 1 element, the stack has 0"), problem("dup"));
+        assertTrue(problem("a swap").endsWith("needs 2 elements, the stack has 1"));
+        assertEquals(List.of(signal(2), signal(1)), adapter.applyRpn("swap", List.of(signal(1), signal(2))));
+        assertThrows(ValidationFailedException.class,
+                () -> adapter.applyRpn("dup", List.of(signal(1)), Map.of("variant", "x"), one -> ""));
+    }
+
+    @Test
+    void theOtherWordsMoveToo() {
+        StackElement three = StackElement.scalar(3);
+        assertEquals(List.of(signal(1), signal(2), signal(1)), evaluate("over", signal(1), signal(2)).stack());
+        assertEquals(List.of(signal(1)), evaluate("drop", signal(1), three).stack());
+        assertEquals(List.of(signal(2), three, signal(1)), evaluate("rot", signal(1), signal(2), three).stack());
+        assertEquals(List.of(signal(1), signal(2), three),
+                evaluate("rot rot rot", signal(1), signal(2), three).stack(), "three times, all as before");
+        assertTrue(problem("a a rot").endsWith("needs 3 elements, the stack has 2"));
+    }
+
+    @Test
+    void smallCalculations() {
+        assertEquals(signal(1, 2, 0), top("abs", signal(-1, 2, 0)));
+        assertEquals(StackElement.scalar(5), top("-5 abs"));
+        assertEquals(signal(2, 3, 0), top("sqrt", signal(4, 9, -1e-16)));
+        assertTrue(problem("-4 sqrt").endsWith("there is no root of the negative number -4.0"));
+        assertEquals(signal(5, 5, 5, 6), top("2 shift", signal(5, 6, 7, 8)));
+        assertEquals(signal(0, 1, 2, 2), top("dup 2 shift -", signal(5, 6, 7, 8)), "what changed in two places");
+        assertTrue(problem("a -1 shift").endsWith("needs a whole number from 0 to 7, not -1.0"));
+        assertTrue(problem("a 8 shift").endsWith("not 8.0"));
+        assertTrue(problem("a 1.5 shift").endsWith("not 1.5"));
+        assertEquals(StackElement.scalar(8), top("last", signal(5, 8)));
+        assertTrue(problem("2 last").endsWith("does not work with SCALAR"));
+        assertTrue(problem("'x' abs").endsWith("does not work with TEXT"));
+    }
+
+    @Test
+    void arithmeticTakesNumbers() {
+        assertEquals(signal(2, 3), top("1 +", signal(1, 2)));
+        assertEquals(signal(0, -1), top("1 swap -", signal(1, 2)));
+        assertEquals(signal(2, 4), top("2 *", signal(1, 2)));
+        assertEquals(StackElement.scalar(7), top("3 4 +"));
+        assertEquals(signal(-1, 0, 1), top("dup mean -", signal(1, 2, 3)));
+    }
+
+    @Test
+    void theLimitAlsoCountsCopies() {
+        assertTrue(problem("500001 1 1 0 0 gsinall dup").contains("more than 1000000 values"));
+    }
+
     @Test
     void padCountsForOneAddition() {
         assertEquals(signal(2, 3, 4, 3, 5, 2, 1, 3), top("pad a short +"));
@@ -188,7 +243,8 @@ class RpnCalculationTest {
         for (OperationDescriptor operation : adapter.listRpnOperations()) {
             String example = operation.example().replace('"', '\'');
             try {
-                assertFalse(adapter.evaluate(tokens(example), List.of(), names).stack().isEmpty());
+                assertEquals("drop".equals(operation.token()),
+                        adapter.evaluate(tokens(example), List.of(), names).stack().isEmpty());
             } catch (CapabilityNotSupportedException ex) {
                 assertEquals("save", operation.token());
             } catch (ValidationFailedException ex) {
@@ -202,7 +258,7 @@ class RpnCalculationTest {
     void theMessageNamesTheToken() {
         assertEquals("Token 2, nrom is no operation, variable or number", problem("a nrom"));
         assertEquals("Token 2, +: needs 2 elements, the stack has 1", problem("a +"));
-        assertEquals("Token 3, +: does not work with SCALAR, SCALAR", problem("two two +"));
+        assertEquals("Token 3, +: does not work with SCALAR, TEXT", problem("two 'x' +"));
     }
 
     /** MerLabCore alone would say "Illegal Capacity: -1" or "Index -1 out of bounds for length 0". */

@@ -112,8 +112,8 @@ public class OperationResource {
             @Parameter(description = "Only this category, such as Filter, Statistics or ml; empty for all")
             @QueryParam("category") String category,
             @Parameter(description = "Only from there; empty for all", schema = @Schema(enumeration = {
-                    OperationSources.MERLABCORE_RPN, OperationSources.MERLABCORE_ALGORITHM, OperationSources.PLUGIN,
-                    OperationSources.MERLYNIX}))
+                    OperationSources.MERLABCORE_RPN, OperationSources.STACK, OperationSources.MERLABCORE_ALGORITHM,
+                    OperationSources.PLUGIN, OperationSources.MERLYNIX}))
             @QueryParam("source") String source,
             @Parameter(description = "Position of the first operation, starting at 0")
             @QueryParam("offset") @DefaultValue("" + PageRequestParams.DEFAULT_OFFSET) @PositiveOrZero int offset,

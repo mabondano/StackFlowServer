@@ -27,7 +27,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 class StackExamplesTest {
 
     @ParameterizedTest
-    @ValueSource(strings = {StackExamples.EVALUATE_VARIABLES, StackExamples.EVALUATE_SINE, StackExamples.EVALUATE_PRICES,
+    @ValueSource(strings = {StackExamples.EVALUATE_VARIABLES, StackExamples.EVALUATE_SINE,
+        StackExamples.EVALUATE_DUP, StackExamples.EVALUATE_RSI, StackExamples.EVALUATE_PRICES,
         StackExamples.EVALUATE_PLOT, StackExamples.EVALUATE_FFT})
     void expressions(String json) {
         assertValid(fromJson(json, RpnEvaluateDTO.class));

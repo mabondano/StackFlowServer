@@ -53,7 +53,7 @@ class MerLabCoreAdapterTest {
     void offersEveryRpnOperation() {
         Map<String, OperationDescriptor> byToken = adapter.listRpnOperations().stream()
                 .collect(Collectors.toMap(OperationDescriptor::token, Function.identity()));
-        assertEquals(41, byToken.size());
+        assertEquals(41 + 9, byToken.size(), "and the words of StackWords");
         assertEquals(new OperationDescriptor("fft", "fft", "Transform", 1, "Computes the FFT of a signal (radix-2).",
                 "sig1 fft", OperationSource.MERLABCORE_RPN, false), byToken.get("fft"));
         assertEquals(List.of("save"),

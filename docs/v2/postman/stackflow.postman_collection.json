@@ -27742,6 +27742,74 @@
      "response": []
     },
     {
+     "name": "POST /stack/evaluate (dup)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/stack/evaluate",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "stack",
+        "evaluate"
+       ],
+       "variable": []
+      },
+      "description": "inputs lie on the stack at the beginning; variables are called by name. Between them: operations of MerLabCore, numbers, true, false, texts in quotes, and pad, which makes the next + fill up the shorter signal with zeros. plot does not draw: plots gives title and values. save stores a signal in the database; saved gives its reference. If the expression fails, nothing is stored.",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"expression\": \"dup fast movavg swap slow movavg -\",\n  \"inputs\": [\n    {\n      \"type\": \"SIGNAL\",\n      \"value\": [\n        10,\n        10,\n        10,\n        10,\n        12,\n        14\n      ]\n    }\n  ],\n  \"variables\": {\n    \"fast\": {\n      \"type\": \"SCALAR\",\n      \"value\": 2\n    },\n    \"slow\": {\n      \"type\": \"SCALAR\",\n      \"value\": 4\n    }\n  }\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": []
+    },
+    {
+     "name": "POST /stack/evaluate (rsi)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/stack/evaluate",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "stack",
+        "evaluate"
+       ],
+       "variable": []
+      },
+      "description": "inputs lie on the stack at the beginning; variables are called by name. Between them: operations of MerLabCore, numbers, true, false, texts in quotes, and pad, which makes the next + fill up the shorter signal with zeros. plot does not draw: plots gives title and values. save stores a signal in the database; saved gives its reference. If the expression fails, nothing is stored.",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"expression\": \"deriv dup days movavg swap abs days movavg 1e-12 + / 50 * 50 + last\",\n  \"inputs\": [\n    {\n      \"type\": \"SIGNAL\",\n      \"value\": [\n        101.2,\n        101.9,\n        103.4,\n        102.8,\n        104.1,\n        105.0,\n        104.2,\n        106.3\n      ]\n    }\n  ],\n  \"variables\": {\n    \"days\": {\n      \"type\": \"SCALAR\",\n      \"value\": 5\n    }\n  }\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": []
+    },
+    {
      "name": "POST /stack/evaluate (plot)",
      "request": {
       "method": "POST",

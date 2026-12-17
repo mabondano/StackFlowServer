@@ -36,6 +36,22 @@ public final class StackExamples {
             {"expression":"3 movavg",
              "inputs":[{"type":"SIGNAL","value":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3],"meta":{"unit":"EUR"}}]}""";
 
+    /** {@code POST /stack/evaluate}: a fast mean minus a slow one; above 0 the prices go up. The same works in a stream. */
+    public static final String EVALUATE_DUP = """
+            {"expression":"dup fast movavg swap slow movavg -",
+             "inputs":[{"type":"SIGNAL","value":[10,10,10,10,12,14]}],
+             "variables":{"fast":{"type":"SCALAR","value":2},"slow":{"type":"SCALAR","value":4}}}""";
+
+    /** 200, answer to {@link #EVALUATE_DUP}. */
+    public static final String RESULT_DUP = """
+            {"stack":[{"type":"SIGNAL","value":[0.0,0.0,0.0,0.0,0.5,1.5]}]}""";
+
+    /** {@code POST /stack/evaluate}: the RSI of the last prices, from 0 (only down) to 100 (only up). */
+    public static final String EVALUATE_RSI = """
+            {"expression":"deriv dup days movavg swap abs days movavg 1e-12 + / 50 * 50 + last",
+             "inputs":[{"type":"SIGNAL","value":[101.2,101.9,103.4,102.8,104.1,105.0,104.2,106.3]}],
+             "variables":{"days":{"type":"SCALAR","value":5}}}""";
+
     /** {@code POST /stack/evaluate}: the numbers of two charts. */
     public static final String EVALUATE_PLOT = """
             {"expression":"'Prices' prices plot 'Smoothed' prices 3 movavg plot",

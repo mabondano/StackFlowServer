@@ -19,6 +19,7 @@ package com.merlab.stackflow.contract.operation;
 public final class OperationSources {
 
     public static final String MERLABCORE_RPN = "MERLABCORE_RPN";
+    public static final String STACK = "STACK";
     public static final String MERLABCORE_ALGORITHM = "MERLABCORE_ALGORITHM";
     public static final String PLUGIN = "PLUGIN";
     public static final String MERLYNIX = "MERLYNIX";
