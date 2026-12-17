@@ -55,7 +55,7 @@ Con `COMPLETED`, `FAILED` o `CANCELLED` el servidor cierra con 1000. Entonces pi
  "state":"OPEN","triggeredAt":"2026-12-17T12:00:00Z"}
 ```
 
-`after` es `id`; con `0` llegan todos. Con `streamId` es de un stream; sin él, del servidor. Para decir «visto»: `PUT /alerts/{id}/ack`.
+`after` es `id`; con `0` llegan todos. Con `streamId` es de un stream; sin él, del servidor. Para decir «visto»: `PUT /alerts/{id}/ack`. Un aviso de un programa Merlynix no tiene regla: faltan `ruleId`, `metric`, `condition`, `threshold` y `value`, y `ruleName` es el nombre del programa.
 
 ## Los números del servidor
 
