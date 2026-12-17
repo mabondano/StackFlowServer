@@ -45,7 +45,7 @@ class PluginResourceTest {
     /** The jar of this build. */
     static Path example() throws IOException {
         try (DirectoryStream<Path> jars = Files.newDirectoryStream(Path.of("../stackflow-plugin-example/target"),
-                "stackflow-plugin-example-*SNAPSHOT.jar")) {
+                "stackflow-plugin-example-*.jar")) {
             return jars.iterator().next();
         }
     }

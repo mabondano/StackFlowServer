@@ -6,7 +6,7 @@ Un plugin es un jar que añade al servidor operaciones para el stack o formatos 
 
 ## Probar el ejemplo
 
-El ejemplo se compila con el servidor. Su jar está en `stackflow-plugin-example\target\stackflow-plugin-example-2.0.0-SNAPSHOT.jar`.
+El ejemplo se compila con el servidor. Su jar está en `stackflow-plugin-example\target\stackflow-plugin-example-2.0.0.jar`.
 
 En Swagger:
 

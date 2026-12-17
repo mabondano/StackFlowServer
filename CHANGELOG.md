@@ -1,0 +1,17 @@
+# Changelog
+
+## 2.0.0 (2026-12)
+
+Version 2 is written from scratch: Quarkus 3.40, Java 21, MariaDB. It shares no code with version 1.
+
+- **MerLabCore over REST:** every operation of the RPN stack (`/stack`, `/operations`), all algorithms (`/ml/algorithms`) and its examples (`/ml/examples`). The server sends numbers; the client draws.
+- **Data:** files, signals, groups, datasets, imports (WAV, CSV, OHLCV, JSON, HDF5, images) and queries to other databases.
+- **Projects and pipelines** with versions, also in chunks; scenarios, reference runs, use cases, workspaces and archives with a way back.
+- **Jobs** in the background with events over WebSockets, retries, time limits and schedules.
+- **Streams:** prices and other values in real time from REST, WebSockets, Kraken, Binance or a file, with windows and alerts. The server never sends an order.
+- **Models:** train, keep and use models of MerLabCore; read the models of ModelForge on another computer.
+- **PegasusRAG** inside the server (optional): questions to documents, use cases from own files, recipes, scripts and tools. The language models run on another computer.
+- **Plugins:** more operations and import formats from a jar, without a restart.
+- **Administration:** users, roles, API keys, settings, history, metrics for Prometheus and logs as JSON.
+
+Not in this version: training in ModelForge over its API (H4) and the language Merlynix (N).

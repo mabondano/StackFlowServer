@@ -24,7 +24,7 @@ import java.util.Properties;
  * Version and build time of this StackFlowServer, written into {@code build.properties} by Maven
  * resource filtering. Pure Java (R2); shown by {@code GET /info}.
  *
- * @param version   application version, for example {@code 2.0.0-SNAPSHOT}; {@value #UNKNOWN} if the
+ * @param version   application version, for example {@code 2.0.0}; {@value #UNKNOWN} if the
  *                  file was not filtered (for example when an IDE copies resources without Maven)
  * @param buildTime build time as ISO-8601 UTC text, or {@code null} if unknown
  */

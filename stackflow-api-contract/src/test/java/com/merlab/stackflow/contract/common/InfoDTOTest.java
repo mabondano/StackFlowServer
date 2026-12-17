@@ -30,7 +30,7 @@ import org.junit.jupiter.api.Test;
 class InfoDTOTest {
 
     private static InfoDTO currentInstallation() {
-        return new InfoDTO("2.0.0-SNAPSHOT", "2026-12-05T10:15:00Z",
+        return new InfoDTO("2.0.0", "2026-12-05T10:15:00Z",
                 Map.of("merlabcore", "UP", "pegasus", "NOT_INSTALLED", "modelforge", "NOT_INSTALLED"),
                 Map.of("rpnOperations", 50L, "algorithms", 737L));
     }

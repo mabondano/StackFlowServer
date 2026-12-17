@@ -27,7 +27,7 @@ import java.util.Map;
  * (DISENO_REVISION_2 §8).</p>
  *
  * <p>Example:</p>
- * <pre>{"version":"2.0.0-SNAPSHOT","buildTime":"2026-12-05T10:15:00Z",
+ * <pre>{"version":"2.0.0","buildTime":"2026-12-05T10:15:00Z",
  *  "engines":{"merlabcore":"UP","pegasus":"NOT_INSTALLED","modelforge":"NOT_INSTALLED"},
  *  "counts":{"rpnOperations":41,"algorithms":333,"examples":273}}</pre>
  *

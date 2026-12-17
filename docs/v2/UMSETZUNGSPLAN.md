@@ -6140,3 +6140,8 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Quedan escritos tres puntos para antes de abrir el servidor a internet: HTTPS, límite de intentos de login y duración del token. Son decisiones del usuario.
 - **Commit:** `[M2.3] …`, con push de `v2`
 - **Siguiente:** M3.1
+### [M3.1] Versión 2.0.0 · 17.12.2026
+- **Agente:** Claude.
+- Los 22 POM, `CHANGELOG.md` y README. M3.2 (tag) y M3.3 (rama por defecto) esperan al usuario.
+- **Commit:** `[M3.1] …`, con push de `v2`
+- **Siguiente:** M3.2

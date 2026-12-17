@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **M3.1**   |
-| Último terminado     | M2.3       |
+| Siguiente micropaso  | **M3.2**   |
+| Último terminado     | M3.1       |
 | Última actualización | 17.12.2026 |
 
 ## Resumen por milestone
@@ -125,7 +125,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | L     | L1        | Plugins                                              | 5/5   | Terminado  |
 | M     | M1        | Pruebas y rendimiento                                | 3/3   | Terminado  |
 | M     | M2        | Documentación y seguridad                            | 3/3   | Terminado  |
-| M     | M3        | Release                                              | 0/3   | Pendiente  |
+| M     | M3        | Release                                              | 1/3   | En proceso |
 | M     | M4        | Ejemplos guardados en la base de datos               | 0/3   | Pendiente  |
 | UC    | UC1       | Trading con datos en tiempo real                     | 0/4   | Pendiente  |
 | N     | N1        | Diseño del lenguaje                                  | 0/2   | Pendiente  |
@@ -1302,7 +1302,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| M3.1 | Versión 2.0.0, README y CHANGELOG. |  | Pendiente |  |  |  |
+| M3.1 | Versión 2.0.0, README y CHANGELOG. |  | Terminado | 17.12.2026 | [M3.1] | README y CHANGELOG |
 | M3.2 | Tag v2.0.0 y push (con aprobación). | 👤 | Pendiente |  |  |  |
 | M3.3 | Rama por defecto en GitHub. | 👤 | Pendiente |  |  |  |
 

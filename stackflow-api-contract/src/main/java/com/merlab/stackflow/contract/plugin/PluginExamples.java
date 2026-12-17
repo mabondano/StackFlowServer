@@ -25,21 +25,21 @@ public final class PluginExamples {
     /** The plugin of stackflow-plugin-example, enabled. */
     public static final String ENABLED = """
             {"id":1,"name":"example","version":"1.0.0","kinds":["IMPORTER","OPERATION"],
-             "provides":["ex.above","ex.peak","LINES"],"fileName":"stackflow-plugin-example-2.0.0-SNAPSHOT.jar",
+             "provides":["ex.above","ex.peak","LINES"],"fileName":"stackflow-plugin-example-2.0.0.jar",
              "sha256":"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08","state":"ENABLED",
              "registeredAt":"2026-12-17T12:00:00Z"}""";
 
     /** After {@code disable}. */
     public static final String DISABLED = """
             {"id":1,"name":"example","version":"1.0.0","kinds":["IMPORTER","OPERATION"],
-             "provides":["ex.above","ex.peak","LINES"],"fileName":"stackflow-plugin-example-2.0.0-SNAPSHOT.jar",
+             "provides":["ex.above","ex.peak","LINES"],"fileName":"stackflow-plugin-example-2.0.0.jar",
              "sha256":"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08","state":"DISABLED",
              "registeredAt":"2026-12-17T12:00:00Z"}""";
 
     /** It could not be loaded. */
     public static final String FAILED = """
             {"id":1,"name":"example","version":"1.0.0","kinds":["IMPORTER","OPERATION"],"provides":[],
-             "fileName":"stackflow-plugin-example-2.0.0-SNAPSHOT.jar",
+             "fileName":"stackflow-plugin-example-2.0.0.jar",
              "sha256":"9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08","state":"FAILED",
              "message":"There is already an operation fft","registeredAt":"2026-12-17T12:00:00Z"}""";
 
