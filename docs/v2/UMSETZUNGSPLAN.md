@@ -6037,3 +6037,8 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Este commit lleva también el código de K1.2 y parte de K2, porque comparte clases.
 - **Commit:** `[K1.1] …`, con push de `v2`
 - **Siguiente:** K1.2
+### [K1.2] `MonitorServiceBean` · 17.12.2026
+- **Agente:** Claude.
+- Cada parte cuenta lo suyo (`MetricSource`). Si la base de datos está apagada, los demás números siguen saliendo. El código está en el commit de K1.1.
+- **Commit:** `[K1.2] …`, con push de `v2`
+- **Siguiente:** K1.3

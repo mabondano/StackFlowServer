@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **K1.2**   |
-| Último terminado     | K1.1       |
+| Siguiente micropaso  | **K1.3**   |
+| Último terminado     | K1.2       |
 | Última actualización | 17.12.2026 |
 
 ## Resumen por milestone
@@ -120,7 +120,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | J     | J9        | Recetas (UserCompose)                                | 2/2   | Terminado  |
 | J     | J10       | Scripts en los casos de uso                          | 3/3   | Terminado  |
 | J     | J11       | Herramientas, imagen y audio                         | 3/3   | Terminado  |
-| K     | K1        | Métricas y Monitor                                   | 1/4   | En proceso |
+| K     | K1        | Métricas y Monitor                                   | 2/4   | En proceso |
 | K     | K2        | Administración y logs                                | 0/3   | Pendiente  |
 | L     | L1        | Plugins                                              | 0/5   | Pendiente  |
 | M     | M1        | Pruebas y rendimiento                                | 0/3   | Pendiente  |
@@ -1256,7 +1256,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | K1.1 | Métricas con Micrometer + Prometheus (quarkus-micrometer-registry-prometheus). |  | Terminado | 17.12.2026 | [K1.1] | `/stackflow/q/metrics`, solo ADMIN |
-| K1.2 | MonitorServiceBean: jobs, batch, streams, sesiones de stack, JVM. |  | Pendiente |  |  |  |
+| K1.2 | MonitorServiceBean: jobs, batch, streams, sesiones de stack, JVM. |  | Terminado | 17.12.2026 | [K1.2] | jobs, batch, streams, stacks y JVM |
 | K1.3 | GET /admin/metrics + Prometheus. |  | Pendiente |  |  |  |
 | K1.4 | Alertas de sistema (memoria, fallos, colas) → AlertServiceBean. |  | Pendiente |  |  |  |
 
