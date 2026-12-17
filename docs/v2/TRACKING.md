@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **M1.3**   |
-| Último terminado     | M1.2       |
+| Siguiente micropaso  | **M2.1**   |
+| Último terminado     | M1.3       |
 | Última actualización | 17.12.2026 |
 
 ## Resumen por milestone
@@ -123,7 +123,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | K     | K1        | Métricas y Monitor                                   | 4/4   | Terminado  |
 | K     | K2        | Administración y logs                                | 3/3   | Terminado  |
 | L     | L1        | Plugins                                              | 5/5   | Terminado  |
-| M     | M1        | Pruebas y rendimiento                                | 2/3   | En proceso |
+| M     | M1        | Pruebas y rendimiento                                | 3/3   | Terminado  |
 | M     | M2        | Documentación y seguridad                            | 0/3   | Pendiente  |
 | M     | M3        | Release                                              | 0/3   | Pendiente  |
 | M     | M4        | Ejemplos guardados en la base de datos               | 0/3   | Pendiente  |
@@ -1288,7 +1288,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 |---|---|---|---|---|---|---|
 | M1.1 | Matriz endpoint → IT (desde OpenAPI); cubrir huecos. |  | Terminado | 17.12.2026 | [M1.1] | 192 de 192 endpoints, `TEST_MATRIX.md` |
 | M1.2 | Ejecución completa con y sin pegasus y modelforge. |  | Terminado | 17.12.2026 | [M1.2] | verde; V024: jobs con milésimas |
-| M1.3 | Carga: jobs concurrentes, chunks, profundidad del stack, throughput de streams; límites recomendados. |  | Pendiente |  |  |  |
+| M1.3 | Carga: jobs concurrentes, chunks, profundidad del stack, throughput de streams; límites recomendados. |  | Terminado | 17.12.2026 | [M1.3] | `LIMITS.md` y `perf/load.py` |
 
 ### M2 · Documentación y seguridad
 

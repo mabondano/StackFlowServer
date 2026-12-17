@@ -6118,3 +6118,8 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Con motores y el Mac mini: 1789 tests y 97 ITs (2 no aplican). Una expectativa de `PegasusIT` estaba mal; corregida, sus 24 pruebas de Pegasus pasan. Sin motores: 1756 tests (2 no aplican) y 88 ITs (23 no aplican).
 - **Commit:** `[M1.2] …`, con push de `v2`
 - **Siguiente:** M1.3
+### [M1.3] Carga y límites · 17.12.2026
+- **Agente:** Claude.
+- Unas 370 peticiones por segundo, 23 jobs por segundo y 90 ventanas de stream por segundo, sin errores. Una sola medición, en este PC.
+- **Commit:** `[M1.3] …`, con push de `v2`
+- **Siguiente:** M2.1
