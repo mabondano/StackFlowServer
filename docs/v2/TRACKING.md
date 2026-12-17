@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **L1.2**   |
-| Último terminado     | L1.1       |
+| Siguiente micropaso  | **L1.3**   |
+| Último terminado     | L1.2       |
 | Última actualización | 17.12.2026 |
 
 ## Resumen por milestone
@@ -122,7 +122,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | J     | J11       | Herramientas, imagen y audio                         | 3/3   | Terminado  |
 | K     | K1        | Métricas y Monitor                                   | 4/4   | Terminado  |
 | K     | K2        | Administración y logs                                | 3/3   | Terminado  |
-| L     | L1        | Plugins                                              | 1/5   | En proceso |
+| L     | L1        | Plugins                                              | 2/5   | En proceso |
 | M     | M1        | Pruebas y rendimiento                                | 0/3   | Pendiente  |
 | M     | M2        | Documentación y seguridad                            | 0/3   | Pendiente  |
 | M     | M3        | Release                                              | 0/3   | Pendiente  |
@@ -1275,7 +1275,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | L1.1 | Módulo stackflow-plugin-api: StackflowPlugin, OperationPlugin, ImporterPlugin, PluginContext. |  | Terminado | 17.12.2026 | [L1.1] | con `stackflow-plugin-example` |
-| L1.2 | V0xx__plugins.sql + registro (checksum, estado). |  | Pendiente |  |  |  |
+| L1.2 | V0xx__plugins.sql + registro (checksum, estado). |  | Terminado | 17.12.2026 | [L1.2] | V023 |
 | L1.3 | PluginManagerServiceBean: carga aislada desde stackflow.plugins.dir, enable/disable/unload, solo checksums… |  | Pendiente |  |  |  |
 | L1.4 | Las OperationPlugin aparecen en /operations (source=PLUGIN) y los ImporterPlugin en los formatos de importa… |  | Pendiente |  |  |  |
 | L1.5 | /admin/plugins + plugin de ejemplo stackflow-plugin-example. |  | Pendiente |  |  |  |

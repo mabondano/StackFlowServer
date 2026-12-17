@@ -6083,3 +6083,8 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - El ejemplo (L1.5) va también en este commit.
 - **Commit:** `[L1.1] …`, con push de `v2`
 - **Siguiente:** L1.2
+### [L1.2] Tabla `plugins` · 17.12.2026
+- **Agente:** Claude.
+- V023: nombre único, SHA-256 aprobado, estado y motivo si falla.
+- **Commit:** `[L1.2] …`, con push de `v2`
+- **Siguiente:** L1.3
