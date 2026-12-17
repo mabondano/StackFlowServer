@@ -1440,7 +1440,7 @@ Todo lo de CL §3.6, §3.9, §3.10, §4.2–4.6 y §5.1/§5.6 sigue válido con 
 |---|---|---|---|
 | K2.1 | `GET /admin/components` (MerLabCore, Pegasus, ModelForge, BD, almacenamiento, mensajería). | `adapter-jakarta` | IT |
 | K2.2 | Logging JSON (`quarkus-logging-json`, perfil `%prod`) + MDC con `correlationId`/`jobId` en los hilos de jobs. | `application.properties`, `jobs` | log JSON |
-| K2.3 | Eventos para FlowScope (estados de la runtime, resultados, métricas) documentados. | `docs/v2/FLOWSCOPE.md` | — |
+| K2.3 | Eventos para FlowScope (estados de la runtime, resultados, métricas) documentados. | `docs/v2/guides/EVENTS.md` | — |
 
 ---
 

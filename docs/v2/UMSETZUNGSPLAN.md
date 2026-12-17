@@ -6053,3 +6053,8 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - La prueba hace saltar una alerta de memoria en el servidor, con su tiempo de descanso.
 - **Commit:** `[K1.4] …`, con push de `v2`
 - **Siguiente:** K2.1
+### [K2.1] `GET /admin/components` · 17.12.2026
+- **Agente:** Claude.
+- Cada parte se comprueba al preguntar. Mensajería sale `NOT_INSTALLED`: el servidor no necesita un broker. Nunca muestra usuarios ni contraseñas. El código está en los commits de K1.1 y K1.3.
+- **Commit:** `[K2.1] …`, con push de `v2`
+- **Siguiente:** K2.2
