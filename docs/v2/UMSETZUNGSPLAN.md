@@ -6161,3 +6161,8 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Swagger se abrió en el navegador: 192 endpoints, versión 2.0.0, sin errores. Los ejemplos se probaron por la API, no con clics.
 - **Commit:** `[M4.3] …`, con push de `v2`
 - **Siguiente:** M3.2
+### [M3.2] Tag `v2.0.0` · 17.12.2026
+- **Agente:** Claude.
+- Aprobado por el usuario el 17.12.2026. El tag señala este commit.
+- **Commit:** `[M3.2] …`, con push de `v2`
+- **Siguiente:** M3.3
