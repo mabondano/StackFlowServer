@@ -20,6 +20,7 @@ import com.merlab.stackflow.domain.error.ErrorCode;
 import com.merlab.stackflow.domain.error.ErrorDetail;
 import com.merlab.stackflow.domain.error.StackflowException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
+import com.merlab.stackflow.domain.monitor.MetricSource;
 import com.merlab.stackflow.domain.pipeline.PipelineStep;
 import com.merlab.stackflow.domain.stack.StackElement;
 import com.merlab.stackflow.jobs.WorkerServiceBean;
@@ -45,7 +46,7 @@ import java.util.logging.Logger;
 
 /** {@link StreamProcessorService}: the points wait in the memory, the results go to the database. */
 @ApplicationScoped
-public class StreamProcessorServiceBean implements StreamProcessorService {
+public class StreamProcessorServiceBean implements StreamProcessorService, MetricSource {
 
     private static final Logger LOG = Logger.getLogger(StreamProcessorServiceBean.class.getName());
 
@@ -131,6 +132,11 @@ public class StreamProcessorServiceBean implements StreamProcessorService {
             }
         }
         clean();
+    }
+
+    @Override
+    public Map<String, Double> metrics() {
+        return Map.of("streams.running", (double) running.size());
     }
 
     @Override

@@ -436,3 +436,15 @@ Dentro de la receta se escribe como en un paso `ALGORITHM` de un pipeline: `"$st
 15. **Scripts (J10):** corren en Docker en el ordenador del servidor, con las imágenes de Pegasus. El REST no ejecuta ni cambia scripts; solo ADMIN puede enviarlos.
 16. **Archivos (J11):** Pegasus solo dice la ruta de un archivo en el texto de su respuesta. El servidor copia a `/files` únicamente los que están dentro de `target`, la carpeta donde escribe Pegasus; otra ruta que aparezca en una respuesta no se abre. En la respuesta queda solo el nombre del archivo.
 17. **Imagen y sonido (J11.3):** `file:<id>` como pregunta. El archivo se presta a Pegasus mientras contesta y después se borra la copia. Solo valen archivos de quien pregunta, y una ruta del ordenador se rechaza.
+
+---
+
+## DA-025 · El monitor
+
+**Fecha:** 17.12.2026 · **Estado:** detalles de K1 y K2, elegidos por el agente dentro del roadmap. El usuario puede cambiarlos.
+
+1. **Cada parte cuenta lo suyo** (`MetricSource`, `ComponentSource`) y `MonitorServiceBean` lo junta. Si una parte falla, los números de las otras siguen saliendo.
+2. **`/stackflow/q/metrics` pide el rol ADMIN**, con token o `X-API-Key`, como `GET /admin/metrics`. Quarkus lo dejaría abierto a toda la red.
+3. **Una regla de alerta sin `streamId` vigila el servidor.** Solo ADMIN, y `metric` tiene que ser un nombre de `GET /admin/metrics`. El servidor mira cada 15 s (`stackflow.monitor.alertEvery`). No hay reglas puestas de fábrica: los tres ejemplos de Swagger son memoria, fallos y cola.
+4. **Los logs en JSON** solo salen en producción (`%prod`). Al programar se sigue viendo texto.
+5. La guía de eventos es `docs/v2/guides/EVENTS.md`, no `docs/v2/FLOWSCOPE.md`: describe lo que manda este servidor. Los documentos de FlowScope no entran en el repositorio.

@@ -16,6 +16,7 @@
 package com.merlab.stackflow.runtime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.merlab.stackflow.domain.health.EngineHealth;
 import com.merlab.stackflow.domain.health.HealthState;
@@ -26,6 +27,9 @@ import com.merlab.stackflow.domain.ml.CatalogEntry;
 import com.merlab.stackflow.domain.ml.ExampleRun;
 import com.merlab.stackflow.domain.ml.ForgeModel;
 import com.merlab.stackflow.domain.ml.ForgeStatus;
+import com.merlab.stackflow.domain.monitor.Component;
+import com.merlab.stackflow.domain.monitor.Component.Kind;
+import com.merlab.stackflow.domain.monitor.MetricSource;
 import com.merlab.stackflow.domain.operation.OperationDescriptor;
 import com.merlab.stackflow.domain.stack.RpnResult;
 import com.merlab.stackflow.domain.stack.StackElement;
@@ -35,8 +39,10 @@ import com.merlab.stackflow.ports.PegasusRagPort;
 import java.lang.reflect.Proxy;
 import java.util.List;
 import java.util.Map;
-import java.util.function.Function;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import org.eclipse.microprofile.health.HealthCheck;
 import org.eclipse.microprofile.health.HealthCheckResponse;
 import org.junit.jupiter.api.Test;
@@ -56,7 +62,7 @@ class MonitorServiceBeanTest {
     private static final ModelForgePort NO_MODELFORGE = new ModelForgePort() {
         @Override
         public ForgeStatus status() {
-            throw new UnsupportedOperationException();
+            return ForgeStatus.notInstalled("not here");
         }
 
         @Override
@@ -134,7 +140,8 @@ class MonitorServiceBeanTest {
     }
 
     private static EngineHealth health(HealthState merLabCore, HealthCheck... checks) {
-        return new MonitorServiceBean(List.of(checks), merLabCore(merLabCore), NO_PEGASUS, NO_MODELFORGE).health();
+        return new MonitorServiceBean(List.of(checks), merLabCore(merLabCore), NO_PEGASUS, NO_MODELFORGE,
+                List.of(), List.of()).health();
     }
 
     @Test
@@ -180,5 +187,39 @@ class MonitorServiceBeanTest {
         assertEquals(HealthState.DEGRADED, health.state());
         assertEquals(Map.of("database", HealthState.UP, "merlabcore", HealthState.DOWN,
                 "pegasus", HealthState.NOT_INSTALLED, "modelforge", HealthState.NOT_INSTALLED), health.components());
+    }
+
+    /** While the database is off, the numbers of the others are still there. */
+    @Test
+    void aSourceThatFailsDoesNotHideTheOthers() {
+        Logger log = Logger.getLogger(MonitorServiceBean.class.getName());
+        log.setLevel(Level.OFF);
+        MetricSource broken = () -> {
+            throw new IllegalStateException("no database");
+        };
+        MonitorServiceBean monitor = new MonitorServiceBean(List.of(), merLabCore(HealthState.UP), NO_PEGASUS,
+                NO_MODELFORGE, List.of(() -> Map.of("streams.running", 2.0), broken, () -> Map.of("jobs.pending", 1.0)),
+                List.of());
+        assertEquals("{jobs.pending=1.0, streams.running=2.0}", monitor.metrics().toString());
+        log.setLevel(null);
+    }
+
+    @Test
+    void theComponentsAreInOrderAndSayWhatIsWrong() {
+        Component storage = new Component("storage", Kind.STORAGE, HealthState.UP, null, null, null);
+        Component database = new Component("database", Kind.DATABASE, HealthState.UP, "11", null, null);
+        List<Component> all = new MonitorServiceBean(List.of(), merLabCore(HealthState.DOWN), NO_PEGASUS, NO_MODELFORGE,
+                List.of(), List.of(() -> storage, () -> database)).components();
+        assertEquals(List.of("database", "merlabcore", "pegasus", "modelforge", "storage", "messaging"),
+                all.stream().map(Component::name).toList());
+        assertEquals(List.of(HealthState.DOWN, "It cannot calculate"), List.of(all.get(1).state(), all.get(1).detail()));
+        assertEquals("not here", all.get(3).detail());
+    }
+
+    @Test
+    void theJvmHasNumbers() {
+        Map<String, Double> jvm = new JvmMetricsBean(new ResourceManagerBean(null)).metrics();
+        assertTrue(jvm.get("jvm.heap.used.percent") > 0 && jvm.get("jvm.heap.used.percent") <= 100, jvm.toString());
+        assertTrue(jvm.get("jvm.threads") >= 1, jvm.toString());
     }
 }

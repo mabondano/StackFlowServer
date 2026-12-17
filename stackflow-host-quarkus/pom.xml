@@ -162,6 +162,16 @@
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-smallrye-openapi</artifactId>
         </dependency>
+        <dependency>
+            <!-- Numbers for Prometheus at /stackflow/q/metrics (K1.1) -->
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-micrometer-registry-prometheus</artifactId>
+        </dependency>
+        <dependency>
+            <!-- One JSON object for each line of the log, in production (K2.2) -->
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-logging-json</artifactId>
+        </dependency>
 
         <!-- Tests: @QuarkusTest starts the app in the test JVM; REST Assured calls it over HTTP -->
         <dependency>

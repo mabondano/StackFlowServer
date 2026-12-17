@@ -18,6 +18,7 @@ package com.merlab.stackflow.pipeline;
 import com.merlab.stackflow.application.ml.MLCoreService;
 import com.merlab.stackflow.domain.error.ConflictException;
 import com.merlab.stackflow.domain.error.StackflowException;
+import com.merlab.stackflow.domain.monitor.MetricSource;
 import com.merlab.stackflow.domain.pipeline.PipelineDefinition;
 import com.merlab.stackflow.domain.pipeline.PipelineStep;
 import com.merlab.stackflow.domain.pipeline.StepKind;
@@ -47,7 +48,7 @@ import java.util.function.Supplier;
  * started: so it also works when no other thread is free.
  */
 @ApplicationScoped
-public class BatchProcessorServiceBean implements BatchProcessorService {
+public class BatchProcessorServiceBean implements BatchProcessorService, MetricSource {
 
     /** At most so many events tell how far it is: each one is stored. */
     private static final int MAX_EVENTS = 100;
@@ -55,10 +56,11 @@ public class BatchProcessorServiceBean implements BatchProcessorService {
     private final PipelineRunner runner;
     private final StackLimitsBean limits;
     private final Executor threads;
+    private final AtomicInteger running = new AtomicInteger();
 
     @Inject
     public BatchProcessorServiceBean(MerLabCorePort merLabCore, MLCoreService mlCore, StackLimitsBean limits) {
-        this(merLabCore, mlCore, limits, WorkerServiceBean.ownThreads());
+        this(merLabCore, mlCore, limits, WorkerServiceBean.withLogContext(WorkerServiceBean.ownThreads()));
     }
 
     BatchProcessorServiceBean(MerLabCorePort merLabCore, MLCoreService mlCore, StackLimitsBean limits,
@@ -74,7 +76,22 @@ public class BatchProcessorServiceBean implements BatchProcessorService {
     }
 
     @Override
+    public Map<String, Double> metrics() {
+        return Map.of("batch.running", running.doubleValue());
+    }
+
+    @Override
     public PipelineOutcome run(PipelineDefinition program, List<StackElement> stack, Map<String, Object> config,
+            BatchConfig batch, StepStorage storage, StepListener listener) {
+        running.incrementAndGet();
+        try {
+            return calculate(program, stack, config, batch, storage, listener);
+        } finally {
+            running.decrementAndGet();
+        }
+    }
+
+    private PipelineOutcome calculate(PipelineDefinition program, List<StackElement> stack, Map<String, Object> config,
             BatchConfig batch, StepStorage storage, StepListener listener) {
         int body = BatchCheck.body(program);
         Map<String, StackElement> loaded = new HashMap<>();

@@ -16,14 +16,26 @@
 package com.merlab.stackflow.runtime;
 
 import com.merlab.stackflow.domain.health.EngineHealth;
+import com.merlab.stackflow.domain.health.HealthState;
+import com.merlab.stackflow.domain.ml.ForgeStatus;
+import com.merlab.stackflow.domain.monitor.Component;
+import com.merlab.stackflow.domain.monitor.Component.Kind;
+import com.merlab.stackflow.domain.monitor.ComponentSource;
+import com.merlab.stackflow.domain.monitor.MetricSource;
 import com.merlab.stackflow.ports.MerLabCorePort;
 import com.merlab.stackflow.ports.ModelForgePort;
 import com.merlab.stackflow.ports.PegasusRagPort;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.inject.Any;
 import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import org.eclipse.microprofile.health.HealthCheck;
 import org.eclipse.microprofile.health.Readiness;
 
@@ -37,23 +49,32 @@ import org.eclipse.microprofile.health.Readiness;
 @ApplicationScoped
 public class MonitorServiceBean implements MonitorService {
 
+    private static final Logger LOG = Logger.getLogger(MonitorServiceBean.class.getName());
+
     private final Iterable<HealthCheck> readinessChecks;
     private final MerLabCorePort merLabCore;
     private final PegasusRagPort pegasus;
     private final ModelForgePort modelForge;
+    private final Iterable<MetricSource> metrics;
+    private final Iterable<ComponentSource> components;
 
     @Inject
     public MonitorServiceBean(@Readiness Instance<HealthCheck> readinessChecks, MerLabCorePort merLabCore,
-            PegasusRagPort pegasus, ModelForgePort modelForge) {
+            PegasusRagPort pegasus, ModelForgePort modelForge, @Any Instance<MetricSource> metrics,
+            @Any Instance<ComponentSource> components) {
+        this.metrics = metrics;
+        this.components = components;
         this.readinessChecks = readinessChecks;
         this.merLabCore = merLabCore;
         this.pegasus = pegasus;
         this.modelForge = modelForge;
     }
 
-    /** For unit tests: the readiness checks as a plain list. */
+    /** For unit tests: plain lists. */
     MonitorServiceBean(List<HealthCheck> readinessChecks, MerLabCorePort merLabCore, PegasusRagPort pegasus,
-            ModelForgePort modelForge) {
+            ModelForgePort modelForge, List<MetricSource> metrics, List<ComponentSource> components) {
+        this.metrics = metrics;
+        this.components = components;
         this.readinessChecks = readinessChecks;
         this.merLabCore = merLabCore;
         this.pegasus = pegasus;
@@ -73,5 +94,45 @@ public class MonitorServiceBean implements MonitorService {
         parts.add(pegasus.health());
         parts.add(modelForge.health());
         return parts;
+    }
+
+    @Override
+    public Map<String, Double> metrics() {
+        Map<String, Double> all = new TreeMap<>();
+        for (MetricSource source : metrics) {
+            try {
+                all.putAll(source.metrics());
+            } catch (RuntimeException e) {
+                // the others are still true, for example while the database is off
+                LOG.log(Level.WARNING, "Some metrics cannot be read now", e);
+            }
+        }
+        return all;
+    }
+
+    @Override
+    public List<Component> components() {
+        List<Component> all = new ArrayList<>();
+        components.forEach(source -> all.add(source.component()));
+        all.add(engine(merLabCore.health(), LibraryVersion.of("com.merlab", "merlab-core"), "It cannot calculate"));
+        EngineHealth rag = pegasus.health();
+        all.add(engine(rag, rag.state() == HealthState.NOT_INSTALLED ? null
+                : LibraryVersion.of("com.merlab.rag", "merlab-rag-distribution"), switch (rag.state()) {
+                    case NOT_INSTALLED -> "It is not in this build, or stackflow.pegasus.host is empty";
+                    case DEGRADED -> "It runs, but its models on the Mac mini do not answer";
+                    default -> "It cannot start; the server log says why";
+                }));
+        ForgeStatus forge = modelForge.status();
+        all.add(new Component(ModelForgePort.ENGINE, Kind.ENGINE, forge.reachable() ? HealthState.UP
+                : forge.installed() ? HealthState.DOWN : HealthState.NOT_INSTALLED, forge.version(), forge.message(), null));
+        all.add(new Component("messaging", Kind.MESSAGING, HealthState.NOT_INSTALLED, null,
+                "There is no message broker; the server does not need one", null));
+        all.sort(Comparator.comparing(Component::kind)); // stable: equal kinds stay in this order
+        return all;
+    }
+
+    private static Component engine(EngineHealth health, String version, String problem) {
+        return new Component(health.engine(), Kind.ENGINE, health.state(), version,
+                health.state() == HealthState.UP ? null : problem, null);
     }
 }

@@ -20,9 +20,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.merlab.stackflow.contract.common.HealthDTO;
 import com.merlab.stackflow.domain.health.EngineHealth;
 import com.merlab.stackflow.domain.health.HealthState;
+import com.merlab.stackflow.domain.monitor.Component;
 import com.merlab.stackflow.runtime.HealthAggregator;
+import com.merlab.stackflow.runtime.MonitorService;
 import jakarta.ws.rs.core.Response;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 /** The {@code 503} path of readiness, which a running test server with no database check cannot show yet. */
@@ -30,7 +33,22 @@ class HealthResourceTest {
 
     private static Response readyWith(HealthState database) {
         EngineHealth server = HealthAggregator.aggregate(List.of(EngineHealth.of("database", database)));
-        return new HealthResource(() -> server).ready();
+        return new HealthResource(new MonitorService() {
+            @Override
+            public EngineHealth health() {
+                return server;
+            }
+
+            @Override
+            public List<Component> components() {
+                throw new UnsupportedOperationException();
+            }
+
+            @Override
+            public Map<String, Double> metrics() {
+                throw new UnsupportedOperationException();
+            }
+        }).ready();
     }
 
     @Test

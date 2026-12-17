@@ -39,6 +39,11 @@ public class SerialExecutionBean {
         thread.execute(work);
     }
 
+    /** How much work waits for its turn. */
+    public int waiting() {
+        return thread.getQueue().size();
+    }
+
     /** The server stops: what is waiting does not start any more, and running work does not hold up the server. */
     @PreDestroy
     void stop() {

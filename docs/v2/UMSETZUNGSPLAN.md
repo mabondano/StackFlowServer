@@ -6030,3 +6030,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Verificado: 1748 tests con Pegasus, 1723 sin él y 56 ITs; 31 pruebas contra el Mac mini. Swagger no se abrió en el navegador.
 - **Commit:** `[J11.3] …`, con push de `v2`
 - **Siguiente:** K1.1
+### [K1.1] Métricas para Prometheus · 17.12.2026
+- **Agente:** Claude.
+- `quarkus-micrometer-registry-prometheus`. Cada número de `GET /admin/metrics` sale como `stackflow_…`, junto a los de Quarkus.
+- `SocketLoginFilter` se llama ahora `RouteLoginFilter`: además de los WebSockets protege `/q/metrics` (DA-025).
+- Este commit lleva también el código de K1.2 y parte de K2, porque comparte clases.
+- **Commit:** `[K1.1] …`, con push de `v2`
+- **Siguiente:** K1.2

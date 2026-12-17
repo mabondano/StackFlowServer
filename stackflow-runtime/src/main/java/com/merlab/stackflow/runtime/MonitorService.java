@@ -16,13 +16,19 @@
 package com.merlab.stackflow.runtime;
 
 import com.merlab.stackflow.domain.health.EngineHealth;
+import com.merlab.stackflow.domain.monitor.Component;
+import com.merlab.stackflow.ports.ServerMetrics;
+import java.util.List;
 
 /** Monitoring of the running server (DISENO_REVISION_3 §11: replaces {@code HealthService}). */
-public interface MonitorService {
+public interface MonitorService extends ServerMetrics {
 
     /**
      * Health of the whole server: engine {@code stackflow}, the overall state and the state of each
      * component (database, engines). See {@link HealthAggregator} for the rules.
      */
     EngineHealth health();
+
+    /** Every part of the installation, checked now (K2.1): database, engines, storage and messaging. */
+    List<Component> components();
 }

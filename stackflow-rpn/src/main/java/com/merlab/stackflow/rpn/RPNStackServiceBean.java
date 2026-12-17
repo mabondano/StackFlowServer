@@ -20,6 +20,7 @@ import com.merlab.stackflow.domain.error.ConflictException;
 import com.merlab.stackflow.domain.error.ErrorDetail;
 import com.merlab.stackflow.domain.error.NotFoundException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
+import com.merlab.stackflow.domain.monitor.MetricSource;
 import com.merlab.stackflow.domain.operation.OperationDescriptor;
 import com.merlab.stackflow.domain.operation.OperationSource;
 import com.merlab.stackflow.domain.stack.RpnResult;
@@ -47,7 +48,7 @@ import java.util.stream.Collectors;
  * the same session wait for each other; different sessions calculate at the same time.
  */
 @ApplicationScoped
-public class RPNStackServiceBean implements RPNStackService {
+public class RPNStackServiceBean implements RPNStackService, MetricSource {
 
     /** Words of an expression that are no operations, so no variable can have these names. */
     private static final Set<String> RESERVED = Set.of("pad", "true", "false", "NaN", "Infinity");
@@ -199,6 +200,12 @@ public class RPNStackServiceBean implements RPNStackService {
             throw new NotFoundException("Stack session not found: " + id);
         }
         return entry;
+    }
+
+    @Override
+    public Map<String, Double> metrics() {
+        removeExpired();
+        return Map.of("stack.sessions", (double) sessions.size());
     }
 
     private void removeExpired() {

@@ -23,9 +23,9 @@ import java.util.Map;
 /**
  * Response of {@code GET /admin/metrics} (ADMIN): a snapshot of the server's metrics as named numbers.
  *
- * <p>Names are dotted and lower case. The ones listed in {@link #STANDARD} are always present; more may be added
- * (how they are collected is the spike K1.1). The same names are what an alert rule without a stream watches
- * ({@code AlertRuleDTO.metric}). Prometheus reads the same numbers from WildFly's {@code /metrics}.</p>
+ * <p>Names are dotted and lower case. The ones listed in {@link #STANDARD} are always present while the database works;
+ * there are more. The same names are what an alert rule without a stream watches ({@code AlertRuleDTO.metric}).
+ * Prometheus reads the same numbers from {@code /stackflow/q/metrics}.</p>
  *
  * <p>Example: {@code {"takenAt":"2026-12-05T12:00:00Z","values":{"jvm.heap.used.bytes":5.2E8,
  * "jvm.heap.max.bytes":2.0E9,"jvm.threads":84.0,"jvm.uptime.seconds":3600.0,"jobs.pending":2.0,"jobs.running":1.0,

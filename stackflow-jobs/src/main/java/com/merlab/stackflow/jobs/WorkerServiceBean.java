@@ -57,6 +57,9 @@ public class WorkerServiceBean implements WorkerService {
     /** The same key as in the {@code CorrelationIdFilter}, so request and job are found together in the log. */
     private static final String MDC_KEY = "correlationId";
 
+    /** Every line that a job writes into the log has its id (K2.2). */
+    private static final String MDC_JOB = "jobId";
+
     /** The client sees no internals of an unexpected error; the log has them. */
     static final String INTERNAL_ERROR_MESSAGE =
             "Unexpected error. Quote the correlationId of the job to find the cause in the server log.";
@@ -106,6 +109,23 @@ public class WorkerServiceBean implements WorkerService {
     /** As {@link #ownThreads()}, at most so many at the same time; the rest waits. */
     public static Executor ownThreads(int most) {
         return ManagedExecutor.builder().maxAsync(most).propagated().cleared(ThreadContext.ALL_REMAINING).build();
+    }
+
+    /** The same threads for the parts of a job: what they write into the log has the ids of the job, too (K2.2). */
+    public static Executor withLogContext(Executor threads) {
+        return work -> {
+            Map<String, String> ids = MDC.getCopyOfContextMap();
+            threads.execute(() -> {
+                if (ids != null) {
+                    MDC.setContextMap(ids);
+                }
+                try {
+                    work.run();
+                } finally {
+                    MDC.clear();
+                }
+            });
+        };
     }
 
     @Override
@@ -166,6 +186,7 @@ public class WorkerServiceBean implements WorkerService {
         DefaultJobContext context =
                 new DefaultJobContext(id, job.correlationId(), job.createdBy(), event -> lifecycle.event(id, event));
         running.put(id, context);
+        MDC.put(MDC_JOB, id.toString());
         if (job.correlationId() != null) {
             MDC.put(MDC_KEY, job.correlationId());
         }
@@ -188,6 +209,7 @@ public class WorkerServiceBean implements WorkerService {
             alarm.complete(null);
             running.remove(id);
             MDC.remove(MDC_KEY);
+            MDC.remove(MDC_JOB);
         }
     }
 
