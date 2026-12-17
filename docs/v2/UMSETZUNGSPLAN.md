@@ -6128,3 +6128,8 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Las escribe `docs/v2/tools/api_docs.py` desde OpenAPI, con los mismos ejemplos que Swagger. La colección no se importó en Postman: no está instalado.
 - **Commit:** `[M2.1] …`, con push de `v2`
 - **Siguiente:** M2.2
+### [M2.2] Guía de instalación · 17.12.2026
+- **Agente:** Claude.
+- El arranque con `java -jar` se probó como está escrito. La instalación desde cero en otro PC no se probó.
+- **Commit:** `[M2.2] …`, con push de `v2`
+- **Siguiente:** M2.3
