@@ -27,7 +27,8 @@ class AlertExamplesTest {
 
     @Test
     void theExamplesFitTheirClasses() {
-        for (String json : List.of(AlertExamples.CREATE, AlertExamples.CREATE_RATE, AlertExamples.CREATE_ACTIONS,
+        for (String json : List.of(AlertExamples.CREATE, AlertExamples.CREATE_RATE, AlertExamples.CREATE_CROSS,
+                AlertExamples.CREATE_ACTIONS,
                 AlertExamples.CREATE_MEMORY, AlertExamples.CREATE_FAILURES, AlertExamples.CREATE_QUEUE,
                 AlertExamples.UPDATE, AlertExamples.RULE)) {
             assertValid(fromJson(json, AlertRuleDTO.class));

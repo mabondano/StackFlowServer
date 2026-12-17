@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **UC1.4**  |
-| Último terminado     | UC1.3      |
+| Siguiente micropaso  | **N1.1**   |
+| Último terminado     | UC1.4      |
 | Última actualización | 17.12.2026 |
 
 ## Resumen por milestone
@@ -128,7 +128,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | M     | M3        | Release                                              | 3/3   | Terminado  |
 | M     | M4        | Ejemplos guardados en la base de datos               | 3/3   | Terminado  |
 | M     | M5        | Todo funciona en NetBeans                            | 3/3   | Terminado  |
-| UC    | UC1       | Trading con datos en tiempo real                     | 4/5   | En proceso |
+| UC    | UC1       | Trading con datos en tiempo real                     | 5/5   | Terminado  |
 | N     | N1        | Diseño del lenguaje                                  | 0/2   | Pendiente  |
 | N     | N2        | Integración                                          | 0/4   | Pendiente  |
 
@@ -1333,7 +1333,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 | UC1.2 | Conectar el adaptador: precios de una cuenta demo de Dukascopy → merlab-trading → REST. Los cambios del adaptador se hacen en su proyecto. |  | Terminado | 17.12.2026 | [UC1.2] | `merlab-trading` T9.1.1 |
 | UC1.3 | El use case completo: velas en tiempo real → indicadores → algoritmo → señal, solo como aviso, sin órdenes. |  | Terminado | 17.12.2026 | [UC1.3] | proyecto 545, stream 76, regla 40 |
 | UC1.5 | Operaciones del stack para indicadores: dup, swap, over, drop, rot, abs, sqrt, shift, last y números en + - * / (antes de UC1.2). | 👤 | Terminado | 17.12.2026 | [UC1.5] | DA-027, `StackWords` |
-| UC1.4 | Revisar juntos qué hay que acomodar en el REST, en MerLabCore o en el adaptador. | 👤 | Pendiente |  |  |  |
+| UC1.4 | Revisar juntos qué hay que acomodar en el REST, en MerLabCore o en el adaptador. | 👤 | Terminado | 17.12.2026 | [UC1.4] | DA-028, `AlertRuleEvaluator`, V025 |
 
 ## Grupo N · Merlynix (después de 2.0)
 

@@ -6203,3 +6203,13 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Solo cambió documentación en este repositorio; no se repitieron sus tests.
 - **Commit:** `[UC1.3] …`, con push de `v2`
 - **Siguiente:** UC1.4
+### [UC1.4] Alertas en el momento del cruce · 17.12.2026
+- **Agente:** Claude.
+- Decisión del usuario: avisar solo en el cruce, hacia arriba y hacia abajo, en `GET /alerts`, con un precio por minuto. `CROSS_UP` y `CROSS_DOWN`; V025 ensancha `rule_condition`.
+- El usuario probó UC1 en vivo el 17.12.2026: de su cuenta demo a su primera alerta (18:49).
+- Con 164 minutos grabados de Dukascopy: 6 cruces contados a mano, 6 avisos en las mismas ventanas. Stream 76: regla 40 hacia arriba, 44 hacia abajo.
+- Para MerLabCore quedan los puntos de `ACOMODO_MERLABCORE.md` §14; en el adaptador no falta nada.
+- Orden acordado con el usuario: N1 y N2, cerrar el REST, y después los proyectos de operaciones y del frontend. H4 espera a ModelForge.
+- Verificado: 1799 tests con motores, 1766 sin ellos (2 no aplican); 97 ITs con el Mac mini (2 no aplican) y 88 sin motores (23 no aplican). Swagger no se abrió en el navegador.
+- **Commit:** `[UC1.4] …`, con push de `v2`
+- **Siguiente:** N1.1

@@ -36,7 +36,9 @@ import jakarta.validation.constraints.Size;
  *   <li>{@code GT}: value {@code > threshold};</li>
  *   <li>{@code LT}: value {@code < threshold};</li>
  *   <li>{@code RATE}: {@code |value - previous value| > threshold}, comparing with the previous window or
- *       reading; the threshold must not be negative ({@link NonNegativeRate}).</li>
+ *       reading; the threshold must not be negative ({@link NonNegativeRate});</li>
+ *   <li>{@code CROSS_UP}: the previous value was at most the threshold and this one is above it;</li>
+ *   <li>{@code CROSS_DOWN}: the previous value was at least the threshold and this one is below it.</li>
  * </ul>
  * <p>After an alert, the same rule stays quiet for {@code cooldownSeconds}, so a metric that stays high does not
  * raise one alert per window.</p>
@@ -49,7 +51,7 @@ import jakarta.validation.constraints.Size;
  * @param name            name, at most 150 characters
  * @param streamId        stream whose results are watched; {@code null} for a server metric
  * @param metric          metric name, at most 100 characters
- * @param condition       {@code GT}, {@code LT} or {@code RATE}
+ * @param condition       {@code GT}, {@code LT}, {@code RATE}, {@code CROSS_UP} or {@code CROSS_DOWN}
  * @param threshold       limit the metric is compared with
  * @param severity        {@code INFO}, {@code WARNING} or {@code CRITICAL}
  * @param cooldownSeconds quiet time after an alert, 0 to {@value #MAX_COOLDOWN_SECONDS}; optional,
@@ -65,7 +67,7 @@ public record AlertRuleDTO(
         @NotBlank @Size(max = 150) String name,
         @Positive Long streamId,
         @NotBlank @Size(max = 100) String metric,
-        @NotBlank @Pattern(regexp = "GT|LT|RATE") String condition,
+        @NotBlank @Pattern(regexp = CONDITION_PATTERN) String condition,
         @NotNull Double threshold,
         @NotBlank @Pattern(regexp = SEVERITY_PATTERN) String severity,
         @Min(0) @Max(MAX_COOLDOWN_SECONDS) Integer cooldownSeconds,
@@ -73,6 +75,9 @@ public record AlertRuleDTO(
         @Pattern(regexp = SIGNAL_PATTERN) String signal,
         @Positive Long scenarioId,
         @Positive Long useCaseId) {
+
+    /** Conditions of rules and alerts. */
+    public static final String CONDITION_PATTERN = "GT|LT|RATE|CROSS_UP|CROSS_DOWN";
 
     /** Severities of rules and alerts. */
     public static final String SEVERITY_PATTERN = "INFO|WARNING|CRITICAL";

@@ -475,3 +475,12 @@ Dentro de la receta se escribe como en un paso `ALGORITHM` de un pipeline: `"$st
 4. `shift` solo mira hacia atrás: con un precio del futuro, cualquier indicador parecería mejor de lo que es. La señal conserva su longitud; los primeros lugares repiten el primer valor.
 5. `sqrt` de un número negativo es un error, salvo un resto diminuto de redondeo (hasta -1e-12), que cuenta como 0.
 6. Valen donde vale una operación de MerLabCore: stack, pipelines, streams, escenarios y use cases. En `GET /operations` tienen `source` = `STACK`. Sus nombres ya no sirven para un valor de la configuración.
+
+## DA-028 · Alertas en el momento del cruce
+
+**Fecha:** 17.12.2026 · **Estado:** decidido por el usuario en UC1.4.
+
+1. Dos condiciones nuevas: `CROSS_UP` avisa cuando el valor anterior no pasaba del límite y el nuevo sí; `CROSS_DOWN`, al revés. `GT`, `LT` y `RATE` siguen igual.
+2. Un aviso por cruce, hacia arriba y hacia abajo: son dos reglas. Se leen en `GET /alerts`.
+3. La primera ventana no tiene otra antes: no avisa. Si una ventana falla, tampoco hay con qué comparar.
+4. Para el caso de uso sigue siendo un precio por minuto.

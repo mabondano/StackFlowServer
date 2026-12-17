@@ -111,8 +111,9 @@ public class AlertRuleResource {
     @POST
     @Operation(summary = "Create an alert rule", description = "metric is a name in metrics of GET /streams/{id}/results, "
             + "or output for the last number of the last output, such as a mean or the last forecast price. condition: GT = "
-            + "greater than threshold, LT = less, RATE = it has changed by more since the window before. After an alert the "
-            + "rule rests for cooldownSeconds (60 without it). An alert may also carry a signal (BUY, SELL or REVIEW; only "
+            + "greater than threshold, LT = less, RATE = it has changed by more since the window before, CROSS_UP and "
+            + "CROSS_DOWN = it was on the other side in the window before, so there is one alert at each crossing. After an "
+            + "alert the rule rests for cooldownSeconds (60 without it). An alert may also carry a signal (BUY, SELL or REVIEW; only "
             + "a word, the server never sends an order) and run a saved scenario or use case. They run with the data they "
             + "have, not with the window, and with your rights; the alert has the ids of the jobs.")
     @RequestBody(required = true, content = @Content(mediaType = MediaType.APPLICATION_JSON,
@@ -121,6 +122,8 @@ public class AlertRuleResource {
                 @ExampleObject(name = "output", summary = "The last forecast price; use your stream id",
                         value = AlertExamples.CREATE),
                 @ExampleObject(name = "rate", summary = "A metric has changed", value = AlertExamples.CREATE_RATE),
+                @ExampleObject(name = "cross", summary = "Only at the crossing of two means; use your stream id",
+                        value = AlertExamples.CREATE_CROSS),
                 @ExampleObject(name = "actions", summary = "Says SELL and runs a scenario and a use case; use your ids",
                         value = AlertExamples.CREATE_ACTIONS),
                 @ExampleObject(name = "memory", summary = "ADMIN: the server has little memory left",

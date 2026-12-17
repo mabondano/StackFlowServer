@@ -74,7 +74,7 @@ A rule watches a number in the results of a stream. You see your own rules and t
 
 ### `POST /alert-rules`
 
-metric is a name in metrics of GET /streams/{id}/results, or output for the last number of the last output, such as a mean or the last forecast price. condition: GT = greater than threshold, LT = less, RATE = it has changed by more since the window before. After an alert the rule rests for cooldownSeconds (60 without it). An alert may also carry a signal (BUY, SELL or REVIEW; only a word, the server never sends an order) and run a saved scenario or use case. They run with the data they have, not with the window, and with your rights; the alert has the ids of the jobs.
+metric is a name in metrics of GET /streams/{id}/results, or output for the last number of the last output, such as a mean or the last forecast price. condition: GT = greater than threshold, LT = less, RATE = it has changed by more since the window before, CROSS_UP and CROSS_DOWN = it was on the other side in the window before, so there is one alert at each crossing. After an alert the rule rests for cooldownSeconds (60 without it). An alert may also carry a signal (BUY, SELL or REVIEW; only a word, the server never sends an order) and run a saved scenario or use case. They run with the data they have, not with the window, and with your rights; the alert has the ids of the jobs.
 
 ```json
 {

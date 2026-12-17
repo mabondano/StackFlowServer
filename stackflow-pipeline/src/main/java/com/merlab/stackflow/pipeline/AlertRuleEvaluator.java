@@ -29,6 +29,8 @@ public final class AlertRuleEvaluator {
     public static final String GREATER = "GT";
     public static final String LESS = "LT";
     public static final String RATE = "RATE";
+    public static final String CROSS_UP = "CROSS_UP";
+    public static final String CROSS_DOWN = "CROSS_DOWN";
 
     private AlertRuleEvaluator() {
     }
@@ -56,12 +58,17 @@ public final class AlertRuleEvaluator {
         return top instanceof Number number ? number.doubleValue() : null;
     }
 
+    /** Whether the condition needs the number of the window before. */
+    public static boolean looksBack(String condition) {
+        return !GREATER.equals(condition) && !LESS.equals(condition);
+    }
+
     /**
      * The number that crosses the threshold.
      *
-     * @param condition {@link #GREATER}, {@link #LESS} or {@link #RATE}
+     * @param condition {@link #GREATER}, {@link #LESS}, {@link #RATE}, {@link #CROSS_UP} or {@link #CROSS_DOWN}
      * @param value     of this window; {@code null} without one
-     * @param previous  of the window before; only for {@link #RATE}, {@code null} without one
+     * @param previous  of the window before, {@code null} without one; see {@link #looksBack}
      * @return the value, or the size of the change for {@link #RATE}; {@code null} if nothing is crossed
      */
     public static Double crossed(String condition, double threshold, Double value, Double previous) {
@@ -72,6 +79,8 @@ public final class AlertRuleEvaluator {
             case GREATER -> value > threshold ? value : null;
             case LESS -> value < threshold ? value : null;
             case RATE -> previous != null && Math.abs(value - previous) > threshold ? Math.abs(value - previous) : null;
+            case CROSS_UP -> previous != null && previous <= threshold && value > threshold ? value : null;
+            case CROSS_DOWN -> previous != null && previous >= threshold && value < threshold ? value : null;
             default -> throw new IllegalArgumentException("unknown condition: " + condition);
         };
     }
@@ -86,6 +95,8 @@ public final class AlertRuleEvaluator {
         return switch (condition) {
             case LESS -> metric + " " + value + " < " + threshold;
             case RATE -> metric + " changed by " + value + " > " + threshold;
+            case CROSS_UP -> metric + " " + value + " crosses " + threshold + " upwards";
+            case CROSS_DOWN -> metric + " " + value + " crosses " + threshold + " downwards";
             default -> metric + " " + value + " > " + threshold;
         };
     }

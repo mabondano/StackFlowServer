@@ -43,6 +43,11 @@ public final class AlertExamples {
             {"name":"The trend changes","streamId":3,"metric":"autoregressiveCoefficient","condition":"RATE",
              "threshold":0.2,"severity":"INFO"}""";
 
+    /** Body of {@code POST /alert-rules}: only at the moment when the fast mean passes the slow one (DA-028). */
+    public static final String CREATE_CROSS = """
+            {"name":"EURUSD: the fast mean goes above","streamId":3,"metric":"output","condition":"CROSS_UP",
+             "threshold":0,"severity":"INFO","cooldownSeconds":0,"signal":"REVIEW"}""";
+
     /** Body of {@code POST /alert-rules}: an alert says SELL and runs a saved scenario and a use case (I3.3). */
     public static final String CREATE_ACTIONS = """
             {"name":"EURUSD is too high","streamId":3,"metric":"output","condition":"GT","threshold":1.1,

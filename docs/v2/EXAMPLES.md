@@ -18,7 +18,7 @@ Los streams están parados y el horario está apagado: nada trabaja solo. Los pr
 | EUR/USD de Kraken | `GET /streams/7` | un precio medio cada 10 segundos |
 | Bitcoin de Binance | `GET /streams/8` | la media de cada 20 precios |
 | Mercado simulado | `GET /projects/279/pipeline`, `GET /streams/9` | lee el CSV como si fuera en vivo y predice 5 valores (ARIMA) |
-| Dos medias con Dukascopy | `GET /projects/545/pipeline`, `GET /streams/76`, `GET /alert-rules/40` | precios de la cuenta demo: media de 5 minutos menos media de 20, con aviso `REVIEW` ([guía](guides/TRADING.md)) |
+| Dos medias con Dukascopy | `GET /projects/545/pipeline`, `GET /streams/76`, `GET /alert-rules/40`, `GET /alert-rules/44` | precios de la cuenta demo: media de 5 minutos menos media de 20, con aviso `REVIEW` en cada cruce, hacia arriba (40) y hacia abajo (44) ([guía](guides/TRADING.md)) |
 | EUR/USD por encima de 1.07 | `GET /alert-rules/3` | avisa cuando el stream 7 pasa de ese precio |
 | Poca memoria en el servidor | `GET /alert-rules/29` | avisa si la memoria pasa del 90 % |
 | Comparar cada mañana | `GET /schedules/96` | repite los escenarios a las 7:00 y los compara con su referencia; apagado |

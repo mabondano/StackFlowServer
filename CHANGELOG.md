@@ -4,6 +4,7 @@
 
 - New words for the stack: `dup`, `swap`, `over`, `drop`, `rot`, `abs`, `sqrt`, `shift` and `last`.
 - `+ - * /` also take a number and a signal.
+- Alert rules: `CROSS_UP` and `CROSS_DOWN` raise one alert at the moment of a crossing.
 
 ## 2.0.0 (2026-12)
 

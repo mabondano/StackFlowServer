@@ -62,6 +62,18 @@ class AlertRuleEvaluatorTest {
     }
 
     @Test
+    void aCrossingIsSeenOnce() {
+        assertEquals(1.0, AlertRuleEvaluator.crossed("CROSS_UP", 0, 1.0, -1.0));
+        assertEquals(1.0, AlertRuleEvaluator.crossed("CROSS_UP", 0, 1.0, 0.0), "it rested on the threshold");
+        assertNull(AlertRuleEvaluator.crossed("CROSS_UP", 0, 0.0, -1.0), "not above yet");
+        assertNull(AlertRuleEvaluator.crossed("CROSS_UP", 0, 2.0, 1.0), "already above");
+        assertNull(AlertRuleEvaluator.crossed("CROSS_UP", 0, -1.0, 1.0));
+        assertEquals(-1.0, AlertRuleEvaluator.crossed("CROSS_DOWN", 0, -1.0, 1.0));
+        assertNull(AlertRuleEvaluator.crossed("CROSS_DOWN", 0, -2.0, -1.0));
+        assertNull(AlertRuleEvaluator.crossed("CROSS_DOWN", 0, -1.0, null), "the first window has nothing before it");
+    }
+
+    @Test
     void aRuleRestsAfterAnAlert() {
         Instant noon = Instant.parse("2026-12-16T12:00:00Z");
         assertFalse(AlertRuleEvaluator.resting(null, 60, noon));
@@ -75,5 +87,7 @@ class AlertRuleEvaluatorTest {
         assertEquals("output 1.1 > 1.0", AlertRuleEvaluator.message("output", "GT", 1, 1.1));
         assertEquals("output 0.9 < 1.0", AlertRuleEvaluator.message("output", "LT", 1, 0.9));
         assertEquals("mean changed by 3.0 > 2.0", AlertRuleEvaluator.message("mean", "RATE", 2, 3));
+        assertEquals("output 0.1 crosses 0.0 upwards", AlertRuleEvaluator.message("output", "CROSS_UP", 0, 0.1));
+        assertEquals("output -0.1 crosses 0.0 downwards", AlertRuleEvaluator.message("output", "CROSS_DOWN", 0, -0.1));
     }
 }

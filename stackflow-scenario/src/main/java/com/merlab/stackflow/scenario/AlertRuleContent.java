@@ -20,7 +20,7 @@ package com.merlab.stackflow.scenario;
  *
  * @param streamId  {@code null} is refused: the values of the server come with group K
  * @param metric    name of a metric, or {@code output}
- * @param condition {@code GT}, {@code LT} or {@code RATE}
+ * @param condition {@code GT}, {@code LT}, {@code RATE}, {@code CROSS_UP} or {@code CROSS_DOWN}
  * @param signal     {@code BUY}, {@code SELL}, {@code REVIEW} or {@code null}; only a word, never an order
  * @param scenarioId an alert runs it with the data it has; {@code null} for none
  * @param useCaseId  an alert runs it; {@code null} for none

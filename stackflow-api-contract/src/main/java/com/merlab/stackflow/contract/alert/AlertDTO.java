@@ -41,7 +41,7 @@ import jakarta.validation.constraints.Size;
  * @param streamId       stream, for stream rules; otherwise {@code null}
  * @param windowIndex    window whose result fired it, for stream rules; otherwise {@code null}
  * @param metric         metric name
- * @param condition      {@code GT}, {@code LT} or {@code RATE}
+ * @param condition      {@code GT}, {@code LT}, {@code RATE}, {@code CROSS_UP} or {@code CROSS_DOWN}
  * @param threshold      the rule's threshold
  * @param value          the value that crossed it (for {@code RATE}, the change)
  * @param severity       {@code INFO}, {@code WARNING} or {@code CRITICAL}
@@ -62,7 +62,7 @@ public record AlertDTO(
         @Positive Long streamId,
         @PositiveOrZero Long windowIndex,
         @NotBlank String metric,
-        @NotBlank @Pattern(regexp = "GT|LT|RATE") String condition,
+        @NotBlank @Pattern(regexp = AlertRuleDTO.CONDITION_PATTERN) String condition,
         @NotNull Double threshold,
         @NotNull Double value,
         @NotBlank @Pattern(regexp = AlertRuleDTO.SEVERITY_PATTERN) String severity,

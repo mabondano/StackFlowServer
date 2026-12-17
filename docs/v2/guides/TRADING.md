@@ -46,7 +46,7 @@ flowchart LR
 | La clave no vale | se para y lo dice |
 | Se corta justo al enviar | ese precio se pierde; repetirlo podría contarlo dos veces |
 
-Si tras un corte los precios siguen, faltan esos minutos: la media se hace con los últimos 20 precios que llegaron. El aviso sale como mucho una vez por hora **mientras** la media corta va por encima, no solo en el momento del cruce. Es para mirar, no un consejo.
+Si tras un corte los precios siguen, faltan esos minutos: la media se hace con los últimos 20 precios que llegaron. El aviso sale **en el momento del cruce**: una regla avisa hacia arriba (`CROSS_UP`) y otra hacia abajo (`CROSS_DOWN`). Si el precio casi no se mueve, pueden salir varios seguidos. Es para mirar, no un consejo.
 
 ## Antes de empezar
 

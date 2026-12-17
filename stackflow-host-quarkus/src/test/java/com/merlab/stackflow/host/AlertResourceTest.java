@@ -165,6 +165,16 @@ class AlertResourceTest {
     }
 
     @Test
+    void aCrossingRaisesOneAlertInEachDirection() throws Exception {
+        rule(owner, "CROSS_UP", 0, 0);
+        rule(owner, "CROSS_DOWN", 0, 0);
+        send(1, 2, -1, -2, 3, 4);
+        as(owner).when().get(ALERTS).then().statusCode(200).body("items.windowIndex", equalTo(List.of(4, 2)),
+                "items.condition", equalTo(List.of("CROSS_UP", "CROSS_DOWN")),
+                "items[0].message", equalTo("output 3.0 crosses 0.0 upwards"));
+    }
+
+    @Test
     void whoLeavesTheProjectGetsNoMoreAlerts() throws Exception {
         rule(member, "GT", 0, 0);
         as(owner).when().delete(PROJECTS + "/" + project + "/members/" + users.get(1)).then().statusCode(204);

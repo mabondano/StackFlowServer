@@ -58,7 +58,7 @@ public class AlertWatcher {
     private final ScenarioRunService scenarioRuns;
     private final UseCaseRunService useCaseRuns;
     private final ServerMetrics server;
-    /** Of the last look at the server, for {@code RATE}. */
+    /** Of the last look at the server, for the conditions that look back. */
     private Map<String, Double> before = Map.of();
 
     @Inject
@@ -113,7 +113,7 @@ public class AlertWatcher {
 
     private void check(AlertRules rule, StreamResult result) {
         Users user = users.findById(rule.getCreatorId());
-        Double previous = AlertRuleEvaluator.RATE.equals(rule.getCondition()) ? AlertRuleEvaluator.value(rule.getMetric(),
+        Double previous = AlertRuleEvaluator.looksBack(rule.getCondition()) ? AlertRuleEvaluator.value(rule.getMetric(),
                 before(result)) : null;
         Double value = AlertRuleEvaluator.crossed(rule.getCondition(), rule.getThreshold(),
                 AlertRuleEvaluator.value(rule.getMetric(), result), previous);

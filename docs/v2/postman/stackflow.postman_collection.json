@@ -182,7 +182,7 @@
        ],
        "variable": []
       },
-      "description": "metric is a name in metrics of GET /streams/{id}/results, or output for the last number of the last output, such as a mean or the last forecast price. condition: GT = greater than threshold, LT = less, RATE = it has changed by more since the window before. After an alert the rule rests for cooldownSeconds (60 without it). An alert may also carry a signal (BUY, SELL or REVIEW; only a word, the server never sends an order) and run a saved scenario or use case. They run with the data they have, not with the window, and with your rights; the alert has the ids of the jobs.",
+      "description": "metric is a name in metrics of GET /streams/{id}/results, or output for the last number of the last output, such as a mean or the last forecast price. condition: GT = greater than threshold, LT = less, RATE = it has changed by more since the window before, CROSS_UP and CROSS_DOWN = it was on the other side in the window before, so there is one alert at each crossing. After an alert the rule rests for cooldownSeconds (60 without it). An alert may also carry a signal (BUY, SELL or REVIEW; only a word, the server never sends an order) and run a saved scenario or use case. They run with the data they have, not with the window, and with your rights; the alert has the ids of the jobs.",
       "body": {
        "mode": "raw",
        "raw": "{\n  \"name\": \"EURUSD forecast is high\",\n  \"streamId\": 3,\n  \"metric\": \"output\",\n  \"condition\": \"GT\",\n  \"threshold\": 1.09,\n  \"severity\": \"WARNING\",\n  \"cooldownSeconds\": 300\n}",
@@ -215,10 +215,43 @@
        ],
        "variable": []
       },
-      "description": "metric is a name in metrics of GET /streams/{id}/results, or output for the last number of the last output, such as a mean or the last forecast price. condition: GT = greater than threshold, LT = less, RATE = it has changed by more since the window before. After an alert the rule rests for cooldownSeconds (60 without it). An alert may also carry a signal (BUY, SELL or REVIEW; only a word, the server never sends an order) and run a saved scenario or use case. They run with the data they have, not with the window, and with your rights; the alert has the ids of the jobs.",
+      "description": "metric is a name in metrics of GET /streams/{id}/results, or output for the last number of the last output, such as a mean or the last forecast price. condition: GT = greater than threshold, LT = less, RATE = it has changed by more since the window before, CROSS_UP and CROSS_DOWN = it was on the other side in the window before, so there is one alert at each crossing. After an alert the rule rests for cooldownSeconds (60 without it). An alert may also carry a signal (BUY, SELL or REVIEW; only a word, the server never sends an order) and run a saved scenario or use case. They run with the data they have, not with the window, and with your rights; the alert has the ids of the jobs.",
       "body": {
        "mode": "raw",
        "raw": "{\n  \"name\": \"The trend changes\",\n  \"streamId\": 3,\n  \"metric\": \"autoregressiveCoefficient\",\n  \"condition\": \"RATE\",\n  \"threshold\": 0.2,\n  \"severity\": \"INFO\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": []
+    },
+    {
+     "name": "POST /alert-rules (cross)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/alert-rules",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "alert-rules"
+       ],
+       "variable": []
+      },
+      "description": "metric is a name in metrics of GET /streams/{id}/results, or output for the last number of the last output, such as a mean or the last forecast price. condition: GT = greater than threshold, LT = less, RATE = it has changed by more since the window before, CROSS_UP and CROSS_DOWN = it was on the other side in the window before, so there is one alert at each crossing. After an alert the rule rests for cooldownSeconds (60 without it). An alert may also carry a signal (BUY, SELL or REVIEW; only a word, the server never sends an order) and run a saved scenario or use case. They run with the data they have, not with the window, and with your rights; the alert has the ids of the jobs.",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"name\": \"EURUSD: the fast mean goes above\",\n  \"streamId\": 3,\n  \"metric\": \"output\",\n  \"condition\": \"CROSS_UP\",\n  \"threshold\": 0,\n  \"severity\": \"INFO\",\n  \"cooldownSeconds\": 0,\n  \"signal\": \"REVIEW\"\n}",
        "options": {
         "raw": {
          "language": "json"
@@ -248,7 +281,7 @@
        ],
        "variable": []
       },
-      "description": "metric is a name in metrics of GET /streams/{id}/results, or output for the last number of the last output, such as a mean or the last forecast price. condition: GT = greater than threshold, LT = less, RATE = it has changed by more since the window before. After an alert the rule rests for cooldownSeconds (60 without it). An alert may also carry a signal (BUY, SELL or REVIEW; only a word, the server never sends an order) and run a saved scenario or use case. They run with the data they have, not with the window, and with your rights; the alert has the ids of the jobs.",
+      "description": "metric is a name in metrics of GET /streams/{id}/results, or output for the last number of the last output, such as a mean or the last forecast price. condition: GT = greater than threshold, LT = less, RATE = it has changed by more since the window before, CROSS_UP and CROSS_DOWN = it was on the other side in the window before, so there is one alert at each crossing. After an alert the rule rests for cooldownSeconds (60 without it). An alert may also carry a signal (BUY, SELL or REVIEW; only a word, the server never sends an order) and run a saved scenario or use case. They run with the data they have, not with the window, and with your rights; the alert has the ids of the jobs.",
       "body": {
        "mode": "raw",
        "raw": "{\n  \"name\": \"EURUSD is too high\",\n  \"streamId\": 3,\n  \"metric\": \"output\",\n  \"condition\": \"GT\",\n  \"threshold\": 1.1,\n  \"severity\": \"CRITICAL\",\n  \"cooldownSeconds\": 3600,\n  \"signal\": \"SELL\",\n  \"scenarioId\": 12,\n  \"useCaseId\": 5\n}",
@@ -281,7 +314,7 @@
        ],
        "variable": []
       },
-      "description": "metric is a name in metrics of GET /streams/{id}/results, or output for the last number of the last output, such as a mean or the last forecast price. condition: GT = greater than threshold, LT = less, RATE = it has changed by more since the window before. After an alert the rule rests for cooldownSeconds (60 without it). An alert may also carry a signal (BUY, SELL or REVIEW; only a word, the server never sends an order) and run a saved scenario or use case. They run with the data they have, not with the window, and with your rights; the alert has the ids of the jobs.",
+      "description": "metric is a name in metrics of GET /streams/{id}/results, or output for the last number of the last output, such as a mean or the last forecast price. condition: GT = greater than threshold, LT = less, RATE = it has changed by more since the window before, CROSS_UP and CROSS_DOWN = it was on the other side in the window before, so there is one alert at each crossing. After an alert the rule rests for cooldownSeconds (60 without it). An alert may also carry a signal (BUY, SELL or REVIEW; only a word, the server never sends an order) and run a saved scenario or use case. They run with the data they have, not with the window, and with your rights; the alert has the ids of the jobs.",
       "body": {
        "mode": "raw",
        "raw": "{\n  \"name\": \"Little memory left\",\n  \"metric\": \"jvm.heap.used.percent\",\n  \"condition\": \"GT\",\n  \"threshold\": 90,\n  \"severity\": \"CRITICAL\",\n  \"cooldownSeconds\": 600\n}",
@@ -314,7 +347,7 @@
        ],
        "variable": []
       },
-      "description": "metric is a name in metrics of GET /streams/{id}/results, or output for the last number of the last output, such as a mean or the last forecast price. condition: GT = greater than threshold, LT = less, RATE = it has changed by more since the window before. After an alert the rule rests for cooldownSeconds (60 without it). An alert may also carry a signal (BUY, SELL or REVIEW; only a word, the server never sends an order) and run a saved scenario or use case. They run with the data they have, not with the window, and with your rights; the alert has the ids of the jobs.",
+      "description": "metric is a name in metrics of GET /streams/{id}/results, or output for the last number of the last output, such as a mean or the last forecast price. condition: GT = greater than threshold, LT = less, RATE = it has changed by more since the window before, CROSS_UP and CROSS_DOWN = it was on the other side in the window before, so there is one alert at each crossing. After an alert the rule rests for cooldownSeconds (60 without it). An alert may also carry a signal (BUY, SELL or REVIEW; only a word, the server never sends an order) and run a saved scenario or use case. They run with the data they have, not with the window, and with your rights; the alert has the ids of the jobs.",
       "body": {
        "mode": "raw",
        "raw": "{\n  \"name\": \"A job has failed\",\n  \"metric\": \"jobs.failed.total\",\n  \"condition\": \"RATE\",\n  \"threshold\": 0,\n  \"severity\": \"WARNING\",\n  \"cooldownSeconds\": 60\n}",
@@ -347,7 +380,7 @@
        ],
        "variable": []
       },
-      "description": "metric is a name in metrics of GET /streams/{id}/results, or output for the last number of the last output, such as a mean or the last forecast price. condition: GT = greater than threshold, LT = less, RATE = it has changed by more since the window before. After an alert the rule rests for cooldownSeconds (60 without it). An alert may also carry a signal (BUY, SELL or REVIEW; only a word, the server never sends an order) and run a saved scenario or use case. They run with the data they have, not with the window, and with your rights; the alert has the ids of the jobs.",
+      "description": "metric is a name in metrics of GET /streams/{id}/results, or output for the last number of the last output, such as a mean or the last forecast price. condition: GT = greater than threshold, LT = less, RATE = it has changed by more since the window before, CROSS_UP and CROSS_DOWN = it was on the other side in the window before, so there is one alert at each crossing. After an alert the rule rests for cooldownSeconds (60 without it). An alert may also carry a signal (BUY, SELL or REVIEW; only a word, the server never sends an order) and run a saved scenario or use case. They run with the data they have, not with the window, and with your rights; the alert has the ids of the jobs.",
       "body": {
        "mode": "raw",
        "raw": "{\n  \"name\": \"Too many jobs wait\",\n  \"metric\": \"jobs.pending\",\n  \"condition\": \"GT\",\n  \"threshold\": 20,\n  \"severity\": \"WARNING\",\n  \"cooldownSeconds\": 600\n}",

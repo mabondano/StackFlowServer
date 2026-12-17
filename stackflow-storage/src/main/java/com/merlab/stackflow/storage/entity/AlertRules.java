@@ -56,7 +56,7 @@ public class AlertRules implements Serializable {
     @Column(name = "metric")
     private String metric;
 
-    /** {@code GT}, {@code LT} or {@code RATE}. */
+    /** {@code GT}, {@code LT}, {@code RATE}, {@code CROSS_UP} or {@code CROSS_DOWN}. */
     @Column(name = "rule_condition")
     private String condition;
 
