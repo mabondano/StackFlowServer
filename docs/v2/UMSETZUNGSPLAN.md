@@ -6150,3 +6150,9 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - La lista del roadmap, más el modelo y el caso de Pegasus que ya existían, una regla de memoria y un horario apagado.
 - **Commit:** `[M4.1] …`, con push de `v2`
 - **Siguiente:** M4.2
+### [M4.2] Ejemplos en `stackflowdb` · 17.12.2026
+- **Agente:** Claude.
+- El primer juego (16.12.2026) sigue ahí y se ejecutó entero. Nuevo: referencia en los tres escenarios, la regla 29 y el horario 96.
+- Kraken y Binance dieron precios reales. El caso de Pegasus contesta, pero `llama3.2:3b` dice que no hay bastante información.
+- **Commit:** `[M4.2] …`, con push de `v2`
+- **Siguiente:** M4.3
