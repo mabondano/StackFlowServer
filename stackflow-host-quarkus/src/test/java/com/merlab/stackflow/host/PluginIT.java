@@ -41,6 +41,8 @@ class PluginIT extends AbstractExampleIT {
                     + "\",\"enable\":true}"));
             plugin = enabled.get("id").asLong();
             assertEquals("ENABLED", enabled.get("state").asText(), enabled.toString());
+            assertEquals("DISABLED", read(200, send("POST", PLUGINS + "/" + plugin + "/disable")).get("state").asText());
+            assertEquals("ENABLED", read(200, send("POST", PLUGINS + "/" + plugin + "/enable")).get("state").asText());
             JsonNode result = read(200, sendJson("POST", ApiPaths.API_BASE + "/stack/evaluate",
                     "{\"expression\":\"a 2 ex.above\",\"variables\":{\"a\":{\"type\":\"SIGNAL\",\"value\":[1,3,5]}}}"));
             assertEquals(2, result.get("stack").get(0).get("value").asInt());

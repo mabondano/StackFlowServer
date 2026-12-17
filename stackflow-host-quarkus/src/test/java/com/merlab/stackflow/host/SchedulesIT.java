@@ -18,6 +18,7 @@ package com.merlab.stackflow.host;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -61,7 +62,8 @@ class SchedulesIT extends AbstractStackflowIT {
             } while (now.lastFireAt() == null && System.nanoTime() < end);
             assertNotNull(now.lastFireAt(), "no job within a minute");
 
-            PageDTO<JobDTO> page = JSON.readValue(get(JOBS + "?type=TEST_ECHO").body(), new TypeReference<PageDTO<JobDTO>>() {
+            PageDTO<JobDTO> page = JSON.readValue(get(JOBS + "?type=TEST_ECHO").body(),
+                    new TypeReference<PageDTO<JobDTO>>() {
             });
             JobDTO job = page.items().stream().filter(one -> ("schedule-" + created.id()).equals(one.correlationId()))
                     .findFirst().orElseThrow();
@@ -71,6 +73,8 @@ class SchedulesIT extends AbstractStackflowIT {
             } while (result.statusCode() == 409 && System.nanoTime() < end);
             assertEquals(Map.of("echo", "One more minute"), JSON.readValue(result.body(), JobResultDTO.class).result());
 
+            assertTrue(get(SCHEDULES).body().contains("\"id\":" + created.id()));
+            schedule(200, sendJson("PUT", path, ScheduleExamples.UPDATE));
             assertNull(schedule(200, send("POST", path + "/pause")).nextFireAt());
             assertNotNull(schedule(200, send("POST", path + "/resume")).nextFireAt());
         } finally {

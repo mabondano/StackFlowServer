@@ -6105,3 +6105,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Verificado: 1786 tests con Pegasus y ModelForge, 1751 sin ellos y 60 ITs. Swagger no se abrió en el navegador.
 - **Commit:** `[L1.5] …`, con push de `v2`
 - **Siguiente:** M1.1
+### [M1.1] Matriz endpoint → prueba · 17.12.2026
+- **Agente:** Claude.
+- Medida en los logs del servidor, no escrita a mano: `docs/v2/tools/api_docs.py`.
+- Pruebas nuevas: `DataIT`, `AlertsIT`, `ArchivesIT`; más casos en otras ocho.
+- En dos endpoints de conversaciones de Pegasus la respuesta correcta es 409.
+- **Commit:** `[M1.1] …`, con push de `v2`
+- **Siguiente:** M1.2

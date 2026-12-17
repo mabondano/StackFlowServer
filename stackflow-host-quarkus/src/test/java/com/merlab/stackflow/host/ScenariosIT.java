@@ -72,6 +72,17 @@ class ScenariosIT extends AbstractStackflowIT {
         assertEquals("COMPLETED", JSON.readTree(answer.body()).get("status").asText(), answer.body());
     }
 
+    /** A signal joins the scenario and leaves it. */
+    private static void data(String path) throws Exception {
+        String signals = ApiPaths.API_BASE + ApiPaths.Signals.RESOURCE;
+        long signal = JSON.readTree(sendJson("POST", signals, "{\"name\":\"it-scenario\"}").body()).get("id").asLong();
+        HttpResponse<String> added = sendJson("POST", path + "/entities",
+                ScenarioExamples.ADD_DATA.replace("signal:12", "signal:" + signal));
+        assertEquals(201, added.statusCode(), added.body());
+        assertEquals(204, send("DELETE", path + "/entities/" + JSON.readTree(added.body()).get("id").asLong()).statusCode());
+        assertEquals(204, send("DELETE", signals + "/" + signal).statusCode());
+    }
+
     @Test
     void aDraftGetsItsProjectAndLosesIt() throws Exception {
         HttpResponse<String> created = sendJson("POST", SCENARIOS, ScenarioExamples.CREATE_DRAFT);
@@ -99,6 +110,11 @@ class ScenariosIT extends AbstractStackflowIT {
                 assertTrue(JSON.readValue(get(path + "/runs/" + run.id() + "/compare/" + run.id()).body(),
                         ScenarioCompareDTO.class).equal());
                 regression(draft.id());
+                HttpResponse<String> many = sendJson("POST", SCENARIOS + "/runs",
+                        ScenarioExamples.RUN_MANY.replace("[5,6,99]", "[" + draft.id() + "]").replace("FIXED", "LATEST"));
+                assertEquals(202, many.statusCode(), many.body());
+                assertEquals(List.of(draft.id()), JSON.readValue(many.body(), ScenarioBatchRunDTO.class).accepted());
+                data(path);
                 PageDTO<ScenarioDTO> page = JSON.readValue(get(SCENARIOS + "?limit=1").body(), new TypeReference<>() {
                 });
                 assertEquals(1, page.items().size());

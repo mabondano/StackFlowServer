@@ -127,6 +127,16 @@ class PegasusFactoryIT extends AbstractExampleIT {
         remove();
     }
 
+    /** Without a draft, in one call (J4.4). */
+    @Test
+    void filesBecomeAUseCaseAtOnce() throws Exception {
+        String body = "{\"collection\":\"" + id + "\",\"fileIds\":[\"" + a + "\",\"" + b + "\"]}";
+        JsonNode done = PegasusIT.end(read(202, sendJson("POST", RAG + "/indexing", body)).get("jobId").asText());
+        assertEquals(2, done.get("documents").size(), done.toString());
+        assertTrue(published());
+        remove();
+    }
+
     /** The steps of the Research Report, checked before (J9). */
     @Test
     void aRecipeIsCheckedAndPublished() throws Exception {

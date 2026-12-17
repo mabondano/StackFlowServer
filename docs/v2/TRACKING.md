@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **M1.1**   |
-| Último terminado     | L1.5       |
+| Siguiente micropaso  | **M1.2**   |
+| Último terminado     | M1.1       |
 | Última actualización | 17.12.2026 |
 
 ## Resumen por milestone
@@ -123,7 +123,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | K     | K1        | Métricas y Monitor                                   | 4/4   | Terminado  |
 | K     | K2        | Administración y logs                                | 3/3   | Terminado  |
 | L     | L1        | Plugins                                              | 5/5   | Terminado  |
-| M     | M1        | Pruebas y rendimiento                                | 0/3   | Pendiente  |
+| M     | M1        | Pruebas y rendimiento                                | 1/3   | En proceso |
 | M     | M2        | Documentación y seguridad                            | 0/3   | Pendiente  |
 | M     | M3        | Release                                              | 0/3   | Pendiente  |
 | M     | M4        | Ejemplos guardados en la base de datos               | 0/3   | Pendiente  |
@@ -1286,7 +1286,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| M1.1 | Matriz endpoint → IT (desde OpenAPI); cubrir huecos. |  | Pendiente |  |  |  |
+| M1.1 | Matriz endpoint → IT (desde OpenAPI); cubrir huecos. |  | Terminado | 17.12.2026 | [M1.1] | 192 de 192 endpoints, `TEST_MATRIX.md` |
 | M1.2 | Ejecución completa con y sin pegasus y modelforge. |  | Pendiente |  |  |  |
 | M1.3 | Carga: jobs concurrentes, chunks, profundidad del stack, throughput de streams; límites recomendados. |  | Pendiente |  |  |  |
 

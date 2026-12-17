@@ -156,7 +156,8 @@ public abstract class AbstractStackflowIT {
         return token;
     }
 
-    private static Properties localConfig() throws IOException {
+    /** {@value #LOCAL_CONFIG}; its values are secret. */
+    static Properties localConfig() throws IOException {
         Properties properties = new Properties();
         Path file = Path.of(LOCAL_CONFIG);
         if (Files.isRegularFile(file)) {

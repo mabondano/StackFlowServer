@@ -59,6 +59,8 @@ class StreamsIT extends AbstractExampleIT {
             assertTrue(alert.contains("\"signal\":\"REVIEW\""), alert);
             alerts.close();
             assertEquals("STOPPED", read(200, send("POST", path + "/stop")).get("state").asText());
+            read(200, sendJson("PUT", path, StreamExamples.UPDATE.replace("\"projectId\":4", "\"projectId\":" + project)));
+            assertTrue(get(STREAMS).body().contains("The next 10 prices"));
             assertEquals(5, read(200, get(path + "/results")).get("items").get(0).get("outputs").get(0).get("value").size());
         } finally {
             delete(STREAMS, stream);

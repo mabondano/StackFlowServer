@@ -39,7 +39,7 @@ abstract class AbstractExampleIT extends AbstractStackflowIT {
     static final String PROJECTS = ApiPaths.API_BASE + ApiPaths.Projects.RESOURCE;
 
     private static final String JOBS = ApiPaths.API_BASE + ApiPaths.Jobs.RESOURCE + "/";
-    private static final ObjectMapper JSON = new ObjectMapper();
+    static final ObjectMapper JSON = new ObjectMapper();
 
     static JsonNode read(int status, HttpResponse<String> answer) throws IOException {
         assertEquals(status, answer.statusCode(), answer.body());
@@ -67,11 +67,15 @@ abstract class AbstractExampleIT extends AbstractStackflowIT {
     }
 
     static long upload(String name, String mediaType) throws Exception {
+        return upload(name, mediaType, Files.readAllBytes(EXAMPLES.resolve(name)));
+    }
+
+    static long upload(String name, String mediaType, byte[] content) throws Exception {
         String boundary = "stackflow-example-it";
         ByteArrayOutputStream form = new ByteArrayOutputStream();
         form.write(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"file\"; filename=\"" + name + "\"\r\n"
                 + "Content-Type: " + mediaType + "\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
-        form.write(Files.readAllBytes(EXAMPLES.resolve(name)));
+        form.write(content);
         form.write(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.US_ASCII));
         HttpRequest request = HttpRequest.newBuilder(URI.create(baseUrl + FILES))
                 .header("Authorization", "Bearer " + token())

@@ -35,6 +35,10 @@ class ModelsIT extends AbstractExampleIT {
         long model = 0;
         try {
             model = read(201, sendJson("POST", MODELS, ModelExamples.CREATE)).get("id").asLong();
+            assertEquals("Kinds of flowers",
+                    read(200, sendJson("PUT", MODELS + "/" + model, ModelExamples.UPDATE)).get("name").asText());
+            read(200, get(MODELS + "/" + model));
+            assertTrue(get(MODELS).body().contains("Kinds of flowers"));
             String files = MODELS + "/" + model + "/files";
             read(201, sendJson("POST", files, "{\"fileId\":\"" + file + "\",\"format\":\"csv\"}"));
             assertEquals(file, read(200, get(files)).get(0).get("fileId").asLong());

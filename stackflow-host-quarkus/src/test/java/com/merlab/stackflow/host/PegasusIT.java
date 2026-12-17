@@ -117,6 +117,8 @@ class PegasusIT extends AbstractExampleIT {
         assertEquals(200, get(log + "/raw").statusCode());
         assertEquals("MEMORY_NOT_CONFIGURED", read(200, get(RAG + "/conversations/it")).get("state").asText());
         assertEquals(409, get(RAG + "/conversations").statusCode());
+        assertEquals(200, get(RAG + "/conversations/it/messages").statusCode());
+        assertEquals(409, send("DELETE", RAG + "/conversations/it").statusCode());
     }
 
     /** Two manuals become a use case that knows what is in them (J4.4). It stays, as an example. */

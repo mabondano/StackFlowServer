@@ -52,9 +52,11 @@ class StackIT extends AbstractStackflowIT {
     void stepByStep() throws Exception {
         StackSessionDTO session = read(201, send("POST", STACK + ApiPaths.Stack.SESSIONS), StackSessionDTO.class);
         String path = STACK + ApiPaths.Stack.SESSIONS + "/" + session.id();
+        assertEquals(session.id(), read(200, get(path), StackSessionDTO.class).id());
         try {
             assertEquals(2, read(200, sendJson("POST", path + "/push", StackExamples.PUSH), StackSessionDTO.class).depth());
-            assertEquals(1, read(200, sendJson("POST", path + "/apply", StackExamples.APPLY), StackSessionDTO.class).depth());
+            assertEquals(1, read(200, sendJson("POST", path + "/apply", StackExamples.APPLY),
+                    StackSessionDTO.class).depth());
             assertEquals(1, read(200, get(path + "/snapshot"), StackSnapshotDTO.class).elements().size());
             assertEquals(0, read(200, send("POST", path + "/pop"), StackSessionDTO.class).depth());
         } finally {

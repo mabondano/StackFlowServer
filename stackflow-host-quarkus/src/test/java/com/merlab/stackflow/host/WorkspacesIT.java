@@ -52,6 +52,9 @@ class WorkspacesIT extends AbstractStackflowIT {
             List<WorkspaceDTO> list = JSON.readValue(get(WORKSPACES).body(), new TypeReference<>() {
             });
             assertTrue(list.contains(workspace));
+            HttpResponse<String> changed = sendJson("PUT", WORKSPACES + "/" + id,
+                    WorkspaceExamples.UPDATE.replace("\"objectId\":4", "\"objectId\":" + project));
+            assertEquals(200, changed.statusCode(), changed.body());
         } finally {
             assertEquals(204, send("DELETE", PROJECTS + "/" + project).statusCode());
         }
