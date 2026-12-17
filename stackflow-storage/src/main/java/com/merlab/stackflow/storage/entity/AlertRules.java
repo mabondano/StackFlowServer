@@ -34,7 +34,9 @@ import java.time.Instant;
     @NamedQuery(name = "AlertRules.findByUser",
             query = "SELECT r FROM AlertRules r WHERE r.creatorId = :user ORDER BY r.id"),
     @NamedQuery(name = "AlertRules.findByStream",
-            query = "SELECT r FROM AlertRules r WHERE r.streamId = :stream AND r.enabled = TRUE ORDER BY r.id")})
+            query = "SELECT r FROM AlertRules r WHERE r.streamId = :stream AND r.enabled = TRUE ORDER BY r.id"),
+    @NamedQuery(name = "AlertRules.findOfServer",
+            query = "SELECT r FROM AlertRules r WHERE r.streamId IS NULL AND r.enabled = TRUE ORDER BY r.id")})
 public class AlertRules implements Serializable {
 
     private static final long serialVersionUID = 1L;

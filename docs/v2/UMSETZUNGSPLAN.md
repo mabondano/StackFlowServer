@@ -6047,3 +6047,9 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Con ejemplo en Swagger y prueba de caja negra (`MonitorIT`). La clase tiene también `GET /admin/components` (K2.1).
 - **Commit:** `[K1.3] …`, con push de `v2`
 - **Siguiente:** K1.4
+### [K1.4] Alertas del servidor · 17.12.2026
+- **Agente:** Claude.
+- Memoria, fallos y colas: tres ejemplos listos en `POST /alert-rules`. Solo ADMIN. El servidor mira cada 15 s.
+- La prueba hace saltar una alerta de memoria en el servidor, con su tiempo de descanso.
+- **Commit:** `[K1.4] …`, con push de `v2`
+- **Siguiente:** K2.1

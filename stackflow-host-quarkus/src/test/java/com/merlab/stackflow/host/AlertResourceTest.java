@@ -188,7 +188,7 @@ class AlertResourceTest {
         as(owner).body(AlertExamples.CREATE.replace("\"streamId\":3", "\"streamId\":999999")).when().post(RULES).then()
                 .statusCode(400).body("details[0].field", equalTo("streamId"));
         as(owner).body(AlertExamples.CREATE.replace("\"streamId\":3,", "")).when().post(RULES).then()
-                .statusCode(400).body("details[0].field", equalTo("streamId"));
+                .statusCode(403);
         as(owner).when().get(ALERTS + "?from=yesterday").then().statusCode(400).body("details[0].field", equalTo("from"));
         as(owner).when().get(ALERTS + "?state=NEW").then().statusCode(400);
     }

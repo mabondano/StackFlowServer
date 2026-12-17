@@ -21,6 +21,7 @@ import com.merlab.stackflow.jobs.OrchestratorService;
 import com.merlab.stackflow.pipeline.AlertRuleEvaluator;
 import com.merlab.stackflow.pipeline.StreamResult;
 import com.merlab.stackflow.pipeline.StreamService;
+import com.merlab.stackflow.ports.ServerMetrics;
 import com.merlab.stackflow.storage.dao.AlertDao;
 import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.entity.AlertEvents;
@@ -33,6 +34,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -55,10 +57,15 @@ public class AlertWatcher {
     private final OrchestratorService orchestrator;
     private final ScenarioRunService scenarioRuns;
     private final UseCaseRunService useCaseRuns;
+    private final ServerMetrics server;
+    /** Of the last look at the server, for {@code RATE}. */
+    private Map<String, Double> before = Map.of();
 
     @Inject
     public AlertWatcher(AlertDao alerts, UserDao users, StreamService streams, AlertBus bus,
-            OrchestratorService orchestrator, ScenarioRunService scenarioRuns, UseCaseRunService useCaseRuns) {
+            OrchestratorService orchestrator, ScenarioRunService scenarioRuns, UseCaseRunService useCaseRuns,
+            ServerMetrics server) {
+        this.server = server;
         this.alerts = alerts;
         this.users = users;
         this.streams = streams;
@@ -81,19 +88,48 @@ public class AlertWatcher {
         }
     }
 
+    /** Compares the numbers of the server with the rules that have no stream (K1.4). The host calls it again and again. */
+    public synchronized void checkServer() {
+        try {
+            List<AlertRules> rules = alerts.findRulesOfServer();
+            if (rules.isEmpty()) {
+                before = Map.of();
+                return;
+            }
+            Map<String, Double> now = server.metrics();
+            for (AlertRules rule : rules) {
+                Double value = AlertRuleEvaluator.crossed(rule.getCondition(), rule.getThreshold(),
+                        now.get(rule.getMetric()), before.get(rule.getMetric()));
+                Users user = users.findById(rule.getCreatorId());
+                if (value != null && user != null && isAdmin(user)) {
+                    raise(rule, user, null, value);
+                }
+            }
+            before = now;
+        } catch (RuntimeException e) {
+            LOG.log(Level.SEVERE, "The alert rules of the server could not be checked", e);
+        }
+    }
+
     private void check(AlertRules rule, StreamResult result) {
         Users user = users.findById(rule.getCreatorId());
         Double previous = AlertRuleEvaluator.RATE.equals(rule.getCondition()) ? AlertRuleEvaluator.value(rule.getMetric(),
                 before(result)) : null;
         Double value = AlertRuleEvaluator.crossed(rule.getCondition(), rule.getThreshold(),
                 AlertRuleEvaluator.value(rule.getMetric(), result), previous);
+        if (value != null && user != null && maySee(user, result.streamId())) {
+            raise(rule, user, result.windowIndex(), value);
+        }
+    }
+
+    /** @param window {@code null} for a rule of the server */
+    private void raise(AlertRules rule, Users user, Long window, double value) {
         Instant now = Instant.now().truncatedTo(ChronoUnit.MILLIS);
-        if (value == null || user == null || !maySee(user, result.streamId())
-                || AlertRuleEvaluator.resting(alerts.lastAlert(rule.getId()), rule.getCooldownSeconds(), now)) {
+        if (AlertRuleEvaluator.resting(alerts.lastAlert(rule.getId()), rule.getCooldownSeconds(), now)) {
             return;
         }
-        AlertEvents alert = new AlertEvents(user.getId(), rule.getId(), rule.getName(), result.streamId(),
-                result.windowIndex(), rule.getMetric(), rule.getCondition(), rule.getThreshold(), value, rule.getSeverity(),
+        AlertEvents alert = new AlertEvents(user.getId(), rule.getId(), rule.getName(), rule.getStreamId(),
+                window, rule.getMetric(), rule.getCondition(), rule.getThreshold(), value, rule.getSeverity(),
                 AlertRuleEvaluator.message(rule.getMetric(), rule.getCondition(), rule.getThreshold(), value),
                 rule.getSignal(), now);
         alerts.saveAlert(alert);

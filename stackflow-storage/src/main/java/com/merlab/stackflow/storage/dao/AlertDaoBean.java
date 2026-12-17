@@ -53,6 +53,11 @@ public class AlertDaoBean implements AlertDao {
     }
 
     @Override
+    public List<AlertRules> findRulesOfServer() {
+        return em.createNamedQuery("AlertRules.findOfServer", AlertRules.class).getResultList();
+    }
+
+    @Override
     public void saveRule(AlertRules rule) {
         em.persist(rule);
         em.flush();

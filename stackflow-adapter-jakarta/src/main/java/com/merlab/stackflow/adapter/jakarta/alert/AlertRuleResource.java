@@ -122,7 +122,13 @@ public class AlertRuleResource {
                         value = AlertExamples.CREATE),
                 @ExampleObject(name = "rate", summary = "A metric has changed", value = AlertExamples.CREATE_RATE),
                 @ExampleObject(name = "actions", summary = "Says SELL and runs a scenario and a use case; use your ids",
-                        value = AlertExamples.CREATE_ACTIONS)}))
+                        value = AlertExamples.CREATE_ACTIONS),
+                @ExampleObject(name = "memory", summary = "ADMIN: the server has little memory left",
+                        value = AlertExamples.CREATE_MEMORY),
+                @ExampleObject(name = "failures", summary = "ADMIN: a job has failed",
+                        value = AlertExamples.CREATE_FAILURES),
+                @ExampleObject(name = "queue", summary = "ADMIN: too many jobs wait",
+                        value = AlertExamples.CREATE_QUEUE)}))
     @APIResponse(responseCode = "201", description = "Created; it counts from the next window on",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
                     schema = @Schema(implementation = AlertRuleDTO.class),

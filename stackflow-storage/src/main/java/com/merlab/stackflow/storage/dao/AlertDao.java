@@ -31,6 +31,9 @@ public interface AlertDao {
     /** The enabled rules of a stream. */
     List<AlertRules> findRulesOfStream(long streamId);
 
+    /** The enabled rules for the numbers of the server (K1.4). */
+    List<AlertRules> findRulesOfServer();
+
     void saveRule(AlertRules rule);
 
     void updateRule(AlertRules rule);

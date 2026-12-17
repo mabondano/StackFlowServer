@@ -16,10 +16,12 @@
 package com.merlab.stackflow.scenario;
 
 import com.merlab.stackflow.domain.error.ErrorDetail;
+import com.merlab.stackflow.domain.error.ForbiddenException;
 import com.merlab.stackflow.domain.error.NotFoundException;
 import com.merlab.stackflow.domain.error.UnauthorizedException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.pipeline.StreamService;
+import com.merlab.stackflow.ports.ServerMetrics;
 import com.merlab.stackflow.storage.dao.AlertDao;
 import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.entity.AlertEvents;
@@ -31,6 +33,7 @@ import jakarta.transaction.Transactional;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Set;
 
 /** {@link AlertService}. */
 @ApplicationScoped
@@ -44,10 +47,12 @@ public class AlertServiceBean implements AlertService {
     private final StreamService streams;
     private final ScenarioManager scenarios;
     private final UseCaseService useCases;
+    private final ServerMetrics server;
 
     @Inject
     public AlertServiceBean(AlertDao alerts, UserDao users, StreamService streams, ScenarioManager scenarios,
-            UseCaseService useCases) {
+            UseCaseService useCases, ServerMetrics server) {
+        this.server = server;
         this.alerts = alerts;
         this.users = users;
         this.streams = streams;
@@ -87,12 +92,13 @@ public class AlertServiceBean implements AlertService {
 
     private void fill(AlertRules rule, String username, boolean admin, AlertRuleContent content) {
         if (content.streamId() == null) {
-            throw invalid("streamId", "must not be empty; rules for the values of the server come later");
-        }
-        try {
-            streams.get(username, admin, content.streamId());
-        } catch (NotFoundException e) {
-            throw invalid("streamId", "there is no stream " + content.streamId() + " that you can see");
+            checkServerRule(admin, content.metric());
+        } else {
+            try {
+                streams.get(username, admin, content.streamId());
+            } catch (NotFoundException e) {
+                throw invalid("streamId", "there is no stream " + content.streamId() + " that you can see");
+            }
         }
         if (content.scenarioId() != null && !scenarios.isVisible(username, admin, content.scenarioId())) {
             throw invalid("scenarioId", "there is no scenario " + content.scenarioId() + " that you can see");
@@ -111,6 +117,17 @@ public class AlertServiceBean implements AlertService {
         rule.setSignal(content.signal());
         rule.setScenarioId(content.scenarioId());
         rule.setUseCaseId(content.useCaseId());
+    }
+
+    /** The numbers of the server are for administrators, like {@code GET /admin/metrics} (K1.4). */
+    private void checkServerRule(boolean admin, String metric) {
+        if (!admin) {
+            throw new ForbiddenException("A rule without streamId watches the server and needs the role ADMIN");
+        }
+        Set<String> names = server.metrics().keySet();
+        if (!names.contains(metric)) {
+            throw invalid("metric", "without streamId it must be a metric of the server: " + String.join(", ", names));
+        }
     }
 
     @Override

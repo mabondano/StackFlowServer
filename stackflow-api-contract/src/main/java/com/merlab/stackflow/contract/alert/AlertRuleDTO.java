@@ -29,7 +29,8 @@ import jakarta.validation.constraints.Size;
  *
  * <p>The metric is one of the {@code metrics} of a stream's window results ({@code StreamResultDTO}) when
  * {@code streamId} is set, or {@code output}: the last number of the last output, such as a mean or the last
- * forecast price (DA-020). Without {@code streamId} it is a server metric of the monitor (group K); until then 400.
+ * forecast price (DA-020). Without {@code streamId} it is a metric of the server, one of {@code GET /admin/metrics}, and
+ * only for ADMIN (K1.4).
  * Conditions:</p>
  * <ul>
  *   <li>{@code GT}: value {@code > threshold};</li>

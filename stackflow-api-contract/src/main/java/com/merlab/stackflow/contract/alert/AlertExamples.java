@@ -18,6 +18,21 @@ package com.merlab.stackflow.contract.alert;
 /** Ready-to-run examples for Swagger UI of {@code /alert-rules} and {@code /alerts} (I3.2). */
 public final class AlertExamples {
 
+    /** Body of {@code POST /alert-rules} (ADMIN): the server has little memory left (K1.4). */
+    public static final String CREATE_MEMORY = """
+            {"name":"Little memory left","metric":"jvm.heap.used.percent","condition":"GT","threshold":90,
+             "severity":"CRITICAL","cooldownSeconds":600}""";
+
+    /** Body of {@code POST /alert-rules} (ADMIN): a job has failed since the last look. */
+    public static final String CREATE_FAILURES = """
+            {"name":"A job has failed","metric":"jobs.failed.total","condition":"RATE","threshold":0,
+             "severity":"WARNING","cooldownSeconds":60}""";
+
+    /** Body of {@code POST /alert-rules} (ADMIN): too many jobs wait. */
+    public static final String CREATE_QUEUE = """
+            {"name":"Too many jobs wait","metric":"jobs.pending","condition":"GT","threshold":20,
+             "severity":"WARNING","cooldownSeconds":600}""";
+
     /** Body of {@code POST /alert-rules}: the last forecast price. */
     public static final String CREATE = """
             {"name":"EURUSD forecast is high","streamId":3,"metric":"output","condition":"GT","threshold":1.09,
