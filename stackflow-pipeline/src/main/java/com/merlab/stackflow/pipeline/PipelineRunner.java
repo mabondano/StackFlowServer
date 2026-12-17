@@ -57,7 +57,7 @@ public class PipelineRunner {
     public PipelineRunner(MerLabCorePort merLabCore, MLCoreService mlCore) {
         this.merLabCore = merLabCore;
         this.mlCore = mlCore;
-        this.words = new ProgramWords(merLabCore.listRpnOperations());
+        this.words = new ProgramWords(merLabCore::listRpnOperations);
     }
 
     /**

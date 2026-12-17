@@ -72,7 +72,7 @@ public class PipelineExecutorBean implements PipelineExecutor {
         this.lent = lent;
         this.signals = signals;
         this.limits = limits;
-        this.program = new ProgramCheck(merLabCore.listRpnOperations());
+        this.program = new ProgramCheck(merLabCore::listRpnOperations);
         this.runner = new PipelineRunner(merLabCore, mlCore);
         this.batch = batch;
     }

@@ -22,9 +22,9 @@ import com.merlab.stackflow.domain.pipeline.ConfigNames;
 import com.merlab.stackflow.domain.pipeline.PipelineStep;
 import com.merlab.stackflow.rpn.RpnExpression;
 import java.util.List;
-import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
+import java.util.function.Supplier;
 
 /** What the words of an RPN step mean (GSM2.1): an operation, a name of the configuration or a value. Plain Java. */
 final class ProgramWords {
@@ -32,12 +32,11 @@ final class ProgramWords {
     /** Words of an expression that are neither operations nor names. */
     private static final Set<String> RESERVED = Set.of("pad", "true", "false", "NaN", "Infinity");
 
-    private final Map<String, Integer> arities;
+    private final Supplier<List<OperationDescriptor>> operations;
 
-    /** @param operations every RPN operation of MerLabCore */
-    ProgramWords(List<OperationDescriptor> operations) {
-        this.arities = operations.stream()
-                .collect(Collectors.toUnmodifiableMap(OperationDescriptor::token, OperationDescriptor::arity));
+    /** @param operations every operation of the stack; asked each time, because plugins come and go (L1.4) */
+    ProgramWords(Supplier<List<OperationDescriptor>> operations) {
+        this.operations = operations;
     }
 
     /** @throws ValidationFailedException (400) with the detail {@code operation} if a quote is not closed */
@@ -51,12 +50,16 @@ final class ProgramWords {
     }
 
     boolean isOperation(String token) {
-        return arities.containsKey(token);
+        return find(token).isPresent();
     }
 
     /** How many elements the operation takes from the stack. */
     int arity(String operation) {
-        return arities.get(operation);
+        return find(operation).orElseThrow().arity();
+    }
+
+    private Optional<OperationDescriptor> find(String token) {
+        return operations.get().stream().filter(operation -> operation.token().equals(token)).findFirst();
     }
 
     boolean isReserved(String token) {

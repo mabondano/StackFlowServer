@@ -36,7 +36,7 @@ import org.junit.jupiter.api.Test;
 class ProgramCheckTest {
 
     private final ProgramCheck check = new ProgramCheck(
-            List.of(operation("fft", 1), operation("+", 2), operation("lpf", 2)));
+            () -> List.of(operation("fft", 1), operation("+", 2), operation("lpf", 2)));
 
     private static OperationDescriptor operation(String token, int arity) {
         return new OperationDescriptor(token, token, "Test", arity, null, null, OperationSource.MERLABCORE_RPN, false);

@@ -28,6 +28,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 
 /**
  * What a program still needs before it can run (GSM3.2, DISENO_GSM §4). It looks at the program only; whether the data
@@ -43,8 +44,8 @@ public class ProgramCheck {
 
     private final ProgramWords words;
 
-    /** @param operations every RPN operation of MerLabCore */
-    public ProgramCheck(List<OperationDescriptor> operations) {
+    /** @param operations every operation of the stack; asked each time, because plugins come and go (L1.4) */
+    public ProgramCheck(Supplier<List<OperationDescriptor>> operations) {
         this.words = new ProgramWords(operations);
     }
 

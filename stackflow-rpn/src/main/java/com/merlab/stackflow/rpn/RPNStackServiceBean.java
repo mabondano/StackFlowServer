@@ -123,7 +123,7 @@ public class RPNStackServiceBean implements RPNStackService, MetricSource {
     @Override
     public List<StackElement> execute(String username, OperationDescriptor operation, List<StackElement> given,
             Map<String, Object> options) {
-        if (operation.source() != OperationSource.MERLABCORE_RPN) {
+        if (operation.source() == OperationSource.MERLABCORE_ALGORITHM) {
             throw new CapabilityNotSupportedException(
                     operation.token() + " is an algorithm; run it with POST /ml/algorithms/{id}/runs");
         }

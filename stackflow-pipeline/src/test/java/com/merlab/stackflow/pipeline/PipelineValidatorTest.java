@@ -61,9 +61,10 @@ class PipelineValidatorTest {
         when(mlCore.shape(K_MEANS)).thenReturn(Optional.of(new AlgorithmShape(
                 List.of(new AlgorithmShape.Call("new", List.of())),
                 List.of(new AlgorithmShape.Call("fit", List.of()), new AlgorithmShape.Call("predict", List.of())))));
-        validator = new PipelineValidator(Stream.of("norm", "lpf", "fft", "movavg", "+")
+        List<OperationDescriptor> operations = Stream.of("norm", "lpf", "fft", "movavg", "+")
                 .map(token -> new OperationDescriptor(token, token, "Filter", 1, null, null,
-                        OperationSource.MERLABCORE_RPN, false)).toList(), mlCore);
+                        OperationSource.MERLABCORE_RPN, false)).toList();
+        validator = new PipelineValidator(() -> operations, mlCore);
     }
 
     private static CatalogEntry entry(CatalogEntry.Kind kind, boolean executable) {

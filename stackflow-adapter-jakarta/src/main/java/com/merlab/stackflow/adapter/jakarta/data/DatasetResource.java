@@ -140,8 +140,9 @@ public class DatasetResource {
     @POST
     @Path(ApiPaths.Datasets.IMPORT)
     @Operation(summary = "Import a file as a dataset", description = "Upload the file first with POST /files, then give "
-            + "its fileId. Formats: CSV, OHLCV_CSV, JSON and HDF5. A file of stackflow.data.importJobBytes (16 MiB) or more "
-            + "is imported by a DATA_IMPORT job: the answer is 202 with the job, whose result has the id.")
+            + "its fileId. Formats: CSV, OHLCV_CSV, JSON and HDF5, and those of the plugins. "
+            + "A file of stackflow.data.importJobBytes (16 MiB) or more is imported by a "
+            + "DATA_IMPORT job: the answer is 202 with the job, whose result has the id.")
     @RequestBody(required = true, content = @Content(mediaType = MediaType.APPLICATION_JSON,
             schema = @Schema(implementation = ImportDTO.class), examples = {
                 @ExampleObject(name = "csv", summary = "Columns of a CSV file", value = DataExamples.IMPORT_CSV),

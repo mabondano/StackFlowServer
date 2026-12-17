@@ -33,6 +33,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -59,8 +60,8 @@ public class PipelineValidator {
     private final ProgramWords words;
     private final MLCoreService mlCore;
 
-    /** @param operations every RPN operation of MerLabCore */
-    public PipelineValidator(List<OperationDescriptor> operations, MLCoreService mlCore) {
+    /** @param operations every operation of the stack; asked each time, because plugins come and go (L1.4) */
+    public PipelineValidator(Supplier<List<OperationDescriptor>> operations, MLCoreService mlCore) {
         this.words = new ProgramWords(operations);
         this.mlCore = mlCore;
     }

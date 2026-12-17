@@ -22,9 +22,12 @@ import com.merlab.signals.rpn.RPNEngine;
 import com.merlab.signals.rpn.RPNParser;
 import com.merlab.signals.rpn.RPNStack;
 import com.merlab.stackflow.domain.error.StackflowException;
+import com.merlab.stackflow.domain.error.UnprocessableResultException;
 import com.merlab.stackflow.domain.stack.RpnResult;
 import com.merlab.stackflow.domain.stack.StackElement;
+import com.merlab.stackflow.plugin.PluginOperation;
 import com.merlab.stackflow.ports.MerLabCorePort;
+import com.merlab.stackflow.ports.PluginExtensions;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -33,6 +36,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * One calculation on an RPN stack of MerLabCore (E2.3), from the elements of StackFlow to the result. Operations and
@@ -40,6 +45,8 @@ import java.util.function.Function;
  * {@code false} and variables that are no signals.
  */
 final class RpnCalculation {
+
+    private static final Logger LOG = Logger.getLogger(RpnCalculation.class.getName());
 
     private static final String PAD = "pad";
 
@@ -50,6 +57,7 @@ final class RpnCalculation {
     private final List<StackElement> plots = new ArrayList<>();
     private final List<String> saved = new ArrayList<>();
     private final Function<StackElement, String> store;
+    private final PluginExtensions plugins;
     private final RPNEngine engine = ServerOperations.engine(this::plot, this::save);
     private final RPNParser parser = new RPNParser(engine);
     private final RPNStack stack = new RPNStack();
@@ -79,7 +87,13 @@ final class RpnCalculation {
     }
 
     RpnCalculation(List<StackElement> inputs, Function<StackElement, String> store) {
+        this(inputs, store, PluginExtensions.NONE);
+    }
+
+    /** @param plugins their operations work like those of MerLabCore (L1.4) */
+    RpnCalculation(List<StackElement> inputs, Function<StackElement, String> store, PluginExtensions plugins) {
         this.store = store;
+        this.plugins = plugins;
         inputs.forEach(this::push);
     }
 
@@ -135,7 +149,8 @@ final class RpnCalculation {
     }
 
     private boolean known(String token, Map<String, StackElement> variables) {
-        return engine.hasOp(token) || PAD.equals(token) || variables.containsKey(token) || literal(token) || number(token);
+        return engine.hasOp(token) || PAD.equals(token) || variables.containsKey(token) || literal(token) || number(token)
+                || plugins.operation(token) != null;
     }
 
     private void step(String token, Map<String, StackElement> variables) {
@@ -149,10 +164,43 @@ final class RpnCalculation {
             push(variables.get(token));
         } else if (literal(token)) {
             push(StackElement.text(quoted(token) ? token.substring(1, token.length() - 1) : token));
-        } else {
+        } else if (number(token)) {
             parse(List.of(token));
             grow(1);
+        } else {
+            apply(token);
         }
+    }
+
+    /** An operation of a plugin: foreign code, so its result is checked. */
+    private void apply(String token) {
+        PluginOperation operation = plugins.operation(token);
+        if (operation == null) {
+            throw new IllegalArgumentException("its plugin was disabled in this moment");
+        }
+        if (stack.size() < operation.arity()) {
+            throw tooFew(operation.arity());
+        }
+        Deque<StackElement> inputs = new ArrayDeque<>();
+        for (int i = 0; i < operation.arity(); i++) {
+            inputs.addFirst(codec.encode(stack.pop()));
+            values -= sizes.pop();
+        }
+        List<StackElement> results;
+        try {
+            results = List.copyOf(operation.calculation().apply(List.copyOf(inputs)));
+        } catch (StackflowException | IllegalArgumentException ex) {
+            throw ex;
+        } catch (RuntimeException | LinkageError | StackOverflowError ex) {
+            LOG.log(Level.WARNING, "The operation " + token + " of a plugin failed", ex);
+            throw new UnprocessableResultException("The operation " + token + " of a plugin failed: "
+                    + ex.getClass().getSimpleName(), null);
+        }
+        if (results.stream().anyMatch(StackElement::isReference)) {
+            throw new UnprocessableResultException("The operation " + token + " of a plugin left a reference, not values",
+                    null);
+        }
+        results.forEach(this::push);
     }
 
     private void push(StackElement element) {
@@ -189,8 +237,7 @@ final class RpnCalculation {
     private void operation(String token) {
         int arity = engine.findOperationByName(token).arity();
         if (stack.size() < arity) {
-            throw new IllegalArgumentException("needs " + arity + (arity == 1 ? " element" : " elements")
-                    + ", the stack has " + stack.size());
+            throw tooFew(arity);
         }
         String types = types(arity);
         try {
@@ -221,6 +268,11 @@ final class RpnCalculation {
             throw new IllegalArgumentException(
                     emptyOrNegative ? "a signal is empty or a number is too small or too large" : ex.getMessage(), ex);
         }
+    }
+
+    private IllegalArgumentException tooFew(int arity) {
+        return new IllegalArgumentException("needs " + arity + (arity == 1 ? " element" : " elements")
+                + ", the stack has " + stack.size());
     }
 
     private void parse(List<String> tokens) {

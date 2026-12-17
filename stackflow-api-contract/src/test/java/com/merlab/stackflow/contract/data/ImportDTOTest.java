@@ -25,7 +25,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashSet;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -51,14 +50,18 @@ class ImportDTOTest {
 
     @Test
     void everyFormatIsAccepted() {
-        for (String format : ImportDTO.FORMAT_PATTERN.split("\\|")) {
+        for (String format : ImportDTO.SIGNAL_FORMATS) {
             assertValid(new ImportDTO("1", format, null));
         }
+        for (String format : ImportDTO.DATASET_FORMATS) {
+            assertValid(new ImportDTO("1", format, null));
+        }
+        assertValid(new ImportDTO("1", "LINES", null)); // of a plugin
     }
 
     @Test
     void formatListsMatchTheDesign() {
-        Set<String> all = new HashSet<>(List.of(ImportDTO.FORMAT_PATTERN.split("\\|")));
+        Set<String> all = Set.of("WAV", "CSV", "OHLCV_CSV", "JSON", "HDF5", "IMAGE");
         Set<String> union = new HashSet<>(ImportDTO.SIGNAL_FORMATS);
         union.addAll(ImportDTO.DATASET_FORMATS);
         assertEquals(all, union);
@@ -72,7 +75,7 @@ class ImportDTOTest {
 
     @Test
     void unknownOrMissingValuesAreRejected() {
-        for (String format : new String[] {"MP3", "wav", "XLSX", ""}) {
+        for (String format : new String[] {"wav", "2D", "A B", ""}) {
             assertEquals(Set.of("format"), violatedFields(new ImportDTO("1", format, null)), format);
         }
         assertEquals(Set.of("fileId", "format"), violatedFields(new ImportDTO(" ", null, null)));

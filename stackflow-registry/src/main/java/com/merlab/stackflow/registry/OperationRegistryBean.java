@@ -27,16 +27,22 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
-/** {@link OperationRegistry} (E3.1). It reads the list of MerLabCore once, at start, and never changes it. */
+/**
+ * {@link OperationRegistry} (E3.1). It reads the list of MerLabCore once, at start; the operations of the plugins (L1.4)
+ * come and go, so it asks for them each time.
+ */
 @ApplicationScoped
 public class OperationRegistryBean implements OperationRegistry {
 
+    private final MerLabCorePort merLabCore;
     private final Map<String, OperationDescriptor> operations;
 
     @Inject
     public OperationRegistryBean(MerLabCorePort merLabCore) {
+        this.merLabCore = merLabCore;
         Map<String, OperationDescriptor> all = new LinkedHashMap<>();
-        Stream.concat(merLabCore.listRpnOperations().stream(), merLabCore.listAlgorithms().stream()).forEach(operation -> {
+        Stream.concat(merLabCore.listRpnOperations().stream().filter(operation -> !isOfPlugin(operation)),
+                merLabCore.listAlgorithms().stream()).forEach(operation -> {
             if (all.putIfAbsent(operation.token(), operation) != null) {
                 throw new IllegalStateException("two operations with the same token: " + operation.token());
             }
@@ -47,19 +53,27 @@ public class OperationRegistryBean implements OperationRegistry {
     @Override
     public OperationDescriptor get(String token) {
         OperationDescriptor operation = operations.get(token);
-        if (operation == null) {
-            throw new NotFoundException("Operation not found: " + token);
-        }
-        return operation;
+        return operation != null ? operation : all().filter(other -> other.token().equals(token)).findFirst()
+                .orElseThrow(() -> new NotFoundException("Operation not found: " + token));
     }
 
     @Override
     public List<OperationDescriptor> search(OperationQuery query) {
-        return operations.values().stream().filter(query::matches).toList();
+        return all().filter(query::matches).toList();
     }
 
     @Override
     public long count(OperationSource source) {
-        return operations.values().stream().filter(operation -> operation.source() == source).count();
+        return all().filter(operation -> operation.source() == source).count();
+    }
+
+    /** MerLabCore first, then the plugins. */
+    private Stream<OperationDescriptor> all() {
+        return Stream.concat(operations.values().stream(),
+                merLabCore.listRpnOperations().stream().filter(OperationRegistryBean::isOfPlugin));
+    }
+
+    private static boolean isOfPlugin(OperationDescriptor operation) {
+        return operation.source() == OperationSource.PLUGIN;
     }
 }

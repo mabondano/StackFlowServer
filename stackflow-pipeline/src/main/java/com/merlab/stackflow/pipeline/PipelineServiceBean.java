@@ -70,7 +70,7 @@ public class PipelineServiceBean implements PipelineService {
         this.pipelines = pipelines;
         this.users = users;
         this.data = data;
-        this.validator = new PipelineValidator(merLabCore.listRpnOperations(), mlCore);
+        this.validator = new PipelineValidator(merLabCore::listRpnOperations, mlCore);
         this.changes = changes;
     }
 

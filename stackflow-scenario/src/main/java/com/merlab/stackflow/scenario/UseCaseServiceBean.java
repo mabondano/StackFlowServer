@@ -77,7 +77,7 @@ public class UseCaseServiceBean implements UseCaseService {
         this.scenarios = scenarios;
         this.scenarioRuns = scenarioRuns;
         this.pipelines = pipelines;
-        this.check = new UseCaseCheck(new PipelineValidator(merLabCore.listRpnOperations(), mlCore), executor);
+        this.check = new UseCaseCheck(new PipelineValidator(merLabCore::listRpnOperations, mlCore), executor);
         this.archives = archives;
     }
 

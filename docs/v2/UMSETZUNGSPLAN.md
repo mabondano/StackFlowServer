@@ -6094,3 +6094,8 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - DA-026.
 - **Commit:** `[L1.3] …`, con push de `v2`
 - **Siguiente:** L1.4
+### [L1.4] Operaciones y formatos de los plugins · 17.12.2026
+- **Agente:** Claude.
+- Una operación de un plugin se puede mezclar con las de MerLabCore en una misma expresión. El resultado de un plugin se comprueba.
+- **Commit:** `[L1.4] …`, con push de `v2`
+- **Siguiente:** L1.5

@@ -23,7 +23,9 @@ import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.file.StoredFile;
 import com.merlab.stackflow.domain.stack.ElementType;
 import com.merlab.stackflow.domain.stack.StackElement;
+import com.merlab.stackflow.plugin.PluginImporter;
 import com.merlab.stackflow.ports.MerLabCorePort;
+import com.merlab.stackflow.ports.PluginExtensions;
 import com.merlab.stackflow.storage.data.DataManagerService;
 import com.merlab.stackflow.storage.file.FileStorageService;
 import com.merlab.stackflow.storage.importer.CsvImporter;
@@ -40,6 +42,8 @@ import jakarta.inject.Inject;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -60,14 +64,16 @@ public class DataImportServiceBean implements DataImportService {
     private final DataService service;
     private final ConfigProvider config;
     private final List<FileImporter> importers;
+    private final PluginExtensions plugins;
 
     @Inject
     public DataImportServiceBean(FileStorageService files, DataManagerService data, DataService service,
-            ConfigProvider config, MerLabCorePort merLabCore) {
+            ConfigProvider config, MerLabCorePort merLabCore, PluginExtensions plugins) {
         this.files = files;
         this.data = data;
         this.service = service;
         this.config = config;
+        this.plugins = plugins;
         this.importers = List.of(new WavImporter(), new CsvImporter(), new OhlcvImporter(), new JsonImporter(),
                 new Hdf5Importer(merLabCore), new ImageImporter());
     }
@@ -75,9 +81,9 @@ public class DataImportServiceBean implements DataImportService {
     @Override
     public boolean check(String username, boolean admin, ElementType target, String fileId, String format,
             Map<String, Object> options) {
-        ImportFormat kind = format(target, format);
+        FileImporter importer = importer(target, format);
         Map<String, Object> given = options == null ? Map.of() : options;
-        ImportOptions.check(importer(kind), given);
+        ImportOptions.check(importer, given);
         if (given.containsKey("projectId") && target == ElementType.DATASET) {
             throw invalid("options.projectId", "a dataset belongs to no project; only a signal does");
         }
@@ -93,16 +99,15 @@ public class DataImportServiceBean implements DataImportService {
             Map<String, Object> options) {
         check(username, admin, target, fileId, format, options);
         Map<String, Object> given = options == null ? Map.of() : options;
-        ImportFormat kind = ImportFormat.valueOf(format);
         StoredFile file = file(username, admin, fileId);
         StackElement element;
         try (InputStream content = files.open(Long.parseLong(file.id()))) {
-            element = importer(kind).read(content, target, given);
+            element = importer(target, format).read(content, target, given);
         } catch (IOException ex) {
             throw new UncheckedIOException("File " + fileId + " cannot be read", ex);
         }
         Map<String, Object> meta = new LinkedHashMap<>(element.meta());
-        meta.put("format", kind.name());
+        meta.put("format", format);
         meta.put("origin", "IMPORT");
         meta.put("fileId", file.id());
         String name = given.get("name") instanceof String text ? text.strip() : baseName(file.fileName());
@@ -136,24 +141,28 @@ public class DataImportServiceBean implements DataImportService {
         }
     }
 
-    private static ImportFormat format(ElementType target, String format) {
-        ImportFormat kind;
-        try {
-            kind = ImportFormat.valueOf(format);
-        } catch (IllegalArgumentException | NullPointerException ex) {
-            throw invalid("format", "must be one of " + List.of(ImportFormat.values()));
+    /** The formats of the server first, then those of the plugins (L1.4). */
+    private FileImporter importer(ElementType target, String format) {
+        List<ImportFormat> own = target == ElementType.SIGNAL ? SIGNAL_FORMATS : DATASET_FORMATS;
+        for (FileImporter importer : importers) {
+            if (own.stream().anyMatch(kind -> kind.name().equals(format) && importer.supports(kind))) {
+                return importer;
+            }
         }
-        List<ImportFormat> allowed = target == ElementType.SIGNAL ? SIGNAL_FORMATS : DATASET_FORMATS;
-        if (!allowed.contains(kind)) {
-            throw invalid("format", kind + " does not make a " + target.name().toLowerCase() + "; use one of "
-                    + allowed);
+        List<String> allowed = new ArrayList<>(own.stream().map(ImportFormat::name).toList());
+        boolean known = Arrays.stream(ImportFormat.values()).anyMatch(kind -> kind.name().equals(format));
+        for (PluginImporter importer : plugins.importers()) {
+            if (importer.targets().contains(target)) {
+                if (importer.format().equals(format)) {
+                    return new PluginFileImporter(importer);
+                }
+                allowed.add(importer.format());
+            }
+            known |= importer.format().equals(format);
         }
-        return kind;
-    }
-
-    private FileImporter importer(ImportFormat format) {
-        return importers.stream().filter(importer -> importer.supports(format)).findFirst()
-                .orElseThrow(() -> new IllegalStateException("No importer for " + format));
+        throw invalid("format",
+                (known ? format + " does not make a " + target.name().toLowerCase() : "unknown") + "; use one of "
+                + allowed);
     }
 
     private StoredFile file(String username, boolean admin, String fileId) {
