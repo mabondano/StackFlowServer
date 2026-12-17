@@ -37,6 +37,8 @@ Si cambia la IP o una contraseña: cambia el archivo y llama a `POST /admin/pega
 | `POST /rag/indexing` | archivos de `/files` (txt, md, html, pdf) → un caso de uso nuevo, con `collection` como nombre (§8) |
 | `GET /rag/factory/catalog` | de qué se puede hacer un caso nuevo: plantillas, pasos de recetas y lenguajes (§10) |
 | `POST /rag/factory/drafts` | ver el análisis de unos archivos antes de publicarlos (§10) |
+| `POST` y `GET /rag/factory/publications` | publicar un borrador y ver lo publicado (§11) |
+| `GET …/publications/{useCaseId}/deletion`, `POST …/deactivation`, `POST …/cleanup` | borrar un caso publicado (§11) |
 | `POST /rag/runs/{jobId}/export` | guardar una respuesta para un pipeline (§9) |
 | `GET /rag/run-logs` | los 50 últimos logs, con su texto y su análisis |
 | `POST /rag/scenarios/{name}/runs` | `simple-qa`, `flowgraph-smoke`, `hybrid-retrieval-live`, `qdrant-live-smoke`, `neo4j-live-smoke` |
@@ -51,7 +53,7 @@ Respuestas de `POST /rag/query`: 200 respuesta válida; 422 Pegasus no acepta su
 - **Casos con imagen o audio de entrada (3):** leen de una carpeta fija de la Mac, `\Users\merlyabondano\Docs\atlas-resources`. Se miran en J11.3.
 - **Casos publicados con scripts:** aparecen, pero sus scripts necesitan Docker en este PC (J10).
 - **Conversaciones:** Pegasus no guarda ninguna; las rutas lo dicen.
-- **Borrar o cambiar un caso indexado:** J8.3. Pegasus no puede añadir archivos a un caso ni reemplazarlo; un nombre que ya existe da 409.
+- **Cambiar un caso indexado:** Pegasus no puede añadir archivos a un caso ni reemplazarlo; un nombre que ya existe da 409. Se puede borrar (§11) y publicar otra vez.
 - **Qdrant:** al comprobar Qdrant, Pegasus no cierra una de sus conexiones. En el log puede salir `Previous channel … was garbage collected without being shut down`. No afecta a las respuestas.
 - Los logs están en `target/run-logs`, bajo la carpeta donde corre el servidor. Pegasus no deja cambiarla desde fuera; `mvn clean` los borra.
 
@@ -131,6 +133,26 @@ Un dataset solo tiene números. Para un texto, usa `FILE`: en el pipeline entra 
 | `index` | el índice de todos los documentos, en Markdown |
 | `documents` | por archivo: partes con texto (`sections`), avisos (`warnings`) y enlaces (`references`) |
 
-Con `sections` 0 no hay texto que buscar; por ejemplo, un PDF escaneado. Publicar un borrador llega con J8. Pegasus tampoco puede borrar un borrador que no se publica: se queda en MinIO.
+Con `sections` 0 no hay texto que buscar; por ejemplo, un PDF escaneado. Para publicarlo, §11. Pegasus no puede borrar un borrador que no se publica: se queda en MinIO.
 
 `GET /rag/factory/catalog` enseña las plantillas (`documents=true`: sirven para documentos), los pasos de una receta con lo que reciben y entregan, y los lenguajes de script.
+
+## 11. Publicar y borrar un caso (J8)
+
+1. Haz un borrador (§10) y apunta el `draftId`.
+2. `POST /rag/factory/publications` (ADMIN):
+
+```json
+{"draftId":"…","useCaseId":"manuales-bomba","title":"Manuales de bombas","target":"HYBRID",
+ "exampleQuestion":"¿Cada cuántos días se cambia el filtro?"}
+```
+
+3. Sigue el job. Después, el caso sale en `GET /rag/usecases` y se puede preguntar.
+
+Para borrarlo, en este orden:
+
+1. `GET /rag/factory/publications/manuales-bomba/deletion`: qué se borra, qué se queda y la `revision`. No borra nada.
+2. `POST …/deactivation` con `{"confirm":"manuales-bomba","revision":"…"}`: ya nadie puede preguntarlo. 409 si alguien lo cambió mientras tanto.
+3. `POST …/cleanup`: borra sus datos. **No se puede deshacer.** Si un paso falla, `failedStep` dice cuál; repite la llamada.
+
+Solo se pueden borrar los casos hechos así o con `POST /rag/indexing`; los que trae Pegasus, no (404).

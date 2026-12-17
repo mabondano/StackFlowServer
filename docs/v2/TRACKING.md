@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **J8.3**   |
-| Último terminado     | J8.2       |
+| Siguiente micropaso  | **J9.1**   |
+| Último terminado     | J8.3       |
 | Última actualización | 17.12.2026 |
 
 ## Resumen por milestone
@@ -116,7 +116,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | J     | J5        | Exportar resultados al stack (puente S5)             | 3/3   | Terminado  |
 | J     | J6        | Paridad y regresión                                  | 2/2   | Terminado  |
 | J     | J7        | Documentos para UseCase Factory                      | 3/3   | Terminado  |
-| J     | J8        | Publicar y borrar casos de uso                       | 2/3   | En proceso |
+| J     | J8        | Publicar y borrar casos de uso                       | 3/3   | Terminado  |
 | J     | J9        | Recetas (UserCompose)                                | 0/2   | Pendiente  |
 | J     | J10       | Scripts en los casos de uso                          | 0/3   | Pendiente  |
 | J     | J11       | Herramientas, imagen y audio                         | 0/3   | Pendiente  |
@@ -1224,7 +1224,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 |---|---|---|---|---|---|---|
 | J8.1 | MinIO alcanzable desde este servidor, y las contraseñas que falten. | 👤 | Terminado | 17.12.2026 | [J8.1] | MinIO y PostgreSQL responden desde este servidor |
 | J8.2 | Publicar un borrador y listar las publicaciones (Qdrant, Neo4j o los dos). |  | Terminado | 17.12.2026 | [J8.2] | `POST` y `GET /rag/factory/publications` |
-| J8.3 | Vista previa del borrado, desactivar y limpiar. |  | Pendiente |  |  |  |
+| J8.3 | Vista previa del borrado, desactivar y limpiar. |  | Terminado | 17.12.2026 | [J8.3] | vista previa, desactivar y limpiar |
 
 ### J9 · Recetas (UserCompose)
 

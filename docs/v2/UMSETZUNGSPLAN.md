@@ -5981,3 +5981,9 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Este commit lleva también el código de J8.3, J9, J10 y J11, porque comparte clases.
 - **Commit:** `[J8.2] …`, con push de `v2`
 - **Siguiente:** J8.3
+### [J8.3] Borrar un caso publicado · 17.12.2026
+- **Agente:** Claude.
+- Probado con el Mac mini: un caso propio en HYBRID, publicado, preguntado, desactivado y limpiado. El código está en el commit de J8.2.
+- Un `confirm` equivocado da 400; limpiar un caso activo, 409; un caso de Pegasus, 404. Los casos del usuario no se tocaron.
+- **Commit:** `[J8.3] …`, con push de `v2`
+- **Siguiente:** J9.1
