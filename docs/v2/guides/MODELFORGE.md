@@ -4,6 +4,8 @@ El servidor puede mostrar qué modelos hay en el Mac mini. Solo los muestra; no 
 
 La lista junta dos cosas: los modelos de Ollama, que salen solos, y los modelos que entrenes tú, con una ficha cada uno.
 
+Qué encender cada día en el PC y en el Mac mini, paso a paso: [MACMINI.md](MACMINI.md).
+
 ## Activarlo, una sola vez
 
 1. Abre la carpeta `C:\merLab\projects\StackFlowServer\modelforge-mac` y haz doble clic en `instalar.cmd`.

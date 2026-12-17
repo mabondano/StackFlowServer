@@ -65,6 +65,8 @@ notepad config\stackflow.local.properties
 
 Este archivo no entra en git. Guárdalo en un sitio seguro: si se pierde `stackflow.dbconnections.secret`, hay que escribir otra vez las contraseñas de esas conexiones.
 
+Encender y comprobar el Mac mini, paso a paso: [MACMINI.md](guides/MACMINI.md).
+
 ## 5. Compilar
 
 ```bat

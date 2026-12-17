@@ -2,6 +2,8 @@
 
 Pegasus corre **dentro** de este servidor, como JAR y sin cambios (DA-024). Los modelos y las bases de datos corren en el Mac mini.
 
+Qué encender cada día en el PC y en el Mac mini, paso a paso: [MACMINI.md](MACMINI.md).
+
 ## 1. Qué necesita
 
 | Dónde | Qué |
