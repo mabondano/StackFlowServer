@@ -5,7 +5,7 @@ El lenguaje de MerLab: dice **qué** hay que calcular y cuándo avisar. StackFlo
 | Parte | Estado |
 |---|---|
 | §1 a §3, requisitos (N1.1) | decidido por el usuario, 17.12.2026 |
-| §4 a §8, gramática y significado (N1.2) | **propuesta, sin aprobar** |
+| §4 a §7, gramática y significado (N1.2) | aprobado por el usuario, 17.12.2026 |
 
 ## 1. De dónde viene
 
@@ -25,13 +25,13 @@ Lo que cuesta hoy, escrito solo con el stack:
 
 1. **Nombre:** Merlynix. Archivos `.mlnx`.
 2. **Estilo:** el de la gramática de 2025, `pipeline … end`, con nombres para los resultados.
-3. **Primera versión:** cálculos con nombres, funciones propias, condiciones, avisos, y modelos y algoritmos.
+3. **Primera versión:** cálculos con nombres, funciones propias, condiciones, `for`, `while` y `break`, avisos, y modelos y algoritmos.
 4. **Merlynix no calcula señales:** cada operación la hace MerLabCore, o el REST si MerLabCore no la tiene (DA-027). Solo los números sueltos de una condición los compara Merlynix.
 5. **Un aviso nunca es una orden** (DA-020).
 
 ## 3. Para más adelante
 
-Reglas con `:-`, hechos y consultas (Datalog, Prolog, Drools), bucles, entrenar modelos (H4), llamar a un LLM o a Pegasus, e importar otros programas. De la gramática de 2025 se conservan las ideas; sus palabras reservadas no estorban, porque ahora solo lo son las que se usan.
+Reglas con `:-`, hechos y consultas (Datalog, Prolog, Drools), entrenar modelos (H4), llamar a un LLM o a Pegasus, e importar otros programas. De la gramática de 2025 se conservan las ideas; sus palabras reservadas no estorban, porque ahora solo lo son las que se usan.
 
 ## 4. Ejemplos
 
@@ -105,6 +105,27 @@ pipeline flowers
 end
 ```
 
+Repetir, para buscar el valor que más sirve:
+
+```text
+// Which mean is farthest below the last price?
+pipeline best_mean
+    input: price
+    best = 0
+    length = 0
+
+    for n = 5 to 50 step 5
+        distance = last(price) - last(movavg(price, n))
+        if distance > best
+            best = distance
+            length = n
+        end
+    end
+
+    output: length, best
+end
+```
+
 ## 5. Qué significa
 
 | Se escribe | Significa |
@@ -116,6 +137,9 @@ end
 | `+ - * /` | los de MerLabCore, también entre una señal y un número |
 | `> < >= <= == !=`, `and`, `or`, `not` | solo con números. Con una señal, error: se usa `last(…)` o `mean(…)` |
 | `if … else … end`, `if a then b else c` | solo se calcula la parte que toca |
+| `for n = 5 to 50 step 5 … end` | repite con `n` = 5, 10, … 50. Sin `step`, de 1 en 1; con un `step` negativo, hacia atrás |
+| `while … end` | repite mientras se cumpla |
+| `break` | sale del bucle |
 | `function … return … end` | una operación propia. No ve los nombres de fuera ni se llama a sí misma |
 | `model m = "…"` | un algoritmo de `GET /ml/algorithms` o un modelo guardado, `"model:4"` |
 | `m.fit(series: x).forecast(horizon: 5)` | sus acciones, en orden; vale el resultado de la última |
@@ -130,7 +154,7 @@ Cada línea es una instrucción. Puede seguir en la línea siguiente dentro de u
 
 **Errores.** Dicen la línea y la columna, y se ven al guardar, no al ejecutar: un nombre que no existe, una operación con argumentos de más o un `end` que falta.
 
-**Sin bucles** en esta versión: así un programa siempre termina.
+**Tope.** Entre todos los bucles, un programa da como mucho **10 000 vueltas**. Después se para y dice en qué línea.
 
 ## 6. Gramática
 
@@ -154,6 +178,9 @@ functionDecl: FUNCTION ID LPAREN (ID (COMMA ID)*)? RPAREN NL+ (statement NL+)* R
 
 statement   : ID ASSIGN expression                          # assign
             | IF expression NL+ (statement NL+)+ (ELSE NL+ (statement NL+)+)? END   # condition
+            | FOR ID ASSIGN expression TO expression (STEP expression)? NL+ (statement NL+)+ END   # count
+            | WHILE expression NL+ (statement NL+)+ END         # repeat
+            | BREAK                                             # leave
             ;
 
 expression  : expression DOT ID arguments                   # action
@@ -174,6 +201,7 @@ argument    : (ID COLON)? expression ;
 
 PIPELINE:'pipeline'; FUNCTION:'function'; RETURN:'return'; END:'end'; INPUT:'input'; OUTPUT:'output'; PARAM:'param';
 MODEL:'model'; ALERT:'alert'; WHEN:'when'; IF:'if'; THEN:'then'; ELSE:'else'; AND:'and'; OR:'or'; NOT:'not';
+FOR:'for'; TO:'to'; STEP:'step'; WHILE:'while'; BREAK:'break';
 TRUE:'true'; FALSE:'false';
 ID          : [a-zA-Z_] [a-zA-Z_0-9]* ;
 NUMBER      : [0-9]+ ('.' [0-9]+)? ([eE] [+-]? [0-9]+)? ;
@@ -210,7 +238,3 @@ flowchart LR
 2. Un paso nuevo de pipeline, `MERLYNIX`. Así un programa funciona en proyectos, jobs, streams, escenarios y casos de uso sin nada más.
 3. `/merlynix/programs` para guardar programas y `/merlynix/run` para probarlos.
 4. Las funciones de un programa guardado salen en `GET /operations` con `source=MERLYNIX` y se pueden usar en el stack.
-
-## 8. Lo que falta por aprobar
-
-La gramática (§6), su significado (§5) y la manera de entrar en el servidor (§7).

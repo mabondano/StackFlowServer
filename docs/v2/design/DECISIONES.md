@@ -487,6 +487,6 @@ Dentro de la receta se escribe como en un paso `ALGORITHM` de un pipeline: `"$st
 
 ## DA-029 · Merlynix, primera versión
 
-**Fecha:** 17.12.2026 · **Estado:** decidido por el usuario en N1.1. La gramática se aprueba en N1.2.
+**Fecha:** 17.12.2026 · **Estado:** decidido por el usuario en N1.1. La gramática, aprobada en N1.2, con `for`, `while` y `break` (como mucho 10 000 vueltas).
 
 El lenguaje se llama **Merlynix**, con archivos `.mlnx`. Sigue el estilo de la gramática de 2025 (`pipeline … end`) y da nombre a los resultados. La primera versión tiene funciones propias, condiciones, avisos, y modelos y algoritmos. Detalle: [MERLYNIX.md](MERLYNIX.md).

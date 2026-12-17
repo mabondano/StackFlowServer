@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **N1.2**   |
-| Último terminado     | N1.1       |
+| Siguiente micropaso  | **N2.1**   |
+| Último terminado     | N1.2       |
 | Última actualización | 17.12.2026 |
 
 ## Resumen por milestone
@@ -129,7 +129,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | M     | M4        | Ejemplos guardados en la base de datos               | 3/3   | Terminado  |
 | M     | M5        | Todo funciona en NetBeans                            | 3/3   | Terminado  |
 | UC    | UC1       | Trading con datos en tiempo real                     | 5/5   | Terminado  |
-| N     | N1        | Diseño del lenguaje                                  | 1/2   | En proceso |
+| N     | N1        | Diseño del lenguaje                                  | 2/2   | Terminado  |
 | N     | N2        | Integración                                          | 0/4   | Pendiente  |
 
 Total: 115 milestones, 600 micropasos.
@@ -1342,7 +1342,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | N1.1 | Spike: requisitos de Merlynix a partir de los pipelines reales (U1, U2) y del repo merlynix; relación con R… | 👤 Spike | Terminado | 17.12.2026 | [N1.1] | DA-029, `design/MERLYNIX.md` |
-| N1.2 | Gramática y semántica (pipelines, reglas, variables, control de flujo). | 👤 | Pendiente |  |  |  |
+| N1.2 | Gramática y semántica (pipelines, reglas, variables, control de flujo). | 👤 | Terminado | 17.12.2026 | [N1.2] | `design/MERLYNIX.md` |
 
 ### N2 · Integración
 

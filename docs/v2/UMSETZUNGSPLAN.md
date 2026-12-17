@@ -6219,3 +6219,8 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - La propuesta de gramática para N1.2 se comprobó con ANTLR 4.13: cuatro programas correctos y uno con un error. Ningún nombre choca con las 383 operaciones.
 - **Commit:** `[N1.1] …`, con push de `v2`
 - **Siguiente:** N1.2
+### [N1.2] Gramática y significado · 17.12.2026
+- **Agente:** Claude.
+- Aprobado por el usuario el 17.12.2026, con `for`, `while` y `break` y un tope de 10 000 vueltas. Comprobada con ANTLR 4.13 y seis programas.
+- **Commit:** `[N1.2] …`, con push de `v2`
+- **Siguiente:** N2.1
