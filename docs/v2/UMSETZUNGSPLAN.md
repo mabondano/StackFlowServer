@@ -6195,3 +6195,11 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Probado el 17.12.2026, 26 minutos: 5399 ticks, 26 precios enviados, ninguno perdido, una desconexión recuperada sola.
 - **Commit:** `[UC1.2] …`, con push de `v2`
 - **Siguiente:** UC1.3
+### [UC1.3] De los precios al aviso · 17.12.2026
+- **Agente:** Claude.
+- Guardado en `stackflowdb`: proyecto 545, stream 76, regla 40. El stream queda parado.
+- Con los precios en vivo: 7 resultados, iguales a una cuenta aparte, y el aviso `REVIEW`.
+- Para UC1.4: el aviso se repite mientras la condición se cumple (como mucho una vez por hora); no hay un aviso solo en el momento del cruce.
+- Solo cambió documentación en este repositorio; no se repitieron sus tests.
+- **Commit:** `[UC1.3] …`, con push de `v2`
+- **Siguiente:** UC1.4
