@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **J10.1**  |
-| Último terminado     | J9.2       |
+| Siguiente micropaso  | **J10.2**  |
+| Último terminado     | J10.1      |
 | Última actualización | 17.12.2026 |
 
 ## Resumen por milestone
@@ -118,7 +118,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | J     | J7        | Documentos para UseCase Factory                      | 3/3   | Terminado  |
 | J     | J8        | Publicar y borrar casos de uso                       | 3/3   | Terminado  |
 | J     | J9        | Recetas (UserCompose)                                | 2/2   | Terminado  |
-| J     | J10       | Scripts en los casos de uso                          | 0/3   | Pendiente  |
+| J     | J10       | Scripts en los casos de uso                          | 1/3   | En proceso |
 | J     | J11       | Herramientas, imagen y audio                         | 0/3   | Pendiente  |
 | K     | K1        | Métricas y Monitor                                   | 0/4   | Pendiente  |
 | K     | K2        | Administración y logs                                | 0/3   | Pendiente  |
@@ -1237,7 +1237,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
-| J10.1 | Docker y las imágenes de los tres workers. | 👤 | Pendiente |  |  |  |
+| J10.1 | Docker y las imágenes de los tres workers. | 👤 | Terminado | 17.12.2026 | [J10.1] | las tres imágenes construidas en este PC |
 | J10.2 | Script de un informe: cambiar y volver al anterior. |  | Pendiente |  |  |  |
 | J10.3 | Scripts como pasos de una receta. |  | Pendiente |  |  |  |
 

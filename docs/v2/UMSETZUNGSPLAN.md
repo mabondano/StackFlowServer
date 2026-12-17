@@ -5997,3 +5997,9 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Comprueba la librería; no publica nada ni ejecuta scripts. Probado con el Mac mini, la receta buena y una que no empieza por una pregunta.
 - **Commit:** `[J9.2] …`, con push de `v2`
 - **Siguiente:** J10.1
+### [J10.1] Docker y las tres imágenes · 17.12.2026
+- **Agente:** Claude.
+- Lo hizo el agente: Docker Desktop arrancado y `pegasus-groovy-worker:m70`, `pegasus-graaljs-worker:m70` y `pegasus-graalpy-worker:m70` construidas desde `MerLabRAG/tools`, sin cambiar nada allí.
+- Docker Desktop tiene que estar abierto para usar scripts; sin scripts no hace falta.
+- **Commit:** `[J10.1] …`, con push de `v2`
+- **Siguiente:** J10.2
