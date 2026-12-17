@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **N2.2**   |
-| Último terminado     | N2.1       |
+| Siguiente micropaso  | **N2.3**   |
+| Último terminado     | N2.2       |
 | Última actualización | 17.12.2026 |
 
 ## Resumen por milestone
@@ -130,7 +130,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | M     | M5        | Todo funciona en NetBeans                            | 3/3   | Terminado  |
 | UC    | UC1       | Trading con datos en tiempo real                     | 5/5   | Terminado  |
 | N     | N1        | Diseño del lenguaje                                  | 2/2   | Terminado  |
-| N     | N2        | Integración                                          | 1/4   | En proceso |
+| N     | N2        | Integración                                          | 2/4   | En proceso |
 
 Total: 115 milestones, 600 micropasos.
 
@@ -1349,6 +1349,6 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | N2.1 | MerlynixPort + stackflow-adapter-merlynix (parser/intérprete en Java puro, en su propio proyecto o módulo). |  | Terminado | 17.12.2026 | [N2.1] | `MerlynixPort`, `stackflow-adapter-merlynix` |
-| N2.2 | Programas Merlynix como pipelines (traducción a PipelineDefinition) y como jobs. |  | Pendiente |  |  |  |
+| N2.2 | Programas Merlynix como pipelines (traducción a PipelineDefinition) y como jobs. |  | Terminado | 17.12.2026 | [N2.2] | paso `MERLYNIX`, V026 |
 | N2.3 | Endpoints /merlynix/programs (CRUD) y /merlynix/run. |  | Pendiente |  |  |  |
 | N2.4 | Operaciones Merlynix en el registry (source=MERLYNIX). |  | Pendiente |  |  |  |

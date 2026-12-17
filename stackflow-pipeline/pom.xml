@@ -71,6 +71,13 @@
             <artifactId>junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- The steps MERLYNIX are tested with the real language -->
+        <dependency>
+            <groupId>com.merlab</groupId>
+            <artifactId>stackflow-adapter-merlynix</artifactId>
+            <version>${project.version}</version>
+            <scope>test</scope>
+        </dependency>
         <!-- Versions from the Quarkus BOM -->
         <dependency>
             <groupId>org.mockito</groupId>

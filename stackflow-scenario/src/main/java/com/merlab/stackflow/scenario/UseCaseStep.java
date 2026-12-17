@@ -49,6 +49,8 @@ public record UseCaseStep(String name, Kind kind, Long id, Integer pipelineVersi
         ALGORITHM,
         /** One step of a pipeline on earlier results. */
         SAVE,
+        /** One step of a pipeline on earlier results. */
+        MERLYNIX,
         /** Compares two earlier results. */
         COMPARE
     }

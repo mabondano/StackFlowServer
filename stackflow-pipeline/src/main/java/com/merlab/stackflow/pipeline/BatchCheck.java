@@ -62,6 +62,8 @@ final class BatchCheck {
                 problems.add(new ErrorDetail(at + "kind", "with batch, SAVE is only possible at the end"));
             } else if (step.kind() == StepKind.ALGORITHM) {
                 problems.add(new ErrorDetail(at + "kind", "with batch, an algorithm would learn from each part alone"));
+            } else if (step.kind() == StepKind.MERLYNIX) {
+                problems.add(new ErrorDetail(at + "kind", "with batch, a program would see each part alone"));
             } else if (step.kind() == StepKind.RPN) {
                 ProgramWords.tokens(step).stream().distinct().filter(NOT_IN_PARTS::containsKey).forEach(token -> problems
                         .add(new ErrorDetail(at + "operation", token + " " + NOT_IN_PARTS.get(token))));

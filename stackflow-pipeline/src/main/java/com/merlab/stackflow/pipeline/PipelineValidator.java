@@ -59,9 +59,12 @@ public class PipelineValidator {
 
     private final ProgramWords words;
     private final MLCoreService mlCore;
+    private final MerlynixSteps merlynix;
 
     /** @param operations every operation of the stack; asked each time, because plugins come and go (L1.4) */
-    public PipelineValidator(Supplier<List<OperationDescriptor>> operations, MLCoreService mlCore) {
+    public PipelineValidator(Supplier<List<OperationDescriptor>> operations, MLCoreService mlCore,
+            MerlynixSteps merlynix) {
+        this.merlynix = merlynix;
         this.words = new ProgramWords(operations);
         this.mlCore = mlCore;
     }
@@ -99,6 +102,7 @@ public class PipelineValidator {
             }
             case RPN -> checkExpression(step);
             case ALGORITHM -> checkAlgorithm(step);
+            case MERLYNIX -> merlynix.read(step);
         }
     }
 

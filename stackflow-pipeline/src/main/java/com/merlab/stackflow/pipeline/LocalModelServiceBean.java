@@ -82,7 +82,7 @@ public class LocalModelServiceBean implements LocalModelService {
         this.files = files;
         this.users = users;
         this.config = config;
-        this.validator = new PipelineValidator(merLabCore::listRpnOperations, mlCore);
+        this.validator = new PipelineValidator(merLabCore::listRpnOperations, mlCore, null);
         this.cache = new TrainedModelCache(this::maxBytes);
     }
 

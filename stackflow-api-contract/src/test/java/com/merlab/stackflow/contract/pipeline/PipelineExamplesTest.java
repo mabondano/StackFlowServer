@@ -35,6 +35,8 @@ class PipelineExamplesTest {
         assertEquals(3, pipeline(PipelineExamples.SAVE_VOICE).steps().size());
         assertEquals(2, pipeline(PipelineExamples.SAVE_PRICES).steps().size());
         assertEquals("ALGORITHM", pipeline(PipelineExamples.SAVE_CLUSTERS).steps().get(0).kind());
+        String code = (String) pipeline(PipelineExamples.SAVE_MERLYNIX).steps().get(0).params().get("code");
+        assertEquals(9, code.lines().count());
         assertEquals(0, pipeline(PipelineExamples.SAVE_EMPTY).steps().size());
         assertEquals(3, pipeline(PipelineExamples.PIPELINE).version());
         assertNull(pipeline(PipelineExamples.EMPTY).version());
@@ -54,6 +56,7 @@ class PipelineExamplesTest {
             assertValid(run);
             assertEquals(1, run.config().size());
         }
+        assertEquals(2, fromJson(PipelineExamples.RUN_MERLYNIX, PipelineRunRequestDTO.class).config().size());
         JobDTO job = fromJson(PipelineExamples.RUN_JOB, JobDTO.class);
         assertValid(job);
         assertEquals(JobTypes.ML_PIPELINE, job.type());

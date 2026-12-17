@@ -104,7 +104,7 @@ class AlertDTOTest {
         AlertDTO server = new AlertDTO(78L, 5L, "queue", null, null, "jobs.pending", "GT", 100.0, 140.0, "INFO",
                 null, "OPEN", "2026-12-05T12:10:00Z", null, null, null, null, null, null);
         assertValid(server);
-        assertEquals(Set.of("id", "ruleId", "ruleName", "windowIndex", "condition", "value", "severity", "state",
+        assertEquals(Set.of("id", "ruleId", "ruleName", "windowIndex", "condition", "severity", "state",
                 "triggeredAt"), violatedFields(new AlertDTO(null, 0L, "", 3L, -1L, "m", "EQ", 1.0, null, "LOW", null,
                         "CLOSED", "", null, null, null, null, null, null)));
         assertEquals(Set.of("signal", "scenarioId", "useCaseId"), violatedFields(new AlertRuleDTO(null, "r", 3L, "m", "GT",

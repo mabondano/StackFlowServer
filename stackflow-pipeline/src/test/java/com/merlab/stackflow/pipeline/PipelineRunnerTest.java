@@ -72,7 +72,7 @@ class PipelineRunnerTest {
         when(merLabCore.applyRpn(any(), any(), any(), any())).thenAnswer(call ->
                 List.of(StackElement.text(call.getArgument(0) + " " + call.getArgument(2))));
         mlCore = mock(MLCoreService.class);
-        runner = new PipelineRunner(merLabCore, mlCore);
+        runner = new PipelineRunner(merLabCore, mlCore, null);
     }
 
     private static OperationDescriptor operation(String token, int arity) {

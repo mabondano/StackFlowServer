@@ -37,6 +37,8 @@ import com.merlab.stackflow.pipeline.StreamResult;
 import com.merlab.stackflow.pipeline.StreamService;
 import com.merlab.stackflow.pipeline.WindowSpec;
 import com.merlab.stackflow.pipeline.WindowSpec.Unit;
+import com.merlab.stackflow.scenario.AlertService;
+import com.merlab.stackflow.storage.entity.AlertEvents;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.http.ContentType;
 import jakarta.inject.Inject;
@@ -68,6 +70,9 @@ class StreamProcessorTest {
 
     @Inject
     ProjectService projects;
+
+    @Inject
+    AlertService alerts;
 
     private final List<Integer> users = new ArrayList<>();
     private long project;
@@ -237,5 +242,46 @@ class StreamProcessorTest {
             }
         });
         assertThrows(NotFoundException.class, () -> streams.get(OWNER, false, id));
+    }
+
+    /** N2.2: the line alert of a program arrives as an alert, with the real MerLabCore. */
+    @Test
+    void aMerlynixProgramRaisesAlerts() throws InterruptedException {
+        pipelines.save(OWNER, false, project, new PipelineDefinition(List.of(new PipelineStep(StepKind.MERLYNIX, "means",
+                Map.of("code", """
+                        pipeline means
+                            input: price
+                            param fast = 2
+                            diff = movavg(price, fast) - movavg(price, 4)
+                            output: last(diff)
+                            alert REVIEW "The fast mean goes above" when crosses_up(diff, 0)
+                            alert REVIEW "The fast mean goes below" when crosses_down(diff, 0)
+                        end
+                        """)))));
+        long id = started(new WindowSpec(Unit.COUNT, 6, 1));
+        processor.accept(id, "REST", points(5, 5, 4, 3, 2, 1, 4, 7, 9, 5, 1, 1));
+
+        List<StreamResult> results = results(id, 7);
+        List<AlertEvents> events = new ArrayList<>(alerts.alerts(OWNER, false, null, null, 0, 100));
+        Collections.reverse(events);
+
+        double before = 0;
+        int crossings = 0;
+        for (int i = 0; i < results.size(); i++) {
+            double now = (Double) results.get(i).outputs().get(0).value();
+            if (i > 0 && (before <= 0 && now > 0 || before >= 0 && now < 0)) {
+                AlertEvents alert = events.get(crossings);
+                assertEquals(i, alert.getWindowIndex());
+                assertEquals(now > 0 ? "The fast mean goes above" : "The fast mean goes below", alert.getMessage());
+                assertEquals("means", alert.getRuleName());
+                assertEquals("REVIEW", alert.getSignal());
+                assertNull(alert.getRuleId());
+                crossings++;
+            }
+            before = now;
+        }
+        assertEquals(2, crossings);
+        assertEquals(crossings, events.size());
+        TestAuth.given().when().get("/api/v1/alerts").then().statusCode(200);
     }
 }

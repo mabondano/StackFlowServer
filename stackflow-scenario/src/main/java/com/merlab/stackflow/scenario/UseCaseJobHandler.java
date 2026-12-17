@@ -19,6 +19,7 @@ import com.merlab.stackflow.domain.error.ErrorCode;
 import com.merlab.stackflow.domain.job.JobContext;
 import com.merlab.stackflow.domain.job.JobResult;
 import com.merlab.stackflow.domain.job.JobType;
+import com.merlab.stackflow.domain.merlynix.ProgramAlert;
 import com.merlab.stackflow.domain.pipeline.PipelineStep;
 import com.merlab.stackflow.domain.stack.StackElement;
 import com.merlab.stackflow.jobs.ExecutionLane;
@@ -141,7 +142,7 @@ public class UseCaseJobHandler implements JobHandler {
         @Override
         public Result operation(UseCaseStep step, List<StackElement> stack) {
             return result(executor.runSteps(context.username(), UseCaseCheck.program(step), stack, config,
-                    new Silent(context)), null);
+                    new Silent(context, step.name())), null);
         }
 
         /** @param outcome {@code null} if it was cancelled */
@@ -189,7 +190,7 @@ public class UseCaseJobHandler implements JobHandler {
     }
 
     /** A step of its own is one step for whoever follows the job; only the end of the job matters here. */
-    private record Silent(JobContext context) implements StepListener {
+    private record Silent(JobContext context, String step) implements StepListener {
 
         @Override
         public void started(int index, PipelineStep step) {
@@ -204,6 +205,11 @@ public class UseCaseJobHandler implements JobHandler {
         @Override
         public void failed(int index, PipelineStep step, String message) {
             // the use case tells it
+        }
+
+        @Override
+        public void alert(int index, ProgramAlert alert) {
+            JobStepEvents.emit(context, step, "ALERT", alert.signal() + ": " + alert.message());
         }
 
         @Override

@@ -30,7 +30,7 @@ import java.util.Map;
  *   <li>{@code SCENARIO}: the {@code id} of a scenario. It runs with its own data and configuration, so it has no
  *       {@code input};</li>
  *   <li>{@code PROJECT}: the {@code id} of a project, whose pipeline runs on the results of {@code input};</li>
- *   <li>{@code RPN}, {@code ALGORITHM} and {@code SAVE}: {@code operation} and {@code params} as in a step of a
+ *   <li>{@code RPN}, {@code ALGORITHM}, {@code SAVE} and {@code MERLYNIX}: {@code operation} and {@code params} as in a step of a
  *       pipeline, on the results of {@code input};</li>
  *   <li>{@code COMPARE}: the names of two earlier steps in {@code input}, and how far two equal numbers may be apart in
  *       {@code params.tolerance}. It gives nothing that a later step could use.</li>
@@ -48,7 +48,7 @@ import java.util.Map;
  */
 public record UseCaseStepDTO(
         @NotBlank @Size(max = 100) String name,
-        @NotBlank @Pattern(regexp = "SCENARIO|PROJECT|RPN|ALGORITHM|SAVE|COMPARE") String kind,
+        @NotBlank @Pattern(regexp = "SCENARIO|PROJECT|RPN|ALGORITHM|SAVE|MERLYNIX|COMPARE") String kind,
         @Positive Long id,
         @Min(1) Integer pipelineVersion,
         @Size(max = MerLabUseCaseDTO.MAX_PARTS) List<@NotBlank String> input,

@@ -210,7 +210,7 @@ final class ProgramChecker {
 
     private void call(Token at, String name, ArgumentsContext arguments) {
         for (ArgumentContext argument : arguments.argument()) {
-            if (argument.ID() != null) {
+            if (argument.word() != null) {
                 problems.add(argument.getStart(), name + " takes its values without names");
             }
             expression(argument.expression());
@@ -245,9 +245,9 @@ final class ProgramChecker {
         if (model != null) {
             calls(root, model, chain);
         } else if (root != null && chain.size() == 1 && !names.contains(root.getText())) {
-            call(root, root.getText() + "." + last.ID().getText(), last.arguments());
+            call(root, root.getText() + "." + last.word().getText(), last.arguments());
         } else {
-            problems.add(last.ID().getSymbol(), "only a model has actions such as " + last.ID().getText());
+            problems.add(last.word().getStart(), "only a model has actions such as " + last.word().getText());
         }
     }
 
@@ -258,16 +258,16 @@ final class ProgramChecker {
             Map<String, Object> arguments = new LinkedHashMap<>();
             for (ArgumentContext argument : action.arguments().argument()) {
                 expression(argument.expression());
-                if (argument.ID() == null) {
+                if (argument.word() == null) {
                     problems.add(argument.getStart(), "a model needs the name of each value, such as series: x");
                     named = false;
-                } else if (arguments.containsKey(argument.ID().getText())) {
-                    problems.add(argument.getStart(), "there are two " + argument.ID().getText());
+                } else if (arguments.containsKey(argument.word().getText())) {
+                    problems.add(argument.getStart(), "there are two " + argument.word().getText());
                 } else {
-                    arguments.put(argument.ID().getText(), null);
+                    arguments.put(argument.word().getText(), null);
                 }
             }
-            wanted.add(new Call(action.ID().getText(), arguments));
+            wanted.add(new Call(action.word().getText(), arguments));
         }
         if (named) {
             try {

@@ -18,12 +18,15 @@ package com.merlab.stackflow.pipeline;
 import com.merlab.stackflow.application.ml.MLCoreService;
 import com.merlab.stackflow.domain.error.ConflictException;
 import com.merlab.stackflow.domain.error.StackflowException;
+import com.merlab.stackflow.domain.merlynix.ProgramAlert;
 import com.merlab.stackflow.domain.ml.AlgorithmOutcome;
 import com.merlab.stackflow.domain.pipeline.PipelineDefinition;
 import com.merlab.stackflow.domain.pipeline.PipelineStep;
+import com.merlab.stackflow.domain.pipeline.StepKind;
 import com.merlab.stackflow.domain.stack.RpnResult;
 import com.merlab.stackflow.domain.stack.StackElement;
 import com.merlab.stackflow.ports.MerLabCorePort;
+import com.merlab.stackflow.ports.MerlynixProgram;
 import com.merlab.stackflow.rpn.StackSession;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -53,8 +56,11 @@ public class PipelineRunner {
     private final MerLabCorePort merLabCore;
     private final MLCoreService mlCore;
     private final ProgramWords words;
+    private final MerlynixSteps merlynix;
 
-    public PipelineRunner(MerLabCorePort merLabCore, MLCoreService mlCore) {
+    /** @param merlynix {@code null} where a program never has such a step */
+    public PipelineRunner(MerLabCorePort merLabCore, MLCoreService mlCore, MerlynixSteps merlynix) {
+        this.merlynix = merlynix;
         this.merLabCore = merLabCore;
         this.mlCore = mlCore;
         this.words = new ProgramWords(merLabCore::listRpnOperations);
@@ -69,12 +75,23 @@ public class PipelineRunner {
             StepStorage storage, StepListener listener) {
         Map<String, Double> metrics = new LinkedHashMap<>();
         List<String> saved = new ArrayList<>();
+        List<ProgramAlert> alerts = new ArrayList<>();
         for (int i = 0; i < program.steps().size() && !listener.isStopped(); i++) {
             PipelineStep step = program.steps().get(i);
             listener.started(i, step);
             List<String> now;
             try {
-                now = run(step, stack, config, storage, metrics);
+                if (step.kind() == StepKind.MERLYNIX) {
+                    MerlynixSteps.Done done = program(step, stack, config, storage, listener);
+                    metrics.putAll(done.metrics());
+                    alerts.addAll(done.result().alerts());
+                    for (ProgramAlert alert : done.result().alerts()) {
+                        listener.alert(i, alert);
+                    }
+                    now = done.saved();
+                } else {
+                    now = run(step, stack, config, storage, metrics);
+                }
             } catch (StackflowException e) {
                 listener.failed(i, step, StepFailedException.reason(e));
                 throw new StepFailedException(i, step, e);
@@ -85,7 +102,27 @@ public class PipelineRunner {
             saved.addAll(now);
             listener.completed(i, step, stack.snapshot(), now);
         }
-        return new PipelineOutcome(stack.snapshot(), metrics, saved);
+        return new PipelineOutcome(stack.snapshot(), metrics, saved, alerts);
+    }
+
+    /** The inputs of the program leave the stack; what it gives takes their place. */
+    private MerlynixSteps.Done program(PipelineStep step, StackSession stack, Map<String, Object> config,
+            StepStorage storage, StepListener listener) {
+        MerlynixProgram program = merlynix.read(step);
+        List<StackElement> all = stack.snapshot();
+        int rest = all.size() - program.inputs().size();
+        if (rest < 0) {
+            throw new ConflictException(program.name() + " needs " + program.inputs() + ", and the stack has "
+                    + all.size() + " elements");
+        }
+        MerlynixSteps.Done done = merlynix.run(program, all.subList(rest, all.size()), config, storage,
+                listener::isStopped);
+        if (!listener.isStopped()) {
+            List<StackElement> next = new ArrayList<>(all.subList(0, rest));
+            next.addAll(done.result().output());
+            stack.replace(next);
+        }
+        return done;
     }
 
     /** @return what the step has stored */
@@ -104,6 +141,7 @@ public class PipelineRunner {
             }
             case RPN -> calculate(step, stack, config, storage);
             case ALGORITHM -> algorithm(step, stack, config, storage, metrics);
+            case MERLYNIX -> throw new IllegalStateException("program() does it");
         };
     }
 

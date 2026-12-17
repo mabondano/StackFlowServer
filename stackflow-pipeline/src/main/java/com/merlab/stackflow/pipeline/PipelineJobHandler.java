@@ -67,6 +67,10 @@ public class PipelineJobHandler implements JobHandler {
         result.put("outputs", run.outcome().stack().stream().map(PipelineRunRequest::toMap).toList());
         result.put("metrics", run.outcome().metrics());
         result.put("saved", run.outcome().saved());
+        if (!run.outcome().alerts().isEmpty()) {
+            result.put("alerts", run.outcome().alerts().stream().map(alert -> Map.of("program", alert.program(),
+                    "signal", alert.signal(), "message", alert.message())).toList());
+        }
         return JobResult.success(result);
     }
 }

@@ -310,7 +310,7 @@ final class Interpreter {
     private String operation(ActionContext action) {
         Token root = ProgramChecker.root(action);
         return root == null || program.models().containsKey(root.getText()) ? null
-                : root.getText() + "." + action.ID().getText();
+                : root.getText() + "." + action.word().getText();
     }
 
     private Object action(ActionContext last) {
@@ -321,8 +321,8 @@ final class Interpreter {
         List<Call> calls = new ArrayList<>();
         for (ActionContext action : chain) {
             Map<String, Object> arguments = new LinkedHashMap<>();
-            action.arguments().argument().forEach(one -> arguments.put(one.ID().getText(), plain(value(one.expression()))));
-            calls.add(new Call(action.ID().getText(), arguments));
+            action.arguments().argument().forEach(one -> arguments.put(one.word().getText(), plain(value(one.expression()))));
+            calls.add(new Call(action.word().getText(), arguments));
         }
         String model = program.models().get(ProgramChecker.root(chain.get(0)).getText());
         return toValue(at(last, () -> engine.runModel(model, calls)));

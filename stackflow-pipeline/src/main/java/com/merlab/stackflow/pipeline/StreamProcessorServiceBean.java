@@ -228,7 +228,8 @@ public class StreamProcessorServiceBean implements StreamProcessorService, Metri
         // first the alerts (I3.2), so who sees the result finds them
         results.fire(new StreamResult(one.id, result.getWindowIndex(), window.start(), window.end(), result.getPointCount(),
                 outcome == null ? null : outcome.stack(), outcome == null ? null : outcome.metrics(),
-                result.getErrorCode(), result.getErrorMessage(), result.getProducedAt()));
+                result.getErrorCode(), result.getErrorMessage(), result.getProducedAt(),
+                outcome == null ? List.of() : outcome.alerts()));
         bus.publish(one.id);
         clean();
     }

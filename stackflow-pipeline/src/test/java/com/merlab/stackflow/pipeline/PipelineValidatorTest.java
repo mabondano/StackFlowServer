@@ -64,7 +64,7 @@ class PipelineValidatorTest {
         List<OperationDescriptor> operations = Stream.of("norm", "lpf", "fft", "movavg", "+")
                 .map(token -> new OperationDescriptor(token, token, "Filter", 1, null, null,
                         OperationSource.MERLABCORE_RPN, false)).toList();
-        validator = new PipelineValidator(() -> operations, mlCore);
+        validator = new PipelineValidator(() -> operations, mlCore, null);
     }
 
     private static CatalogEntry entry(CatalogEntry.Kind kind, boolean executable) {

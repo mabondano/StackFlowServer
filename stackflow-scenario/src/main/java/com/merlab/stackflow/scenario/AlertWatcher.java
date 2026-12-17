@@ -17,6 +17,7 @@ package com.merlab.stackflow.scenario;
 
 import com.merlab.stackflow.domain.error.NotFoundException;
 import com.merlab.stackflow.domain.job.JobType;
+import com.merlab.stackflow.domain.merlynix.ProgramAlert;
 import com.merlab.stackflow.jobs.OrchestratorService;
 import com.merlab.stackflow.pipeline.AlertRuleEvaluator;
 import com.merlab.stackflow.pipeline.StreamResult;
@@ -49,6 +50,7 @@ public class AlertWatcher {
 
     /** Size of the column {@code action_error}. */
     private static final int MAX_ERROR = 1000;
+    private static final int MAX_MESSAGE = 500;
 
     private final AlertDao alerts;
     private final UserDao users;
@@ -80,12 +82,26 @@ public class AlertWatcher {
             return;
         }
         try {
+            if (!result.alerts().isEmpty()) {
+                programs(result);
+            }
             for (AlertRules rule : alerts.findRulesOfStream(result.streamId())) {
                 check(rule, result);
             }
         } catch (RuntimeException e) {
             LOG.log(Level.SEVERE, "The alert rules of stream " + result.streamId() + " could not be checked", e);
         }
+    }
+
+    /** What the Merlynix programs of the stream say, for who has created it (N2.2). */
+    private void programs(StreamResult result) {
+        long creator = streams.get(null, true, result.streamId()).createdBy();
+        Instant now = Instant.now().truncatedTo(ChronoUnit.MILLIS);
+        for (ProgramAlert alert : result.alerts()) {
+            alerts.saveAlert(AlertEvents.ofProgram(creator, alert.program(), result.streamId(), result.windowIndex(),
+                    alert.signal(), cut(alert.message()), now));
+        }
+        bus.publish();
     }
 
     /** Compares the numbers of the server with the rules that have no stream (K1.4). The host calls it again and again. */
@@ -109,6 +125,11 @@ public class AlertWatcher {
         } catch (RuntimeException e) {
             LOG.log(Level.SEVERE, "The alert rules of the server could not be checked", e);
         }
+    }
+
+    /** The column has 500 letters. */
+    private static String cut(String message) {
+        return message.length() <= MAX_MESSAGE ? message : message.substring(0, MAX_MESSAGE);
     }
 
     private void check(AlertRules rule, StreamResult result) {

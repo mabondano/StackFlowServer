@@ -143,6 +143,9 @@ end
 | `function … return … end` | una operación propia. No ve los nombres de fuera ni se llama a sí misma |
 | `model m = "…"` | un algoritmo de `GET /ml/algorithms` o un modelo guardado, `"model:4"` |
 | `m.fit(series: x).forecast(horizon: 5)` | sus acciones, en orden; vale el resultado de la última |
+| `m.fit(inputs: x).read(output: "state.labels")` | lo que el algoritmo ha aprendido, con los nombres de `state` de `POST /ml/algorithms/{id}/runs` |
+| `m.new(lags: 2).fit(…)` | con valores para crear el algoritmo |
+| `saved.predict(inputs: x)` | lo único que hace un modelo guardado (`"model:4"`). Tiene que ser de quien ejecuta |
 | `output: a, b` | lo que queda en la pila. El último es `output` para las reglas de alerta |
 | `alert REVIEW "texto" when …` | un aviso `BUY`, `SELL` o `REVIEW` si la condición se cumple |
 | `crosses_up(x, 0)`, `crosses_down(x, 0)` | si la señal `x` cruza el límite entre sus dos últimos valores |
@@ -150,7 +153,7 @@ end
 
 Cada línea es una instrucción. Puede seguir en la línea siguiente dentro de un paréntesis o detrás de `+`, `and` y los demás signos.
 
-**Avisos.** En un stream, el aviso llega a `GET /alerts` como los demás. Fuera de un stream solo sale en el resultado de la ejecución. Para ver un cruce de una media de 20, la ventana necesita **21** precios: 20 para hoy y uno más para el valor anterior.
+**Avisos.** En un stream, el aviso llega a `GET /alerts` como los demás. No tiene regla ni descanso: si la condición se cumple en cada ventana, avisa en cada ventana; con un cruce, una sola vez. Fuera de un stream sale en el resultado de la ejecución y en los eventos del job. Para ver un cruce de una media de 20, la ventana necesita **21** precios: 20 para hoy y uno más para el valor anterior.
 
 **Errores.** Dicen la línea y la columna, y se ven al guardar, no al ejecutar: un nombre que no existe, una operación con argumentos de más o un `end` que falta.
 
@@ -183,7 +186,7 @@ statement   : ID ASSIGN expression                          # assign
             | BREAK                                             # leave
             ;
 
-expression  : expression DOT ID arguments                   # action
+expression  : expression DOT word arguments                  # action
             | ID arguments                                  # call
             | LPAREN NL* expression NL* RPAREN              # group
             | MINUS expression                              # negative
@@ -197,7 +200,9 @@ expression  : expression DOT ID arguments                   # action
             | (NUMBER | STRING | TRUE | FALSE | ID)         # atom
             ;
 arguments   : LPAREN NL* (argument (NL* COMMA NL* argument)*)? NL* RPAREN ;
-argument    : (ID COLON)? expression ;
+argument    : (word COLON)? expression ;
+word        : ID | PIPELINE | FUNCTION | RETURN | END | INPUT | OUTPUT | PARAM | MODEL | ALERT | WHEN | IF | THEN | ELSE
+            | AND | OR | NOT | FOR | TO | STEP | WHILE | BREAK | TRUE | FALSE ;   // MerLabCore has such names too
 
 PIPELINE:'pipeline'; FUNCTION:'function'; RETURN:'return'; END:'end'; INPUT:'input'; OUTPUT:'output'; PARAM:'param';
 MODEL:'model'; ALERT:'alert'; WHEN:'when'; IF:'if'; THEN:'then'; ELSE:'else'; AND:'and'; OR:'or'; NOT:'not';

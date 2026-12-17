@@ -107,14 +107,14 @@ class PipelineResourceTest {
 
         int version = 0;
         for (String example : List.of(PipelineExamples.SAVE_VOICE, PipelineExamples.SAVE_PRICES,
-                PipelineExamples.SAVE_CLUSTERS, PipelineExamples.SAVE_EMPTY)) {
+                PipelineExamples.SAVE_CLUSTERS, PipelineExamples.SAVE_MERLYNIX, PipelineExamples.SAVE_EMPTY)) {
             version++;
             as(owner).body(example).when().put(pipeline).then().statusCode(200).body("version", equalTo(version))
                     .body("current", equalTo(true)).body("createdBy", equalTo(users.get("pipeline-owner")));
         }
-        as(member).when().get(pipeline + "/versions?limit=3").then().statusCode(200).body("total", equalTo(4))
-                .body("items.version", contains(4, 3, 2)).body("items.current", contains(true, false, false))
-                .body("items[1].steps[0].params.params.k", equalTo("$k"));
+        as(member).when().get(pipeline + "/versions?limit=3").then().statusCode(200).body("total", equalTo(5))
+                .body("items.version", contains(5, 4, 3)).body("items.current", contains(true, false, false))
+                .body("items[2].steps[0].params.params.k", equalTo("$k"));
 
         as(owner).body(PipelineExamples.USE_VERSION).when().put(pipeline + "/current-version").then().statusCode(200)
                 .body("projectId", equalTo(project)).body("version", equalTo(1));
@@ -244,6 +244,11 @@ class PipelineResourceTest {
                 .body("result.outputs.type", contains("SIGNAL")).extract().path("result.saved[0]");
         as(owner).when().get("/api/v1/signals/" + saved.substring("signal:".length())).then().statusCode(200)
                 .body("name", equalTo("EURUSD smoothed")).body("length", equalTo(6));
+
+        as(owner).body(PipelineExamples.SAVE_MERLYNIX).when().put(pipeline).then().statusCode(200);
+        result(owner, run(owner, PipelineExamples.RUN_MERLYNIX)).body("result.outputs.type", contains("SCALAR"))
+                .body("result.alerts.signal", contains("REVIEW"))
+                .body("result.alerts.message", contains("The fast mean goes above"));
 
         as(owner).body(PipelineExamples.SAVE_CLUSTERS).when().put(pipeline).then().statusCode(200);
         List<Float> groups = result(owner, run(owner, PipelineExamples.RUN_CLUSTERS))

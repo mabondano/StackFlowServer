@@ -34,19 +34,22 @@ import java.util.Map;
  *       {@code "$k"} is the value {@code k} of the configuration and {@code "$stack"} the top of the stack
  *       ({@code "$stack.inputs"} and {@code "$stack.targets"}, if it is a dataset). Its optional field {@code output}
  *       says which result goes on the stack, such as {@code state.labels};</li>
- *   <li>{@code SAVE}: where to store the top of the stack, such as {@code signal:spectrum} or {@code dataset}.</li>
+ *   <li>{@code SAVE}: where to store the top of the stack, such as {@code signal:spectrum} or {@code dataset};</li>
+ *   <li>{@code MERLYNIX}: a program of the language Merlynix in {@code params.code}; {@code operation} is only a name for
+ *       it. Its {@code input} comes from the top of the stack, its {@code param} from the configuration, and its
+ *       {@code output} goes on the stack.</li>
  * </ul>
  *
  * <p>The contract checks the shape; the server checks operations, algorithms and refs when the pipeline is saved.</p>
  *
  * <p>Example: {@code {"kind":"RPN","operation":"cutoff lpf"}}</p>
  *
- * @param kind      {@code LOAD}, {@code RPN}, {@code ALGORITHM} or {@code SAVE}
+ * @param kind      {@code LOAD}, {@code RPN}, {@code ALGORITHM}, {@code SAVE} or {@code MERLYNIX}
  * @param operation what the step runs or uses, see above; at most 100 characters
  * @param params    named options of the step; optional
  */
 public record PipelineStepDTO(
-        @NotBlank @Pattern(regexp = "LOAD|RPN|ALGORITHM|SAVE") String kind,
+        @NotBlank @Pattern(regexp = "LOAD|RPN|ALGORITHM|SAVE|MERLYNIX") String kind,
         @NotBlank @Size(max = 100) String operation,
         Map<String, Object> params) {
 

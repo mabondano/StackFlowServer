@@ -39,6 +39,18 @@ public final class PipelineExamples {
                                  "actions":[{"name":"fit","data":{"inputs":"$stack.inputs"}}],
                                  "output":"state.labels"}}]}""";
 
+    /** {@code PUT}: a Merlynix program (N2.2) that tells when a fast mean passes a slow one. */
+    public static final String SAVE_MERLYNIX = """
+            {"steps":[{"kind":"MERLYNIX","operation":"two_means","params":{"code":
+              "pipeline two_means\\n\
+                input: price\\n\
+                param fast = 5\\n\
+                param slow = 20\\n\
+                diff = movavg(price, fast) - movavg(price, slow)\\n\
+                output: last(diff)\\n\
+                alert REVIEW \\"The fast mean goes above\\" when crosses_up(diff, 0)\\n\
+                alert REVIEW \\"The fast mean goes below\\" when crosses_down(diff, 0)\\nend"}}]}""";
+
     /** {@code PUT}: an empty program. */
     public static final String SAVE_EMPTY = """
             {"steps":[]}""";
@@ -114,6 +126,11 @@ public final class PipelineExamples {
             {"config":{"k":2},
              "stackSnapshot":[{"type":"DATASET","value":{"inputs":[[1.0,2.0],[1.1,1.9],[8.0,9.0],[8.2,9.1]],
                                                          "targets":[[0],[0],[1],[1]]}}]}""";
+
+    /** {@code POST …/runs} for {@link #SAVE_MERLYNIX}: short means, so that a few prices are enough; the last one crosses. */
+    public static final String RUN_MERLYNIX = """
+            {"config":{"fast":2,"slow":4},
+             "stackSnapshot":[{"type":"SIGNAL","value":[1.0881,1.0874,1.0868,1.0859,1.0851,1.0890]}]}""";
 
     /** {@code POST …/runs} of another version with stored data. */
     public static final String RUN_STORED = """

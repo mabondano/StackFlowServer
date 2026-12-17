@@ -6231,3 +6231,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Verificado: 50 tests del módulo, reglas de arquitectura y arranque del servidor.
 - **Commit:** `[N2.1] …`, con push de `v2`
 - **Siguiente:** N2.2
+
+### [N2.2] Merlynix en pipelines, jobs y streams · 17.12.2026
+- **Agente:** Claude.
+- Paso `{"kind":"MERLYNIX","operation":"nombre","params":{"code":"…"}}`. No se traduce a otros pasos: lo ejecuta el intérprete. Sirve en proyectos, escenarios, casos de uso, jobs y streams.
+- `alert` llega a `GET /alerts` sin regla (V026: esos campos pueden faltar) y sale en el resultado y los eventos del job.
+- Un programa no se ejecuta por partes (`batch`): vería cada parte sola.
+- Verificado: 9 tests de `MerlynixSteps`, un stream con 2 cruces contra la cuenta a mano y el ejemplo de Swagger guardado y ejecutado con la MerLabCore real.
+- **Commit:** `[N2.2] …`, con push de `v2`
+- **Siguiente:** N2.3

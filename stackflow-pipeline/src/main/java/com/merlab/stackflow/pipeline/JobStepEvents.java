@@ -17,6 +17,7 @@ package com.merlab.stackflow.pipeline;
 
 import com.merlab.stackflow.domain.job.JobContext;
 import com.merlab.stackflow.domain.job.JobEvent;
+import com.merlab.stackflow.domain.merlynix.ProgramAlert;
 import com.merlab.stackflow.domain.pipeline.PipelineStep;
 import com.merlab.stackflow.domain.stack.StackElement;
 import java.time.Instant;
@@ -48,6 +49,11 @@ public record JobStepEvents(JobContext context, String prefix) implements StepLi
     @Override
     public void failed(int index, PipelineStep step, String message) {
         emit(index, "FAILED", message);
+    }
+
+    @Override
+    public void alert(int index, ProgramAlert alert) {
+        emit(index, "ALERT", MerlynixSteps.describe(alert));
     }
 
     @Override

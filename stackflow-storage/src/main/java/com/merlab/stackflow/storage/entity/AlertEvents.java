@@ -76,10 +76,10 @@ public class AlertEvents implements Serializable {
     private String condition;
 
     @Column(name = "threshold", updatable = false)
-    private double threshold;
+    private Double threshold;
 
     @Column(name = "metric_value", updatable = false)
-    private double value;
+    private Double value;
 
     @Column(name = "severity", updatable = false)
     private String severity;
@@ -118,7 +118,7 @@ public class AlertEvents implements Serializable {
     }
 
     public AlertEvents(Long userId, Long ruleId, String ruleName, Long streamId, Long windowIndex, String metric, String
-            condition, double threshold, double value, String severity, String message, String signal,
+            condition, Double threshold, Double value, String severity, String message, String signal,
             Instant triggeredAt) {
         this.userId = userId;
         this.ruleId = ruleId;
@@ -134,6 +134,13 @@ public class AlertEvents implements Serializable {
         this.signal = signal;
         this.triggeredAt = triggeredAt;
         this.state = "OPEN";
+    }
+
+    /** Of a Merlynix program, without a rule (N2.2); {@code ruleName} is the name of the program. */
+    public static AlertEvents ofProgram(Long userId, String program, Long streamId, Long windowIndex, String signal,
+            String message, Instant triggeredAt) {
+        return new AlertEvents(userId, null, program, streamId, windowIndex, null, null, null, null, "INFO", message,
+                signal, triggeredAt);
     }
 
     public Long getId() {
@@ -168,11 +175,11 @@ public class AlertEvents implements Serializable {
         return condition;
     }
 
-    public double getThreshold() {
+    public Double getThreshold() {
         return threshold;
     }
 
-    public double getValue() {
+    public Double getValue() {
         return value;
     }
 

@@ -21,6 +21,7 @@ import com.merlab.stackflow.domain.error.ErrorDetail;
 import com.merlab.stackflow.domain.error.NotFoundException;
 import com.merlab.stackflow.domain.error.UnauthorizedException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
+import com.merlab.stackflow.pipeline.MerlynixSteps;
 import com.merlab.stackflow.pipeline.PipelineExecutor;
 import com.merlab.stackflow.pipeline.PipelineService;
 import com.merlab.stackflow.pipeline.PipelineValidator;
@@ -70,14 +71,15 @@ public class UseCaseServiceBean implements UseCaseService {
     @Inject
     public UseCaseServiceBean(UseCaseDao useCases, UserDao users, ProjectService projects, ScenarioManager scenarios,
             ScenarioRunService scenarioRuns, PipelineService pipelines, PipelineExecutor executor,
-            MerLabCorePort merLabCore, MLCoreService mlCore, ArchiveKeeper archives) {
+            MerLabCorePort merLabCore, MLCoreService mlCore, MerlynixSteps merlynix, ArchiveKeeper archives) {
         this.useCases = useCases;
         this.users = users;
         this.projects = projects;
         this.scenarios = scenarios;
         this.scenarioRuns = scenarioRuns;
         this.pipelines = pipelines;
-        this.check = new UseCaseCheck(new PipelineValidator(merLabCore::listRpnOperations, mlCore), executor);
+        this.check = new UseCaseCheck(new PipelineValidator(merLabCore::listRpnOperations, mlCore, merlynix),
+                executor);
         this.archives = archives;
     }
 

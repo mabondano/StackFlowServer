@@ -64,13 +64,14 @@ public class PipelineServiceBean implements PipelineService {
 
     @Inject
     public PipelineServiceBean(ProjectService projects, ProjectDao projectDao, PipelineDao pipelines, UserDao users,
-            DataManagerService data, MerLabCorePort merLabCore, MLCoreService mlCore, Event<EntityChangedEvent> changes) {
+            DataManagerService data, MerLabCorePort merLabCore, MLCoreService mlCore, MerlynixSteps merlynix,
+            Event<EntityChangedEvent> changes) {
         this.projects = projects;
         this.projectDao = projectDao;
         this.pipelines = pipelines;
         this.users = users;
         this.data = data;
-        this.validator = new PipelineValidator(merLabCore::listRpnOperations, mlCore);
+        this.validator = new PipelineValidator(merLabCore::listRpnOperations, mlCore, merlynix);
         this.changes = changes;
     }
 

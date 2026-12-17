@@ -28,5 +28,8 @@ public enum StepKind {
     ALGORITHM,
 
     /** Stores the top of the stack. */
-    SAVE
+    SAVE,
+
+    /** Runs the Merlynix program in {@code params.code} (N2.2); {@code operation} is only its name. */
+    MERLYNIX
 }

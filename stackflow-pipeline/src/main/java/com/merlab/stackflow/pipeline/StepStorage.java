@@ -15,6 +15,7 @@
  */
 package com.merlab.stackflow.pipeline;
 
+import com.merlab.stackflow.domain.error.CapabilityNotSupportedException;
 import com.merlab.stackflow.domain.stack.StackElement;
 import java.util.function.Supplier;
 
@@ -30,6 +31,15 @@ public interface StepStorage {
      * @return the reference of what was stored
      */
     String save(StackElement element, String target);
+
+    /**
+     * The last version of a saved model of the user predicts (N2.2).
+     *
+     * @throws com.merlab.stackflow.domain.error.NotFoundException if the user has no such model
+     */
+    default StackElement predict(long model, StackElement input) {
+        throw new CapabilityNotSupportedException("There are no saved models here");
+    }
 
     /** Everything that is saved during this work is stored together, or nothing at all if it fails. */
     <T> T together(Supplier<T> work);

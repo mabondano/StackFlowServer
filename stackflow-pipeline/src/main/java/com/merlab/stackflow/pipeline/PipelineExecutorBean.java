@@ -15,6 +15,7 @@
  */
 package com.merlab.stackflow.pipeline;
 
+import com.merlab.stackflow.application.ml.LocalModelService;
 import com.merlab.stackflow.application.ml.MLCoreService;
 import com.merlab.stackflow.domain.error.ConflictException;
 import com.merlab.stackflow.domain.error.ErrorDetail;
@@ -61,19 +62,21 @@ public class PipelineExecutorBean implements PipelineExecutor {
     private final ProgramCheck program;
     private final PipelineRunner runner;
     private final BatchProcessorService batch;
+    private final LocalModelService models;
 
     @Inject
     public PipelineExecutorBean(PipelineService pipelines, UserDao users, DataManagerService data, LentData lent,
             SignalStore signals, StackLimitsBean limits, MerLabCorePort merLabCore, MLCoreService mlCore,
-            BatchProcessorService batch) {
+            BatchProcessorService batch, MerlynixSteps merlynix, LocalModelService models) {
+        this.models = models;
         this.pipelines = pipelines;
         this.users = users;
         this.data = data;
         this.lent = lent;
         this.signals = signals;
         this.limits = limits;
-        this.program = new ProgramCheck(merLabCore::listRpnOperations);
-        this.runner = new PipelineRunner(merLabCore, mlCore);
+        this.program = new ProgramCheck(merLabCore::listRpnOperations, merlynix);
+        this.runner = new PipelineRunner(merLabCore, mlCore, merlynix);
         this.batch = batch;
     }
 
@@ -205,6 +208,11 @@ public class PipelineExecutorBean implements PipelineExecutor {
         @Override
         public String save(StackElement element, String target) {
             return target == null ? signals.save(username, element) : data.save(username, element, target);
+        }
+
+        @Override
+        public StackElement predict(long model, StackElement input) {
+            return models.predict(username, admin, model, null, List.of(input)).outputs().get(0);
         }
 
         @Override

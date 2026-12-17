@@ -31,13 +31,17 @@ import jakarta.validation.constraints.Size;
  * acknowledges it (no body; acknowledging twice changes nothing) and returns it with {@code state=ACKNOWLEDGED}.
  * </p>
  *
+ * <p>A line {@code alert} of a Merlynix program in a stream raises one too (N2.2). It has no rule, so {@code ruleId},
+ * {@code metric}, {@code condition}, {@code threshold} and {@code value} are missing; it has {@code signal} and
+ * {@code message}.</p>
+ *
  * <p>Example: {@code {"id":77,"ruleId":4,"ruleName":"EURUSD volatility","streamId":3,"windowIndex":118,
  * "metric":"volatility","condition":"GT","threshold":0.002,"value":0.0031,"severity":"WARNING",
  * "message":"volatility 0.0031 > 0.002","state":"OPEN","triggeredAt":"2026-12-05T12:00:00.150Z"}}</p>
  *
  * @param id             alert id
- * @param ruleId         rule that fired
- * @param ruleName       its name when it fired
+ * @param ruleId         rule that fired; {@code null} for an alert of a Merlynix program
+ * @param ruleName       its name when it fired, or the name of the program
  * @param streamId       stream, for stream rules; otherwise {@code null}
  * @param windowIndex    window whose result fired it, for stream rules; otherwise {@code null}
  * @param metric         metric name
@@ -57,14 +61,14 @@ import jakarta.validation.constraints.Size;
  */
 public record AlertDTO(
         @NotNull @Positive Long id,
-        @NotNull @Positive Long ruleId,
+        @Positive Long ruleId,
         @NotBlank String ruleName,
         @Positive Long streamId,
         @PositiveOrZero Long windowIndex,
-        @NotBlank String metric,
-        @NotBlank @Pattern(regexp = AlertRuleDTO.CONDITION_PATTERN) String condition,
-        @NotNull Double threshold,
-        @NotNull Double value,
+        String metric,
+        @Pattern(regexp = AlertRuleDTO.CONDITION_PATTERN) String condition,
+        Double threshold,
+        Double value,
         @NotBlank @Pattern(regexp = AlertRuleDTO.SEVERITY_PATTERN) String severity,
         @Size(max = 500) String message,
         @NotBlank @Pattern(regexp = "OPEN|ACKNOWLEDGED") String state,

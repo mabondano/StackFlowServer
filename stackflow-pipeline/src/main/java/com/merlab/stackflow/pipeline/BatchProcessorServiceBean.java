@@ -65,7 +65,7 @@ public class BatchProcessorServiceBean implements BatchProcessorService, MetricS
 
     BatchProcessorServiceBean(MerLabCorePort merLabCore, MLCoreService mlCore, StackLimitsBean limits,
             Executor threads) {
-        this.runner = new PipelineRunner(merLabCore, mlCore);
+        this.runner = new PipelineRunner(merLabCore, mlCore, null);
         this.limits = limits;
         this.threads = threads;
     }

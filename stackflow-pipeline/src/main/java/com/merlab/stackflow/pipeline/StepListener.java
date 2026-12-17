@@ -15,6 +15,7 @@
  */
 package com.merlab.stackflow.pipeline;
 
+import com.merlab.stackflow.domain.merlynix.ProgramAlert;
 import com.merlab.stackflow.domain.pipeline.PipelineStep;
 import com.merlab.stackflow.domain.stack.StackElement;
 import java.util.List;
@@ -32,6 +33,11 @@ public interface StepListener {
 
     /** The program ends here. */
     void failed(int index, PipelineStep step, String message);
+
+    /** A line {@code alert} of a Merlynix program whose condition was true (N2.2). */
+    default void alert(int index, ProgramAlert alert) {
+        // the result has it too
+    }
 
     /**
      * With {@code batch}, how far the parts are (G3.2); it may come from several threads.

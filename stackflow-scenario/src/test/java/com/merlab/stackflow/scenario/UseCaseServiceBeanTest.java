@@ -97,7 +97,7 @@ class UseCaseServiceBeanTest {
         when(pipelines.find(4, 3)).thenReturn(program(3));
         scenarioNeeds();
         service = new UseCaseServiceBean(dao, users, projects, scenarios, scenarioRuns, pipelines, executor,
-                merLabCore, mock(MLCoreService.class), mock(ArchiveKeeper.class));
+                merLabCore, mock(MLCoreService.class), null, mock(ArchiveKeeper.class));
     }
 
     private static UseCases useCase(Users user) {

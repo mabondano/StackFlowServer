@@ -17,11 +17,13 @@ package com.merlab.stackflow.pipeline;
 
 import com.merlab.stackflow.domain.error.ErrorDetail;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
+import com.merlab.stackflow.domain.merlynix.ProgramParam;
 import com.merlab.stackflow.domain.operation.OperationDescriptor;
 import com.merlab.stackflow.domain.pipeline.ConfigNames;
 import com.merlab.stackflow.domain.pipeline.PipelineDefinition;
 import com.merlab.stackflow.domain.pipeline.PipelineStep;
 import com.merlab.stackflow.domain.pipeline.StepKind;
+import com.merlab.stackflow.ports.MerlynixProgram;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
@@ -43,9 +45,11 @@ public class ProgramCheck {
     public static final String CONFIG = "config.";
 
     private final ProgramWords words;
+    private final MerlynixSteps merlynix;
 
     /** @param operations every operation of the stack; asked each time, because plugins come and go (L1.4) */
-    public ProgramCheck(Supplier<List<OperationDescriptor>> operations) {
+    public ProgramCheck(Supplier<List<OperationDescriptor>> operations, MerlynixSteps merlynix) {
+        this.merlynix = merlynix;
         this.words = new ProgramWords(operations);
     }
 
@@ -103,8 +107,19 @@ public class ProgramCheck {
             ProgramWords.tokens(step).stream().filter(words::isConfigName).forEach(names::add);
         } else if (step.kind() == StepKind.ALGORITHM) {
             addNames(step.params(), names);
+        } else if (step.kind() == StepKind.MERLYNIX && read(step) != null) {
+            read(step).params().stream().filter(ProgramParam::required).map(ProgramParam::name).forEach(names::add);
         }
         return names;
+    }
+
+    /** @return {@code null} if the program is wrong now, perhaps without a plugin: the run says why */
+    private MerlynixProgram read(PipelineStep step) {
+        try {
+            return merlynix.read(step);
+        } catch (ValidationFailedException e) {
+            return null;
+        }
     }
 
     private static void addNames(Object value, Set<String> names) {
@@ -127,6 +142,10 @@ public class ProgramCheck {
                     if (there == 0) {
                         return true;
                     }
+                }
+                case MERLYNIX -> {
+                    MerlynixProgram merlynixProgram = read(step);
+                    return merlynixProgram != null && there < merlynixProgram.inputs().size();
                 }
                 case ALGORITHM -> {
                     return there == 0 && StepValues.usesStack(step.params());

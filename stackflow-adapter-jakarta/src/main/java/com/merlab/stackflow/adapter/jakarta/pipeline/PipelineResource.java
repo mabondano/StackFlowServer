@@ -134,8 +134,9 @@ public class PipelineResource {
     @Path(ApiPaths.Projects.PIPELINE)
     @Operation(summary = "Save the pipeline", description = "Saves all the steps as a new version and puts it in use; the "
             + "older versions stay. Only steps is read. A step is LOAD (signal:12), RPN (an operation or a short "
-            + "expression, such as 3 movavg), ALGORITHM (an id of GET /ml/algorithms) or SAVE (signal:name). A word that "
-            + "is no operation, such as cutoff in cutoff lpf, is a name of the configuration, which comes when it runs.")
+            + "expression, such as 3 movavg), ALGORITHM (an id of GET /ml/algorithms), SAVE (signal:name) or MERLYNIX "
+            + "(the text of a program in params.code). A word that is no operation, such as cutoff in cutoff lpf, is a "
+            + "name of the configuration, which comes when it runs.")
     @RequestBody(required = true, content = @Content(mediaType = MediaType.APPLICATION_JSON,
             schema = @Schema(implementation = PipelineDTO.class),
             examples = {
@@ -144,6 +145,8 @@ public class PipelineResource {
                         value = PipelineExamples.SAVE_PRICES),
                 @ExampleObject(name = "clusters", summary = "Group the rows of a dataset",
                         value = PipelineExamples.SAVE_CLUSTERS),
+                @ExampleObject(name = "merlynix", summary = "A Merlynix program with two means and alerts",
+                        value = PipelineExamples.SAVE_MERLYNIX),
                 @ExampleObject(name = "empty", summary = "An empty program", value = PipelineExamples.SAVE_EMPTY)}))
     @APIResponse(responseCode = "200", description = "Saved; the new version is in use",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
@@ -238,6 +241,8 @@ public class PipelineResource {
                         value = PipelineExamples.RUN_PARTS),
                 @ExampleObject(name = "clusters", summary = "For the pipeline clusters",
                         value = PipelineExamples.RUN_CLUSTERS),
+                @ExampleObject(name = "merlynix", summary = "For the pipeline merlynix",
+                        value = PipelineExamples.RUN_MERLYNIX),
                 @ExampleObject(name = "stored", summary = "Version 1 with a stored signal; write your own id",
                         value = PipelineExamples.RUN_STORED)}))
     @APIResponse(responseCode = "202", description = "It runs in the background; Location is the address of the job",

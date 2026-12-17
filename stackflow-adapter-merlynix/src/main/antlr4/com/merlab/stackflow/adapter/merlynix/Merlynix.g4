@@ -36,7 +36,7 @@ statement   : ID ASSIGN expression                          # assign
             | BREAK                                             # leave
             ;
 
-expression  : expression DOT ID arguments                   # action
+expression  : expression DOT word arguments                  # action
             | ID arguments                                  # call
             | LPAREN NL* expression NL* RPAREN              # group
             | MINUS expression                              # negative
@@ -50,7 +50,9 @@ expression  : expression DOT ID arguments                   # action
             | (NUMBER | STRING | TRUE | FALSE | ID)         # atom
             ;
 arguments   : LPAREN NL* (argument (NL* COMMA NL* argument)*)? NL* RPAREN ;
-argument    : (ID COLON)? expression ;
+argument    : (word COLON)? expression ;
+word        : ID | PIPELINE | FUNCTION | RETURN | END | INPUT | OUTPUT | PARAM | MODEL | ALERT | WHEN | IF | THEN | ELSE
+            | AND | OR | NOT | FOR | TO | STEP | WHILE | BREAK | TRUE | FALSE ;   // MerLabCore has such names too
 
 PIPELINE:'pipeline'; FUNCTION:'function'; RETURN:'return'; END:'end'; INPUT:'input'; OUTPUT:'output'; PARAM:'param';
 MODEL:'model'; ALERT:'alert'; WHEN:'when'; IF:'if'; THEN:'then'; ELSE:'else'; AND:'and'; OR:'or'; NOT:'not';

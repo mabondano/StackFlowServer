@@ -99,7 +99,8 @@ class PipelineExecutorBeanTest {
         when(limits.maxDepth()).thenReturn(10);
         executor = new PipelineExecutorBean(pipelines, users, data, new LentData(data, mock(ScenarioDao.class)),
                 mock(SignalStore.class), limits, merLabCore, mock(MLCoreService.class),
-                new BatchProcessorServiceBean(merLabCore, mock(MLCoreService.class), limits, Runnable::run));
+                new BatchProcessorServiceBean(merLabCore, mock(MLCoreService.class), limits, Runnable::run),
+                null, null);
         handler = new PipelineJobHandler(executor);
         program(PipelineStep.of(StepKind.LOAD, "signal:1"), PipelineStep.of(StepKind.RPN, "cutoff lpf"),
                 PipelineStep.of(StepKind.SAVE, "signal:quiet"));

@@ -15,6 +15,7 @@
  */
 package com.merlab.stackflow.pipeline;
 
+import com.merlab.stackflow.domain.merlynix.ProgramAlert;
 import com.merlab.stackflow.domain.stack.StackElement;
 import java.util.List;
 import java.util.Map;
@@ -25,11 +26,19 @@ import java.util.Map;
  * @param stack   the final stack, bottom first
  * @param metrics named numbers of the algorithms; if two steps give the same name, the later one counts
  * @param saved   references of everything that was stored, in order
+ * @param alerts what the Merlynix programs in it say (N2.2); usually empty
  */
-public record PipelineOutcome(List<StackElement> stack, Map<String, Double> metrics, List<String> saved) {
+public record PipelineOutcome(List<StackElement> stack, Map<String, Double> metrics, List<String> saved,
+        List<ProgramAlert> alerts) {
 
     public PipelineOutcome {
         stack = List.copyOf(stack);
         saved = List.copyOf(saved);
+        alerts = List.copyOf(alerts);
+    }
+
+    /** Without alerts. */
+    public PipelineOutcome(List<StackElement> stack, Map<String, Double> metrics, List<String> saved) {
+        this(stack, metrics, saved, List.of());
     }
 }

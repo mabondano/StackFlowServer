@@ -15,6 +15,7 @@
  */
 package com.merlab.stackflow.pipeline;
 
+import com.merlab.stackflow.domain.merlynix.ProgramAlert;
 import com.merlab.stackflow.domain.stack.StackElement;
 import java.time.Instant;
 import java.util.List;
@@ -27,8 +28,21 @@ import java.util.Map;
  * @param windowEnd    exclusive, in the same unit
  * @param outputs      the stack at the end, bottom first; {@code null} if it has failed
  * @param errorCode    {@code null} if it has not failed
+ * @param alerts       what the Merlynix programs of the pipeline say (N2.2); only while the window is new
  */
 public record StreamResult(long streamId, long windowIndex, long windowStart, long windowEnd, int pointCount,
         List<StackElement> outputs, Map<String, Double> metrics, String errorCode, String errorMessage,
-        Instant producedAt) {
+        Instant producedAt, List<ProgramAlert> alerts) {
+
+    public StreamResult {
+        alerts = List.copyOf(alerts);
+    }
+
+    /** As it is stored: the alerts are in {@code GET /alerts}. */
+    public StreamResult(long streamId, long windowIndex, long windowStart, long windowEnd, int pointCount,
+            List<StackElement> outputs, Map<String, Double> metrics, String errorCode, String errorMessage,
+            Instant producedAt) {
+        this(streamId, windowIndex, windowStart, windowEnd, pointCount, outputs, metrics, errorCode, errorMessage,
+                producedAt, List.of());
+    }
 }
