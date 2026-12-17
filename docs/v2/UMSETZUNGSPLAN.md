@@ -6003,3 +6003,9 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Docker Desktop tiene que estar abierto para usar scripts; sin scripts no hace falta.
 - **Commit:** `[J10.1] …`, con push de `v2`
 - **Siguiente:** J10.2
+### [J10.2] Cambiar el script de un informe · 17.12.2026
+- **Agente:** Claude.
+- Probado en Docker con un script de Python: publicado, preguntado, cambiado, preguntado otra vez y recuperado. El código está en el commit de J8.2.
+- Groovy y JavaScript usan el mismo camino; no se probaron en vivo.
+- **Commit:** `[J10.2] …`, con push de `v2`
+- **Siguiente:** J10.3

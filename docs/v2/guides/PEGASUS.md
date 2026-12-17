@@ -40,6 +40,7 @@ Si cambia la IP o una contraseña: cambia el archivo y llama a `POST /admin/pega
 | `POST /rag/factory/recipes/check` | comprobar una receta sin publicar nada (§12) |
 | `POST` y `GET /rag/factory/publications` | publicar un borrador y ver lo publicado (§11) |
 | `GET …/publications/{useCaseId}/deletion`, `POST …/deactivation`, `POST …/cleanup` | borrar un caso publicado (§11) |
+| `GET` y `POST …/publications/{useCaseId}/script`, `POST …/script/rollback` | ver, cambiar y recuperar el script de un informe (§13) |
 | `POST /rag/runs/{jobId}/export` | guardar una respuesta para un pipeline (§9) |
 | `GET /rag/run-logs` | los 50 últimos logs, con su texto y su análisis |
 | `POST /rag/scenarios/{name}/runs` | `simple-qa`, `flowgraph-smoke`, `hybrid-retrieval-live`, `qdrant-live-smoke`, `neo4j-live-smoke` |
@@ -52,7 +53,7 @@ Respuestas de `POST /rag/query`: 200 respuesta válida; 422 Pegasus no acepta su
 
 - **Casos de exégesis (33):** leen tus archivos. Sin ellos, 422 con el nombre del archivo que falta. Están en la Mac; se copian una vez (§6).
 - **Casos con imagen o audio de entrada (3):** leen de una carpeta fija de la Mac, `\Users\merlyabondano\Docs\atlas-resources`. Se miran en J11.3.
-- **Casos publicados con scripts:** aparecen, pero sus scripts necesitan Docker en este PC (J10).
+- **Casos con scripts:** necesitan Docker Desktop abierto en este PC y las tres imágenes (§13).
 - **Conversaciones:** Pegasus no guarda ninguna; las rutas lo dicen.
 - **Cambiar un caso indexado:** Pegasus no puede añadir archivos a un caso ni reemplazarlo; un nombre que ya existe da 409. Se puede borrar (§11) y publicar otra vez.
 - **Qdrant:** al comprobar Qdrant, Pegasus no cierra una de sus conexiones. En el log puede salir `Previous channel … was garbage collected without being shut down`. No afecta a las respuestas.
@@ -171,3 +172,31 @@ En la publicación (§11) se añade `recipe`. Cada paso es una operación de `GE
 Cada parámetro es una lista de textos, por ejemplo `"parameters":{"paths":["pump-a.md"]}`. Como mucho, 20 pasos.
 
 `POST /rag/factory/recipes/check` con `{"recipe":[…]}` dice `valid` y, si no, el motivo en `message`. Publicar hace la misma comprobación antes de crear el job (400).
+
+## 13. Scripts (J10)
+
+Los scripts corren aislados en Docker, **en el ordenador donde corre el servidor**. Docker Desktop tiene que estar abierto. Las imágenes se construyen una vez, en la carpeta `tools` de MerLabRAG:
+
+```
+docker build -t pegasus-groovy-worker:m70 groovy-worker
+docker build -t pegasus-graaljs-worker:m70 graaljs-worker
+docker build -t pegasus-graalpy-worker:m70 graalpy-worker
+```
+
+**Un informe con script.** En la publicación (§11), `scripts` con uno a tres, uno detrás de otro:
+
+```json
+"scripts":[{"language":"python","name":"groups.py","source":"def execute(report): …"}]
+```
+
+Ejemplos de scripts: `MerLabRAG/tools/*-worker/examples`.
+
+**Cambiarlo.** `GET …/publications/{useCaseId}/script` da la `revision`. `POST …/script` con `{"revision":"…","script":{…}}` pone otro; Pegasus lo prueba antes. `POST …/script/rollback` con `{"revision":"…"}` vuelve al anterior. Si la `revision` ya no es la actual, 409. Un informe con varios scripts seguidos no se puede cambiar así: es un límite de Pegasus.
+
+**En una receta (§12).** Un paso puede ser `{"script":{…}}` en vez de `operationId`, con `inputType` y `outputType` de los `scriptTypes` del catálogo. Como mucho, tres por receta.
+
+| Campo | Qué permite |
+|---|---|
+| `enableApi` | llamar a Pegasus; en una receta, solo con `report-draft` |
+| `grantEvidence` | leer los trozos de los documentos; necesita `enableApi` |
+| `bindToCorpus` | usar el script solo con los documentos de este caso |
