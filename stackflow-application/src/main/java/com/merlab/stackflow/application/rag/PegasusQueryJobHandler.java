@@ -21,12 +21,15 @@ import com.merlab.stackflow.domain.job.JobResult;
 import com.merlab.stackflow.domain.job.JobType;
 import com.merlab.stackflow.domain.rag.RagQuery;
 import com.merlab.stackflow.domain.rag.RagResult;
+import com.merlab.stackflow.domain.rag.RagSource;
 import com.merlab.stackflow.jobs.ExecutionLane;
 import com.merlab.stackflow.jobs.JobHandler;
 import com.merlab.stackflow.ports.PegasusRagPort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -79,7 +82,15 @@ public class PegasusQueryJobHandler implements JobHandler {
     public JobResult execute(Map<String, Object> payload, JobContext context) {
         RagQuery query = toQuery(payload);
         context.emit(JobEvent.of(Instant.now(), query.useCaseId(), "STARTED", null));
+        if (query.input().strip().matches("file:[0-9]+")) {
+            query = query.about(service.file(context.username(), query.input().strip().substring("file:".length())));
+        }
         RagResult result = pegasus.query(query, context);
+        if (!result.files().isEmpty()) {
+            List<RagSource> sources = new ArrayList<>(result.sources());
+            sources.addAll(service.store(context.username(), result.files()));
+            result = result.with(sources, null);
+        }
         if (result.trace() != null) {
             // The engine tells its steps only at the end
             result.trace().events().forEach(step -> context.emit(

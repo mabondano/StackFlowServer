@@ -15,19 +15,32 @@
  */
 package com.merlab.stackflow.adapter.jakarta.rag;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.merlab.stackflow.contract.rag.ConversationDTO;
 import com.merlab.stackflow.contract.rag.ConversationListDTO;
 import com.merlab.stackflow.contract.rag.ConversationMessageDTO;
 import com.merlab.stackflow.contract.rag.ConversationMessagesDTO;
 import com.merlab.stackflow.contract.rag.FactoryCatalogDTO;
+import com.merlab.stackflow.contract.rag.FactoryCleanupDTO;
+import com.merlab.stackflow.contract.rag.FactoryDeletionDTO;
 import com.merlab.stackflow.contract.rag.FactoryDocumentDTO;
 import com.merlab.stackflow.contract.rag.FactoryDraftDTO;
 import com.merlab.stackflow.contract.rag.FactoryLanguageDTO;
 import com.merlab.stackflow.contract.rag.FactoryOperationDTO;
+import com.merlab.stackflow.contract.rag.FactoryPublicationDTO;
+import com.merlab.stackflow.contract.rag.FactoryPublicationListDTO;
+import com.merlab.stackflow.contract.rag.FactoryPublicationRequestDTO;
 import com.merlab.stackflow.contract.rag.FactoryReferenceDTO;
+import com.merlab.stackflow.contract.rag.FactoryScriptDTO;
+import com.merlab.stackflow.contract.rag.FactoryScriptStateDTO;
+import com.merlab.stackflow.contract.rag.FactoryStepDTO;
 import com.merlab.stackflow.contract.rag.FactoryTemplateDTO;
 import com.merlab.stackflow.contract.rag.RagIndexingDTO;
 import com.merlab.stackflow.contract.rag.RagRequestDTO;
+import com.merlab.stackflow.contract.rag.RagToolDTO;
+import com.merlab.stackflow.contract.rag.RagToolListDTO;
 import com.merlab.stackflow.contract.rag.RunLogAnalysisDTO;
 import com.merlab.stackflow.contract.rag.RunLogDTO;
 import com.merlab.stackflow.contract.rag.RunLogEntryDTO;
@@ -37,6 +50,9 @@ import com.merlab.stackflow.contract.rag.UseCaseListDTO;
 import com.merlab.stackflow.domain.rag.Conversation;
 import com.merlab.stackflow.domain.rag.FactoryCatalog;
 import com.merlab.stackflow.domain.rag.FactoryDraft;
+import com.merlab.stackflow.domain.rag.FactoryPublication;
+import com.merlab.stackflow.domain.rag.FactoryPublished;
+import com.merlab.stackflow.domain.rag.RagTool;
 import com.merlab.stackflow.domain.rag.RagUseCase;
 import com.merlab.stackflow.domain.rag.RunLog;
 import java.util.LinkedHashMap;
@@ -45,6 +61,10 @@ import java.util.Map;
 
 /** Converts between PegasusRAG and the JSON of {@code /rag} (J1.3). */
 final class PegasusRagMapper {
+
+    /** What is missing is left out of a payload. */
+    private static final ObjectMapper JSON =
+            new ObjectMapper().setSerializationInclusion(JsonInclude.Include.NON_NULL);
 
     private PegasusRagMapper() {
     }
@@ -107,6 +127,44 @@ final class PegasusRagMapper {
     static ConversationListDTO toConversations(List<Conversation> conversations) {
         return new ConversationListDTO(true, conversations.size(),
                 conversations.stream().map(PegasusRagMapper::toDTO).toList());
+    }
+
+    static Map<String, Object> toPayload(FactoryPublicationRequestDTO body) {
+        return JSON.convertValue(body, new TypeReference<Map<String, Object>>() {
+        });
+    }
+
+    static List<FactoryPublication.Step> toSteps(List<FactoryStepDTO> recipe) {
+        return recipe.stream().map(step -> new FactoryPublication.Step(step.operationId(), step.parameters(),
+                step.script() == null ? null : toScript(step.script()))).toList();
+    }
+
+    static FactoryPublication.Script toScript(FactoryScriptDTO script) {
+        return new FactoryPublication.Script(script.language(), script.name(), script.source(), script.inputType(),
+                script.outputType(), script.enableApi(), script.grantEvidence(), script.bindToCorpus());
+    }
+
+    static FactoryPublicationListDTO toPublications(List<FactoryPublished.Entry> entries) {
+        return new FactoryPublicationListDTO(entries.stream().map(one -> new FactoryPublicationDTO(one.id(), one.title(),
+                one.family(), one.status(), one.mode(), one.target())).toList());
+    }
+
+    static FactoryDeletionDTO toDTO(FactoryPublished.Deletion deletion) {
+        return new FactoryDeletionDTO(deletion.id(), deletion.title(), deletion.revision(), deletion.removes(),
+                deletion.keeps());
+    }
+
+    static FactoryCleanupDTO toDTO(FactoryPublished.Cleanup cleanup) {
+        return new FactoryCleanupDTO(cleanup.status(), cleanup.steps(), cleanup.failedStep());
+    }
+
+    static FactoryScriptStateDTO toDTO(FactoryPublished.ScriptState state) {
+        return new FactoryScriptStateDTO(state.useCaseId(), state.title(), state.revision(), state.language(),
+                state.name(), state.previousRevision(), state.previousLanguage(), state.grants() != null);
+    }
+
+    static RagToolListDTO toTools(List<RagTool> tools) {
+        return new RagToolListDTO(tools.stream().map(tool -> new RagToolDTO(tool.id(), tool.parameters())).toList());
     }
 
     static ConversationMessagesDTO toDTO(String sessionId, Conversation.Messages messages) {

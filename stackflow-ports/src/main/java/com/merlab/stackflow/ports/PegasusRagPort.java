@@ -22,6 +22,7 @@ import com.merlab.stackflow.domain.rag.RagDocument;
 import com.merlab.stackflow.domain.rag.RagIndexing;
 import com.merlab.stackflow.domain.rag.RagQuery;
 import com.merlab.stackflow.domain.rag.RagResult;
+import com.merlab.stackflow.domain.rag.RagTool;
 import com.merlab.stackflow.domain.rag.RagUseCase;
 import com.merlab.stackflow.domain.rag.RunLog;
 import java.util.List;
@@ -78,6 +79,18 @@ public interface PegasusRagPort {
      * @throws com.merlab.stackflow.domain.error.ConflictException               if it refuses the id
      */
     Map<String, Object> index(RagIndexing indexing, List<RagDocument> documents, JobContext context);
+
+    /** The MiniTools. */
+    List<RagTool> tools();
+
+    /**
+     * Runs a MiniTool.
+     *
+     * @param content bytes for a tool that writes such a file; may be {@code null}
+     * @throws com.merlab.stackflow.domain.error.NotFoundException            if there is none with this id
+     * @throws com.merlab.stackflow.domain.error.UnprocessableResultException if it fails
+     */
+    RagTool.Result runTool(String id, Map<String, String> parameters, byte[] content);
 
     /**
      * All conversations.

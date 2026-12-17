@@ -19,10 +19,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.merlab.stackflow.domain.error.CapabilityNotSupportedException;
 import com.merlab.stackflow.domain.error.ConflictException;
+import com.merlab.stackflow.domain.error.NotFoundException;
+import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.rag.FactoryCatalog;
 import com.merlab.stackflow.domain.rag.FactoryDraft;
+import com.merlab.stackflow.domain.rag.FactoryPublication;
+import com.merlab.stackflow.domain.rag.FactoryPublished;
 import com.merlab.stackflow.domain.rag.RagDocument;
 import com.merlab.stackflow.domain.rag.RagIndexing;
 import com.sun.net.httpserver.HttpServer;
@@ -40,6 +46,7 @@ import java.util.concurrent.Executors;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /** {@link PegasusFactory} with a MiniServer made here (J4.4); the real one is asked in {@code PegasusIT}. */
 class PegasusFactoryTest {
@@ -57,7 +64,7 @@ class PegasusFactoryTest {
     void start() throws IOException {
         server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         server.start();
-        engine = new PegasusEngine(server, Executors.newCachedThreadPool());
+        engine = new PegasusEngine(server, Executors.newCachedThreadPool(), null);
     }
 
     @AfterEach
@@ -150,5 +157,123 @@ class PegasusFactoryTest {
         answer("publish", 409, "{\"error\":\"This ID is reserved until cleanup completes.\"}");
         assertEquals("This ID is reserved until cleanup completes.",
                 assertThrows(ConflictException.class, this::publish).getMessage());
+    }
+
+    private static final FactoryPublication.Script SCRIPT = new FactoryPublication.Script("python", "a.py",
+            "def execute(x): return x", "timeline", "timeline", false, false, false);
+
+    private JsonNode sent(String path) throws IOException {
+        return new ObjectMapper().readTree(received.get(path));
+    }
+
+    private PegasusFactory factory() {
+        return new PegasusFactory(() -> engine);
+    }
+
+    private static FactoryPublication.Step step(String operation) {
+        return new FactoryPublication.Step(operation, null, null);
+    }
+
+    private static FactoryPublication publication(List<FactoryPublication.Step> recipe,
+            List<FactoryPublication.Script> scripts) {
+        return new FactoryPublication("d1", "notes", "My notes", null, null, null, recipe, scripts);
+    }
+
+    /** What is in the request decides the template (J8.2, J9.1, J10). */
+    @Test
+    void aDraftIsPublished() throws IOException {
+        answer("catalog", 200, READY);
+        answer("publish", 200, "{\"useCaseId\":\"notes\",\"templateId\":\"t\",\"target\":\"QDRANT\",\"collection\":\"c\"}");
+        assertEquals(Map.of("draftId", "d1", "useCaseId", "notes", "templateId", "t", "target", "QDRANT", "collection", "c"),
+                factory().publish(publication(null, null), null));
+        assertEquals("document.corpus-qa:v1", sent("publish").get("templateId").asText());
+
+        factory().publish(publication(List.of(step("document.qa:v1"), new FactoryPublication.Step(null, null, SCRIPT)),
+                null),
+                null);
+        assertEquals("document.compose:v1", sent("publish").get("templateId").asText());
+        assertEquals("{\"operationId\":\"document.qa:v1\",\"parameters\":{}}", sent("publish").at("/recipe/0").toString());
+        assertEquals(8, sent("publish").at("/recipe/1/script").size());
+
+        factory().publish(publication(null, List.of(SCRIPT)), null);
+        assertEquals("document.research-report:v1", sent("publish").get("templateId").asText());
+        assertEquals("a.py", sent("publish").get("groovyScriptName").asText());
+        assertFalse(sent("publish").has("scriptGrants"));
+
+        factory().publish(publication(null, List.of(SCRIPT, new FactoryPublication.Script("python", "b.py", "x", null, null,
+                true, true, false))), null);
+        assertEquals("[\"report.evidence.read:v1\"]", sent("publish").at("/scriptChain/1/grants").toString());
+        FactoryPublication bound = publication(null, List.of(SCRIPT,
+                new FactoryPublication.Script("python", "b.py", "x", null, null, false, false, true)));
+        assertThrows(ValidationFailedException.class, () -> factory().publish(bound, null));
+    }
+
+    /** The library itself checks it (J9.2). */
+    @Test
+    void aRecipeIsChecked() {
+        factory().checkRecipe(List.of(step("document.qa:v1"), step("document.summarize-evidence:v1"),
+                step("output.export-markdown:v1")));
+        for (List<FactoryPublication.Step> wrong : List.of(
+                List.of(step("output.export-markdown:v1"), step("document.qa:v1")), List.of(step("coffee")),
+                List.of(step(null)),
+                List.of(step("document.qa:v1"), new FactoryPublication.Step(null, null,
+                        new FactoryPublication.Script("cobol", "a.cob", "x", "timeline", "timeline", false, false,
+                                false))))) {
+            ValidationFailedException refused = assertThrows(ValidationFailedException.class,
+                    () -> factory().checkRecipe(wrong));
+            assertFalse(refused.details().get(0).message().isBlank());
+        }
+    }
+
+    @Test
+    void aPublicationIsListedAndTakenBack() throws IOException {
+        answer("publications", 200, """
+                {"registryStatus":"Available","useCases":[
+                 {"id":"simple-qa","title":"QA","origin":"Built-in","status":"Available"},
+                 {"id":"notes","title":"My notes","family":"Document","origin":"UserFactory Published",
+                  "status":"Available","mode":"Compose","retrieval":"QDRANT"}]}""");
+        assertEquals(List.of(new FactoryPublished.Entry("notes", "My notes", "Document", "Available", "Compose", "QDRANT")),
+                factory().publications());
+        answer("deletion-preview", 200, """
+                {"confirmed":false,"deleted":false,"preview":{"id":"notes","title":"My notes","revision":"r1",
+                 "cleanupCandidates":["collection"],"retained":["logs"]}}""");
+        assertEquals(new FactoryPublished.Deletion("notes", "My notes", "r1", List.of("collection"), List.of("logs")),
+                factory().deletion("notes"));
+        answer("deactivate", 200, "{}");
+        factory().deactivate("notes", "notes", "r1");
+        assertEquals("{\"useCaseId\":\"notes\",\"typedId\":\"notes\",\"revision\":\"r1\"}", sent("deactivate").toString());
+        answer("cleanup", 200, "{\"status\":\"Deleted\",\"steps\":{\"qdrant\":\"Removed\"},\"failedStep\":null}");
+        assertEquals(new FactoryPublished.Cleanup("Deleted", Map.of("qdrant", "Removed"), null), factory().cleanup("notes"));
+    }
+
+    @Test
+    void whatIsNotThereIsNotFound() {
+        answer("deletion-preview", 404, "{\"error\":\"No eligible publication.\"}");
+        assertEquals("No eligible publication.",
+                assertThrows(NotFoundException.class, () -> factory().deletion("coffee")).getMessage());
+        answer("publications", 200, "{\"registryStatus\":\"Not configured\",\"useCases\":[]}");
+        assertThrows(CapabilityNotSupportedException.class, () -> factory().publications());
+    }
+
+    /** J10.2. */
+    @Test
+    void theScriptOfAReportChangesAndComesBack() throws IOException {
+        answer("catalog", 200, """
+                {"scriptReports":[{"id":"notes","title":"My notes","current":"r2","scriptName":"b.py","previous":"r1",
+                 "language":"python","previousLanguage":"groovy","apiEnabled":true,"scriptGrants":""},
+                 {"id":"plain","title":"Plain","current":"","previous":"","language":"groovy"}]}""");
+        FactoryPublished.ScriptState now = new FactoryPublished.ScriptState("notes", "My notes", "r2", "python", "b.py",
+                "r1",
+                "groovy", "");
+        assertEquals(now, factory().script("notes"));
+        answer("script-revision", 200, "{\"id\":\"notes\",\"title\":\"My notes\",\"current\":\"r1\",\"previous\":\"r2\"}");
+        assertEquals("r1", factory().changeScript("notes", "r2", null).revision());
+        assertEquals("{\"useCaseId\":\"notes\",\"expectedRevision\":\"r2\",\"expectedLanguage\":\"python\","
+                + "\"rollback\":true,\"expectedGrants\":\"\"}", sent("script-revision").toString());
+        factory().changeScript("notes", "r2", SCRIPT);
+        assertEquals("a.py", sent("script-revision").get("groovyScriptName").asText());
+        assertThrows(ConflictException.class, () -> factory().changeScript("notes", "r1", null));
+        assertThrows(ConflictException.class, () -> factory().changeScript("plain", "", null));
+        assertThrows(NotFoundException.class, () -> factory().script("coffee"));
     }
 }

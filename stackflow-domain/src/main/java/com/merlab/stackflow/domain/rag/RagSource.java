@@ -30,6 +30,9 @@ public record RagSource(String type, String id, double score, String text) {
     /** A passage that was found. */
     public static final String SOURCE = "SOURCE";
 
+    /** A file the run made (J11.2): the id is its reference in {@code /files}, the text its name. */
+    public static final String FILE = "FILE";
+
     public RagSource {
         Objects.requireNonNull(type, "type");
         Objects.requireNonNull(id, "id");

@@ -15,14 +15,17 @@
  */
 package com.merlab.stackflow.application.rag;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.merlab.stackflow.domain.job.JobContext;
 import com.merlab.stackflow.domain.job.JobEvent;
 import com.merlab.stackflow.domain.job.JobResult;
 import com.merlab.stackflow.domain.job.JobType;
+import com.merlab.stackflow.domain.rag.FactoryPublication;
 import com.merlab.stackflow.domain.rag.RagIndexing;
 import com.merlab.stackflow.jobs.ExecutionLane;
 import com.merlab.stackflow.jobs.JobHandler;
 import com.merlab.stackflow.ports.PegasusRagPort;
+import com.merlab.stackflow.ports.UseCaseFactoryPort;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Instant;
@@ -38,6 +41,8 @@ import java.util.Set;
 @ApplicationScoped
 public class PegasusIndexingJobHandler implements JobHandler {
 
+    private static final String DRAFT = "draftId";
+    private static final ObjectMapper MAPPER = new ObjectMapper();
     private static final String COLLECTION = "collection";
     private static final String FILE_IDS = "fileIds";
     private static final String REBUILD = "rebuild";
@@ -48,15 +53,17 @@ public class PegasusIndexingJobHandler implements JobHandler {
     /** Ids of use cases in PegasusRAG. */
     private static final String ID = "[a-z][a-z0-9]*(-[a-z0-9]+)*";
     private static final Map<String, String> OPTION_VALUES = Map.of("title", ".{0,240}", "target", "QDRANT|NEO4J|HYBRID",
-            "exampleQuestion", "(?s).{0,1000}");
+            "exampleQuestion", "\\P{Cntrl}{0,400}");
 
     private final PegasusRagPort pegasus;
     private final PegasusRagService service;
+    private final UseCaseFactoryPort factory;
 
     @Inject
-    public PegasusIndexingJobHandler(PegasusRagPort pegasus, PegasusRagService service) {
+    public PegasusIndexingJobHandler(PegasusRagPort pegasus, PegasusRagService service, UseCaseFactoryPort factory) {
         this.pegasus = pegasus;
         this.service = service;
+        this.factory = factory;
     }
 
     @Override
@@ -72,7 +79,29 @@ public class PegasusIndexingJobHandler implements JobHandler {
     @Override
     public void validate(Map<String, Object> payload) {
         service.requireInstalled();
+        if (payload.containsKey(DRAFT)) {
+            FactoryPublication publication = toPublication(payload);
+            if (!publication.recipe().isEmpty()) {
+                factory.checkRecipe(publication.recipe());
+            }
+            service.checkFree(publication.useCaseId());
+            return;
+        }
         service.checkIndexing(toIndexing(payload));
+    }
+
+    /** A draft that was analyzed before (J8.2), instead of files. */
+    private static FactoryPublication toPublication(Map<String, Object> payload) {
+        FactoryPublication publication;
+        try {
+            publication = MAPPER.convertValue(payload, FactoryPublication.class);
+        } catch (IllegalArgumentException e) {
+            throw RagPayload.invalid(DRAFT, "is no publication as POST /rag/factory/publications takes it");
+        }
+        if (!publication.useCaseId().matches(ID) || publication.useCaseId().length() > MAX_NAME) {
+            throw RagPayload.invalid("useCaseId", "must be small letters and digits, with - between words");
+        }
+        return publication;
     }
 
     private static RagIndexing toIndexing(Map<String, Object> payload) {
@@ -104,6 +133,13 @@ public class PegasusIndexingJobHandler implements JobHandler {
 
     @Override
     public JobResult execute(Map<String, Object> payload, JobContext context) {
+        if (payload.containsKey(DRAFT)) {
+            FactoryPublication publication = toPublication(payload);
+            context.emit(JobEvent.of(Instant.now(), publication.useCaseId(), "STARTED", null));
+            Map<String, Object> published = factory.publish(publication, context);
+            context.emit(JobEvent.of(Instant.now(), publication.useCaseId(), "COMPLETED", null));
+            return JobResult.success(published);
+        }
         RagIndexing indexing = toIndexing(payload);
         context.emit(JobEvent.of(Instant.now(), indexing.collection(), "STARTED", null));
         Map<String, Object> result = pegasus.index(indexing, service.checkIndexing(indexing), context);

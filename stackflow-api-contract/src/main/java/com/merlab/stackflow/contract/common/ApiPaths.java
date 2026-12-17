@@ -44,6 +44,7 @@ public final class ApiPaths {
     /** Names of the path parameters. */
     public static final class Params {
         public static final String ID = "id";
+        public static final String USE_CASE_ID = "useCaseId";
         public static final String JOB_ID = "jobId";
         public static final String KEY = "key";
         public static final String ENTITY_ID = "entityId";
@@ -386,6 +387,15 @@ public final class ApiPaths {
         public static final String INDEXING = "/indexing";
         public static final String FACTORY_CATALOG = "/factory/catalog";
         public static final String FACTORY_DRAFTS = "/factory/drafts";
+        public static final String FACTORY_RECIPE_CHECK = "/factory/recipes/check";
+        public static final String FACTORY_PUBLICATIONS = "/factory/publications";
+        public static final String FACTORY_DELETION = "/factory/publications/{useCaseId}/deletion";
+        public static final String FACTORY_DEACTIVATION = "/factory/publications/{useCaseId}/deactivation";
+        public static final String FACTORY_CLEANUP = "/factory/publications/{useCaseId}/cleanup";
+        public static final String FACTORY_SCRIPT = "/factory/publications/{useCaseId}/script";
+        public static final String FACTORY_SCRIPT_ROLLBACK = "/factory/publications/{useCaseId}/script/rollback";
+        public static final String TOOLS = "/tools";
+        public static final String TOOL_RUNS = "/tools/{id}/runs";
         public static final String RUN_EXPORT = "/runs/{jobId}/export";
 
         private Rag() {

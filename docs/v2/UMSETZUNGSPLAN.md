@@ -5974,3 +5974,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Ya estaba hecho en J4.4 por el usuario: puerto 9000 abierto en el Mac mini y las variables `PEGASUS_MINIO_…`. `GET /rag/factory/catalog` contesta `publishing=true`.
 - **Commit:** `[J8.1] …`, con push de `v2`
 - **Siguiente:** J8.2
+### [J8.2] Publicar y listar · 17.12.2026
+- **Agente:** Claude.
+- Un job `RAG_INDEXING` con `draftId`. `target`: QDRANT, NEO4J o HYBRID. La lista solo trae los casos hechos con UseCase Factory.
+- Los 404 y 422 de Pegasus se entregan como tales, no como 503.
+- Este commit lleva también el código de J8.3, J9, J10 y J11, porque comparte clases.
+- **Commit:** `[J8.2] …`, con push de `v2`
+- **Siguiente:** J8.3

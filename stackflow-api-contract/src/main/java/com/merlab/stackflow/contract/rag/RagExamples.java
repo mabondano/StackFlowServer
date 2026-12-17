@@ -93,6 +93,87 @@ public final class RagExamples {
                "requiredParameters":[],"optionalParameters":["paths","locators"]}],
              "languages":[{"id":"python","label":"Python","suffix":".py"}],"scriptTypes":["timeline"]}""";
 
+    /** A draft to publish. */
+    public static final String PUBLISH = """
+            {"draftId":"b47110c9-5a0e-4f0c-9f0e-2d1c6a7b8e90","useCaseId":"pump-manuals","title":"Pump manuals",
+             "target":"QDRANT","exampleQuestion":"How often is the filter changed?"}""";
+
+    /** The same with a recipe: the steps of the Research Report, to change them. */
+    public static final String PUBLISH_RECIPE = """
+            {"draftId":"b47110c9-5a0e-4f0c-9f0e-2d1c6a7b8e90","useCaseId":"pump-report","title":"Pump report",
+             "recipe":[{"operationId":"document.qa:v1","parameters":{}},
+              {"operationId":"document.summarize-evidence:v1","parameters":{}},
+              {"operationId":"output.export-markdown:v1","parameters":{}}]}""";
+
+    /** A research report with a script. */
+    public static final String PUBLISH_SCRIPT = """
+            {"draftId":"b47110c9-5a0e-4f0c-9f0e-2d1c6a7b8e90","useCaseId":"pump-research",
+             "title":"Pump research","scripts":[{"language":"python","name":"groups.py",
+              "source":"def execute(report):\\n    return {'evidenceGroups': []}"}]}""";
+
+    /** A recipe to check. */
+    public static final String RECIPE = """
+            {"recipe":[{"operationId":"document.qa:v1","parameters":{}},
+              {"operationId":"document.summarize-evidence:v1","parameters":{}},
+              {"operationId":"output.export-markdown:v1","parameters":{}}]}""";
+
+    /** It works. */
+    public static final String RECIPE_CHECKED = """
+            {"valid":true}""";
+
+    /** It does not work. */
+    public static final String RECIPE_REFUSED = """
+            {"valid":false,"message":"Recipe step types do not connect"}""";
+
+    /** The published use cases. */
+    public static final String PUBLICATIONS = """
+            {"publications":[{"id":"pump-manuals","title":"Pump manuals","family":"Document",
+             "status":"Available","mode":"Fixed Template","target":"QDRANT"}]}""";
+
+    /** What a deletion would do. */
+    public static final String DELETION = """
+            {"useCaseId":"pump-manuals","title":"Pump manuals","revision":"5d1f0c",
+             "removes":["Qdrant collection"],"keeps":["Run logs"]}""";
+
+    /** Yes, this one. */
+    public static final String DEACTIVATION = """
+            {"confirm":"pump-manuals","revision":"5d1f0c"}""";
+
+    /** All is removed. */
+    public static final String CLEANUP = """
+            {"status":"Deleted","steps":{"Qdrant":"Removed"}}""";
+
+    /** The script of a report. */
+    public static final String SCRIPT_STATE = """
+            {"useCaseId":"pump-research","title":"Pump research","revision":"9a3e71","language":"python",
+             "name":"groups.py","previousRevision":"","enableApi":false}""";
+
+    /** Another script for it. */
+    public static final String SCRIPT_CHANGE = """
+            {"revision":"9a3e71","script":{"language":"python","name":"groups.py",
+             "source":"def execute(report):\\n    return {'evidenceGroups': []}"}}""";
+
+    /** Back to the script before. */
+    public static final String SCRIPT_ROLLBACK = """
+            {"revision":"9a3e71"}""";
+
+    /** Two of the tools. */
+    public static final String TOOLS = """
+            {"tools":[{"id":"generate-midi-file","parameters":["fileName","content"]},
+              {"id":"list-output-files","parameters":["extension","limit"]}]}""";
+
+    /** Chords that become a MIDI file. */
+    public static final String TOOL_RUN = """
+            {"parameters":{"fileName":"chords.mid","content":"C | Am | F | G"}}""";
+
+    /** The new file. */
+    public static final String TOOL_RESULT = """
+            {"message":"MIDI file generated","metadata":{},"ref":"file:12"}""";
+
+    /** A question about an image of /files. */
+    public static final String QUERY_IMAGE = """
+            {"useCaseId":"m58a-ext-image-note-recognition","sessionId":"first-steps","userInput":"file:12"}""";
+
     /** An answer as a file; that works for every answer. */
     public static final String EXPORT_FILE = """
             {"format":"JSON","target":"FILE","name":"pump answer"}""";

@@ -102,6 +102,15 @@ final class PegasusAnswers {
         return (end < 0 ? text : text.substring(0, end)).strip();
     }
 
+    /** The text of an answer that is not read yet. */
+    static String textOf(String answer) {
+        try {
+            return withoutEnd(JSON.readTree(answer).path("output").asText());
+        } catch (JsonProcessingException e) {
+            return ""; // the caller finds out, too
+        }
+    }
+
     private static String output(String text) {
         int start = text.indexOf(OUTPUT);
         int end = text.lastIndexOf(TIME);

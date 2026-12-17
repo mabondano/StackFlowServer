@@ -16,11 +16,13 @@
 package com.merlab.stackflow.adapter.pegasus;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.merlab.stackflow.domain.error.CapabilityNotSupportedException;
 import com.merlab.stackflow.domain.error.EngineNotInstalledException;
 import com.merlab.stackflow.domain.error.EngineUnavailableException;
 import com.merlab.stackflow.domain.error.NotFoundException;
 import com.merlab.stackflow.domain.error.UpstreamTimeoutException;
+import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.health.EngineHealth;
 import com.merlab.stackflow.domain.health.HealthState;
 import com.merlab.stackflow.domain.job.JobContext;
@@ -30,6 +32,7 @@ import com.merlab.stackflow.domain.rag.RagIndexing;
 import com.merlab.stackflow.domain.rag.RagOutcome;
 import com.merlab.stackflow.domain.rag.RagQuery;
 import com.merlab.stackflow.domain.rag.RagResult;
+import com.merlab.stackflow.domain.rag.RagTool;
 import com.merlab.stackflow.domain.rag.RagUseCase;
 import com.merlab.stackflow.domain.rag.RunLog;
 import com.merlab.stackflow.ports.PegasusRagPort;
@@ -50,6 +53,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Supplier;
 import pegasus.devapp.miniserver.MiniServerRunner;
 
@@ -69,6 +73,10 @@ public class PegasusRagAdapter implements PegasusRagPort, AutoCloseable {
     /** Starts a question, and is not part of it. */
     private static final String ASK = "ask ";
 
+    /** Use cases that read an image or a sound: their question is the name of a file. */
+    private static final Set<String> READS_A_FILE = Set.of("m58a-ext-image-note-recognition",
+            "m58a-ext-audio-note-recognition", "m58a-ext-audio-model-note-recognition");
+
     private record Check(boolean reachable, Instant at) {
     }
 
@@ -80,6 +88,7 @@ public class PegasusRagAdapter implements PegasusRagPort, AutoCloseable {
     private final HttpClient http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1)
             .connectTimeout(OLLAMA_TIMEOUT).build();
 
+    private final PegasusFiles files = new PegasusFiles(Path.of("target"));
     private final PegasusFactory factory = new PegasusFactory(this::engine);
 
     private volatile Running running;
@@ -201,10 +210,34 @@ public class PegasusRagAdapter implements PegasusRagPort, AutoCloseable {
         }
         String question = query.input().strip();
         String command = question.toLowerCase(Locale.ROOT);
-        JsonNode answer = engine().ask(MiniServerRunner.COMMAND_ENDPOINT, Map.of(
-                "command", COMMANDS.contains(command) || command.startsWith("tool ") ? ASK + question : question,
-                "sessionId", query.sessionId(), "useCaseId", query.useCaseId()), context);
+        String send = COMMANDS.contains(command) || command.startsWith("tool ") ? ASK + question : question;
+        Path folder = null;
+        Path input = null;
+        if (READS_A_FILE.contains(query.useCaseId())) {
+            if (query.file() != null) {
+                folder = this.folder.get().toAbsolutePath().normalize().resolve("input")
+                        .resolve(UUID.randomUUID().toString());
+                input = PegasusFiles.write(folder, query.file());
+                send = input.toString();
+            } else if (question.contains("..") || question.matches("([A-Za-z]:|[/\\\\]).*")) {
+                throw new ValidationFailedException("A use case for images or sounds takes file:<id> of a file in /files");
+            }
+        }
+        List<RagDocument> made = new ArrayList<>();
+        JsonNode answer;
+        try {
+            answer = engine().ask(MiniServerRunner.COMMAND_ENDPOINT, Map.of("command", send, "sessionId", query.sessionId(),
+                    "useCaseId", query.useCaseId()), context, text -> made.addAll(files.named(PegasusAnswers.textOf(text))));
+        } finally {
+            if (input != null) {
+                PegasusFiles.delete(folder, input);
+            }
+        }
+        if (answer instanceof ObjectNode all) {
+            all.put("output", files.hide(all.path("output").asText(), folder));
+        }
         RagResult result = PegasusAnswers.read(query.useCaseId(), question, answer);
+        result = result.with(result.sources(), made);
         if (result.outcome() != RagOutcome.COMPLETED) {
             failIfTheModelsAreAway(result);
         }
@@ -233,6 +266,16 @@ public class PegasusRagAdapter implements PegasusRagPort, AutoCloseable {
     @Override
     public Map<String, Object> index(RagIndexing indexing, List<RagDocument> documents, JobContext context) {
         return factory.publish(indexing, documents, context);
+    }
+
+    @Override
+    public List<RagTool> tools() {
+        return engine().tools().list();
+    }
+
+    @Override
+    public RagTool.Result runTool(String id, Map<String, String> parameters, byte[] content) {
+        return engine().tools().run(id, parameters, content);
     }
 
     @Override

@@ -25,11 +25,21 @@ import java.util.Objects;
  * @param input     the question
  * @param mode      orchestration mode; {@code null} for the one of the use case
  */
-public record RagQuery(String useCaseId, String sessionId, String input, String mode) {
+public record RagQuery(String useCaseId, String sessionId, String input, String mode, RagDocument file) {
 
     public RagQuery {
         Objects.requireNonNull(useCaseId, "useCaseId");
         Objects.requireNonNull(sessionId, "sessionId");
         Objects.requireNonNull(input, "input");
+    }
+
+    /** A question about no file. */
+    public RagQuery(String useCaseId, String sessionId, String input, String mode) {
+        this(useCaseId, sessionId, input, mode, null);
+    }
+
+    /** The same question about an image or a sound (J11.3). */
+    public RagQuery about(RagDocument document) {
+        return new RagQuery(useCaseId, sessionId, input, mode, document);
     }
 }

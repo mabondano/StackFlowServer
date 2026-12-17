@@ -41,7 +41,7 @@ class NoPegasusTest {
         assumeFalse(pegasus.installed());
         for (String path : List.of("/usecases", "/flows", "/conversations", "/conversations/s1",
                 "/conversations/s1/messages", "/run-logs", "/run-logs/a.md", "/run-logs/a.md/analysis",
-                "/factory/catalog")) {
+                "/factory/catalog", "/factory/publications", "/factory/publications/a/script", "/tools")) {
             given().when().get(RAG + path).then().statusCode(503)
                     .body("code", equalTo("ENGINE_NOT_INSTALLED")).body("details[0].message", equalTo("pegasus"));
         }
@@ -53,6 +53,13 @@ class NoPegasusTest {
             post(token, "/rag/query", RagExamples.QUERY);
             post(token, "/rag/indexing", RagExamples.INDEXING);
             post(token, "/rag/factory/drafts", RagExamples.DRAFT);
+            post(token, "/rag/factory/recipes/check", RagExamples.RECIPE);
+            post(token, "/rag/factory/publications", RagExamples.PUBLISH);
+            post(token, "/rag/factory/publications/a/deactivation", RagExamples.DEACTIVATION);
+            post(token, "/rag/factory/publications/a/cleanup", "{}");
+            post(token, "/rag/factory/publications/a/script", RagExamples.SCRIPT_CHANGE);
+            post(token, "/rag/factory/publications/a/script/rollback", RagExamples.SCRIPT_ROLLBACK);
+            post(token, "/rag/tools/generate-midi-file/runs", RagExamples.TOOL_RUN);
             post(token, "/rag/runs/3f2b8c1e-5d47-4a90-8e6b-1c9d7f0a2b34/export", RagExamples.EXPORT);
             post(token, "/jobs", "{\"type\":\"RAG_QUERY\",\"payload\":" + RagExamples.QUERY + "}");
         });

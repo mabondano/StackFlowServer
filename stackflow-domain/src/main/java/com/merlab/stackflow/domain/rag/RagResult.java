@@ -32,15 +32,28 @@ import java.util.Objects;
  * @param audit        its checks; may be {@code null}
  */
 public record RagResult(RagOutcome outcome, boolean valid, String useCaseId, String output, String outputFormat,
-        List<RagSource> sources, List<RagIssue> issues, RagTrace trace, RagAudit audit) {
+        List<RagSource> sources, List<RagIssue> issues, RagTrace trace, RagAudit audit, List<RagDocument> files) {
 
     public RagResult {
         Objects.requireNonNull(outcome, "outcome");
         Objects.requireNonNull(useCaseId, "useCaseId");
         sources = sources == null ? List.of() : List.copyOf(sources);
         issues = issues == null ? List.of() : List.copyOf(issues);
+        files = files == null ? List.of() : List.copyOf(files);
         if (valid && outcome != RagOutcome.COMPLETED) {
             throw new IllegalArgumentException("Only a completed run has a valid answer");
         }
+    }
+
+    /** A result without files. */
+    public RagResult(RagOutcome outcome, boolean valid, String useCaseId, String output, String outputFormat,
+            List<RagSource> sources, List<RagIssue> issues, RagTrace trace, RagAudit audit) {
+        this(outcome, valid, useCaseId, output, outputFormat, sources, issues, trace, audit, null);
+    }
+
+    /** The same with other sources, and with files that are not stored yet. */
+    public RagResult with(List<RagSource> otherSources, List<RagDocument> otherFiles) {
+        return new RagResult(outcome, valid, useCaseId, output, outputFormat, otherSources, issues, trace, audit,
+                otherFiles);
     }
 }

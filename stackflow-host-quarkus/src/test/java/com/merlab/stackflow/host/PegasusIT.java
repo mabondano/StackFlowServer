@@ -43,13 +43,13 @@ class PegasusIT extends AbstractExampleIT {
     private static final String QUESTION = "\u00bfCada cu\u00e1ntos d\u00edas se cambia el filtro de la bomba B?";
 
     /** As a job, because a model needs longer than a test waits for an answer. */
-    private static JsonNode ask(String question) throws Exception {
+    static JsonNode ask(String question) throws Exception {
         String job = read(202, sendJson("POST", JOBS, "{\"type\":\"RAG_QUERY\",\"payload\":" + question + "}"))
                 .get("jobId").asText();
         return end(job);
     }
 
-    private static JsonNode end(String job) throws Exception {
+    static JsonNode end(String job) throws Exception {
         for (int second = 0; second < LONGEST_SECONDS; second++) {
             HttpResponse<String> answer = get(JOBS + "/" + job + "/result");
             if (answer.statusCode() != 409) {

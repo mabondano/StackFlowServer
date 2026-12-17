@@ -16,25 +16,74 @@
 package com.merlab.stackflow.application.rag;
 
 import com.merlab.stackflow.domain.error.EngineNotInstalledException;
+import com.merlab.stackflow.domain.job.JobContext;
 import com.merlab.stackflow.domain.rag.FactoryCatalog;
 import com.merlab.stackflow.domain.rag.FactoryDraft;
+import com.merlab.stackflow.domain.rag.FactoryPublication;
+import com.merlab.stackflow.domain.rag.FactoryPublished;
 import com.merlab.stackflow.domain.rag.RagDocument;
 import com.merlab.stackflow.ports.PegasusRagPort;
 import com.merlab.stackflow.ports.UseCaseFactoryPort;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.util.List;
+import java.util.Map;
 
 /** The UseCase Factory when the server was built without PegasusRAG (J7.1), like {@link UnavailablePegasusRag}. */
 @ApplicationScoped
 public class UnavailableUseCaseFactory implements UseCaseFactoryPort {
 
+    private static EngineNotInstalledException missing() {
+        return new EngineNotInstalledException(PegasusRagPort.ENGINE);
+    }
+
     @Override
     public FactoryCatalog catalog() {
-        throw new EngineNotInstalledException(PegasusRagPort.ENGINE);
+        throw missing();
     }
 
     @Override
     public FactoryDraft draft(List<RagDocument> documents) {
-        throw new EngineNotInstalledException(PegasusRagPort.ENGINE);
+        throw missing();
+    }
+
+    @Override
+    public void checkRecipe(List<FactoryPublication.Step> recipe) {
+        throw missing();
+    }
+
+    @Override
+    public Map<String, Object> publish(FactoryPublication publication, JobContext context) {
+        throw missing();
+    }
+
+    @Override
+    public List<FactoryPublished.Entry> publications() {
+        throw missing();
+    }
+
+    @Override
+    public FactoryPublished.Deletion deletion(String useCaseId) {
+        throw missing();
+    }
+
+    @Override
+    public void deactivate(String useCaseId, String confirm, String revision) {
+        throw missing();
+    }
+
+    @Override
+    public FactoryPublished.Cleanup cleanup(String useCaseId) {
+        throw missing();
+    }
+
+    @Override
+    public FactoryPublished.ScriptState script(String useCaseId) {
+        throw missing();
+    }
+
+    @Override
+    public FactoryPublished.ScriptState changeScript(String useCaseId, String revision,
+            FactoryPublication.Script script) {
+        throw missing();
     }
 }

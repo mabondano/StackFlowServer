@@ -19,6 +19,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.merlab.stackflow.domain.error.UnprocessableResultException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
+import com.merlab.stackflow.domain.rag.RagSource;
 import com.merlab.stackflow.domain.stack.ElementType;
 import com.merlab.stackflow.domain.stack.StackElement;
 import com.merlab.stackflow.storage.importer.CsvImporter;
@@ -79,7 +80,8 @@ final class RagResultExporter {
     }
 
     private static List<?> sources(Map<?, ?> answer) {
-        return answer.get("artifacts") instanceof List<?> sources ? sources : List.of();
+        return answer.get("artifacts") instanceof List<?> all
+                ? all.stream().filter(one -> !RagSource.FILE.equals(((Map<?, ?>) one).get("type"))).toList() : List.of();
     }
 
     private static String csv(Map<?, ?> answer) {

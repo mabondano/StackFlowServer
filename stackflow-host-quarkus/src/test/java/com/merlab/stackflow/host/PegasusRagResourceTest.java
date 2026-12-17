@@ -27,29 +27,40 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.merlab.stackflow.application.rag.UnavailablePegasusRag;
+import com.merlab.stackflow.application.rag.UnavailableUseCaseFactory;
 import com.merlab.stackflow.contract.rag.RagExamples;
 import com.merlab.stackflow.contract.rag.RagResponseDTO;
 import com.merlab.stackflow.domain.error.CapabilityNotSupportedException;
 import com.merlab.stackflow.domain.error.EngineUnavailableException;
+import com.merlab.stackflow.domain.error.ErrorDetail;
 import com.merlab.stackflow.domain.error.NotFoundException;
+import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.job.JobContext;
 import com.merlab.stackflow.domain.rag.Conversation;
+import com.merlab.stackflow.domain.rag.FactoryPublished;
 import com.merlab.stackflow.domain.rag.RagAudit;
+import com.merlab.stackflow.domain.rag.RagDocument;
 import com.merlab.stackflow.domain.rag.RagOutcome;
 import com.merlab.stackflow.domain.rag.RagQuery;
 import com.merlab.stackflow.domain.rag.RagResult;
 import com.merlab.stackflow.domain.rag.RagSource;
+import com.merlab.stackflow.domain.rag.RagTool;
 import com.merlab.stackflow.domain.rag.RagTrace;
 import com.merlab.stackflow.domain.rag.RagUseCase;
 import com.merlab.stackflow.domain.rag.RunLog;
 import com.merlab.stackflow.ports.PegasusRagPort;
+import com.merlab.stackflow.ports.UseCaseFactoryPort;
 import io.quarkus.test.junit.QuarkusMock;
 import io.quarkus.test.junit.QuarkusTest;
 import io.restassured.RestAssured;
 import io.restassured.specification.RequestSpecification;
+import java.io.ByteArrayInputStream;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** {@code /rag} (J1.3) with a simulated PegasusRAG; without one see {@link NoPegasusTest}. */
 @QuarkusTest
@@ -84,6 +95,18 @@ class PegasusRagResourceTest {
                     "TEXT", List.of(new RagSource(RagSource.SOURCE, "S1", 0.5, "a passage")), null,
                     new RagTrace("t1", "doc-summary", query.mode(), List.of(new RagTrace.Event("llm", "OK", 5))),
                     new RagAudit("PASSED", null, null));
+        }
+
+        @Override
+        public List<RagTool> tools() {
+            return List.of(new RagTool("generate-midi-file", List.of("fileName", "content")));
+        }
+
+        @Override
+        public RagTool.Result runTool(String id, Map<String, String> parameters, byte[] content) {
+            byte[] bytes = content == null ? new byte[] {1, 2, 3} : content;
+            return new RagTool.Result("Done", parameters,
+                    new RagDocument("song.mid", bytes.length, () -> new ByteArrayInputStream(bytes)));
         }
 
         @Override
@@ -236,5 +259,72 @@ class PegasusRagResourceTest {
                 .then().statusCode(403);
         givenAs("AUDITOR").when().get(RAG + "/run-logs").then().statusCode(200);
         givenAs("AUDITOR").when().delete(RAG + "/conversations/s1").then().statusCode(403);
+    }
+
+    /** The UseCase Factory for someone who may only look and for an administrator (J8 to J10). */
+    @Test
+    void aUseCaseIsPublishedAndTakenBack() {
+        UseCaseFactoryPort factory = Mockito.mock(UnavailableUseCaseFactory.class);
+        QuarkusMock.installMockForType(factory, UseCaseFactoryPort.class);
+        Mockito.when(factory.publications()).thenReturn(List.of(
+                new FactoryPublished.Entry("notes", "My notes", "Document", "Available", "Compose", "QDRANT")));
+        Mockito.when(factory.publish(Mockito.any(), Mockito.any())).thenReturn(Map.of("useCaseId", "pump-report"));
+        Mockito.when(factory.deletion("notes")).thenReturn(
+                new FactoryPublished.Deletion("notes", "My notes", "r1", List.of("collection"), List.of()));
+        Mockito.when(factory.deletion("coffee")).thenThrow(new NotFoundException("No eligible publication."));
+        Mockito.when(factory.cleanup("notes")).thenReturn(new FactoryPublished.Cleanup("Deleted", Map.of("q", "Removed"),
+                null));
+        FactoryPublished.ScriptState script = new FactoryPublished.ScriptState("notes", "My notes", "r2", "python", "a.py",
+                "r1", "python", null);
+        Mockito.when(factory.script("notes")).thenReturn(script);
+        Mockito.when(factory.changeScript(Mockito.eq("notes"), Mockito.any(), Mockito.any())).thenReturn(script);
+        String all = RAG + "/factory/publications";
+        TestUser.with("rag-factory", List.of("ADMIN", "ANALYST", "VIEWER"), token -> {
+            as(token).when().get(all).then().statusCode(200).body("publications[0].mode", equalTo("Compose"));
+            String job = as(token).contentType("application/json").body(RagExamples.PUBLISH_RECIPE).when().post(all).then()
+                    .statusCode(202).body("type", equalTo("RAG_INDEXING")).extract().header("Location");
+            assertTrue(job.contains("/jobs/"));
+            as(token).when().get(all + "/notes/deletion").then().statusCode(200).body("revision", equalTo("r1"));
+            as(token).when().get(all + "/coffee/deletion").then().statusCode(404);
+            as(token).contentType("application/json").body("{\"confirm\":\"notes\",\"revision\":\"r1\"}").when()
+                    .post(all + "/notes/deactivation").then().statusCode(204);
+            as(token).when().post(all + "/notes/cleanup").then().statusCode(200).body("steps.q", equalTo("Removed"));
+            as(token).when().get(all + "/notes/script").then().statusCode(200).body("enableApi", equalTo(false));
+            as(token).contentType("application/json").body(RagExamples.SCRIPT_CHANGE).when().post(all + "/notes/script")
+                    .then().statusCode(200);
+            as(token).contentType("application/json").body(RagExamples.SCRIPT_ROLLBACK).when()
+                    .post(all + "/notes/script/rollback").then().statusCode(200);
+            Mockito.doThrow(new ValidationFailedException("Request is invalid",
+                    List.of(new ErrorDetail("recipe", "Does not fit")))).when(factory).checkRecipe(Mockito.any());
+            as(token).contentType("application/json").body(RagExamples.RECIPE).when().post(RAG + "/factory/recipes/check")
+                    .then().statusCode(200).body("valid", equalTo(false)).body("message", equalTo("Does not fit"));
+            as(token).contentType("application/json").body(RagExamples.PUBLISH_RECIPE).when().post(all)
+                    .then().statusCode(400);
+        });
+        Mockito.verify(factory).deactivate("notes", "notes", "r1");
+        Mockito.verify(factory).changeScript("notes", "9a3e71", null);
+        givenAs("ANALYST").contentType("application/json").body(RagExamples.PUBLISH).when().post(all).then().statusCode(403);
+        givenAs("ANALYST").when().post(all + "/notes/cleanup").then().statusCode(403);
+    }
+
+    /** The file of a tool is a file of the user, and only the owner can ask about it (J11). */
+    @Test
+    void whatAToolMakesIsInTheFiles() {
+        TestUser.with("rag-tools", List.of("ADMIN", "ANALYST", "VIEWER"), token -> {
+            as(token).when().get(RAG + "/tools").then().statusCode(200).body("tools[0].id", equalTo("generate-midi-file"));
+            String ref = as(token).contentType("application/json")
+                    .body("{\"parameters\":{\"fileName\":\"song.mid\",\"contentBase64\":\"AQI=\"}}").when()
+                    .post(RAG + "/tools/save-midi-file/runs").then().statusCode(200).extract().path("ref");
+            String file = "/api/v1/files/" + ref.substring("file:".length());
+            as(token).when().get(file).then().statusCode(200).body("fileName", equalTo("song.mid"))
+                    .body("sizeBytes", equalTo(2));
+            as(token).contentType("application/json").body("{\"parameters\":{\"contentBase64\":\"?\"}}").when()
+                    .post(RAG + "/tools/save-midi-file/runs").then().statusCode(400);
+            as(token).contentType("application/json").body(question("file:999999999")).when().post(RAG + "/query").then()
+                    .statusCode(404);
+            as(token).when().delete(file).then().statusCode(204);
+        });
+        givenAs("ANALYST").contentType("application/json").body(RagExamples.TOOL_RUN).when()
+                .post(RAG + "/tools/generate-midi-file/runs").then().statusCode(403);
     }
 }

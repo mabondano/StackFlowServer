@@ -24,6 +24,7 @@ import com.merlab.stackflow.domain.rag.RagDocument;
 import com.merlab.stackflow.domain.rag.RagIndexing;
 import com.merlab.stackflow.domain.rag.RagQuery;
 import com.merlab.stackflow.domain.rag.RagResult;
+import com.merlab.stackflow.domain.rag.RagTool;
 import com.merlab.stackflow.domain.rag.RagUseCase;
 import com.merlab.stackflow.domain.rag.RunLog;
 import com.merlab.stackflow.ports.PegasusRagPort;
@@ -82,6 +83,16 @@ public class UnavailablePegasusRag implements PegasusRagPort {
 
     @Override
     public Map<String, Object> index(RagIndexing indexing, List<RagDocument> documents, JobContext context) {
+        throw missing();
+    }
+
+    @Override
+    public List<RagTool> tools() {
+        throw missing();
+    }
+
+    @Override
+    public RagTool.Result runTool(String id, Map<String, String> parameters, byte[] content) {
         throw missing();
     }
 

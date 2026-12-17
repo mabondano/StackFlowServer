@@ -27,6 +27,7 @@ import com.merlab.stackflow.domain.job.JobResult;
 import com.merlab.stackflow.domain.job.JobType;
 import com.merlab.stackflow.domain.rag.RagDocument;
 import com.merlab.stackflow.domain.rag.RagIndexing;
+import com.merlab.stackflow.domain.rag.RagSource;
 import com.merlab.stackflow.domain.stack.StackElement;
 import com.merlab.stackflow.jobs.JobQueueService;
 import com.merlab.stackflow.ports.PegasusRagPort;
@@ -39,6 +40,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -50,6 +52,9 @@ public class PegasusRagServiceBean implements PegasusRagService {
     /** What PegasusRAG takes; it checks it again. */
     private static final Pattern DOCUMENT =
             Pattern.compile("[^\\p{Cntrl}:]+\\.(txt|md|html|htm|pdf)", Pattern.CASE_INSENSITIVE);
+    private static final Pattern ID = Pattern.compile("[1-9][0-9]{0,17}");
+    private static final Map<String, String> MEDIA_TYPES = Map.of("mid", "audio/midi", "wav", "audio/wav", "png",
+            "image/png", "json", "application/json", "md", "text/markdown", "csv", "text/csv", "txt", "text/plain");
     private static final long MAX_FILE = 20L << 20;
     private static final long MAX_ALL = 100L << 20;
 
@@ -84,11 +89,37 @@ public class PegasusRagServiceBean implements PegasusRagService {
     @Override
     public List<RagDocument> checkIndexing(RagIndexing indexing) {
         List<RagDocument> documents = checkFiles(indexing.fileIds());
-        if (pegasus.useCases().stream().anyMatch(useCase -> useCase.id().equals(indexing.collection()))) {
-            throw new ConflictException("PegasusRAG has a use case " + indexing.collection()
+        checkFree(indexing.collection());
+        return documents;
+    }
+
+    @Override
+    public void checkFree(String useCaseId) {
+        if (pegasus.useCases().stream().anyMatch(useCase -> useCase.id().equals(useCaseId))) {
+            throw new ConflictException("PegasusRAG has a use case " + useCaseId
                     + "; it cannot add files to it or replace it. Take another name");
         }
-        return documents;
+    }
+
+    @Override
+    public RagDocument file(String username, String id) {
+        if (!ID.matcher(id).matches() || !files.exists(Long.parseLong(id))
+                || !username.equals(files.find(Long.parseLong(id)).owner())) {
+            throw new NotFoundException("File not found: " + id);
+        }
+        StoredFile file = files.find(Long.parseLong(id));
+        return new RagDocument(file.fileName(), file.sizeBytes(), () -> files.open(Long.parseLong(id)));
+    }
+
+    @Override
+    public List<RagSource> store(String username, List<RagDocument> made) {
+        List<RagSource> stored = new ArrayList<>();
+        for (RagDocument file : made) {
+            String ending = file.name().substring(file.name().lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
+            StoredFile one = files.store(file.content().get(), file.name(), MEDIA_TYPES.get(ending), username);
+            stored.add(new RagSource(RagSource.FILE, "file:" + one.id(), 0, file.name()));
+        }
+        return stored;
     }
 
     @Override
@@ -97,7 +128,7 @@ public class PegasusRagServiceBean implements PegasusRagService {
         Set<String> names = new HashSet<>();
         long all = 0;
         for (String id : fileIds) {
-            if (!id.matches("[1-9][0-9]{0,17}") || !files.exists(Long.parseLong(id))) {
+            if (!ID.matcher(id).matches() || !files.exists(Long.parseLong(id))) {
                 throw wrongFile("there is no file " + id);
             }
             StoredFile file = files.find(Long.parseLong(id));

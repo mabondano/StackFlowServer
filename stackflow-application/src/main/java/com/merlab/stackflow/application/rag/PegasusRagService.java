@@ -18,6 +18,7 @@ package com.merlab.stackflow.application.rag;
 import com.merlab.stackflow.domain.job.JobId;
 import com.merlab.stackflow.domain.rag.RagDocument;
 import com.merlab.stackflow.domain.rag.RagIndexing;
+import com.merlab.stackflow.domain.rag.RagSource;
 import java.util.List;
 
 /**
@@ -54,6 +55,19 @@ public interface PegasusRagService {
      * @throws com.merlab.stackflow.domain.error.ConflictException         if there is a use case with this id
      */
     List<RagDocument> checkIndexing(RagIndexing indexing);
+
+    /** @throws com.merlab.stackflow.domain.error.ConflictException if there is a use case with this id */
+    void checkFree(String useCaseId);
+
+    /**
+     * The file a question is about (J11.3).
+     *
+     * @throws com.merlab.stackflow.domain.error.NotFoundException if there is none, or it belongs to another user
+     */
+    RagDocument file(String username, String id);
+
+    /** Stores what PegasusRAG made as files of this user (J11.2); each becomes a {@code FILE} source. */
+    List<RagSource> store(String username, List<RagDocument> made);
 
     /**
      * Saves the answer of a finished job (J5.2), so that a pipeline can load it. It is the only way from PegasusRAG to
