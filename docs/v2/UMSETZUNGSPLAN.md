@@ -6042,3 +6042,8 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Cada parte cuenta lo suyo (`MetricSource`). Si la base de datos está apagada, los demás números siguen saliendo. El código está en el commit de K1.1.
 - **Commit:** `[K1.2] …`, con push de `v2`
 - **Siguiente:** K1.3
+### [K1.3] `GET /admin/metrics` · 17.12.2026
+- **Agente:** Claude.
+- Con ejemplo en Swagger y prueba de caja negra (`MonitorIT`). La clase tiene también `GET /admin/components` (K2.1).
+- **Commit:** `[K1.3] …`, con push de `v2`
+- **Siguiente:** K1.4
