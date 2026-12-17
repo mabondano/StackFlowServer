@@ -60,6 +60,7 @@ public class PipelineServiceBean implements PipelineService {
     private final UserDao users;
     private final DataManagerService data;
     private final PipelineValidator validator;
+    private final MerlynixSteps merlynix;
     private final Event<EntityChangedEvent> changes;
 
     @Inject
@@ -73,6 +74,7 @@ public class PipelineServiceBean implements PipelineService {
         this.data = data;
         this.validator = new PipelineValidator(merLabCore::listRpnOperations, mlCore, merlynix);
         this.changes = changes;
+        this.merlynix = merlynix;
     }
 
     @Override
@@ -90,10 +92,11 @@ public class PipelineServiceBean implements PipelineService {
     }
 
     @Override
-    public SavedPipeline save(String username, boolean admin, long projectId, PipelineDefinition program) {
+    public SavedPipeline save(String username, boolean admin, long projectId, PipelineDefinition given) {
         pipelines.lock(projectId); // before anything is read
         Projects project = projects.get(username, admin, projectId);
         Users user = manager(username, admin, project);
+        PipelineDefinition program = merlynix.fill(given);
         validator.check(program);
         checkLoads(program, project.getOwner().getUsername());
 

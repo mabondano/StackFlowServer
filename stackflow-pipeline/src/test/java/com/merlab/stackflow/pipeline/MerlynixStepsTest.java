@@ -41,6 +41,9 @@ import com.merlab.stackflow.domain.stack.RpnResult;
 import com.merlab.stackflow.domain.stack.StackElement;
 import com.merlab.stackflow.ports.MerLabCorePort;
 import com.merlab.stackflow.rpn.StackSession;
+import com.merlab.stackflow.storage.dao.MerlynixProgramDao;
+import com.merlab.stackflow.storage.entity.MerlynixPrograms;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -63,6 +66,8 @@ class MerlynixStepsTest {
     private PipelineValidator validator;
     private ProgramCheck check;
     private PipelineRunner runner;
+    private final MerlynixProgramDao programs = mock(MerlynixProgramDao.class);
+    private MerlynixSteps merlynix;
     private boolean stopped;
 
     @BeforeEach
@@ -84,7 +89,7 @@ class MerlynixStepsTest {
         when(mlCore.runAlgorithm(any())).thenReturn(new AlgorithmOutcome(
                 List.of(new AlgorithmOutcome.ActionResult("forecast", List.of(7.0, 8.0), null)),
                 Map.of("phi", 0.5)));
-        MerlynixSteps merlynix = new MerlynixSteps(new MerlynixAdapter(), merLabCore, mlCore);
+        merlynix = new MerlynixSteps(new MerlynixAdapter(), merLabCore, mlCore, programs);
         validator = new PipelineValidator(merLabCore::listRpnOperations, mlCore, merlynix);
         check = new ProgramCheck(merLabCore::listRpnOperations, merlynix);
         runner = new PipelineRunner(merLabCore, mlCore, merlynix);
@@ -215,10 +220,24 @@ class MerlynixStepsTest {
         assertTrue(problem(program("model m = \"Arima\"\noutput: m.read(x: 1)")).contains("read needs output"));
         assertTrue(problem(new PipelineDefinition(List.of(step("function f(a)\nreturn a\nend"))))
                 .contains("only functions"));
-        assertEquals("steps[0].params.code a step MERLYNIX needs the text of a program here",
+        assertEquals("steps[0].params.code a step MERLYNIX needs the text of a program here, or program:3 in operation",
                 problem(new PipelineDefinition(List.of(PipelineStep.of(StepKind.MERLYNIX, "p")))));
         assertTrue(problem(new PipelineDefinition(List.of(new PipelineStep(StepKind.MERLYNIX, "p",
                 Map.of("code", "pipeline p\nend", "n", 5))))).startsWith("steps[0].params.n unknown"));
+    }
+
+    @Test
+    void aSavedProgramIsCopied() {
+        MerlynixPrograms saved = new MerlynixPrograms(1L, Instant.EPOCH);
+        saved.fill("half", null, "pipeline half\nend", "{}", Instant.EPOCH);
+        when(programs.findById(3)).thenReturn(saved);
+        PipelineStep own = step("pipeline own\nend");
+
+        assertEquals(List.of(new PipelineStep(StepKind.MERLYNIX, "program:3", Map.of("code", "pipeline half\nend")), own),
+                merlynix.fill(new PipelineDefinition(List.of(PipelineStep.of(StepKind.MERLYNIX, "program:3"), own)))
+                        .steps());
+        assertEquals("steps[0].operation there is no program:4; GET /merlynix/programs lists them",
+                problem(merlynix.fill(new PipelineDefinition(List.of(PipelineStep.of(StepKind.MERLYNIX, "program:4"))))));
     }
 
     @Test

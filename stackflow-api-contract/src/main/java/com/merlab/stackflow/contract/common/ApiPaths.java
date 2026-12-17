@@ -361,6 +361,17 @@ public final class ApiPaths {
         }
     }
 
+    /** The language Merlynix (N2.3). */
+    public static final class Merlynix {
+        public static final String RESOURCE = "/merlynix";
+        public static final String PROGRAMS = "/programs";
+        public static final String PROGRAM = "/programs/{id}";
+        public static final String RUN = "/run";
+
+        private Merlynix() {
+        }
+    }
+
     /** Raised alerts. */
     public static final class Alerts {
         public static final String RESOURCE = "/alerts";

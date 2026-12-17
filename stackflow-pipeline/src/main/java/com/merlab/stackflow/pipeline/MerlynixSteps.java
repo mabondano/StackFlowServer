@@ -27,7 +27,9 @@ import com.merlab.stackflow.domain.ml.AlgorithmRun;
 import com.merlab.stackflow.domain.ml.AlgorithmShape;
 import com.merlab.stackflow.domain.ml.CatalogEntry;
 import com.merlab.stackflow.domain.operation.OperationDescriptor;
+import com.merlab.stackflow.domain.pipeline.PipelineDefinition;
 import com.merlab.stackflow.domain.pipeline.PipelineStep;
+import com.merlab.stackflow.domain.pipeline.StepKind;
 import com.merlab.stackflow.domain.stack.ElementType;
 import com.merlab.stackflow.domain.stack.RpnResult;
 import com.merlab.stackflow.domain.stack.StackElement;
@@ -35,6 +37,8 @@ import com.merlab.stackflow.ports.MerLabCorePort;
 import com.merlab.stackflow.ports.MerlynixEngine;
 import com.merlab.stackflow.ports.MerlynixPort;
 import com.merlab.stackflow.ports.MerlynixProgram;
+import com.merlab.stackflow.storage.dao.MerlynixProgramDao;
+import com.merlab.stackflow.storage.entity.MerlynixPrograms;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.util.ArrayList;
@@ -66,14 +70,18 @@ public class MerlynixSteps {
     static final String INPUTS = "inputs";
 
     private static final Pattern MODEL = Pattern.compile("model:([1-9][0-9]{0,17})");
+    private static final Pattern PROGRAM = Pattern.compile("program:([1-9][0-9]{0,17})");
     private static final String CONSTRUCTOR = "new";
 
     private final MerlynixPort merlynix;
     private final MerLabCorePort merLabCore;
     private final MLCoreService mlCore;
+    private final MerlynixProgramDao programs;
 
     @Inject
-    public MerlynixSteps(MerlynixPort merlynix, MerLabCorePort merLabCore, MLCoreService mlCore) {
+    public MerlynixSteps(MerlynixPort merlynix, MerLabCorePort merLabCore, MLCoreService mlCore,
+            MerlynixProgramDao programs) {
+        this.programs = programs;
         this.merlynix = merlynix;
         this.merLabCore = merLabCore;
         this.mlCore = mlCore;
@@ -83,10 +91,38 @@ public class MerlynixSteps {
     record Done(ProgramResult result, List<String> saved, Map<String, Double> metrics) {
     }
 
+    /**
+     * Copies saved programs into their steps ({@code "operation":"program:3"} without {@code code}), so that a stored
+     * version always calculates the same, also after the program was changed (N2.3).
+     */
+    public PipelineDefinition fill(PipelineDefinition definition) {
+        return new PipelineDefinition(definition.steps().stream().map(step -> {
+            Map<String, Object> params = step.kind() == StepKind.MERLYNIX ? fill(step.operation(), step.params()) : null;
+            return params == null ? step : new PipelineStep(step.kind(), step.operation(), params);
+        }).toList());
+    }
+
+    /** @return {@code null} if there is nothing to copy */
+    public Map<String, Object> fill(String operation, Map<String, Object> params) {
+        Matcher saved = PROGRAM.matcher(operation == null ? "" : operation);
+        if (params.containsKey(CODE) || !saved.matches()) {
+            return null;
+        }
+        MerlynixPrograms program = programs.findById(Long.parseLong(saved.group(1)));
+        if (program == null) {
+            return null; // read() says it
+        }
+        Map<String, Object> filled = new LinkedHashMap<>(params);
+        filled.put(CODE, program.getCode());
+        return filled;
+    }
+
     /** @throws ValidationFailedException (400) with the detail {@code params.code}, its line and its column */
     MerlynixProgram read(PipelineStep step) {
         if (!(step.params().get(CODE) instanceof String code)) {
-            throw invalid("params." + CODE, "a step MERLYNIX needs the text of a program here");
+            throw PROGRAM.matcher(step.operation()).matches() ? invalid("operation", "there is no " + step.operation()
+                    + "; GET /merlynix/programs lists them") : invalid("params." + CODE,
+                            "a step MERLYNIX needs the text of a program here, or program:3 in operation");
         }
         Set<String> others = step.params().keySet().stream().filter(name -> !CODE.equals(name))
                 .collect(Collectors.toSet());

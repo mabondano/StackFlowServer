@@ -110,7 +110,7 @@ class PipelineServiceBeanTest {
         data = mock(DataManagerService.class);
         changes = mock();
         service = new PipelineServiceBean(projects, mock(ProjectDao.class), dao, users, data, merLabCore,
-                mock(MLCoreService.class), null, changes);
+                mock(MLCoreService.class), new MerlynixSteps(null, merLabCore, null, null), changes);
     }
 
     @Test

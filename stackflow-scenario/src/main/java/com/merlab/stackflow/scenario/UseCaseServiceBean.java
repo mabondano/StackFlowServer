@@ -66,6 +66,7 @@ public class UseCaseServiceBean implements UseCaseService {
     private final ScenarioRunService scenarioRuns;
     private final PipelineService pipelines;
     private final UseCaseCheck check;
+    private final MerlynixSteps merlynix;
     private final ArchiveKeeper archives;
 
     @Inject
@@ -81,6 +82,7 @@ public class UseCaseServiceBean implements UseCaseService {
         this.check = new UseCaseCheck(new PipelineValidator(merLabCore::listRpnOperations, mlCore, merlynix),
                 executor);
         this.archives = archives;
+        this.merlynix = merlynix;
     }
 
     @Override
@@ -126,7 +128,19 @@ public class UseCaseServiceBean implements UseCaseService {
         useCases.delete(find(username, admin, id));
     }
 
-    private void fill(UseCases useCase, String username, boolean admin, UseCaseContent content) {
+    /** A saved Merlynix program is copied, as in a pipeline (N2.3). */
+    private UseCaseContent withPrograms(UseCaseContent content) {
+        return new UseCaseContent(content.name(), content.description(), content.references(), content.operations(),
+                content.config(), content.steps().stream().map(step -> {
+                    Map<String, Object> params = step.kind() == UseCaseStep.Kind.MERLYNIX
+                            ? merlynix.fill(step.operation(), step.params()) : null;
+                    return params == null ? step : new UseCaseStep(step.name(), step.kind(), step.id(),
+                            step.pipelineVersion(), step.input(), step.operation(), params);
+                }).toList(), content.output());
+    }
+
+    private void fill(UseCases useCase, String username, boolean admin, UseCaseContent given) {
+        UseCaseContent content = withPrograms(given);
         check.validate(content);
         Set<String> old = references(useCase).stream().map(UseCaseServiceBean::key).collect(Collectors.toSet());
         steps(useCase).stream().filter(step -> step.id() != null).map(step -> key(object(step))).forEach(old::add);

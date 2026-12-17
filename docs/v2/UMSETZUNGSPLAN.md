@@ -6240,3 +6240,13 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Verificado: 9 tests de `MerlynixSteps`, un stream con 2 cruces contra la cuenta a mano y el ejemplo de Swagger guardado y ejecutado con la MerLabCore real.
 - **Commit:** `[N2.2] …`, con push de `v2`
 - **Siguiente:** N2.3
+
+### [N2.3] Guardar y probar programas por REST · 17.12.2026
+- **Agente:** Claude.
+- `GET|POST /merlynix/programs`, `GET|PUT|DELETE /merlynix/programs/{id}`: el texto se revisa al guardar; un error dice línea y columna. La respuesta dice qué entradas, parámetros, salidas y funciones tiene.
+- Todos los analistas ven todos los programas; solo quien lo creó o un ADMIN lo cambia o borra. El nombre es único (409).
+- `POST /merlynix/run`: ejecuta en el momento un texto o un programa guardado, como mucho 60 segundos.
+- Un paso de pipeline o de caso de uso con `"operation":"program:3"` y sin `code` copia el texto al guardarse: la versión guardada calcula siempre igual aunque el programa cambie.
+- Verificado: todos los ejemplos de Swagger se guardan y se ejecutan con la MerLabCore real; el `for` y las medias contra la cuenta a mano.
+- **Commit:** `[N2.3] …`, con push de `v2`
+- **Siguiente:** N2.4
