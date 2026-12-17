@@ -41,9 +41,8 @@ import com.merlab.stackflow.domain.operation.OperationDescriptor;
 import com.merlab.stackflow.domain.operation.OperationSource;
 import com.merlab.stackflow.domain.stack.RpnResult;
 import com.merlab.stackflow.domain.stack.StackElement;
-import com.merlab.stackflow.plugin.PluginOperation;
 import com.merlab.stackflow.ports.MerLabCorePort;
-import com.merlab.stackflow.ports.PluginExtensions;
+import com.merlab.stackflow.ports.OperationExtensions;
 import com.merlab.stackflow.ports.TrainedAlgorithm;
 import java.io.File;
 import java.nio.file.Path;
@@ -84,7 +83,7 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
             .map(MerLabCoreAdapter::describe).toList();
 
     private final AlgorithmEngine algorithms;
-    private final PluginExtensions plugins;
+    private final OperationExtensions extensions;
 
     /** For examples and tests: the files of the algorithms are in the usual folder, and there is no database. */
     public MerLabCoreAdapter() {
@@ -95,15 +94,15 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
 
     /** @param access what the algorithms may reach outside their own numbers */
     public MerLabCoreAdapter(ServerAccess access) {
-        this(access, PluginExtensions.NONE);
+        this(access, OperationExtensions.NONE);
     }
 
     /**
-     * @param access  what the algorithms may reach outside their own numbers
-     * @param plugins their operations stand in the same list and work in the same expressions (L1.4)
+     * @param access     what the algorithms may reach outside their own numbers
+     * @param extensions their operations stand in the same list and work in the same expressions (L1.4, N2.4)
      */
-    public MerLabCoreAdapter(ServerAccess access, PluginExtensions plugins) {
-        this.plugins = plugins;
+    public MerLabCoreAdapter(ServerAccess access, OperationExtensions extensions) {
+        this.extensions = extensions;
         algorithms = new AlgorithmEngine(ids(Kind.ALGORITHM), ids(Kind.COMPONENT), access, new ServerFormulas());
         ServerOperations.engine((title, signal) -> { },
                 signal -> { }).listOperations().stream().map(MerLabCoreAdapter::describe)
@@ -113,8 +112,7 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
 
     @Override
     public List<OperationDescriptor> listRpnOperations() {
-        return Stream.concat(operations.values().stream(), plugins.operations().stream().map(PluginOperation::descriptor))
-                .toList();
+        return Stream.concat(operations.values().stream(), extensions.descriptors().stream()).toList();
     }
 
     @Override
@@ -222,8 +220,11 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
     @Override
     public List<StackElement> applyRpn(String token, List<StackElement> stack, Map<String, Object> options,
             Function<StackElement, String> save) {
-        PluginOperation added = plugins.operation(token);
-        OperationDescriptor operation = added != null ? added.descriptor() : operations.get(token);
+        OperationDescriptor operation = operations.get(token);
+        if (operation == null) {
+            OperationExtensions.Added added = extensions.operation(token);
+            operation = added == null ? null : added.descriptor();
+        }
         if (operation == null) {
             throw new ValidationFailedException("Request is invalid",
                     List.of(new ErrorDetail("token", "there is no operation " + token)));
@@ -231,13 +232,14 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
         boolean ofMerLabCore = operation.source() == OperationSource.MERLABCORE_RPN;
         if (!ofMerLabCore && !options.isEmpty()) {
             throw new ValidationFailedException("Request is invalid", List.of(new ErrorDetail("params",
-                    token + (added != null ? " is an operation of a plugin and takes none" : " takes none"))));
+                    token + (operation.source() == OperationSource.PLUGIN ? " is an operation of a plugin and takes none"
+                            : " takes none"))));
         }
         int rest = Math.max(0, stack.size() - operation.arity());
         try {
             List<StackElement> result = new ArrayList<>(stack.subList(0, rest));
             result.addAll(QuietConsole.quietly(() -> {
-                RpnCalculation calculation = new RpnCalculation(stack.subList(rest, stack.size()), save, plugins);
+                RpnCalculation calculation = new RpnCalculation(stack.subList(rest, stack.size()), save, extensions);
                 if (!ofMerLabCore) {
                     calculation.run(List.of(token), Map.of());
                 } else {
@@ -256,7 +258,7 @@ public final class MerLabCoreAdapter implements MerLabCorePort {
             Function<StackElement, String> save) {
         try {
             return QuietConsole.quietly(() -> {
-                RpnCalculation calculation = new RpnCalculation(inputs, save, plugins);
+                RpnCalculation calculation = new RpnCalculation(inputs, save, extensions);
                 calculation.run(tokens, variables);
                 return calculation.result();
             });

@@ -97,7 +97,8 @@ public class HistoryResource {
     public PageDTO<HistoryDTO> search(
             @Parameter(description = "Only this kind of entity; empty for all (logins have none)",
                     schema = @Schema(enumeration = {EntityChangedEvent.USER, EntityChangedEvent.API_KEY,
-                        EntityChangedEvent.PROJECT, EntityChangedEvent.CONFIG, EntityChangedEvent.PLUGIN}))
+                        EntityChangedEvent.PROJECT, EntityChangedEvent.CONFIG, EntityChangedEvent.PLUGIN,
+                        EntityChangedEvent.MERLYNIX}))
             @QueryParam("entity") String entity,
             @Parameter(description = "Only changes made by this user name, for example admin")
             @QueryParam("user") String user,

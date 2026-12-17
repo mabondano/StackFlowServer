@@ -41,7 +41,7 @@ public class OperationRegistryBean implements OperationRegistry {
     public OperationRegistryBean(MerLabCorePort merLabCore) {
         this.merLabCore = merLabCore;
         Map<String, OperationDescriptor> all = new LinkedHashMap<>();
-        Stream.concat(merLabCore.listRpnOperations().stream().filter(operation -> !isOfPlugin(operation)),
+        Stream.concat(merLabCore.listRpnOperations().stream().filter(operation -> !isAdded(operation)),
                 merLabCore.listAlgorithms().stream()).forEach(operation -> {
             if (all.putIfAbsent(operation.token(), operation) != null) {
                 throw new IllegalStateException("two operations with the same token: " + operation.token());
@@ -70,10 +70,10 @@ public class OperationRegistryBean implements OperationRegistry {
     /** MerLabCore first, then the plugins. */
     private Stream<OperationDescriptor> all() {
         return Stream.concat(operations.values().stream(),
-                merLabCore.listRpnOperations().stream().filter(OperationRegistryBean::isOfPlugin));
+                merLabCore.listRpnOperations().stream().filter(OperationRegistryBean::isAdded));
     }
 
-    private static boolean isOfPlugin(OperationDescriptor operation) {
-        return operation.source() == OperationSource.PLUGIN;
+    private static boolean isAdded(OperationDescriptor operation) {
+        return operation.source() == OperationSource.PLUGIN || operation.source() == OperationSource.MERLYNIX;
     }
 }

@@ -30,6 +30,7 @@ import com.merlab.stackflow.domain.stack.StackElement;
 import com.merlab.stackflow.plugin.PluginImporter;
 import com.merlab.stackflow.plugin.PluginOperation;
 import com.merlab.stackflow.ports.MerLabCorePort;
+import com.merlab.stackflow.ports.OperationExtensions;
 import com.merlab.stackflow.ports.PluginExtensions;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -55,7 +56,7 @@ class PluginOperationsTest {
             operation("t.ref", 1, input -> List.of(StackElement.ofRef(ElementType.SIGNAL, "signal:1")))));
 
     private final MerLabCorePort merLabCore = new MerLabCoreAdapter(new ServerAccess(() -> Path.of("target"), () -> "",
-            () -> new AlgorithmDatabase("", "", "", false), () -> false), new PluginExtensions() {
+            () -> new AlgorithmDatabase("", "", "", false), () -> false), OperationExtensions.of(new PluginExtensions() {
                 @Override
                 public List<PluginOperation> operations() {
                     return operations;
@@ -65,7 +66,7 @@ class PluginOperationsTest {
                 public List<PluginImporter> importers() {
                     return List.of();
                 }
-            });
+            }));
 
     private static PluginOperation operation(String token, int arity,
             Function<List<StackElement>, List<StackElement>> calculation) {

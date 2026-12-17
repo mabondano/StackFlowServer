@@ -45,7 +45,7 @@ All working documentation lives in [`docs/v2/`](docs/v2/README.md):
 | [docs/v2/SETUP.md](docs/v2/SETUP.md) | installation and start |
 | [docs/v2/API.md](docs/v2/API.md) | every endpoint with an example; also as a [Postman collection](docs/v2/postman/stackflow.postman_collection.json) |
 | [docs/v2/EXAMPLES.md](docs/v2/EXAMPLES.md) | saved examples and how to run them |
-| [docs/v2/guides/](docs/v2/guides/) | audio, trading, models, PegasusRAG, plugins, monitor, events |
+| [docs/v2/guides/](docs/v2/guides/) | Merlynix, audio, trading, models, PegasusRAG, plugins, monitor, events |
 | [docs/v2/LIMITS.md](docs/v2/LIMITS.md) | how much the server can take, measured |
 | [docs/v2/TEST_MATRIX.md](docs/v2/TEST_MATRIX.md) | which endpoint is tested |
 | [docs/v2/SECURITY_REVIEW.md](docs/v2/SECURITY_REVIEW.md) | security |

@@ -5,6 +5,7 @@
 - New words for the stack: `dup`, `swap`, `over`, `drop`, `rot`, `abs`, `sqrt`, `shift` and `last`.
 - `+ - * /` also take a number and a signal.
 - Alert rules: `CROSS_UP` and `CROSS_DOWN` raise one alert at the moment of a crossing.
+- **Merlynix**, the language of the stack: names for results, functions, `if`, `for`, `while`, alerts, algorithms and models. Programs run in pipelines, jobs, scenarios, use cases and streams (step `MERLYNIX`), at once with `POST /merlynix/run`, and are saved in `/merlynix/programs`. Their functions are operations, such as `averages.smooth`.
 
 ## 2.0.0 (2026-12)
 
@@ -20,4 +21,4 @@ Version 2 is written from scratch: Quarkus 3.40, Java 21, MariaDB. It shares no 
 - **Plugins:** more operations and import formats from a jar, without a restart.
 - **Administration:** users, roles, API keys, settings, history, metrics for Prometheus and logs as JSON.
 
-Not in this version: training in ModelForge over its API (H4) and the language Merlynix (N).
+Not in this version: training in ModelForge over its API (H4); the language Merlynix came after it.

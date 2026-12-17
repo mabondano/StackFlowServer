@@ -5,7 +5,7 @@ El lenguaje de MerLab: dice **qué** hay que calcular y cuándo avisar. StackFlo
 | Parte | Estado |
 |---|---|
 | §1 a §3, requisitos (N1.1) | decidido por el usuario, 17.12.2026 |
-| §4 a §7, gramática y significado (N1.2) | aprobado por el usuario, 17.12.2026 |
+| §4 a §7, gramática y significado (N1.2) | aprobado por el usuario, 17.12.2026; programado en N2 |
 
 ## 1. De dónde viene
 
@@ -241,5 +241,7 @@ flowchart LR
 
 1. `MerlynixPort` y el módulo `stackflow-adapter-merlynix`, en Java puro, con ANTLR. El proyecto de 2025 no se toca.
 2. Un paso nuevo de pipeline, `MERLYNIX`. Así un programa funciona en proyectos, jobs, streams, escenarios y casos de uso sin nada más.
-3. `/merlynix/programs` para guardar programas y `/merlynix/run` para probarlos.
-4. Las funciones de un programa guardado salen en `GET /operations` con `source=MERLYNIX` y se pueden usar en el stack.
+3. `/merlynix/programs` para guardar programas y `/merlynix/run` para probarlos, como mucho 60 segundos. Un paso con `"operation":"program:3"` y sin `code` copia el texto al guardarse, para que una versión calcule siempre igual.
+4. Las funciones de un programa guardado salen en `GET /operations` con `source=MERLYNIX`. `function smooth` del programa `averages` es `averages.smooth`, en el stack y en otros programas. Aquí no se copia nada: cuenta la función que hay al ejecutar. No pueden usar `save`, y como mucho 16 se llaman una dentro de otra.
+
+Cómo se usa, paso a paso: [guía de Merlynix](../guides/MERLYNIX.md).

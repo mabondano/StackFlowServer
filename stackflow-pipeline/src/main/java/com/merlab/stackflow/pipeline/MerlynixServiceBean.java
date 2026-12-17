@@ -22,12 +22,15 @@ import com.merlab.stackflow.domain.error.NotFoundException;
 import com.merlab.stackflow.domain.error.StackflowException;
 import com.merlab.stackflow.domain.error.UnauthorizedException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
+import com.merlab.stackflow.domain.history.EntityChangedEvent;
 import com.merlab.stackflow.domain.merlynix.ProgramFunction;
 import com.merlab.stackflow.domain.merlynix.ProgramParam;
+import com.merlab.stackflow.domain.operation.OperationSource;
 import com.merlab.stackflow.domain.pipeline.PipelineDefinition;
 import com.merlab.stackflow.domain.pipeline.PipelineStep;
 import com.merlab.stackflow.domain.pipeline.StepKind;
 import com.merlab.stackflow.domain.stack.StackElement;
+import com.merlab.stackflow.ports.MerLabCorePort;
 import com.merlab.stackflow.ports.MerlynixProgram;
 import com.merlab.stackflow.storage.dao.MerlynixProgramDao;
 import com.merlab.stackflow.storage.dao.UserDao;
@@ -36,6 +39,7 @@ import com.merlab.stackflow.storage.data.DataManagerServiceBean;
 import com.merlab.stackflow.storage.entity.MerlynixPrograms;
 import com.merlab.stackflow.storage.entity.Users;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import java.time.Duration;
 import java.time.Instant;
@@ -43,6 +47,8 @@ import java.time.temporal.ChronoUnit;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /** {@link MerlynixService}. Without a transaction: each call of the DAO has its own, and a run calculates for long. */
 @ApplicationScoped
@@ -58,10 +64,14 @@ public class MerlynixServiceBean implements MerlynixService {
     private final PipelineExecutor executor;
     private final DataManagerService data;
     private final UserDao users;
+    private final MerLabCorePort merLabCore;
+    private final Event<EntityChangedEvent> changes;
 
     @Inject
     public MerlynixServiceBean(MerlynixProgramDao programs, MerlynixSteps merlynix, PipelineExecutor executor,
-            DataManagerService data, UserDao users) {
+            DataManagerService data, UserDao users, MerLabCorePort merLabCore, Event<EntityChangedEvent> changes) {
+        this.merLabCore = merLabCore;
+        this.changes = changes;
         this.programs = programs;
         this.merlynix = merlynix;
         this.executor = executor;
@@ -98,6 +108,7 @@ public class MerlynixServiceBean implements MerlynixService {
         MerlynixPrograms program = new MerlynixPrograms(user(username).getId(), now);
         fill(program, name, description, code, now);
         programs.save(program);
+        changed(username, program, EntityChangedEvent.CREATE, "created");
         return saved(program);
     }
 
@@ -106,12 +117,20 @@ public class MerlynixServiceBean implements MerlynixService {
         MerlynixPrograms program = own(username, admin, id);
         fill(program, name, description, code, now());
         programs.update(program);
+        changed(username, program, EntityChangedEvent.UPDATE, "changed");
         return saved(program);
     }
 
     @Override
     public void delete(String username, boolean admin, long id) {
-        programs.delete(own(username, admin, id));
+        MerlynixPrograms program = own(username, admin, id);
+        programs.delete(program);
+        changed(username, program, EntityChangedEvent.DELETE, "deleted");
+    }
+
+    private void changed(String by, MerlynixPrograms program, String action, String what) {
+        changes.fire(new EntityChangedEvent(by, EntityChangedEvent.MERLYNIX, program.getId(), action,
+                "Merlynix program " + program.getName() + " " + what));
     }
 
     private MerlynixPrograms own(String username, boolean admin, long id) {
@@ -129,6 +148,13 @@ public class MerlynixServiceBean implements MerlynixService {
             throw new ConflictException("There is already a Merlynix program " + other.getName()
                     + "; choose another name, or change it with PUT /merlynix/programs/" + other.getId());
         }
+        Set<String> tokens = parsed.functions().stream().map(function -> name + "." + function.name())
+                .collect(Collectors.toSet());
+        merLabCore.listRpnOperations().stream().filter(operation -> operation.source() != OperationSource.MERLYNIX
+                && tokens.contains(operation.token())).findFirst().ifPresent(operation -> {
+                    throw new ConflictException("There is already an operation " + operation.token()
+                            + "; choose another name");
+                });
         program.fill(name, description, code, DataManagerServiceBean.write(signature(parsed)), now);
     }
 

@@ -21802,6 +21802,341 @@
    ]
   },
   {
+   "name": "Merlynix",
+   "item": [
+    {
+     "name": "GET /merlynix/programs",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/merlynix/programs",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "merlynix",
+        "programs"
+       ],
+       "variable": [],
+       "query": [
+        {
+         "key": "limit",
+         "value": "",
+         "disabled": true,
+         "description": "Programs per page, 1 to 500"
+        },
+        {
+         "key": "offset",
+         "value": "",
+         "disabled": true,
+         "description": "Position of the first program, starting at 0"
+        }
+       ]
+      },
+      "description": "Of all users, ordered by id."
+     },
+     "response": []
+    },
+    {
+     "name": "POST /merlynix/programs (twoMeans)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/merlynix/programs",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "merlynix",
+        "programs"
+       ],
+       "variable": []
+      },
+      "description": "Checks it without calculating: names, operations, how many values each one takes, algorithms. Then a step MERLYNIX of a pipeline can use it as program:3, and its functions are operations such as averages.smooth.",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"name\": \"two_means\",\n  \"description\": \"Says when the fast mean passes the slow one\",\n  \"code\": \"pipeline two_means\\n    input: price\\n    param fast = 5\\n    param slow = 20\\n    diff = movavg(price, fast) - movavg(price, slow)\\n    output: last(diff)\\n    alert REVIEW \\\"The fast mean goes above\\\" when crosses_up(diff, 0)\\n    alert REVIEW \\\"The fast mean goes below\\\" when crosses_down(diff, 0)\\nend\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": []
+    },
+    {
+     "name": "POST /merlynix/programs (functions)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/merlynix/programs",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "merlynix",
+        "programs"
+       ],
+       "variable": []
+      },
+      "description": "Checks it without calculating: names, operations, how many values each one takes, algorithms. Then a step MERLYNIX of a pipeline can use it as program:3, and its functions are operations such as averages.smooth.",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"name\": \"averages\",\n  \"description\": \"Functions for other programs\",\n  \"code\": \"function smooth(x, n)\\n      return movavg(movavg(x, n), n)\\n    end\\n    function distance(x, n)\\n      return last(x) - last(smooth(x, n))\\n    end\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": []
+    },
+    {
+     "name": "GET /merlynix/programs/{id}",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/merlynix/programs/:id",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "merlynix",
+        "programs",
+        ":id"
+       ],
+       "variable": [
+        {
+         "key": "id",
+         "value": ""
+        }
+       ]
+      },
+      "description": "With its text, and what it needs and gives."
+     },
+     "response": []
+    },
+    {
+     "name": "PUT /merlynix/programs/{id}",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/merlynix/programs/:id",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "merlynix",
+        "programs",
+        ":id"
+       ],
+       "variable": [
+        {
+         "key": "id",
+         "value": ""
+        }
+       ]
+      },
+      "description": "Replaces everything. A pipeline keeps the text it has copied until it is saved again with program:3 and without code. Who uses its functions gets the new ones at once.",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"name\": \"averages\",\n  \"description\": \"Now with three means\",\n  \"code\": \"function smooth(x, n)\\n      return movavg(movavg(movavg(x, n), n), n)\\n    end\\n    function distance(x, n)\\n      return last(x) - last(smooth(x, n))\\n    end\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": []
+    },
+    {
+     "name": "DELETE /merlynix/programs/{id}",
+     "request": {
+      "method": "DELETE",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/merlynix/programs/:id",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "merlynix",
+        "programs",
+        ":id"
+       ],
+       "variable": [
+        {
+         "key": "id",
+         "value": ""
+        }
+       ]
+      },
+      "description": "Its functions are no operations any more. Pipelines that have copied its text go on."
+     },
+     "response": []
+    },
+    {
+     "name": "POST /merlynix/run (twoMeans)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/merlynix/run",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "merlynix",
+        "run"
+       ],
+       "variable": []
+      },
+      "description": "Waits for the result, at most 60 seconds; a longer one belongs into the pipeline of a project, which runs as a job. Alerts are only told here; those of a stream go to GET /alerts.",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"inputs\": [\n    {\n      \"type\": \"SIGNAL\",\n      \"value\": [\n        1.0881,\n        1.0874,\n        1.0868,\n        1.0859,\n        1.0851,\n        1.089\n      ]\n    }\n  ],\n  \"config\": {\n    \"fast\": 2,\n    \"slow\": 4\n  },\n  \"code\": \"pipeline two_means\\n    input: price\\n    param fast = 5\\n    param slow = 20\\n    diff = movavg(price, fast) - movavg(price, slow)\\n    output: last(diff)\\n    alert REVIEW \\\"The fast mean goes above\\\" when crosses_up(diff, 0)\\n    alert REVIEW \\\"The fast mean goes below\\\" when crosses_down(diff, 0)\\nend\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": []
+    },
+    {
+     "name": "POST /merlynix/run (loop)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/merlynix/run",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "merlynix",
+        "run"
+       ],
+       "variable": []
+      },
+      "description": "Waits for the result, at most 60 seconds; a longer one belongs into the pipeline of a project, which runs as a job. Alerts are only told here; those of a stream go to GET /alerts.",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"inputs\": [\n    {\n      \"type\": \"SIGNAL\",\n      \"value\": [\n        1.0842,\n        1.0851,\n        1.0847,\n        1.0863,\n        1.0871,\n        1.0866,\n        1.0859,\n        1.0868,\n        1.0874,\n        1.0881,\n        1.0879,\n        1.089\n      ]\n    }\n  ],\n  \"code\": \"pipeline best_mean\\n      input: price\\n      best = 0\\n      length = 0\\n      for n = 2 to 5\\n        distance = last(price) - last(movavg(price, n))\\n        if distance > best\\n          best = distance\\n          length = n\\n        end\\n      end\\n      output: length, best\\n    end\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": []
+    },
+    {
+     "name": "POST /merlynix/run (algorithm)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/merlynix/run",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "merlynix",
+        "run"
+       ],
+       "variable": []
+      },
+      "description": "Waits for the result, at most 60 seconds; a longer one belongs into the pipeline of a project, which runs as a job. Alerts are only told here; those of a stream go to GET /alerts.",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"inputs\": [\n    {\n      \"type\": \"SIGNAL\",\n      \"value\": [\n        1.0842,\n        1.0851,\n        1.0847,\n        1.0863,\n        1.0871,\n        1.0866,\n        1.0859,\n        1.0868,\n        1.0874,\n        1.0881,\n        1.0879,\n        1.089\n      ]\n    }\n  ],\n  \"config\": {\n    \"horizon\": 5\n  },\n  \"code\": \"pipeline forecast\\n      input: price\\n      param horizon = 3\\n      model arima = \\\"com.merlab.signals.ml.Arima110Processor\\\"\\n      next = arima.fit(series: movavg(price, 3)).forecast(horizon: horizon)\\n      output: next\\n      alert REVIEW \\\"The forecast goes up\\\" when last(next) > last(price)\\n    end\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": []
+    },
+    {
+     "name": "POST /merlynix/run (saved)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/merlynix/run",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "merlynix",
+        "run"
+       ],
+       "variable": []
+      },
+      "description": "Waits for the result, at most 60 seconds; a longer one belongs into the pipeline of a project, which runs as a job. Alerts are only told here; those of a stream go to GET /alerts.",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"programId\": 3,\n  \"inputs\": [\n    {\n      \"type\": \"SIGNAL\",\n      \"ref\": \"signal:12\"\n    }\n  ],\n  \"config\": {\n    \"fast\": 5,\n    \"slow\": 20\n  }\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": []
+    }
+   ]
+  },
+  {
    "name": "ModelForge",
    "item": [
     {
@@ -22401,7 +22736,7 @@
         }
        ]
       },
-      "description": "First the RPN operations, then the algorithms, then those of the plugins. All conditions apply together; without any, you get everything."
+      "description": "First the RPN operations, then the algorithms, then those of the plugins and the functions of the saved Merlynix programs. All conditions apply together; without any, you get everything."
      },
      "response": []
     },
@@ -24328,7 +24663,7 @@
         }
        ]
       },
-      "description": "Saves all the steps as a new version and puts it in use; the older versions stay. Only steps is read. A step is LOAD (signal:12), RPN (an operation or a short expression, such as 3 movavg), ALGORITHM (an id of GET /ml/algorithms) or SAVE (signal:name). A word that is no operation, such as cutoff in cutoff lpf, is a name of the configuration, which comes when it runs.",
+      "description": "Saves all the steps as a new version and puts it in use; the older versions stay. Only steps is read. A step is LOAD (signal:12), RPN (an operation or a short expression, such as 3 movavg), ALGORITHM (an id of GET /ml/algorithms), SAVE (signal:name) or MERLYNIX (the text of a program in params.code). A word that is no operation, such as cutoff in cutoff lpf, is a name of the configuration, which comes when it runs.",
       "body": {
        "mode": "raw",
        "raw": "{\n  \"steps\": [\n    {\n      \"kind\": \"RPN\",\n      \"operation\": \"norm\"\n    },\n    {\n      \"kind\": \"RPN\",\n      \"operation\": \"cutoff lpf\"\n    },\n    {\n      \"kind\": \"RPN\",\n      \"operation\": \"fft\"\n    }\n  ]\n}",
@@ -24368,7 +24703,7 @@
         }
        ]
       },
-      "description": "Saves all the steps as a new version and puts it in use; the older versions stay. Only steps is read. A step is LOAD (signal:12), RPN (an operation or a short expression, such as 3 movavg), ALGORITHM (an id of GET /ml/algorithms) or SAVE (signal:name). A word that is no operation, such as cutoff in cutoff lpf, is a name of the configuration, which comes when it runs.",
+      "description": "Saves all the steps as a new version and puts it in use; the older versions stay. Only steps is read. A step is LOAD (signal:12), RPN (an operation or a short expression, such as 3 movavg), ALGORITHM (an id of GET /ml/algorithms), SAVE (signal:name) or MERLYNIX (the text of a program in params.code). A word that is no operation, such as cutoff in cutoff lpf, is a name of the configuration, which comes when it runs.",
       "body": {
        "mode": "raw",
        "raw": "{\n  \"steps\": [\n    {\n      \"kind\": \"RPN\",\n      \"operation\": \"window movavg\"\n    },\n    {\n      \"kind\": \"SAVE\",\n      \"operation\": \"signal:EURUSD smoothed\"\n    }\n  ]\n}",
@@ -24408,10 +24743,50 @@
         }
        ]
       },
-      "description": "Saves all the steps as a new version and puts it in use; the older versions stay. Only steps is read. A step is LOAD (signal:12), RPN (an operation or a short expression, such as 3 movavg), ALGORITHM (an id of GET /ml/algorithms) or SAVE (signal:name). A word that is no operation, such as cutoff in cutoff lpf, is a name of the configuration, which comes when it runs.",
+      "description": "Saves all the steps as a new version and puts it in use; the older versions stay. Only steps is read. A step is LOAD (signal:12), RPN (an operation or a short expression, such as 3 movavg), ALGORITHM (an id of GET /ml/algorithms), SAVE (signal:name) or MERLYNIX (the text of a program in params.code). A word that is no operation, such as cutoff in cutoff lpf, is a name of the configuration, which comes when it runs.",
       "body": {
        "mode": "raw",
        "raw": "{\n  \"steps\": [\n    {\n      \"kind\": \"ALGORITHM\",\n      \"operation\": \"com.merlab.signals.ml.KMeansProcessor2\",\n      \"params\": {\n        \"params\": {\n          \"k\": \"$k\",\n          \"maxIters\": 100,\n          \"seed\": 42\n        },\n        \"actions\": [\n          {\n            \"name\": \"fit\",\n            \"data\": {\n              \"inputs\": \"$stack.inputs\"\n            }\n          }\n        ],\n        \"output\": \"state.labels\"\n      }\n    }\n  ]\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": []
+    },
+    {
+     "name": "PUT /projects/{id}/pipeline (merlynix)",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/projects/:id/pipeline",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "projects",
+        ":id",
+        "pipeline"
+       ],
+       "variable": [
+        {
+         "key": "id",
+         "value": ""
+        }
+       ]
+      },
+      "description": "Saves all the steps as a new version and puts it in use; the older versions stay. Only steps is read. A step is LOAD (signal:12), RPN (an operation or a short expression, such as 3 movavg), ALGORITHM (an id of GET /ml/algorithms), SAVE (signal:name) or MERLYNIX (the text of a program in params.code). A word that is no operation, such as cutoff in cutoff lpf, is a name of the configuration, which comes when it runs.",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"steps\": [\n    {\n      \"kind\": \"MERLYNIX\",\n      \"operation\": \"two_means\",\n      \"params\": {\n        \"code\": \"pipeline two_means\\n    input: price\\n    param fast = 5\\n    param slow = 20\\n    diff = movavg(price, fast) - movavg(price, slow)\\n    output: last(diff)\\n    alert REVIEW \\\"The fast mean goes above\\\" when crosses_up(diff, 0)\\n    alert REVIEW \\\"The fast mean goes below\\\" when crosses_down(diff, 0)\\nend\"\n      }\n    }\n  ]\n}",
        "options": {
         "raw": {
          "language": "json"
@@ -24448,7 +24823,7 @@
         }
        ]
       },
-      "description": "Saves all the steps as a new version and puts it in use; the older versions stay. Only steps is read. A step is LOAD (signal:12), RPN (an operation or a short expression, such as 3 movavg), ALGORITHM (an id of GET /ml/algorithms) or SAVE (signal:name). A word that is no operation, such as cutoff in cutoff lpf, is a name of the configuration, which comes when it runs.",
+      "description": "Saves all the steps as a new version and puts it in use; the older versions stay. Only steps is read. A step is LOAD (signal:12), RPN (an operation or a short expression, such as 3 movavg), ALGORITHM (an id of GET /ml/algorithms), SAVE (signal:name) or MERLYNIX (the text of a program in params.code). A word that is no operation, such as cutoff in cutoff lpf, is a name of the configuration, which comes when it runs.",
       "body": {
        "mode": "raw",
        "raw": "{\n  \"steps\": []\n}",
@@ -24657,6 +25032,47 @@
       "body": {
        "mode": "raw",
        "raw": "{\n  \"config\": {\n    \"k\": 2\n  },\n  \"stackSnapshot\": [\n    {\n      \"type\": \"DATASET\",\n      \"value\": {\n        \"inputs\": [\n          [\n            1.0,\n            2.0\n          ],\n          [\n            1.1,\n            1.9\n          ],\n          [\n            8.0,\n            9.0\n          ],\n          [\n            8.2,\n            9.1\n          ]\n        ],\n        \"targets\": [\n          [\n            0\n          ],\n          [\n            0\n          ],\n          [\n            1\n          ],\n          [\n            1\n          ]\n        ]\n      }\n    }\n  ]\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": []
+    },
+    {
+     "name": "POST /projects/{id}/pipeline/runs (merlynix)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/projects/:id/pipeline/runs",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "projects",
+        ":id",
+        "pipeline",
+        "runs"
+       ],
+       "variable": [
+        {
+         "key": "id",
+         "value": ""
+        }
+       ]
+      },
+      "description": "Runs what is saved, in the background. Every field is optional: version is the one in use, data are stored signals, datasets and files for the stack, config has the names that the program uses, and stackSnapshot are values written here. batch calculates long data in parts; not every operation allows it. Follow the job with GET /jobs/{jobId}/events or by WebSocket; GET /jobs/{jobId}/result has the final stack. A member may run it, too, and what a SAVE step stores belongs to the one who runs it.",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"config\": {\n    \"fast\": 2,\n    \"slow\": 4\n  },\n  \"stackSnapshot\": [\n    {\n      \"type\": \"SIGNAL\",\n      \"value\": [\n        1.0881,\n        1.0874,\n        1.0868,\n        1.0859,\n        1.0851,\n        1.089\n      ]\n    }\n  ]\n}",
        "options": {
         "raw": {
          "language": "json"

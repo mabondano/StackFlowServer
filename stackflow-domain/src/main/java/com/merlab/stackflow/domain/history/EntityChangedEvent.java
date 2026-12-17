@@ -40,6 +40,7 @@ public record EntityChangedEvent(String username, String entityType, Long entity
     public static final String PROJECT = "PROJECT";
     public static final String CONFIG = "CONFIG";
     public static final String PLUGIN = "PLUGIN";
+    public static final String MERLYNIX = "MERLYNIX";
 
     public EntityChangedEvent {
         Objects.requireNonNull(username, "username");

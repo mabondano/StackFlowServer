@@ -20,6 +20,7 @@ import com.merlab.stackflow.adapter.merlabcore.algorithm.ServerAccess;
 import com.merlab.stackflow.domain.config.ConfigKeys;
 import com.merlab.stackflow.domain.config.ConfigProvider;
 import com.merlab.stackflow.ports.MerLabCorePort;
+import com.merlab.stackflow.ports.OperationExtensions;
 import com.merlab.stackflow.ports.PluginExtensions;
 import jakarta.annotation.PreDestroy;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -32,10 +33,11 @@ public class MerLabCoreProducer {
 
     @Produces
     @ApplicationScoped
-    MerLabCorePort merLabCore(ConfigProvider config, PluginExtensions plugins) {
+    MerLabCorePort merLabCore(ConfigProvider config, PluginExtensions plugins, OperationExtensions functions) {
         return new MerLabCoreAdapter(new ServerAccess(() -> Path.of(config.get(ConfigKeys.ML_FILES_DIR)),
                 () -> config.get(ConfigKeys.ML_HTTP_HOSTS), () -> database(config),
-                () -> Boolean.parseBoolean(config.get(ConfigKeys.ML_NATIVE_MODELS))), plugins);
+                () -> Boolean.parseBoolean(config.get(ConfigKeys.ML_NATIVE_MODELS))),
+                OperationExtensions.of(plugins).and(functions));
     }
 
     private static AlgorithmDatabase database(ConfigProvider config) {

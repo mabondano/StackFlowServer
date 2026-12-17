@@ -1,6 +1,6 @@
 # API
 
-Los 192 endpoints, generados desde OpenAPI por `tools/api_docs.py`. No se edita a mano. En Swagger (`http://localhost:8090/stackflow/q/swagger-ui`) se pueden probar todos, con ejemplos listos.
+Los 198 endpoints, generados desde OpenAPI por `tools/api_docs.py`. No se edita a mano. En Swagger (`http://localhost:8090/stackflow/q/swagger-ui`) se pueden probar todos, con ejemplos listos.
 
 Todas las rutas empiezan por `http://localhost:8090/stackflow/api/v1`. Salvo `/health` y `/auth/login`, piden `Authorization: Bearer <token>` (de `POST /auth/login`) o `X-API-Key: <clave>` (de `POST /api-keys`).
 
@@ -18,6 +18,7 @@ Todas las rutas empiezan por `http://localhost:8090/stackflow/api/v1`. Salvo `/h
 - [Info](#info) (1)
 - [Jobs](#jobs) (8)
 - [Machine learning](#machine-learning) (7)
+- [Merlynix](#merlynix) (6)
 - [ModelForge](#modelforge) (2)
 - [Models](#models) (10)
 - [Monitor](#monitor) (2)
@@ -453,6 +454,76 @@ Needs the role ANALYST. Demos run one after the other. With mode=sync you get wh
 
 Parámetros: `mode`
 
+## Merlynix
+
+The language of the stack: names instead of dup and swap, functions, if, for, while, alerts and models. MerLabCore calculates. Every analyst sees every program; only its creator and an ADMIN change one.
+
+| Llamada | Qué hace |
+|---|---|
+| `GET /merlynix/programs` | List the programs |
+| `POST /merlynix/programs` | Save a program |
+| `GET /merlynix/programs/{id}` | Get a program |
+| `PUT /merlynix/programs/{id}` | Change a program |
+| `DELETE /merlynix/programs/{id}` | Delete a program |
+| `POST /merlynix/run` | Run a program at once |
+
+### `GET /merlynix/programs`
+
+Of all users, ordered by id.
+
+Parámetros: `limit`, `offset`
+
+### `POST /merlynix/programs`
+
+Checks it without calculating: names, operations, how many values each one takes, algorithms. Then a step MERLYNIX of a pipeline can use it as program:3, and its functions are operations such as averages.smooth.
+
+```json
+{
+  "name": "two_means",
+  "description": "Says when the fast mean passes the slow one",
+  "code": "pipeline two_means\n    input: price\n    param fast = 5\n    param slow = 20\n    diff = movavg(price, fast) - movavg(price, slow)\n    output: last(diff)\n    alert REVIEW \"The fast mean goes above\" when crosses_up(diff, 0)\n    alert REVIEW \"The fast mean goes below\" when crosses_down(diff, 0)\nend"
+}
+```
+
+### `PUT /merlynix/programs/{id}`
+
+Replaces everything. A pipeline keeps the text it has copied until it is saved again with program:3 and without code. Who uses its functions gets the new ones at once.
+
+```json
+{
+  "name": "averages",
+  "description": "Now with three means",
+  "code": "function smooth(x, n)\n      return movavg(movavg(movavg(x, n), n), n)\n    end\n    function distance(x, n)\n      return last(x) - last(smooth(x, n))\n    end"
+}
+```
+
+### `POST /merlynix/run`
+
+Waits for the result, at most 60 seconds; a longer one belongs into the pipeline of a project, which runs as a job. Alerts are only told here; those of a stream go to GET /alerts.
+
+```json
+{
+  "inputs": [
+    {
+      "type": "SIGNAL",
+      "value": [
+        1.0881,
+        1.0874,
+        1.0868,
+        1.0859,
+        1.0851,
+        1.089
+      ]
+    }
+  ],
+  "config": {
+    "fast": 2,
+    "slow": 4
+  },
+  "code": "pipeline two_means\n    input: price\n    param fast = 5\n    param slow = 20\n    diff = movavg(price, fast) - movavg(price, slow)\n    output: last(diff)\n    alert REVIEW \"The fast mean goes above\" when crosses_up(diff, 0)\n    alert REVIEW \"The fast mean goes below\" when crosses_down(diff, 0)\nend"
+}
+```
+
 ## ModelForge
 
 The models on the Mac mini. They stay there; here you only see what they are.
@@ -636,7 +707,7 @@ Everything the server can do, with a description of each: the RPN operations of 
 
 ### `GET /operations`
 
-First the RPN operations, then the algorithms, then those of the plugins. All conditions apply together; without any, you get everything.
+First the RPN operations, then the algorithms, then those of the plugins and the functions of the saved Merlynix programs. All conditions apply together; without any, you get everything.
 
 Parámetros: `category`, `limit`, `offset`, `q`, `source`
 
@@ -674,7 +745,7 @@ The program of a project: steps that run one after the other on the stack. Who s
 
 ### `PUT /projects/{id}/pipeline`
 
-Saves all the steps as a new version and puts it in use; the older versions stay. Only steps is read. A step is LOAD (signal:12), RPN (an operation or a short expression, such as 3 movavg), ALGORITHM (an id of GET /ml/algorithms) or SAVE (signal:name). A word that is no operation, such as cutoff in cutoff lpf, is a name of the configuration, which comes when it runs.
+Saves all the steps as a new version and puts it in use; the older versions stay. Only steps is read. A step is LOAD (signal:12), RPN (an operation or a short expression, such as 3 movavg), ALGORITHM (an id of GET /ml/algorithms), SAVE (signal:name) or MERLYNIX (the text of a program in params.code). A word that is no operation, such as cutoff in cutoff lpf, is a name of the configuration, which comes when it runs.
 
 ```json
 {

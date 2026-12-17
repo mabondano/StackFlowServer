@@ -25,9 +25,8 @@ import com.merlab.stackflow.domain.error.StackflowException;
 import com.merlab.stackflow.domain.error.UnprocessableResultException;
 import com.merlab.stackflow.domain.stack.RpnResult;
 import com.merlab.stackflow.domain.stack.StackElement;
-import com.merlab.stackflow.plugin.PluginOperation;
 import com.merlab.stackflow.ports.MerLabCorePort;
-import com.merlab.stackflow.ports.PluginExtensions;
+import com.merlab.stackflow.ports.OperationExtensions;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -59,7 +58,7 @@ final class RpnCalculation {
     private final List<StackElement> plots = new ArrayList<>();
     private final List<String> saved = new ArrayList<>();
     private final Function<StackElement, String> store;
-    private final PluginExtensions plugins;
+    private final OperationExtensions extensions;
     private final RPNEngine engine = ServerOperations.engine(this::plot, this::save);
     private final RPNParser parser = new RPNParser(engine);
     private final RPNStack stack = new RPNStack();
@@ -89,13 +88,13 @@ final class RpnCalculation {
     }
 
     RpnCalculation(List<StackElement> inputs, Function<StackElement, String> store) {
-        this(inputs, store, PluginExtensions.NONE);
+        this(inputs, store, OperationExtensions.NONE);
     }
 
-    /** @param plugins their operations work like those of MerLabCore (L1.4) */
-    RpnCalculation(List<StackElement> inputs, Function<StackElement, String> store, PluginExtensions plugins) {
+    /** @param extensions their operations work like those of MerLabCore (L1.4, N2.4) */
+    RpnCalculation(List<StackElement> inputs, Function<StackElement, String> store, OperationExtensions extensions) {
         this.store = store;
-        this.plugins = plugins;
+        this.extensions = extensions;
         inputs.forEach(this::push);
     }
 
@@ -144,7 +143,7 @@ final class RpnCalculation {
 
     private boolean known(String token, Map<String, StackElement> variables) {
         return engine.hasOp(token) || StackWords.find(token) != null || PAD.equals(token)
-                || variables.containsKey(token) || literal(token) || number(token) || plugins.operation(token) != null;
+                || variables.containsKey(token) || literal(token) || number(token) || extensions.operation(token) != null;
     }
 
     private void step(String token, Map<String, StackElement> variables) {
@@ -197,17 +196,18 @@ final class RpnCalculation {
         }
     }
 
-    /** An operation of a plugin: foreign code, so its result is checked. */
+    /** An operation of a plugin, which is foreign code, so its result is checked; or a function of a program. */
     private void apply(String token) {
-        PluginOperation operation = plugins.operation(token);
+        OperationExtensions.Added operation = extensions.operation(token);
         if (operation == null) {
-            throw new IllegalArgumentException("its plugin was disabled in this moment");
+            throw new IllegalArgumentException("its plugin or program was removed in this moment");
         }
-        if (stack.size() < operation.arity()) {
-            throw tooFew(operation.arity());
+        int arity = operation.descriptor().arity();
+        if (stack.size() < arity) {
+            throw tooFew(arity);
         }
         Deque<StackElement> inputs = new ArrayDeque<>();
-        for (int i = 0; i < operation.arity(); i++) {
+        for (int i = 0; i < arity; i++) {
             inputs.addFirst(codec.encode(stack.pop()));
             values -= sizes.pop();
         }

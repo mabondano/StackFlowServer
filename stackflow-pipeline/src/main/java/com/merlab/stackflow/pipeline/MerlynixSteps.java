@@ -16,8 +16,10 @@
 package com.merlab.stackflow.pipeline;
 
 import com.merlab.stackflow.application.ml.MLCoreService;
+import com.merlab.stackflow.domain.error.ConflictException;
 import com.merlab.stackflow.domain.error.ErrorDetail;
 import com.merlab.stackflow.domain.error.NotFoundException;
+import com.merlab.stackflow.domain.error.ProgramFailedException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.merlynix.ProgramAlert;
 import com.merlab.stackflow.domain.merlynix.ProgramParam;
@@ -42,6 +44,7 @@ import com.merlab.stackflow.storage.entity.MerlynixPrograms;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -72,11 +75,23 @@ public class MerlynixSteps {
     private static final Pattern MODEL = Pattern.compile("model:([1-9][0-9]{0,17})");
     private static final Pattern PROGRAM = Pattern.compile("program:([1-9][0-9]{0,17})");
     private static final String CONSTRUCTOR = "new";
+    private static final int PARSED = 100;
+
+    /** Whether the program of this thread must end; {@code null} if there is none. */
+    private static final ThreadLocal<BooleanSupplier> RUNNING = new ThreadLocal<>();
 
     private final MerlynixPort merlynix;
     private final MerLabCorePort merLabCore;
     private final MLCoreService mlCore;
     private final MerlynixProgramDao programs;
+
+    /** Libraries by their text, because an expression may call a function very often. */
+    private final Map<String, MerlynixProgram> parsed = Collections.synchronizedMap(new LinkedHashMap<>(16, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, MerlynixProgram> eldest) {
+            return size() > PARSED;
+        }
+    });
 
     @Inject
     public MerlynixSteps(MerlynixPort merlynix, MerLabCorePort merLabCore, MLCoreService mlCore,
@@ -157,8 +172,36 @@ public class MerlynixSteps {
             }
         }
         Engine engine = new Engine(storage, stopped);
-        ProgramResult result = merlynix.run(program, inputs, values, engine);
-        return new Done(result, engine.saved, engine.metrics);
+        BooleanSupplier before = RUNNING.get();
+        RUNNING.set(stopped);
+        try {
+            return new Done(merlynix.run(program, inputs, values, engine), engine.saved, engine.metrics);
+        } catch (ProgramFailedException e) {
+            if (stopped.getAsBoolean()) { // inside a function of another program
+                return new Done(new ProgramResult(List.of(), List.of()), engine.saved, engine.metrics);
+            }
+            throw e;
+        } finally {
+            if (before == null) {
+                RUNNING.remove();
+            } else {
+                RUNNING.set(before);
+            }
+        }
+    }
+
+    static BooleanSupplier running() {
+        return RUNNING.get();
+    }
+
+    /** One function of a saved program; it cannot save anything (N2.4). */
+    StackElement call(String code, String function, List<StackElement> values, BooleanSupplier stopped) {
+        MerlynixProgram program = parsed.get(code);
+        if (program == null) {
+            program = parse(code, CODE); // not under the lock: it may ask for functions of other programs
+            parsed.put(code, program);
+        }
+        return merlynix.call(program, function, values, new Engine(null, stopped));
     }
 
     /** A line for the events of a job. */
@@ -175,7 +218,7 @@ public class MerlynixSteps {
 
         private final StepStorage storage;
         private final BooleanSupplier stopped;
-        private final Map<String, OperationDescriptor> operations = new HashMap<>();
+        private Map<String, OperationDescriptor> operations;
         private final List<String> saved = new ArrayList<>();
         private final Map<String, Double> metrics = new LinkedHashMap<>();
 
@@ -183,16 +226,22 @@ public class MerlynixSteps {
         private Engine(StepStorage storage, BooleanSupplier stopped) {
             this.storage = storage;
             this.stopped = stopped;
-            merLabCore.listRpnOperations().forEach(operation -> operations.put(operation.token(), operation));
         }
 
         @Override
         public OperationDescriptor operation(String word) {
+            if (operations == null) { // only while a program is checked
+                operations = new HashMap<>();
+                merLabCore.listRpnOperations().forEach(operation -> operations.put(operation.token(), operation));
+            }
             return operations.get(word);
         }
 
         @Override
         public List<StackElement> calculate(List<String> words, Map<String, StackElement> values) {
+            if (storage == null && words.contains("save")) {
+                throw new ConflictException("save works in a program itself, not in a function that is used as an operation");
+            }
             Supplier<RpnResult> calculation = () -> merLabCore.evaluate(words, List.of(), values,
                     signal -> storage.save(signal, null));
             RpnResult result = words.contains("save") ? storage.together(calculation) : calculation.get();

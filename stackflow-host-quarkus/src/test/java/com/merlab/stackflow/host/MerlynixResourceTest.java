@@ -142,6 +142,45 @@ class MerlynixResourceTest {
     }
 
     @Test
+    void functionsAreOperations() {
+        int id = create(owner, MerlynixExamples.CREATE_FUNCTIONS);
+        as(other).when().get("/api/v1/operations?source=MERLYNIX&q=averages").then().statusCode(200)
+                .body("items.token", contains("averages.smooth", "averages.distance"))
+                .body("items[0].arity", equalTo(2)).body("items[0].example", equalTo("x n averages.smooth"));
+        as(other).when().get("/api/v1/operations/averages.smooth").then().statusCode(200)
+                .body("category", equalTo("Merlynix"));
+        String signal = "{\"type\":\"SIGNAL\",\"value\":[1,2,3,4,5,9]}";
+        // means of 2: 1.5 2.5 3.5 4.5 7; again: 2 3 4 5.75
+        as(other).body("{\"expression\":\"x 2 averages.smooth last\",\"variables\":{\"x\":" + signal + "}}").when()
+                .post("/api/v1/stack/evaluate").then().statusCode(200)
+                .body("stack[0].value.toDouble()", closeTo(5.75, 1e-9));
+        as(other).body("{\"inputs\":[" + signal + ",{\"type\":\"SCALAR\",\"value\":2}]}").when()
+                .post("/api/v1/operations/averages.distance/execute").then().statusCode(200)
+                .body("outputs[0].value.toDouble()", closeTo(9 - 5.75, 1e-9));
+        run(code("pipeline p\n  input: x\n  output: 2 * averages.distance(x, 2)\nend") + ",\"inputs\":[" + signal + "]}")
+                .statusCode(200).body("outputs[0].value.toDouble()", closeTo(6.5, 1e-9));
+        run(code("pipeline p\n  input: x\n  output: averages.distance(x)\nend") + "}").statusCode(400)
+                .body("details[0].message", containsString("averages.distance takes 2 values, not 1"));
+        run(code("pipeline p\n  input: x\n  output: averages.smooth(x, x)\nend") + ",\"inputs\":[" + signal + "]}")
+                .statusCode(409).body("message", containsString("line 3: averages.smooth, line 2: "));
+
+        as(owner).when().delete(PROGRAMS + "/" + id).then().statusCode(204);
+        as(other).when().get("/api/v1/operations/averages.smooth").then().statusCode(404);
+        TestAuth.given().when().get("/api/v1/history?entity=MERLYNIX&limit=2").then().statusCode(200)
+                .body("items.action", contains("DELETE", "CREATE"));
+    }
+
+    @Test
+    void functionsThatCallEachOtherEnd() {
+        int first = create(owner, "{\"name\":\"mlnx_a\"," + code("function f(x)\n  return x\nend").substring(1) + "}");
+        create(owner, "{\"name\":\"mlnx_b\"," + code("function f(x)\n  return mlnx_a.f(x)\nend").substring(1) + "}");
+        as(owner).body("{\"name\":\"mlnx_a\"," + code("function f(x)\n  return mlnx_b.f(x)\nend").substring(1) + "}")
+                .when().put(PROGRAMS + "/" + first).then().statusCode(200);
+        as(owner).body("{\"expression\":\"1 mlnx_a.f\"}").when().post("/api/v1/stack/evaluate").then().statusCode(409)
+                .body("message", containsString("call each other without end"));
+    }
+
+    @Test
     void problemsOfARun() {
         run("{}").statusCode(400);
         run("{\"programId\":99999999}").statusCode(404);

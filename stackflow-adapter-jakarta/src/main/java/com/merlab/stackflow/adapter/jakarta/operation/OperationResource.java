@@ -90,7 +90,8 @@ public class OperationResource {
 
     @GET
     @Operation(summary = "Search the operations", description = "First the RPN operations, then the algorithms, then "
-            + "those of the plugins. All conditions apply together; without any, you get everything.")
+            + "those of the plugins and the functions of the saved Merlynix programs. "
+            + "All conditions apply together; without any, you get everything.")
     @APIResponse(responseCode = "200", description = "One page of what was found, possibly nothing",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
                     schema = @Schema(type = SchemaType.OBJECT, properties = {

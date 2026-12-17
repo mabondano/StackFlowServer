@@ -6250,3 +6250,14 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Verificado: todos los ejemplos de Swagger se guardan y se ejecutan con la MerLabCore real; el `for` y las medias contra la cuenta a mano.
 - **Commit:** `[N2.3] …`, con push de `v2`
 - **Siguiente:** N2.4
+
+### [N2.4] Funciones propias como operaciones · 17.12.2026
+- **Agente:** Claude.
+- `function smooth` del programa `averages` es la operación `averages.smooth`: en `GET /operations?source=MERLYNIX`, en el stack, en pipelines y en otros programas.
+- Las reciben `OperationExtensions`, la misma puerta que las operaciones de los plugins. Cuenta siempre la función guardada en ese momento; al borrar el programa, desaparece.
+- Programas que se llaman unos a otros sin fin se paran (16 niveles). Una función usada así no puede usar `save` y tiene 60 segundos.
+- Crear, cambiar y borrar un programa queda en `GET /history?entity=MERLYNIX`.
+- Guía nueva `guides/MERLYNIX.md`; `API.md` y Postman al día: 198 endpoints.
+- Verificado: 1869 tests con todos los motores y 1836 sin ellos (2 saltados). Contra el servidor empaquetado, los 88 ITs sin motores y los 97 con motores: 36 de ellos, los de Pegasus, en una segunda vuelta con el Mac mini.
+- **Commit:** `[N2.4] …`, con push de `v2`
+- **Siguiente:** H4.1
