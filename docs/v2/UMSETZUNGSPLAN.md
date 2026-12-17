@@ -6145,3 +6145,8 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los 22 POM, `CHANGELOG.md` y README. M3.2 (tag) y M3.3 (rama por defecto) esperan al usuario.
 - **Commit:** `[M3.1] …`, con push de `v2`
 - **Siguiente:** M3.2
+### [M4.1] Qué funciones llevan ejemplo · 17.12.2026
+- **Agente:** Claude.
+- La lista del roadmap, más el modelo y el caso de Pegasus que ya existían, una regla de memoria y un horario apagado.
+- **Commit:** `[M4.1] …`, con push de `v2`
+- **Siguiente:** M4.2
