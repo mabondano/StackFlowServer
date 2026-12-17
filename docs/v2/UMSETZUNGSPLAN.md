@@ -6024,3 +6024,9 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Cada archivo sale como `artifact` de tipo `FILE` con su referencia. Solo se toman archivos de la carpeta de Pegasus.
 - **Commit:** `[J11.2] …`, con push de `v2`
 - **Siguiente:** J11.3
+### [J11.3] Imagen y sonido · 17.12.2026
+- **Agente:** Claude.
+- Probado con el Mac mini: Pegasus dibuja una nota y la lee; hace un tono y lo reconoce. `m58a-ext-audio-model-note-recognition` usa el mismo camino; no se probó en vivo.
+- Verificado: 1748 tests con Pegasus, 1723 sin él y 56 ITs; 31 pruebas contra el Mac mini. Swagger no se abrió en el navegador.
+- **Commit:** `[J11.3] …`, con push de `v2`
+- **Siguiente:** K1.1

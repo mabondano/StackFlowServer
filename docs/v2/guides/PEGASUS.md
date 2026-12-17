@@ -42,6 +42,7 @@ Si cambia la IP o una contraseña: cambia el archivo y llama a `POST /admin/pega
 | `GET …/publications/{useCaseId}/deletion`, `POST …/deactivation`, `POST …/cleanup` | borrar un caso publicado (§11) |
 | `GET` y `POST …/publications/{useCaseId}/script`, `POST …/script/rollback` | ver, cambiar y recuperar el script de un informe (§13) |
 | `POST /rag/runs/{jobId}/export` | guardar una respuesta para un pipeline (§9) |
+| `GET /rag/tools`, `POST /rag/tools/{id}/runs` | las herramientas pequeñas de Pegasus (§14) |
 | `GET /rag/run-logs` | los 50 últimos logs, con su texto y su análisis |
 | `POST /rag/scenarios/{name}/runs` | `simple-qa`, `flowgraph-smoke`, `hybrid-retrieval-live`, `qdrant-live-smoke`, `neo4j-live-smoke` |
 
@@ -52,7 +53,6 @@ Respuestas de `POST /rag/query`: 200 respuesta válida; 422 Pegasus no acepta su
 ## 4. Lo que todavía no
 
 - **Casos de exégesis (33):** leen tus archivos. Sin ellos, 422 con el nombre del archivo que falta. Están en la Mac; se copian una vez (§6).
-- **Casos con imagen o audio de entrada (3):** leen de una carpeta fija de la Mac, `\Users\merlyabondano\Docs\atlas-resources`. Se miran en J11.3.
 - **Casos con scripts:** necesitan Docker Desktop abierto en este PC y las tres imágenes (§13).
 - **Conversaciones:** Pegasus no guarda ninguna; las rutas lo dicen.
 - **Cambiar un caso indexado:** Pegasus no puede añadir archivos a un caso ni reemplazarlo; un nombre que ya existe da 409. Se puede borrar (§11) y publicar otra vez.
@@ -200,3 +200,19 @@ Ejemplos de scripts: `MerLabRAG/tools/*-worker/examples`.
 | `enableApi` | llamar a Pegasus; en una receta, solo con `report-draft` |
 | `grantEvidence` | leer los trozos de los documentos; necesita `enableApi` |
 | `bindToCorpus` | usar el script solo con los documentos de este caso |
+
+## 14. Herramientas, imágenes y sonido (J11)
+
+**Herramientas.** `GET /rag/tools` las enseña con sus parámetros. `POST /rag/tools/generate-midi-file/runs` (ADMIN) con `{"parameters":{"fileName":"chords.mid","content":"C | Am | F | G"}}` hace un MIDI; `ref` es el archivo en `/files`.
+
+**Archivos que hace un caso.** Si un caso escribe un MIDI, un WAV, una imagen o un informe, el servidor lo guarda en `/files` a nombre de quien pregunta. En la respuesta sale en `artifacts` con `type=FILE`; `id` es su referencia, por ejemplo `file:13`. Se guarda una copia por pregunta; bórralas con `DELETE /files/{id}` si sobran.
+
+**Preguntar por una imagen o un sonido.** Sube el archivo con `POST /files` y escribe `file:<id>` como pregunta:
+
+| Caso | Archivo |
+|---|---|
+| `m58a-ext-image-note-recognition` | imagen PNG de una nota |
+| `m58a-ext-audio-note-recognition` | sonido WAV de una nota |
+| `m58a-ext-audio-model-note-recognition` | lo mismo, con un modelo de audio |
+
+Estos casos comparan lo que ven con el nombre del archivo: `A.png` es un La. Con otro nombre, la respuesta puede ser buena y aun así salir como no válida (422).
