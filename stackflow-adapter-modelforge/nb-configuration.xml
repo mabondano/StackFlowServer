@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project-shared-configuration>
+    <!--
+NetBeans settings for this project (step B0.5). Build, run and edit with the Java platform
+registered in NetBeans as "JDK 21" (Tools > Java Platforms). Maven on the command line ignores this file.
+-->
+    <properties xmlns="http://www.netbeans.org/ns/maven-properties-data/1">
+        <netbeans.hint.jdkPlatform>JDK_21</netbeans.hint.jdkPlatform>
+    </properties>
+</project-shared-configuration>
