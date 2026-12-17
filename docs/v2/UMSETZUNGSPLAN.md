@@ -6009,3 +6009,8 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Groovy y JavaScript usan el mismo camino; no se probaron en vivo.
 - **Commit:** `[J10.2] …`, con push de `v2`
 - **Siguiente:** J10.3
+### [J10.3] Scripts en una receta · 17.12.2026
+- **Agente:** Claude.
+- Probado con el Mac mini y Docker: un script de Python entre la pregunta y el resumen.
+- **Commit:** `[J10.3] …`, con push de `v2`
+- **Siguiente:** J11.1
