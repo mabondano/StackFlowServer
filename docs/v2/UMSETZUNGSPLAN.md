@@ -5969,3 +5969,8 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Verificado: 1736 tests con Pegasus, 1719 sin él y 56 ITs; 25 pruebas contra el Mac mini. Swagger no se abrió en el navegador.
 - **Commit:** `[J7.3] …`, con push de `v2`
 - **Siguiente:** J8.1
+### [J8.1] MinIO alcanzable · 17.12.2026
+- **Agente:** Claude.
+- Ya estaba hecho en J4.4 por el usuario: puerto 9000 abierto en el Mac mini y las variables `PEGASUS_MINIO_…`. `GET /rag/factory/catalog` contesta `publishing=true`.
+- **Commit:** `[J8.1] …`, con push de `v2`
+- **Siguiente:** J8.2
