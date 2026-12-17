@@ -35,7 +35,7 @@
 
     <groupId>com.merlab</groupId>
     <artifactId>stackflow-parent</artifactId>
-    <version>2.0.0</version>
+    <version>2.1.0</version>
     <packaging>pom</packaging>
 
     <name>StackFlowServer</name>

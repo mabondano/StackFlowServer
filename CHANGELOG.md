@@ -1,11 +1,13 @@
 # Changelog
 
-## After 2.0.0
+## 2.1.0 (2026-12)
 
 - New words for the stack: `dup`, `swap`, `over`, `drop`, `rot`, `abs`, `sqrt`, `shift` and `last`.
 - `+ - * /` also take a number and a signal.
 - Alert rules: `CROSS_UP` and `CROSS_DOWN` raise one alert at the moment of a crossing.
 - **Merlynix**, the language of the stack: names for results, functions, `if`, `for`, `while`, alerts, algorithms and models. Programs run in pipelines, jobs, scenarios, use cases and streams (step `MERLYNIX`), at once with `POST /merlynix/run`, and are saved in `/merlynix/programs`. Their functions are operations, such as `averages.smooth`.
+
+The database gets V026 and V027 at the first start. Nothing else changes for a client of 2.0.0.
 
 ## 2.0.0 (2026-12)
 

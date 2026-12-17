@@ -10,7 +10,7 @@ Optional engines, integrated through ports and adapters, never mixed with the co
 - **ModelForge**: model training on a remote machine, reached over HTTP (Maven profile `modelforge`).
 - **Merlynix**: the language of the RPN stack (planned after 2.0).
 
-> **Status:** version 2.0.0, branch `v2` ([CHANGELOG.md](CHANGELOG.md)). Version 1 (3-tier) is preserved on `master` and in the tag `v1-legacy`.
+> **Status:** version 2.1.0, branch `v2` ([CHANGELOG.md](CHANGELOG.md)). Version 1 (3-tier) is preserved on `master` and in the tag `v1-legacy`.
 
 ## Build
 
