@@ -6063,3 +6063,9 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Los hilos que ayudan a un job por partes llevan los mismos números. Comprobado con el servidor empaquetado: cada línea es un JSON con `correlationId`; `jobId` lo comprueba `JobResourceTest`.
 - **Commit:** `[K2.2] …`, con push de `v2`
 - **Siguiente:** K2.3
+### [K2.3] Eventos documentados · 17.12.2026
+- **Agente:** Claude.
+- Es la guía de este servidor; no contiene nada de los documentos de FlowScope (DA-025).
+- Verificado: 1763 tests con Pegasus, 1738 sin él y 59 ITs. Swagger no se abrió en el navegador, y Prometheus no se instaló: solo se leyó su texto.
+- **Commit:** `[K2.3] …`, con push de `v2`
+- **Siguiente:** L1.1

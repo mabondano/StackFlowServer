@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **K2.3**   |
-| Último terminado     | K2.2       |
+| Siguiente micropaso  | **L1.1**   |
+| Último terminado     | K2.3       |
 | Última actualización | 17.12.2026 |
 
 ## Resumen por milestone
@@ -121,7 +121,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | J     | J10       | Scripts en los casos de uso                          | 3/3   | Terminado  |
 | J     | J11       | Herramientas, imagen y audio                         | 3/3   | Terminado  |
 | K     | K1        | Métricas y Monitor                                   | 4/4   | Terminado  |
-| K     | K2        | Administración y logs                                | 2/3   | En proceso |
+| K     | K2        | Administración y logs                                | 3/3   | Terminado  |
 | L     | L1        | Plugins                                              | 0/5   | Pendiente  |
 | M     | M1        | Pruebas y rendimiento                                | 0/3   | Pendiente  |
 | M     | M2        | Documentación y seguridad                            | 0/3   | Pendiente  |
@@ -1266,7 +1266,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 |---|---|---|---|---|---|---|
 | K2.1 | GET /admin/components (MerLabCore, Pegasus, ModelForge, BD, almacenamiento, mensajería). |  | Terminado | 17.12.2026 | [K2.1] | base de datos, motores, archivos y mensajería |
 | K2.2 | Logging JSON (quarkus-logging-json, perfil %prod) + MDC con correlationId/jobId en los hilos de jobs. |  | Terminado | 17.12.2026 | [K2.2] | en `%prod`, con `correlationId` y `jobId` |
-| K2.3 | Eventos para FlowScope (estados de la runtime, resultados, métricas) documentados. |  | Pendiente |  |  |  |
+| K2.3 | Eventos para FlowScope (estados de la runtime, resultados, métricas) documentados. |  | Terminado | 17.12.2026 | [K2.3] | `guides/EVENTS.md` |
 
 ## Grupo L · Plugins (PluginManager v1)
 
