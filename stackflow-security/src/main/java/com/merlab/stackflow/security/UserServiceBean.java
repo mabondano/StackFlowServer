@@ -20,17 +20,17 @@ import com.merlab.stackflow.domain.error.NotFoundException;
 import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.history.EntityChangedEvent;
 import com.merlab.stackflow.storage.dao.ApiKeyDao;
+import com.merlab.stackflow.storage.dao.DatasetDao;
+import com.merlab.stackflow.storage.dao.DbConnectionDao;
 import com.merlab.stackflow.storage.dao.JobQueueDao;
 import com.merlab.stackflow.storage.dao.ModelDao;
 import com.merlab.stackflow.storage.dao.ProjectDao;
 import com.merlab.stackflow.storage.dao.RoleDao;
-import com.merlab.stackflow.storage.dao.DatasetDao;
-import com.merlab.stackflow.storage.dao.DbConnectionDao;
 import com.merlab.stackflow.storage.dao.ScenarioDao;
-import com.merlab.stackflow.storage.dao.StreamDao;
 import com.merlab.stackflow.storage.dao.SignalDao;
 import com.merlab.stackflow.storage.dao.SignalGroupDao;
 import com.merlab.stackflow.storage.dao.StoredFileDao;
+import com.merlab.stackflow.storage.dao.StreamDao;
 import com.merlab.stackflow.storage.dao.UserDao;
 import com.merlab.stackflow.storage.dao.UserSettingDao;
 import com.merlab.stackflow.storage.entity.Roles;
@@ -42,6 +42,7 @@ import jakarta.transaction.Transactional;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import org.mindrot.jbcrypt.BCrypt;
 
@@ -56,6 +57,9 @@ import org.mindrot.jbcrypt.BCrypt;
 @ApplicationScoped
 @Transactional
 public class UserServiceBean implements UserService {
+
+    /** The hash of a password that nobody has. */
+    private static final String NOBODY = BCrypt.hashpw(UUID.randomUUID().toString(), BCrypt.gensalt());
 
     private final UserDao userDao;
     private final RoleDao roleDao;
@@ -200,10 +204,12 @@ public class UserServiceBean implements UserService {
     @Override
     public Users authenticate(String username, String rawPassword) {
         Users user = userDao.findByUsername(username);
-        if (user != null && rawPassword != null && BCrypt.checkpw(rawPassword, user.getPasswordHash())) {
-            return user;
+        if (rawPassword == null) {
+            return null;
         }
-        return null;
+        // M2.3: without this user it takes as long, so nobody learns which names exist
+        boolean right = BCrypt.checkpw(rawPassword, user == null ? NOBODY : user.getPasswordHash());
+        return user != null && right ? user : null;
     }
 
     private void changed(String by, Long id, String action, String description) {

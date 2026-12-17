@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **M2.3**   |
-| Último terminado     | M2.2       |
+| Siguiente micropaso  | **M3.1**   |
+| Último terminado     | M2.3       |
 | Última actualización | 17.12.2026 |
 
 ## Resumen por milestone
@@ -124,7 +124,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | K     | K2        | Administración y logs                                | 3/3   | Terminado  |
 | L     | L1        | Plugins                                              | 5/5   | Terminado  |
 | M     | M1        | Pruebas y rendimiento                                | 3/3   | Terminado  |
-| M     | M2        | Documentación y seguridad                            | 2/3   | En proceso |
+| M     | M2        | Documentación y seguridad                            | 3/3   | Terminado  |
 | M     | M3        | Release                                              | 0/3   | Pendiente  |
 | M     | M4        | Ejemplos guardados en la base de datos               | 0/3   | Pendiente  |
 | UC    | UC1       | Trading con datos en tiempo real                     | 0/4   | Pendiente  |
@@ -1296,7 +1296,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 |---|---|---|---|---|---|---|
 | M2.1 | Colección Postman v2 + guía de API generada desde OpenAPI. |  | Terminado | 17.12.2026 | [M2.1] | hechas desde OpenAPI |
 | M2.2 | Guía de instalación (NetBeans, Quarkus, MariaDB, perfiles pegasus/modelforge, Mac mini; arranque con java -jar). |  | Terminado | 17.12.2026 | [M2.2] | `SETUP.md` |
-| M2.3 | Revisión de seguridad (autenticación en todo, límites de entrada y archivos, secretos fuera de logs). |  | Pendiente |  |  |  |
+| M2.3 | Revisión de seguridad (autenticación en todo, límites de entrada y archivos, secretos fuera de logs). |  | Terminado | 17.12.2026 | [M2.3] | `SECURITY_REVIEW.md` y `AccessTest` |
 
 ### M3 · Release
 

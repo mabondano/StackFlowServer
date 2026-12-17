@@ -6133,3 +6133,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - El arranque con `java -jar` se probó como está escrito. La instalación desde cero en otro PC no se probó.
 - **Commit:** `[M2.2] …`, con push de `v2`
 - **Siguiente:** M2.3
+### [M2.3] Revisión de seguridad · 17.12.2026
+- **Agente:** Claude.
+- `AccessTest` llama a todos los endpoints sin login y a los de administración con otros roles.
+- Arreglado: el login ya no deja saber si un usuario existe; dos cabeceras para navegadores.
+- Quedan escritos tres puntos para antes de abrir el servidor a internet: HTTPS, límite de intentos de login y duración del token. Son decisiones del usuario.
+- **Commit:** `[M2.3] …`, con push de `v2`
+- **Siguiente:** M3.1
