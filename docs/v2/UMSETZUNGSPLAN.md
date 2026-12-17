@@ -6213,3 +6213,9 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Verificado: 1799 tests con motores, 1766 sin ellos (2 no aplican); 97 ITs con el Mac mini (2 no aplican) y 88 sin motores (23 no aplican). Swagger no se abrió en el navegador.
 - **Commit:** `[UC1.4] …`, con push de `v2`
 - **Siguiente:** N1.1
+### [N1.1] Requisitos de Merlynix · 17.12.2026
+- **Agente:** Claude.
+- A partir de la gramática de 2025 (`merlynx-core`) y de los cálculos de trading y audio. El usuario eligió nombre, estilo y contenido de la primera versión.
+- La propuesta de gramática para N1.2 se comprobó con ANTLR 4.13: cuatro programas correctos y uno con un error. Ningún nombre choca con las 383 operaciones.
+- **Commit:** `[N1.1] …`, con push de `v2`
+- **Siguiente:** N1.2

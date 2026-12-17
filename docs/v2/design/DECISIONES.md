@@ -484,3 +484,9 @@ Dentro de la receta se escribe como en un paso `ALGORITHM` de un pipeline: `"$st
 2. Un aviso por cruce, hacia arriba y hacia abajo: son dos reglas. Se leen en `GET /alerts`.
 3. La primera ventana no tiene otra antes: no avisa. Si una ventana falla, tampoco hay con qué comparar.
 4. Para el caso de uso sigue siendo un precio por minuto.
+
+## DA-029 · Merlynix, primera versión
+
+**Fecha:** 17.12.2026 · **Estado:** decidido por el usuario en N1.1. La gramática se aprueba en N1.2.
+
+El lenguaje se llama **Merlynix**, con archivos `.mlnx`. Sigue el estilo de la gramática de 2025 (`pipeline … end`) y da nombre a los resultados. La primera versión tiene funciones propias, condiciones, avisos, y modelos y algoritmos. Detalle: [MERLYNIX.md](MERLYNIX.md).
