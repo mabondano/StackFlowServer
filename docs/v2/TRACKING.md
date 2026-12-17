@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **M3.3**   |
-| Último terminado     | M3.2       |
+| Siguiente micropaso  | **UC1.1**  |
+| Último terminado     | M3.3       |
 | Última actualización | 17.12.2026 |
 
 ## Resumen por milestone
@@ -125,7 +125,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | L     | L1        | Plugins                                              | 5/5   | Terminado  |
 | M     | M1        | Pruebas y rendimiento                                | 3/3   | Terminado  |
 | M     | M2        | Documentación y seguridad                            | 3/3   | Terminado  |
-| M     | M3        | Release                                              | 2/3   | En proceso |
+| M     | M3        | Release                                              | 3/3   | Terminado  |
 | M     | M4        | Ejemplos guardados en la base de datos               | 3/3   | Terminado  |
 | UC    | UC1       | Trading con datos en tiempo real                     | 0/4   | Pendiente  |
 | N     | N1        | Diseño del lenguaje                                  | 0/2   | Pendiente  |
@@ -1304,7 +1304,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 |---|---|---|---|---|---|---|
 | M3.1 | Versión 2.0.0, README y CHANGELOG. |  | Terminado | 17.12.2026 | [M3.1] | README y CHANGELOG |
 | M3.2 | Tag v2.0.0 y push (con aprobación). | 👤 | Terminado | 17.12.2026 | [M3.2] | aprobado por el usuario |
-| M3.3 | Rama por defecto en GitHub. | 👤 | Pendiente |  |  |  |
+| M3.3 | Rama por defecto en GitHub. | 👤 | Terminado | 17.12.2026 | [M3.3] | se queda `main` |
 
 ### M4 · Ejemplos guardados en la base de datos
 

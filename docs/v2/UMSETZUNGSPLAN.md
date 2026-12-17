@@ -6166,3 +6166,8 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Aprobado por el usuario el 17.12.2026. El tag señala este commit.
 - **Commit:** `[M3.2] …`, con push de `v2`
 - **Siguiente:** M3.3
+### [M3.3] Rama por defecto en GitHub · 17.12.2026
+- **Agente:** Claude.
+- Decisión del usuario, 17.12.2026: GitHub sigue enseñando `main`. Se trabaja en `v2`.
+- **Commit:** `[M3.3] …`, con push de `v2`
+- **Siguiente:** UC1.1
