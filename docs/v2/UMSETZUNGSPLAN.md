@@ -6156,3 +6156,8 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Kraken y Binance dieron precios reales. El caso de Pegasus contesta, pero `llama3.2:3b` dice que no hay bastante información.
 - **Commit:** `[M4.2] …`, con push de `v2`
 - **Siguiente:** M4.3
+### [M4.3] Lista de ejemplos · 17.12.2026
+- **Agente:** Claude.
+- Swagger se abrió en el navegador: 192 endpoints, versión 2.0.0, sin errores. Los ejemplos se probaron por la API, no con clics.
+- **Commit:** `[M4.3] …`, con push de `v2`
+- **Siguiente:** M3.2
