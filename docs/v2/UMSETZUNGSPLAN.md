@@ -6171,3 +6171,8 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Decisión del usuario, 17.12.2026: GitHub sigue enseñando `main`. Se trabaja en `v2`.
 - **Commit:** `[M3.3] …`, con push de `v2`
 - **Siguiente:** UC1.1
+### [M5.3] Sin rojos en NetBeans y Project Group · 17.12.2026
+- **Agente:** Claude.
+- Confirmado por el usuario el 17.12.2026. A cinco módulos les faltaba `nb-configuration.xml` (Java 21).
+- **Commit:** `[M5.3] …`, con push de `v2`
+- **Siguiente:** UC1.1

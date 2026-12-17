@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **M5.3**   |
-| Último terminado     | M3.3       |
+| Siguiente micropaso  | **UC1.1**  |
+| Último terminado     | M5.3       |
 | Última actualización | 17.12.2026 |
 
 ## Resumen por milestone
@@ -127,7 +127,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | M     | M2        | Documentación y seguridad                            | 3/3   | Terminado  |
 | M     | M3        | Release                                              | 3/3   | Terminado  |
 | M     | M4        | Ejemplos guardados en la base de datos               | 3/3   | Terminado  |
-| M     | M5        | Todo funciona en NetBeans                            | 2/3   | En proceso |
+| M     | M5        | Todo funciona en NetBeans                            | 3/3   | Terminado  |
 | UC    | UC1       | Trading con datos en tiempo real                     | 0/4   | Pendiente  |
 | N     | N1        | Diseño del lenguaje                                  | 0/2   | Pendiente  |
 | N     | N2        | Integración                                          | 0/4   | Pendiente  |
@@ -1321,7 +1321,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 |---|---|---|---|---|---|---|
 | M5.1 | Compilar: Clean and Build del proyecto padre. | 👤 | Terminado | 17.12.2026 | [M5] | los 21 módulos, hecho por el usuario |
 | M5.2 | Arrancar: Run en Host Quarkus y entrar en Swagger. | 👤 | Terminado | 17.12.2026 | [M5] | confirmado por el usuario |
-| M5.3 | Ningún módulo marcado en rojo y Project Group guardado. | 👤 | En proceso |  |  | Ports, Application, Registry, Adapter Market y Adapter Jakarta salen en rojo, aunque compilan |
+| M5.3 | Ningún módulo marcado en rojo y Project Group guardado. | 👤 | Terminado | 17.12.2026 | [M5.3] | confirmado por el usuario |
 
 ## Grupo UC · Primer use case real
 
