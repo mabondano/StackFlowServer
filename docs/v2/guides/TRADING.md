@@ -20,6 +20,34 @@ flowchart LR
     G --> H[scenario with a reference run]
 ```
 
+## Precios reales de Dukascopy
+
+`merlab-trading` entra en la cuenta **demo**, toma el precio de EUR/USD al final de cada minuto (la mitad entre compra y venta) y lo envía al REST. **No envía órdenes.**
+
+```mermaid
+flowchart LR
+    A[Dukascopy demo] --> B[merlab-trading<br/>PriceFeedMain]
+    B -->|POST /streams/76/events| C[stream, last 20 prices]
+    C --> D[mean 5 minus mean 20]
+    D --> E[alert REVIEW]
+```
+
+1. **Clave, solo la primera vez.** En Swagger, `POST /api-keys` con `{"name":"merlab-trading"}`. Copia `secret`: solo se ve una vez.
+2. Pégala en `C:\merLab\projects\merlab-trading\config\stackflow.local.properties`, detrás de `stackflow.apiKey=`. El archivo no va a git.
+3. En Swagger, `POST /streams/76/start`.
+4. En Eclipse, `PriceFeedMain` → botón derecho → **Run As → Java Application**. Sale un precio por minuto.
+5. Después de 20 minutos, `GET /streams/76/results`. El valor es la media de 5 minutos menos la de 20. El aviso está en `GET /alerts`.
+6. Para terminar: cuadrado rojo en Eclipse y `POST /streams/76/stop`.
+
+| Pasa esto | Qué hace |
+|---|---|
+| El REST está apagado o el stream parado | guarda hasta 120 precios y los envía después, en orden |
+| Se corta internet | vuelve a conectar solo |
+| La clave no vale | se para y lo dice |
+| Se corta justo al enviar | ese precio se pierde; repetirlo podría contarlo dos veces |
+
+Si tras un corte los precios siguen, faltan esos minutos: la media se hace con los últimos 20 precios que llegaron. El aviso sale como mucho una vez por hora **mientras** la media corta va por encima, no solo en el momento del cruce. Es para mirar, no un consejo.
+
 ## Antes de empezar
 
 - El servidor está en marcha (`http://localhost:8090/stackflow`).

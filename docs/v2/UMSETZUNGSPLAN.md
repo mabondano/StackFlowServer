@@ -6189,3 +6189,9 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Ingesta por `POST /streams/{id}/events` con una API key. En el REST faltaban operaciones del stack (UC1.5); en `merlab-trading`, un programa que envíe los precios (UC1.2).
 - **Commit:** `[UC1.1] …`, con push de `v2`
 - **Siguiente:** UC1.2
+### [UC1.2] Precios de la cuenta demo · 17.12.2026
+- **Agente:** Claude.
+- Autorizado por el usuario. `PriceFeedMain` en `merlab-trading` (T9.1.1), sin órdenes; su SDK no entra en el servidor.
+- Probado el 17.12.2026, 26 minutos: 5399 ticks, 26 precios enviados, ninguno perdido, una desconexión recuperada sola.
+- **Commit:** `[UC1.2] …`, con push de `v2`
+- **Siguiente:** UC1.3
