@@ -6019,3 +6019,8 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Las herramientas usan las mismas carpetas que Pegasus. Los nombres de sus parámetros están escritos en `PegasusTools`, porque la librería no los da. El código está en el commit de J8.2.
 - **Commit:** `[J11.1] …`, con push de `v2`
 - **Siguiente:** J11.2
+### [J11.2] Los archivos de Pegasus en `/files` · 17.12.2026
+- **Agente:** Claude.
+- Cada archivo sale como `artifact` de tipo `FILE` con su referencia. Solo se toman archivos de la carpeta de Pegasus.
+- **Commit:** `[J11.2] …`, con push de `v2`
+- **Siguiente:** J11.3
