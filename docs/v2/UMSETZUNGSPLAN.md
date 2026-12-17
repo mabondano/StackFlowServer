@@ -6123,3 +6123,8 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Unas 370 peticiones por segundo, 23 jobs por segundo y 90 ventanas de stream por segundo, sin errores. Una sola medición, en este PC.
 - **Commit:** `[M1.3] …`, con push de `v2`
 - **Siguiente:** M2.1
+### [M2.1] Guía de la API y Postman · 17.12.2026
+- **Agente:** Claude.
+- Las escribe `docs/v2/tools/api_docs.py` desde OpenAPI, con los mismos ejemplos que Swagger. La colección no se importó en Postman: no está instalado.
+- **Commit:** `[M2.1] …`, con push de `v2`
+- **Siguiente:** M2.2
