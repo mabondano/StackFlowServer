@@ -6224,3 +6224,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Aprobado por el usuario el 17.12.2026, con `for`, `while` y `break` y un tope de 10 000 vueltas. Comprobada con ANTLR 4.13 y seis programas.
 - **Commit:** `[N1.2] …`, con push de `v2`
 - **Siguiente:** N2.1
+### [N2.1] Leer y ejecutar programas · 17.12.2026
+- **Agente:** Claude.
+- Módulo nuevo en Java puro con ANTLR 4.13.2: gramática, comprobaciones con línea y columna, e intérprete. Las señales las calcula `MerlynixEngine`, no el módulo.
+- Topes: 10 000 vueltas, 1 000 000 de instrucciones y 50 000 caracteres. Una función no puede llamarse a sí misma, tampoco a través de otra.
+- Verificado: 50 tests del módulo, reglas de arquitectura y arranque del servidor.
+- **Commit:** `[N2.1] …`, con push de `v2`
+- **Siguiente:** N2.2

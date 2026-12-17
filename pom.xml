@@ -26,7 +26,7 @@
   stackflow-adapter-modelforge    H3.3              profile modelforge
   stackflow-adapter-pegasus       J2.2              profile pegasus
   stackflow-plugin-api            L1.1              pure Java SPI
-  stackflow-adapter-merlynix      N2.1              after release 2.0
+  stackflow-adapter-merlynix      N2.1   (done)     pure Java + ANTLR + CDI producer
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -53,6 +53,7 @@
         <module>stackflow-jobs</module>
         <module>stackflow-adapter-merlabcore</module>
         <module>stackflow-adapter-market</module>
+        <module>stackflow-adapter-merlynix</module>
         <module>stackflow-rpn</module>
         <module>stackflow-registry</module>
         <module>stackflow-pipeline</module>
