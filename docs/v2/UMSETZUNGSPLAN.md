@@ -5987,3 +5987,8 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Un `confirm` equivocado da 400; limpiar un caso activo, 409; un caso de Pegasus, 404. Los casos del usuario no se tocaron.
 - **Commit:** `[J8.3] …`, con push de `v2`
 - **Siguiente:** J9.1
+### [J9.1] Publicar con una receta · 17.12.2026
+- **Agente:** Claude.
+- Sin `templateId`, una receta usa `document.compose:v1`. Swagger trae la receta de Research Report lista para cambiarla. El código está en el commit de J8.2.
+- **Commit:** `[J9.1] …`, con push de `v2`
+- **Siguiente:** J9.2

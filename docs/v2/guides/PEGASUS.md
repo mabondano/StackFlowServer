@@ -37,6 +37,7 @@ Si cambia la IP o una contraseña: cambia el archivo y llama a `POST /admin/pega
 | `POST /rag/indexing` | archivos de `/files` (txt, md, html, pdf) → un caso de uso nuevo, con `collection` como nombre (§8) |
 | `GET /rag/factory/catalog` | de qué se puede hacer un caso nuevo: plantillas, pasos de recetas y lenguajes (§10) |
 | `POST /rag/factory/drafts` | ver el análisis de unos archivos antes de publicarlos (§10) |
+| `POST /rag/factory/recipes/check` | comprobar una receta sin publicar nada (§12) |
 | `POST` y `GET /rag/factory/publications` | publicar un borrador y ver lo publicado (§11) |
 | `GET …/publications/{useCaseId}/deletion`, `POST …/deactivation`, `POST …/cleanup` | borrar un caso publicado (§11) |
 | `POST /rag/runs/{jobId}/export` | guardar una respuesta para un pipeline (§9) |
@@ -156,3 +157,17 @@ Para borrarlo, en este orden:
 3. `POST …/cleanup`: borra sus datos. **No se puede deshacer.** Si un paso falla, `failedStep` dice cuál; repite la llamada.
 
 Solo se pueden borrar los casos hechos así o con `POST /rag/indexing`; los que trae Pegasus, no (404).
+
+## 12. Un caso hecho de pasos: receta (J9)
+
+En la publicación (§11) se añade `recipe`. Cada paso es una operación de `GET /rag/factory/catalog`; lo que entrega un paso tiene que ser lo que recibe el siguiente. Esta es la receta de Research Report, para copiarla y cambiarla:
+
+```json
+"recipe":[{"operationId":"document.qa:v1","parameters":{}},
+          {"operationId":"document.summarize-evidence:v1","parameters":{}},
+          {"operationId":"output.export-markdown:v1","parameters":{}}]
+```
+
+Cada parámetro es una lista de textos, por ejemplo `"parameters":{"paths":["pump-a.md"]}`. Como mucho, 20 pasos.
+
+`POST /rag/factory/recipes/check` con `{"recipe":[…]}` dice `valid` y, si no, el motivo en `message`. Publicar hace la misma comprobación antes de crear el job (400).
