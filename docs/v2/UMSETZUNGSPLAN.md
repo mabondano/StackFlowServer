@@ -5992,3 +5992,8 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Sin `templateId`, una receta usa `document.compose:v1`. Swagger trae la receta de Research Report lista para cambiarla. El código está en el commit de J8.2.
 - **Commit:** `[J9.1] …`, con push de `v2`
 - **Siguiente:** J9.2
+### [J9.2] Comprobar una receta · 17.12.2026
+- **Agente:** Claude.
+- Comprueba la librería; no publica nada ni ejecuta scripts. Probado con el Mac mini, la receta buena y una que no empieza por una pregunta.
+- **Commit:** `[J9.2] …`, con push de `v2`
+- **Siguiente:** J10.1

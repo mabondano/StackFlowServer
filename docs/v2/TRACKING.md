@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **J9.2**   |
-| Último terminado     | J9.1       |
+| Siguiente micropaso  | **J10.1**  |
+| Último terminado     | J9.2       |
 | Última actualización | 17.12.2026 |
 
 ## Resumen por milestone
@@ -117,7 +117,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | J     | J6        | Paridad y regresión                                  | 2/2   | Terminado  |
 | J     | J7        | Documentos para UseCase Factory                      | 3/3   | Terminado  |
 | J     | J8        | Publicar y borrar casos de uso                       | 3/3   | Terminado  |
-| J     | J9        | Recetas (UserCompose)                                | 1/2   | En proceso |
+| J     | J9        | Recetas (UserCompose)                                | 2/2   | Terminado  |
 | J     | J10       | Scripts en los casos de uso                          | 0/3   | Pendiente  |
 | J     | J11       | Herramientas, imagen y audio                         | 0/3   | Pendiente  |
 | K     | K1        | Métricas y Monitor                                   | 0/4   | Pendiente  |
@@ -1231,7 +1231,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 | ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
 |---|---|---|---|---|---|---|
 | J9.1 | Publicar con una receta, también copiada de Research Report. |  | Terminado | 17.12.2026 | [J9.1] | `recipe` en la publicación |
-| J9.2 | Comprobar una receta antes de publicarla. |  | Pendiente |  |  |  |
+| J9.2 | Comprobar una receta antes de publicarla. |  | Terminado | 17.12.2026 | [J9.2] | `POST /rag/factory/recipes/check` |
 
 ### J10 · Scripts en los casos de uso
 
