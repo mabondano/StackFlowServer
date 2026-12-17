@@ -39,6 +39,7 @@ public record EntityChangedEvent(String username, String entityType, Long entity
     public static final String API_KEY = "API_KEY";
     public static final String PROJECT = "PROJECT";
     public static final String CONFIG = "CONFIG";
+    public static final String PLUGIN = "PLUGIN";
 
     public EntityChangedEvent {
         Objects.requireNonNull(username, "username");

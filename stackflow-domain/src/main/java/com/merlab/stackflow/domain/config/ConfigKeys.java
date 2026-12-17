@@ -56,6 +56,12 @@ public final class ConfigKeys {
      */
     public static final String STORAGE_DIR = "stackflow.storage.dir";
 
+    /**
+     * The folder with the jars of the registered plugins (L1.3), each named by its SHA-256. Default: {@code data/plugins},
+     * below the folder where the server runs.
+     */
+    public static final String PLUGINS_DIR = "stackflow.plugins.dir";
+
     /** The largest file that may be stored (F1.2), in bytes. Default: 104857600 (100 MiB). */
     public static final String STORAGE_MAX_BYTES = "stackflow.storage.maxBytes";
 
@@ -154,6 +160,7 @@ public final class ConfigKeys {
             Map.entry(ML_MODEL_CACHE_BYTES, "268435456"),
             Map.entry(ML_FILES_DIR, "data/ml-files"),
             Map.entry(PEGASUS_DIR, "data/pegasus"),
+            Map.entry(PLUGINS_DIR, "data/plugins"),
             Map.entry(STORAGE_DIR, "data/files"),
             Map.entry(STORAGE_MAX_BYTES, "104857600"),
             Map.entry(ML_HTTP_HOSTS, "localhost:8090"),

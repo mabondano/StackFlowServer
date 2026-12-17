@@ -6088,3 +6088,9 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - V023: nombre único, SHA-256 aprobado, estado y motivo si falla.
 - **Commit:** `[L1.2] …`, con push de `v2`
 - **Siguiente:** L1.3
+### [L1.3] `PluginManagerServiceBean` · 17.12.2026
+- **Agente:** Claude.
+- Con jars hechos en la prueba: otro SHA-256, jar cambiado en la carpeta, jar que falta, operación repetida, clase que no es un plugin y un plugin que mira donde no debe.
+- DA-026.
+- **Commit:** `[L1.3] …`, con push de `v2`
+- **Siguiente:** L1.4

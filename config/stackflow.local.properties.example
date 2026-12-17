@@ -39,6 +39,8 @@ stackflow.jwt.secret=CHANGE_ME
 # Where the server keeps the bytes of the uploaded files (F1.2), and the largest file in bytes. Default: data/files,
 # below the folder where the server runs, and 104857600 (100 MiB; quarkus.http.limits.max-body-size allows 101M).
 #stackflow.storage.dir=C:/merLab/data/files
+# The jars of the registered plugins (L1.3)
+#stackflow.plugins.dir=C:/merLab/data/plugins
 #stackflow.storage.maxBytes=104857600
 
 # Most bytes of stored data loaded whole into memory, for one load and for all at the same time (F2.3). A larger signal

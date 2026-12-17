@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   stackflow-registry: one searchable list of everything the server can do (DISENO_REVISION_3 §5, E3): today the RPN
-  operations and the algorithms of MerLabCore; plugins (group L) and Merlynix (group N) join it later.
+  operations, the algorithms of MerLabCore and the plugins (L1), which are loaded here; Merlynix (group N) joins later.
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -27,6 +27,12 @@
         <dependency>
             <groupId>com.merlab</groupId>
             <artifactId>stackflow-ports</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+        <!-- The approved plugins and their uploaded jars (L1.3) -->
+        <dependency>
+            <groupId>com.merlab</groupId>
+            <artifactId>stackflow-storage</artifactId>
             <version>${project.version}</version>
         </dependency>
         <!-- CDI annotations; the Quarkus host provides the container -->

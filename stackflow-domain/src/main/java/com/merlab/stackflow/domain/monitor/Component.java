@@ -31,7 +31,7 @@ public record Component(String name, Kind kind, HealthState state, String versio
 
     /** In the order of the list. */
     public enum Kind {
-        DATABASE, ENGINE, STORAGE, MESSAGING
+        DATABASE, ENGINE, STORAGE, MESSAGING, PLUGIN
     }
 
     public Component {
