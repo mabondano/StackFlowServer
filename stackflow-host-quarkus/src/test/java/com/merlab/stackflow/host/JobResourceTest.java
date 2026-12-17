@@ -129,6 +129,7 @@ class JobResourceTest {
                 .body("events.size()", equalTo(0)).body("nextSequence", equalTo(1));
         as(owner).when().get(JOBS + "/" + id + "/result").then().statusCode(200)
                 .body("status", equalTo("COMPLETED")).body("result.correlationId", equalTo("job-test-1"))
+                .body("result.jobId", equalTo(id))
                 .body("completedAt", notNullValue()).body("$", not(hasKey("error")));
         as(owner).when().delete(JOBS + "/" + id).then().statusCode(409).body("code", equalTo("CONFLICT"))
                 .body("message", equalTo("Job " + id + " is COMPLETED and cannot be cancelled"));

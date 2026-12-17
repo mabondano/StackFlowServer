@@ -67,6 +67,7 @@ public class JobCheckHandler implements JobHandler {
                 "thread", Thread.currentThread().getName(),
                 "transaction", transactions.getTransactionStatus() != Status.STATUS_NO_TRANSACTION,
                 "correlationId", String.valueOf(MDC.get("correlationId")),
+                "jobId", String.valueOf(MDC.get("jobId")),
                 "classLoader", Thread.currentThread().getContextClassLoader() == getClass().getClassLoader()));
     }
 }

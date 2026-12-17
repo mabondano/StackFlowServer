@@ -6058,3 +6058,8 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Cada parte se comprueba al preguntar. Mensajería sale `NOT_INSTALLED`: el servidor no necesita un broker. Nunca muestra usuarios ni contraseñas. El código está en los commits de K1.1 y K1.3.
 - **Commit:** `[K2.1] …`, con push de `v2`
 - **Siguiente:** K2.2
+### [K2.2] Logs en JSON · 17.12.2026
+- **Agente:** Claude.
+- Los hilos que ayudan a un job por partes llevan los mismos números. Comprobado con el servidor empaquetado: cada línea es un JSON con `correlationId`; `jobId` lo comprueba `JobResourceTest`.
+- **Commit:** `[K2.2] …`, con push de `v2`
+- **Siguiente:** K2.3
