@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  stackflow-plugin-api: what a plugin implements (L1.1). A plugin is compiled against this module and stackflow-domain,
+  and against nothing else of the server. Pure Java.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.merlab</groupId>
+        <artifactId>stackflow-parent</artifactId>
+        <version>2.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>stackflow-plugin-api</artifactId>
+    <packaging>jar</packaging>
+    <name>StackFlowServer :: Plugin API</name>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.merlab</groupId>
+            <artifactId>stackflow-domain</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+</project>

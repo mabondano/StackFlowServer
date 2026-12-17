@@ -17,6 +17,7 @@ package com.merlab.stackflow.architecture;
 
 import static com.tngtech.archunit.base.DescribedPredicate.not;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 import com.tngtech.archunit.core.domain.JavaClasses;
@@ -38,6 +39,7 @@ class ArchitectureTest {
 
     static final String DOMAIN = "com.merlab.stackflow.domain..";
     static final String PORTS = "com.merlab.stackflow.ports..";
+    static final String PLUGIN_API = "com.merlab.stackflow.plugin";
     static final String CONTRACT = "com.merlab.stackflow.contract..";
     static final String ADAPTER_JAKARTA = "com.merlab.stackflow.adapter.jakarta..";
     static final String HOST = "com.merlab.stackflow.host..";
@@ -59,6 +61,13 @@ class ArchitectureTest {
                     .because("domain and ports are pure Java (DA-006, R1)")
                     .allowEmptyShould(true);
 
+    /** L1.1: a plugin is compiled against its API and the domain, so these two must not need anything else. */
+    static final ArchRule PLUGIN_API_IS_SMALL =
+            noClasses().that().resideInAPackage(PLUGIN_API)
+                    .should().dependOnClassesThat(resideInAPackage("com.merlab..")
+                            .and(not(resideInAnyPackage(DOMAIN, PLUGIN_API))).or(resideInAPackage("jakarta..")))
+                    .because("a plugin sees only com.merlab.stackflow.plugin and the domain (DA-026)");
+
     /** R1: the REST contract may only use Bean Validation from Jakarta. */
     static final ArchRule CONTRACT_ONLY_USES_BEAN_VALIDATION =
             noClasses().that().resideInAPackage(CONTRACT)
@@ -71,7 +80,8 @@ class ArchitectureTest {
     static final ArchRule ONLY_MERLABCORE_ADAPTER_USES_MERLABCORE =
             noClasses().that().resideInAPackage(STACKFLOW)
                     .and().resideOutsideOfPackage(ADAPTER_MERLABCORE)
-                    .should().dependOnClassesThat().resideInAnyPackage("com.merlab.signals..", "com.merlab.nn..", "com.merlab.llm..")
+                    .should().dependOnClassesThat().resideInAnyPackage("com.merlab.signals..", "com.merlab.nn..",
+                            "com.merlab.llm..")
                     .because("MerLabCore is reached only through MerLabCorePort (DISENO_REVISION_2 §2)")
                     .allowEmptyShould(true);
 
@@ -153,6 +163,11 @@ class ArchitectureTest {
     @Test
     void domainAndPortsDoNotUseJakarta() {
         DOMAIN_AND_PORTS_DO_NOT_USE_JAKARTA.check(stackflowClasses);
+    }
+
+    @Test
+    void pluginApiIsSmall() {
+        PLUGIN_API_IS_SMALL.check(stackflowClasses);
     }
 
     @Test

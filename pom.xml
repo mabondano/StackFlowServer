@@ -43,6 +43,8 @@
 
     <modules>
         <module>stackflow-domain</module>
+        <module>stackflow-plugin-api</module>
+        <module>stackflow-plugin-example</module>
         <module>stackflow-ports</module>
         <module>stackflow-runtime</module>
         <module>stackflow-storage</module>

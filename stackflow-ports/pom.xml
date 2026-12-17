@@ -24,5 +24,11 @@
             <artifactId>stackflow-domain</artifactId>
             <version>${project.version}</version>
         </dependency>
+        <!-- What a plugin implements (L1.1) -->
+        <dependency>
+            <groupId>com.merlab</groupId>
+            <artifactId>stackflow-plugin-api</artifactId>
+            <version>${project.version}</version>
+        </dependency>
     </dependencies>
 </project>

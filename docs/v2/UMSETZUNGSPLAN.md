@@ -6077,3 +6077,9 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Verificado: 1773 tests con Pegasus y ModelForge, 1738 sin ellos y 59 ITs. Swagger no se abrió en el navegador.
 - **Commit:** `[H3.5] …`, con push de `v2`
 - **Siguiente:** L1.1
+### [L1.1] Módulo `stackflow-plugin-api` · 17.12.2026
+- **Agente:** Claude.
+- `OperationPlugin` añade operaciones e `ImporterPlugin` formatos. La única dependencia es `stackflow-domain`; una regla ArchUnit lo vigila.
+- El ejemplo (L1.5) va también en este commit.
+- **Commit:** `[L1.1] …`, con push de `v2`
+- **Siguiente:** L1.2
