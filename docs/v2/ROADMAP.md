@@ -1491,6 +1491,15 @@ Todo lo de CL §3.6, §3.9, §3.10, §4.2–4.6 y §5.1/§5.6 sigue válido con 
 | M4.2 | Crearlos por la API en `stackflowdb`, con nombres claros, probarlos y dejarlos parados. | `stackflowdb` | cada uno da su resultado |
 | M4.3 | Abrirlos en Swagger y escribir la lista: qué es cada uno, su id y qué llamada lo muestra. | `docs/v2/EXAMPLES.md` | Swagger |
 
+### M5 · Todo funciona en NetBeans
+**Objetivo:** el usuario compila, arranca y lee el proyecto en su NetBeans sin errores. Pedido por el usuario el 17.12.2026. Lo confirma el usuario, no el agente. **Depende de:** M3.
+
+| ID | Micropaso | Clases / archivos | Verificación |
+|---|---|---|---|
+| M5.1 | 👤 Compilar: Clean and Build del proyecto padre. | NetBeans | `BUILD SUCCESS` con todos los módulos |
+| M5.2 | 👤 Arrancar: Run en Host Quarkus y entrar en Swagger. | NetBeans | el usuario lo confirma |
+| M5.3 | 👤 Ningún módulo marcado en rojo, y los proyectos guardados como Project Group. | NetBeans | el usuario lo confirma |
+
 ---
 
 ## Grupo UC · Primer use case real

@@ -8,7 +8,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **UC1.1**  |
+| Siguiente micropaso  | **M5.3**   |
 | Último terminado     | M3.3       |
 | Última actualización | 17.12.2026 |
 
@@ -127,11 +127,12 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | M     | M2        | Documentación y seguridad                            | 3/3   | Terminado  |
 | M     | M3        | Release                                              | 3/3   | Terminado  |
 | M     | M4        | Ejemplos guardados en la base de datos               | 3/3   | Terminado  |
+| M     | M5        | Todo funciona en NetBeans                            | 2/3   | En proceso |
 | UC    | UC1       | Trading con datos en tiempo real                     | 0/4   | Pendiente  |
 | N     | N1        | Diseño del lenguaje                                  | 0/2   | Pendiente  |
 | N     | N2        | Integración                                          | 0/4   | Pendiente  |
 
-Total: 114 milestones, 596 micropasos.
+Total: 115 milestones, 599 micropasos.
 
 ---
 
@@ -1313,6 +1314,14 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 | M4.1 | Elegir qué funciones llevan ejemplo. | 👤 | Terminado | 17.12.2026 | [M4.1] | la propuesta del roadmap; el usuario autorizó seguir solo |
 | M4.2 | Crearlos por la API en stackflowdb, probarlos y dejarlos parados. |  | Terminado | 17.12.2026 | [M4.2] | ejecutados uno por uno y parados |
 | M4.3 | Abrirlos en Swagger y escribir la lista con sus ids. |  | Terminado | 17.12.2026 | [M4.3] | `EXAMPLES.md` |
+
+### M5 · Todo funciona en NetBeans
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| M5.1 | Compilar: Clean and Build del proyecto padre. | 👤 | Terminado | 17.12.2026 | [M5] | los 21 módulos, hecho por el usuario |
+| M5.2 | Arrancar: Run en Host Quarkus y entrar en Swagger. | 👤 | Terminado | 17.12.2026 | [M5] | confirmado por el usuario |
+| M5.3 | Ningún módulo marcado en rojo y Project Group guardado. | 👤 | En proceso |  |  | Ports, Application, Registry, Adapter Market y Adapter Jakarta salen en rojo, aunque compilan |
 
 ## Grupo UC · Primer use case real
 
