@@ -8,8 +8,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 
 | Campo                | Valor      |
 | -------------------- | ---------- |
-| Siguiente micropaso  | **L1.5**   |
-| Último terminado     | L1.4       |
+| Siguiente micropaso  | **M1.1**   |
+| Último terminado     | L1.5       |
 | Última actualización | 17.12.2026 |
 
 ## Resumen por milestone
@@ -122,7 +122,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | J     | J11       | Herramientas, imagen y audio                         | 3/3   | Terminado  |
 | K     | K1        | Métricas y Monitor                                   | 4/4   | Terminado  |
 | K     | K2        | Administración y logs                                | 3/3   | Terminado  |
-| L     | L1        | Plugins                                              | 4/5   | En proceso |
+| L     | L1        | Plugins                                              | 5/5   | Terminado  |
 | M     | M1        | Pruebas y rendimiento                                | 0/3   | Pendiente  |
 | M     | M2        | Documentación y seguridad                            | 0/3   | Pendiente  |
 | M     | M3        | Release                                              | 0/3   | Pendiente  |
@@ -1278,7 +1278,7 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 | L1.2 | V0xx__plugins.sql + registro (checksum, estado). |  | Terminado | 17.12.2026 | [L1.2] | V023 |
 | L1.3 | PluginManagerServiceBean: carga aislada desde stackflow.plugins.dir, enable/disable/unload, solo checksums… |  | Terminado | 17.12.2026 | [L1.3] | carga aislada, solo el jar aprobado |
 | L1.4 | Las OperationPlugin aparecen en /operations (source=PLUGIN) y los ImporterPlugin en los formatos de importa… |  | Terminado | 17.12.2026 | [L1.4] | en stack, pipelines e importación |
-| L1.5 | /admin/plugins + plugin de ejemplo stackflow-plugin-example. |  | Pendiente |  |  |  |
+| L1.5 | /admin/plugins + plugin de ejemplo stackflow-plugin-example. |  | Terminado | 17.12.2026 | [L1.5] | guía `guides/PLUGINS.md` |
 
 ## Grupo M · Cierre y release 2.0
 

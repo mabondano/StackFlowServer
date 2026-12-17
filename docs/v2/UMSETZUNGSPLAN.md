@@ -6099,3 +6099,9 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Una operación de un plugin se puede mezclar con las de MerLabCore en una misma expresión. El resultado de un plugin se comprueba.
 - **Commit:** `[L1.4] …`, con push de `v2`
 - **Siguiente:** L1.5
+### [L1.5] `/admin/plugins` y el ejemplo · 17.12.2026
+- **Agente:** Claude.
+- Registrar, activar, desactivar y borrar, solo ADMIN. `PluginResourceTest` y `PluginIT` usan el jar de verdad del ejemplo.
+- Verificado: 1786 tests con Pegasus y ModelForge, 1751 sin ellos y 60 ITs. Swagger no se abrió en el navegador.
+- **Commit:** `[L1.5] …`, con push de `v2`
+- **Siguiente:** M1.1

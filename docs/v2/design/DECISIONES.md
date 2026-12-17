@@ -449,3 +449,16 @@ Dentro de la receta se escribe como en un paso `ALGORITHM` de un pipeline: `"$st
 3. **Una regla de alerta sin `streamId` vigila el servidor.** Solo ADMIN, y `metric` tiene que ser un nombre de `GET /admin/metrics`. El servidor mira cada 15 s (`stackflow.monitor.alertEvery`). No hay reglas puestas de fábrica: los tres ejemplos de Swagger son memoria, fallos y cola.
 4. **Los logs en JSON** solo salen en producción (`%prod`). Al programar se sigue viendo texto.
 5. La guía de eventos es `docs/v2/guides/EVENTS.md`, no `docs/v2/FLOWSCOPE.md`: describe lo que manda este servidor. Los documentos de FlowScope no entran en el repositorio.
+
+---
+
+## DA-026 · Plugins
+
+**Fecha:** 17.12.2026 · **Estado:** detalles de L1, elegidos por el agente dentro del roadmap. El usuario puede cambiarlos.
+
+1. **Registrar es aprobar.** Un ADMIN sube el jar con `POST /files` y lo registra con su SHA-256. El servidor guarda una copia y comprueba el SHA-256 en cada carga: otro archivo no se carga nunca.
+2. **El aislamiento evita choques, no ataques.** Un plugin ve el JDK, `stackflow-plugin-api`, `stackflow-domain` y su propio jar; no ve las librerías del servidor. Pero su código tiene los mismos permisos que el servidor: solo se registra lo que es de confianza.
+3. **Un plugin solo añade.** No puede cambiar una operación de MerLabCore ni un formato que ya existe.
+4. **Si falla, lo dice y el servidor sigue:** estado `FAILED` con el motivo. En el siguiente arranque se intenta otra vez.
+5. **Sus operaciones valen en todas partes donde vale una de MerLabCore:** stack, pipelines, escenarios y use cases. Cada vez se pregunta la lista, así que aparecen y desaparecen sin reiniciar.
+6. **Los formatos de importación ya no son una lista cerrada en el contrato:** el servidor responde 400 con los que hay en ese momento.
