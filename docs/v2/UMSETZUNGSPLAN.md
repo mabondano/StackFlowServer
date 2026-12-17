@@ -6183,3 +6183,9 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Verificado: 1797 tests con motores, 1764 sin ellos (2 no aplican); 97 ITs con el Mac mini (2 no aplican) y 88 sin motores (23 no aplican). Swagger no se abrió en el navegador.
 - **Commit:** `[UC1.5] …`, con push de `v2`
 - **Siguiente:** UC1.1
+### [UC1.1] Cómo llegan los precios y qué se calcula · 17.12.2026
+- **Agente:** Claude.
+- Decisión del usuario, 17.12.2026: «Dos medias» de EUR/USD. Un precio por minuto, media de 5 menos media de 20, aviso `REVIEW`, sin órdenes.
+- Ingesta por `POST /streams/{id}/events` con una API key. En el REST faltaban operaciones del stack (UC1.5); en `merlab-trading`, un programa que envíe los precios (UC1.2).
+- **Commit:** `[UC1.1] …`, con push de `v2`
+- **Siguiente:** UC1.2

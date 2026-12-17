@@ -387,7 +387,7 @@ Como traducción: las reglas sobre valores del servidor (sin `streamId`) llegan 
 1. El servidor solo lee precios públicos. No envía datos del usuario ni órdenes.
 2. Solo se conecta a internet si hay un stream en marcha con esa fuente.
 3. El precio de Kraken o Binance es el de ese mercado; no es exactamente el de Dukascopy.
-4. El SDK de Dukascopy no entra en el servidor. Los precios de `merlab-trading` llegan por `/ws/streams/{id}/ingest` en UC1.
+4. El SDK de Dukascopy no entra en el servidor. Los precios de `merlab-trading` llegan por `POST /streams/{id}/events` con una API key (UC1.1): uno por minuto, no hace falta una conexión abierta.
 5. Kafka y RabbitMQ no se necesitan ahora.
 
 ## DA-022 · Modelos entrenados de MerLabCore
