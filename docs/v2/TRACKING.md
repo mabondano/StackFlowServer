@@ -9,8 +9,8 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | Campo                | Valor      |
 | -------------------- | ---------- |
 | Siguiente micropaso  | **H4.1**   |
-| Último terminado     | N2.4       |
-| Última actualización | 17.12.2026 |
+| Último terminado     | FS1        |
+| Última actualización | 18.12.2026 |
 
 ## Resumen por milestone
 
@@ -1352,3 +1352,9 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 | N2.2 | Programas Merlynix como pipelines (traducción a PipelineDefinition) y como jobs. |  | Terminado | 17.12.2026 | [N2.2] | paso `MERLYNIX`, V026 |
 | N2.3 | Endpoints /merlynix/programs (CRUD) y /merlynix/run. |  | Terminado | 17.12.2026 | [N2.3] | `/merlynix/programs`, `/merlynix/run`, V027 |
 | N2.4 | Operaciones Merlynix en el registry (source=MERLYNIX). |  | Terminado | 17.12.2026 | [N2.4] | `source=MERLYNIX`, guía `guides/MERLYNIX.md` |
+
+## FlowScope en el servidor
+
+| ID | Micropaso | Marca | Estado | Fecha | Commit | Notas |
+|---|---|---|---|---|---|---|
+| FS1 | Servir la página FlowScope en `/stackflow/flowscope/`, desde una carpeta de fuera. | 👤 | Terminado | 18.12.2026 | [FS1] | `FlowScopePage`, `stackflow.flowscope.dir` |

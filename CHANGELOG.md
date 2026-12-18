@@ -1,5 +1,9 @@
 # Changelog
 
+## Next
+
+- The web page **FlowScope** at `/stackflow/flowscope/`, from the folder in `stackflow.flowscope.dir`. Without that folder nothing changes.
+
 ## 2.1.0 (2026-12)
 
 - New words for the stack: `dup`, `swap`, `over`, `drop`, `rot`, `abs`, `sqrt`, `shift` and `last`.

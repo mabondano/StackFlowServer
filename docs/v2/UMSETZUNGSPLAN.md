@@ -6261,3 +6261,13 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Verificado: 1869 tests con todos los motores y 1836 sin ellos (2 saltados). Contra el servidor empaquetado, los 88 ITs sin motores y los 97 con motores: 36 de ellos, los de Pegasus, en una segunda vuelta con el Mac mini.
 - **Commit:** `[N2.4] …`, con push de `v2`
 - **Siguiente:** H4.1
+
+### [FS1] FlowScope dentro del servidor · 18.12.2026
+- **Agente:** Claude. Aprobado por el usuario en la sesión de FlowScope («ROGER, Quarkus»).
+- `FlowScopePage` sirve en `/stackflow/flowscope/` la carpeta de `stackflow.flowscope.dir`. Con **Run** en NetBeans es `flow-scope/flowscope-ui/dist-server`; con el jar hay que poner el ajuste.
+- La página se abre sin login; los datos los protege el REST. Una dirección que no es un archivo da `index.html`; un archivo que falta en `assets/`, 404.
+- El ajuste **no** se lee de la base de datos: lo que hay en esa carpeta lo ve cualquiera, así que no se puede cambiar por REST.
+- Una página nueva se ve sin reiniciar. Sin la carpeta, el servidor arranca igual.
+- Verificado: 36 tests (`FlowScopePageTest`, `CorsTest`, `ArchitectureTest`), también con rutas que intentan salir de la carpeta. Con el jar y la página real: archivos, login y WebSocket con el mismo origen. Sin la regresión completa. En el navegador lo prueba la sesión de FlowScope.
+- **Commit:** `[FS1] …`, con push de `v2`
+- **Siguiente:** H4.1
