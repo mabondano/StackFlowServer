@@ -10,6 +10,8 @@
 - A web page may read the header `Location`; errors no longer name a Java class.
 - `GET /rag/usecases` gives the example question of each use case of PegasusRAG.
 - `POST /rag/factory/drafts` takes `files` with a path each, so the folders are kept and names may repeat.
+- An ADMIN may calculate with the signals, datasets and files of everybody, also in the stack and in an algorithm.
+- A database connection without a password says so when the database refuses it.
 
 ## 2.1.0 (2026-12)
 

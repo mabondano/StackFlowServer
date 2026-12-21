@@ -53,6 +53,7 @@ public class DataManagerServiceBean implements DataManagerService {
     static final String SIGNAL = "signal:";
     static final String DATASET = "dataset:";
     static final String FILE = "file:";
+    private static final String ADMIN = "ADMIN";
 
     /** Files that load as text, besides {@code text/*}. */
     private static final Set<String> TEXT_TYPES = Set.of("application/json", "application/csv", "application/xml");
@@ -74,6 +75,13 @@ public class DataManagerServiceBean implements DataManagerService {
         this.files = files;
         this.users = users;
         this.memory = memory;
+    }
+
+    @Override
+    public StackElement load(String username, String ref) {
+        Users user = username == null ? null : users.findByUsername(username);
+        return load(username, user != null
+                && user.getRolesList().stream().anyMatch(role -> ADMIN.equals(role.getName())), ref);
     }
 
     @Override

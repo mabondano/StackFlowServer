@@ -49,6 +49,25 @@ class StackResourceTest {
         return json().body(body).when().post(EVALUATE).then();
     }
 
+    /** An ADMIN sees the signals of everybody, and may calculate with them; an ANALYST only with their own. */
+    @Test
+    void anAdminTakesTheSignalOfAnother() {
+        TestUser.with("stack-owner", List.of("ANALYST"), owner -> {
+            String ref = as(owner).body("{\"expression\":\"x save\",\"variables\":{\"x\":{\"type\":\"SIGNAL\","
+                    + "\"value\":[1,2,6]}}}").when().post(EVALUATE).then().statusCode(200).extract().path("saved[0]");
+            String mean = "{\"expression\":\"mean\",\"inputs\":[{\"type\":\"SIGNAL\",\"ref\":\"" + ref + "\"}]}";
+            TestUser.with("stack-admin", List.of("ADMIN"), token -> as(token).body(mean).when().post(EVALUATE).then()
+                    .statusCode(200).body("stack[0].value", equalTo(3.0f)));
+            TestUser.with("stack-stranger", List.of("ANALYST"), token -> as(token).body(mean).when().post(EVALUATE)
+                    .then().statusCode(404));
+            as(owner).when().delete("/api/v1/signals/" + ref.substring("signal:".length())).then().statusCode(204);
+        });
+    }
+
+    private static RequestSpecification as(String token) {
+        return RestAssured.given().header("Authorization", "Bearer " + token).contentType(ContentType.JSON);
+    }
+
     /** The answers in Swagger are the ones the server really gives. */
     @Test
     void theExamplesWork() {

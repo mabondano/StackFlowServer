@@ -6299,3 +6299,13 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - 502 tests de los módulos cambiados y 17 `@QuarkusTest`. Sin la regresión completa ni los ITs.
 - **Commit:** `[FS4] …`, con push de `v2`
 - **Siguiente:** H4.1
+
+### [FS5] Versión base de FlowScope: señales ajenas, conexiones y ejemplos en inglés · 21.12.2026
+- **Agente:** Claude. Decidido por el usuario: un ADMIN puede calcular con los datos de otras personas.
+- `DataManagerService.load(username, ref)` mira si el usuario es ADMIN hoy. Vale para `/stack/evaluate`, las sesiones y `"signal:12"` en un algoritmo. Los demás siguen con 404.
+- Una conexión sin contraseña que la base de datos rechaza lo dice, en lugar de solo «GSS-API authentication exception».
+- `SETUP.md`: cómo crear `stackflow.dbconnections.secret`, en Windows y en el Mac mini, sin que salga en pantalla.
+- Los 32 nombres y descripciones de ejemplo de `stackflowdb`, en inglés; los números no cambian. Fuera de git: `claude-tools/examples-english` tiene los textos nuevos y los antiguos (`before.tsv`).
+- Verificación: 236 tests elegidos en verde (stack, algoritmos, pipelines, escenarios, conexiones, arquitectura) y el aviso de conexión en vivo. Sin la regresión completa.
+- **Commit:** `[FS5] …`, con push de `v2`
+- **Siguiente:** H4.1

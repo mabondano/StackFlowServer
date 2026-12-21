@@ -127,7 +127,7 @@ public class StackResource {
                     examples = @ExampleObject(name = "expression", summary = "There is no operation plus",
                             value = StackExamples.ERROR_EXPRESSION)))
     @APIResponse(responseCode = "404", description = "A reference such as signal:12 to data that does not exist, or "
-            + "is not yours",
+            + "is not yours and you are no ADMIN",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
                     schema = @Schema(implementation = ErrorDTO.class),
                     examples = @ExampleObject(name = "reference", summary = "Unknown signal",

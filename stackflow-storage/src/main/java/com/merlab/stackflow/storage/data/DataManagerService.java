@@ -35,11 +35,9 @@ public interface DataManagerService extends StoredData {
      */
     StackElement load(String username, boolean admin, String ref);
 
-    /** For the stack: only the data of the user, also for an ADMIN. */
+    /** For the stack, with the roles of today. */
     @Override
-    default StackElement load(String username, String ref) {
-        return load(username, false, ref);
-    }
+    StackElement load(String username, String ref);
 
     /**
      * Whose data it is, without loading it (GSM2.2).

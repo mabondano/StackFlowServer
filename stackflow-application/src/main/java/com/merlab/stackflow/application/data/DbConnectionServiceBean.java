@@ -151,8 +151,15 @@ public class DbConnectionServiceBean implements DbConnectionService {
             if (reach.password() != null && !reach.password().isEmpty()) {
                 message = message.replace(reach.password(), "***"); // never the password, whatever the driver says
             }
-            throw new SQLException(message, ex.getSQLState());
+            throw new SQLException(explain(reach.password() != null, message, ex.getSQLState()), ex.getSQLState());
         }
+    }
+
+    /** Without a password MariaDB may answer with a "GSS-API authentication exception", which nobody understands. */
+    static String explain(boolean password, String message, String state) {
+        boolean refused = message.contains("GSS") || message.contains("password") || state != null && state.startsWith("28");
+        return password || !refused ? message
+                : "The database did not let the user in; this connection has no password. It said: " + message;
     }
 
     /** Where and how to connect, read in one transaction. */

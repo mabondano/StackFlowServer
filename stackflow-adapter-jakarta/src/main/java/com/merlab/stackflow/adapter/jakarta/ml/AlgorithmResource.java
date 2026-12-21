@@ -175,7 +175,7 @@ public class AlgorithmResource {
     @Operation(summary = "Run an algorithm with your data",
             description = "Needs the role ANALYST. First it is created with params, then it does the actions in this "
             + "order. GET /ml/algorithms/{id} lists the names and how to write each value. "
-            + "Where it says signal or list of numbers, \"signal:12\" takes a stored signal of yours. Choosing an example below "
+            + "Where it says signal or list of numbers, \"signal:12\" takes a stored signal of yours; an ADMIN may take those of everybody. Choosing an example below "
             + "also puts its id into the field above. With mode=sync you get "
             + "the numbers; with async, or if it takes longer than 30 seconds, you get a job to follow under /jobs.")
     @RequestBody(required = true, content = @Content(mediaType = MediaType.APPLICATION_JSON,

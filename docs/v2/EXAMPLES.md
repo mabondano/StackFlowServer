@@ -1,6 +1,6 @@
 # Ejemplos guardados en la base de datos (M4)
 
-Están en `stackflowdb` y todos se ejecutaron el 17.12.2026. Se ven al entrar en Swagger como `admin`. No los borres si quieres usarlos con FlowScope.
+Están en `stackflowdb` y todos se ejecutaron el 17.12.2026. Se ven al entrar en Swagger como `admin`. No los borres si quieres usarlos con FlowScope. Desde el 21.12.2026 sus nombres y descripciones están en inglés (`Example: …`); los números son los mismos.
 
 Los streams están parados y el horario está apagado: nada trabaja solo. Los precios de Kraken y Binance son reales, pero el servidor **solo calcula**; nunca compra ni vende.
 

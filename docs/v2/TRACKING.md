@@ -9,7 +9,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | Campo                | Valor      |
 | -------------------- | ---------- |
 | Siguiente micropaso  | **H4.1**   |
-| Último terminado     | FS4        |
+| Último terminado     | FS5        |
 | Última actualización | 21.12.2026 |
 
 ## Resumen por milestone
@@ -1361,3 +1361,4 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 | FS2 | Seis peticiones de FlowScope: errores, `Location`, motivo de un fallo, `correlationId`, señales en algoritmos y la pila paso a paso. | 👤 | Terminado | 21.12.2026 | [FS2] | `PipelineTrace`, `POST /projects/{id}/pipeline/trace` |
 | FS3 | Pregunta de ejemplo de cada caso de Pegasus. | 🤖 | Terminado | 21.12.2026 | [FS3] | `UseCaseDTO.exampleQuestion` |
 | FS4 | Borradores de Pegasus con la ruta de cada archivo. | 🤖 | Terminado | 21.12.2026 | [FS4] | `FactoryDraftRequestDTO.files`; los enlaces entre carpetas fallan en Pegasus con Windows |
+| FS5 | Versión base: datos ajenos para ADMIN, aviso de conexión sin contraseña y ejemplos en inglés. | 👤 | Terminado | 21.12.2026 | [FS5] | `DataManagerService.load(username, ref)`, `SETUP.md` |

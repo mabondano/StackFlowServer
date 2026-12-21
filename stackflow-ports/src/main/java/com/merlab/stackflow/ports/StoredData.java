@@ -24,9 +24,10 @@ import com.merlab.stackflow.domain.stack.StackElement;
 public interface StoredData {
 
     /**
-     * The values of one reference of this user.
+     * The values of one reference of this user; an ADMIN may take the data of everybody.
      *
      * @throws com.merlab.stackflow.domain.error.NotFoundException if there is none, or it belongs to another user
+     *         and this one is no ADMIN
      * @throws com.merlab.stackflow.domain.error.UnprocessableResultException if it is too large to load whole, or a
      *         file that must be imported first
      */

@@ -65,6 +65,24 @@ notepad config\stackflow.local.properties
 
 Este archivo no entra en git. Guárdalo en un sitio seguro: si se pierde `stackflow.dbconnections.secret`, hay que escribir otra vez las contraseñas de esas conexiones.
 
+### Clave para las contraseñas de otras bases de datos
+
+Sin ella, guardar una conexión con contraseña da 409. En Windows, en **cmd**, una sola vez. La clave se crea sola y no sale en pantalla:
+
+```cmd
+powershell -NoProfile -Command "$f='C:\merLab\projects\StackFlowServer\stackflow\config\stackflow.local.properties'; if (Select-String -Path $f -Pattern '^stackflow.dbconnections.secret=' -Quiet) {'Ya estaba'} else {$b=New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); Add-Content -Path $f -Value @('',('stackflow.dbconnections.secret='+[BitConverter]::ToString($b).Replace('-',''))); 'Clave guardada'}"
+```
+
+No crea un archivo nuevo: añade una línea al final de `config\stackflow.local.properties`. Después se arranca otra vez el servidor.
+
+En el Mac mini o en Linux, dentro de la carpeta del despliegue:
+
+```sh
+grep -q '^stackflow.dbconnections.secret=' config/stackflow.local.properties && echo "Ya estaba" || { printf '\nstackflow.dbconnections.secret=%s\n' "$(openssl rand -hex 32)" >> config/stackflow.local.properties; echo "Clave guardada"; }
+```
+
+Cada servidor puede tener la suya. Si dos usan la misma base de datos, necesitan la misma.
+
 Encender y comprobar el Mac mini, paso a paso: [MACMINI.md](guides/MACMINI.md).
 
 ## 5. Compilar
