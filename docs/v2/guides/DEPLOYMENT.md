@@ -71,6 +71,21 @@ mvn clean install -DskipTests
 npm run build:server
 ```
 
+Siempre en **cmd**, no en Git Bash: Git Bash cambia `/stackflow/flowscope/` por `/Program Files/Git/stackflow/flowscope/`, y la página sale en blanco. Le pasó a la release 1.1.
+
+### Comprobar antes de copiar
+
+1. Buscar el path malo, en cmd. No debe salir ningún archivo:
+
+```cmd
+findstr /S /M "Files/Git" dist-server\*
+```
+
+2. Hacer la misma búsqueda dentro de la carpeta `flowscope` del paquete terminado.
+3. Arrancar una copia del paquete, abrir `/stackflow/flowscope/` en el navegador, entrar y abrir Monitoring.
+
+Corregir solo `index.html` no basta: el JavaScript lleva la misma dirección, y el navegador vuelve a la mala.
+
 ## 4. Preparar la Mac mini nueva (una sola vez)
 
 1. Instalar **Java 21** y **MariaDB**.
@@ -112,8 +127,18 @@ Está listo cuando sale `Listening on`. Después, en el navegador de cualquier P
 
 `config`, `server/data` y la base de datos **no se tocan**: ahí están tus datos.
 
-## 7. Lo que falta por comprobar
+## 7. Si la página sale en blanco en la Mac
 
-- El servidor todavía no se ha arrancado en un Mac.
+1. Mirar la dirección del navegador. Si pone `/Program%20Files/Git/`, recargar no ayuda: abrir la correcta, `http://IP-DE-LA-MAC:8090/stackflow/flowscope/`, y corregir el marcador si lo hay.
+2. En el Terminal, desde la carpeta `stackflow`, buscar el path malo. No debe salir nada:
+
+```bash
+grep -rlE 'Program( |%20)Files/Git' flowscope
+```
+
+3. Si sale algún archivo, cambiar la carpeta `flowscope` entera por la de un paquete bueno.
+
+## 8. Lo que falta por comprobar
+
 - Que arranque solo al encender la Mac es un paso aparte.
 - Sin HTTPS, solo para la red de casa, nunca abierto a internet.
