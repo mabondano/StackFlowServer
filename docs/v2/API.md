@@ -1,6 +1,6 @@
 # API
 
-Los 199 endpoints, generados desde OpenAPI por `tools/api_docs.py`. No se edita a mano. En Swagger (`http://localhost:8090/stackflow/q/swagger-ui`) se pueden probar todos, con ejemplos listos.
+Los 201 endpoints, generados desde OpenAPI por `tools/api_docs.py`. No se edita a mano. En Swagger (`http://localhost:8090/stackflow/q/swagger-ui`) se pueden probar todos, con ejemplos listos.
 
 Todas las rutas empiezan por `http://localhost:8090/stackflow/api/v1`. Salvo `/health` y `/auth/login`, piden `Authorization: Bearer <token>` (de `POST /auth/login`) o `X-API-Key: <clave>` (de `POST /api-keys`).
 
@@ -9,7 +9,7 @@ Todas las rutas empiezan por `http://localhost:8090/stackflow/api/v1`. Salvo `/h
 - [API keys](#api-keys) (3)
 - [Alerts](#alerts) (7)
 - [Archives](#archives) (3)
-- [Auth](#auth) (2)
+- [Auth](#auth) (4)
 - [Database connections](#database-connections) (7)
 - [Datasets](#datasets) (7)
 - [Files](#files) (5)
@@ -146,6 +146,8 @@ Login: user name and password give a JWT, sent back as 'Authorization: Bearer <t
 |---|---|
 | `POST /auth/login` | Log in |
 | `GET /auth/me` | Who am I |
+| `POST /auth/refresh` | Stay logged in |
+| `PUT /users/me/password` | Change my password |
 
 ### `POST /auth/login`
 
@@ -155,6 +157,17 @@ Checks user name and password and returns a signed token (JWT, valid 8 hours by 
 {
   "username": "admin",
   "password": "your-password"
+}
+```
+
+### `PUT /users/me/password`
+
+All tokens of the user from before stop working at once; continue with the token of the answer. API keys stay valid, and a WebSocket that is open stays open.
+
+```json
+{
+  "currentPassword": "C0bol-Compiler-1959",
+  "newPassword": "Nanosecond-Wire-30cm"
 }
 ```
 
@@ -1776,7 +1789,7 @@ Name and e-mail must be free. Without roles the user gets VIEWER. The password n
 
 ### `PUT /users/{id}`
 
-A field left out is not changed. The name never changes; roles change with PUT /users/{id}/roles.
+A field left out is not changed. The name never changes; roles change with PUT /users/{id}/roles. A new password ends all sessions of this user, also your own; for yours there is PUT /users/me/password.
 
 ```json
 {

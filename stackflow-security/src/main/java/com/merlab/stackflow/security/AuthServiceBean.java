@@ -15,7 +15,9 @@
  */
 package com.merlab.stackflow.security;
 
+import com.merlab.stackflow.domain.error.ErrorDetail;
 import com.merlab.stackflow.domain.error.UnauthorizedException;
+import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.history.EntityChangedEvent;
 import com.merlab.stackflow.storage.entity.Roles;
 import com.merlab.stackflow.storage.entity.Users;
@@ -23,6 +25,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Event;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
+import java.time.Instant;
 import java.util.List;
 import java.util.logging.Logger;
 
@@ -39,6 +42,9 @@ public class AuthServiceBean implements AuthService {
 
     /** Message of a missing, invalid or expired token. */
     public static final String TOKEN_INVALID = "Missing, invalid or expired token";
+
+    /** Message when a login cannot be renewed any more. */
+    public static final String LOGIN_TOO_OLD = "The login is too old to renew it; log in again";
 
     private static final Logger LOG = Logger.getLogger(AuthServiceBean.class.getName());
 
@@ -60,10 +66,44 @@ public class AuthServiceBean implements AuthService {
             LOG.info(() -> "Failed login for user name '" + username + "'");
             throw new UnauthorizedException(LOGIN_FAILED);
         }
-        List<String> roles = user.getRolesList().stream().map(Roles::getName).sorted().toList();
-        LoginResult result = new LoginResult(jwt.issue(user.getUsername(), roles), user);
+        LoginResult result = start(user);
         changes.fire(new EntityChangedEvent(user.getUsername(), null, null, EntityChangedEvent.LOGIN, null));
         return result;
+    }
+
+    @Override
+    public LoginResult refresh(String token) {
+        TokenClaims old = jwt.verify(token).orElseThrow(() -> new UnauthorizedException(TOKEN_INVALID));
+        Users user = currentUser(old.username());
+        if (old.session().sessionsFrom() < user.getSessionsFrom()) { // changed a moment ago on another server
+            throw new UnauthorizedException(TOKEN_INVALID);
+        }
+        try {
+            return new LoginResult(jwt.issue(user.getUsername(), roles(user), old.session()), user);
+        } catch (IllegalArgumentException e) {
+            throw new UnauthorizedException(LOGIN_TOO_OLD);
+        }
+    }
+
+    @Override
+    public LoginResult changePassword(String username, String current, String replacement) {
+        Users user = users.authenticate(username, current);
+        if (user == null) {
+            throw new ValidationFailedException("Request is invalid",
+                    List.of(new ErrorDetail("currentPassword", "is not your password")));
+        }
+        Users change = new Users(user.getId());
+        change.setPasswordHash(replacement);
+        return start(users.updateUser(username, change));
+    }
+
+    private LoginResult start(Users user) {
+        return new LoginResult(jwt.issue(user.getUsername(), roles(user),
+                new LoginSession(Instant.now(), user.getSessionsFrom())), user);
+    }
+
+    private static List<String> roles(Users user) {
+        return user.getRolesList().stream().map(Roles::getName).sorted().toList();
     }
 
     @Override

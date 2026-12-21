@@ -6309,3 +6309,14 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Verificación: 236 tests elegidos en verde (stack, algoritmos, pipelines, escenarios, conexiones, arquitectura) y el aviso de conexión en vivo. Sin la regresión completa.
 - **Commit:** `[FS5] …`, con push de `v2`
 - **Siguiente:** H4.1
+
+### [FS6] Contraseña propia y sesiones · 21.12.2026
+- **Agente:** Claude. Decidido por el usuario: 24 horas como máximo desde el login, y las claves API siguen valiendo al cambiar la contraseña.
+- `PUT /users/me/password` con `{currentPassword, newPassword}`. Si la actual es falsa, 400 en `currentPassword`. Responde como el login, con un token nuevo. Queda en el historial.
+- `POST /auth/refresh`: token nuevo a cambio de uno válido, con los roles de la base de datos. Cerca de las 24 horas, `expiresAt` llega antes. Después, 401. Con una clave API, los dos dan 403.
+- `V028`: `users.sessions_from`. El token lleva ese valor (`ses`) y la hora del login (`auth_time`); uno con un valor menor ya no vale. Los tokens anteriores a este paso siguen valiendo hasta que caducan o cambia la contraseña.
+- `SessionGate` guarda los valores en memoria, porque el filtro corre en hilos que no pueden esperar a la base de datos. Cuenta al momento en este servidor; en otro con la misma base de datos, en 30 segundos.
+- Un WebSocket ya abierto sigue abierto: el login se mira solo al abrirlo.
+- Verificación: regresión completa, 1900 tests en verde. 64 ITs en verde contra la app en marcha; los 24 de Pegasus con el Mac mini no se pasaron. Los tres pedidos, probados en vivo.
+- **Commit:** `[FS6] …`, con push de `v2`
+- **Siguiente:** H4.1

@@ -19,6 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.merlab.stackflow.security.LoginSession;
 import com.merlab.stackflow.security.TokenClaims;
 import java.time.Instant;
 import java.util.List;
@@ -30,7 +31,8 @@ class TokenSecurityContextTest {
     @Test
     void nameAndRolesComeFromTheToken() {
         TokenSecurityContext context = new TokenSecurityContext(
-                new TokenClaims("grace", List.of("ANALYST", "AUDITOR"), Instant.parse("2026-12-09T02:42:07Z")), true);
+                new TokenClaims("grace", List.of("ANALYST", "AUDITOR"), Instant.parse("2026-12-09T02:42:07Z"),
+                        new LoginSession(Instant.EPOCH, 0)), true);
         assertEquals("grace", context.getUserPrincipal().getName());
         assertTrue(context.isUserInRole("ANALYST"));
         assertTrue(context.isUserInRole("AUDITOR"));

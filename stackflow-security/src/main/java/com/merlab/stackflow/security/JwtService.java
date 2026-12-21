@@ -22,14 +22,16 @@ import java.util.Optional;
 public interface JwtService {
 
     /**
-     * A new token for this user.
+     * A token of this login, new or renewed (FS6).
      *
+     * @throws IllegalArgumentException if the login is too old, see {@value JwtServiceBean#LONGEST_KEY}
      * @throws IllegalStateException if {@value JwtServiceBean#SECRET_KEY} is missing or too short
      */
-    IssuedToken issue(String username, Collection<String> roles);
+    IssuedToken issue(String username, Collection<String> roles, LoginSession session);
 
     /**
-     * The claims of a valid token; empty if it is malformed, forged or expired.
+     * The claims of a valid token; empty if it is malformed, forged, expired or from before the last
+     * change of the password.
      *
      * @throws IllegalStateException if {@value JwtServiceBean#SECRET_KEY} is missing or too short
      */

@@ -107,12 +107,15 @@ class UserServiceBeanTest {
     @Mock
     Event<EntityChangedEvent> changes;
 
+    @Mock
+    Event<SessionsEnded> sessions;
+
     UserServiceBean service;
 
     @BeforeEach
     void setUp() {
         service = new UserServiceBean(userDao, roleDao, apiKeyDao, settingDao, projectDao, signalDao, fileDao,
-                groupDao, datasetDao, modelDao, connectionDao, jobDao, scenarioDao, streamDao, changes);
+                groupDao, datasetDao, modelDao, connectionDao, jobDao, scenarioDao, streamDao, changes, sessions);
     }
 
     private Roles role(long id, String name) {

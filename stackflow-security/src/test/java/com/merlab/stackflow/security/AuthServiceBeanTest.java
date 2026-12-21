@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -66,7 +67,7 @@ class AuthServiceBeanTest {
         Users grace = grace();
         IssuedToken token = new IssuedToken("eyJ.token.sig", EXPIRY);
         when(users.authenticate("grace", "C0bol-Compiler-1959")).thenReturn(grace);
-        when(jwt.issue("grace", List.of("ANALYST", "AUDITOR"))).thenReturn(token);
+        when(jwt.issue(eq("grace"), eq(List.of("ANALYST", "AUDITOR")), any())).thenReturn(token);
         LoginResult result = auth.login("grace", "C0bol-Compiler-1959");
         assertSame(token, result.token());
         assertSame(grace, result.user());
@@ -81,7 +82,7 @@ class AuthServiceBeanTest {
         assertEquals(AuthServiceBean.LOGIN_FAILED, e.getMessage());
         assertEquals(AuthServiceBean.LOGIN_FAILED,
                 assertThrows(UnauthorizedException.class, () -> auth.login("nobody", "x")).getMessage());
-        verify(jwt, never()).issue(anyString(), any());
+        verify(jwt, never()).issue(anyString(), any(), any());
     }
 
     @Test

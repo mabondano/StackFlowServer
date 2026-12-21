@@ -76,13 +76,14 @@ public class UserServiceBean implements UserService {
     private final ScenarioDao scenarioDao;
     private final StreamDao streamDao;
     private final Event<EntityChangedEvent> changes;
+    private final Event<SessionsEnded> sessions;
 
     @Inject
     public UserServiceBean(UserDao userDao, RoleDao roleDao, ApiKeyDao apiKeyDao,
             UserSettingDao settingDao, ProjectDao projectDao, SignalDao signalDao, StoredFileDao fileDao,
             SignalGroupDao groupDao, DatasetDao datasetDao, ModelDao modelDao, DbConnectionDao connectionDao,
             JobQueueDao jobDao,
-            ScenarioDao scenarioDao, StreamDao streamDao, Event<EntityChangedEvent> changes) {
+            ScenarioDao scenarioDao, StreamDao streamDao, Event<EntityChangedEvent> changes, Event<SessionsEnded> sessions) {
         this.userDao = userDao;
         this.roleDao = roleDao;
         this.apiKeyDao = apiKeyDao;
@@ -98,6 +99,7 @@ public class UserServiceBean implements UserService {
         this.scenarioDao = scenarioDao;
         this.streamDao = streamDao;
         this.changes = changes;
+        this.sessions = sessions;
     }
 
     @Override
@@ -109,7 +111,9 @@ public class UserServiceBean implements UserService {
             throw new ConflictException("E-mail already in use: " + user.getEmail());
         }
         user.setPasswordHash(BCrypt.hashpw(user.getPasswordHash(), BCrypt.gensalt()));
+        user.setSessionsFrom(System.currentTimeMillis()); // no token of an earlier user with this name
         userDao.save(user);
+        sessions.fire(new SessionsEnded(user.getUsername(), user.getSessionsFrom()));
         return user;
     }
 
@@ -155,6 +159,8 @@ public class UserServiceBean implements UserService {
         }
         if (user.getPasswordHash() != null && !user.getPasswordHash().isEmpty()) {
             existing.setPasswordHash(BCrypt.hashpw(user.getPasswordHash(), BCrypt.gensalt()));
+            existing.setSessionsFrom(Math.max(System.currentTimeMillis(), existing.getSessionsFrom() + 1));
+            sessions.fire(new SessionsEnded(existing.getUsername(), existing.getSessionsFrom()));
             fields.add("password");
         }
         userDao.update(existing);

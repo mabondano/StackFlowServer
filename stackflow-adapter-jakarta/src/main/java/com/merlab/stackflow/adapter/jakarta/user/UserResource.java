@@ -164,7 +164,8 @@ public class UserResource {
     @Path(ApiPaths.Users.BY_ID)
     @Operation(summary = "Change e-mail or password",
             description = "A field left out is not changed. The name never changes; roles change with "
-                    + "PUT /users/{id}/roles.")
+                    + "PUT /users/{id}/roles. A new password ends all sessions of this user, also your own; for yours "
+                    + "there is PUT /users/me/password.")
     @RequestBody(required = true, content = @Content(mediaType = MediaType.APPLICATION_JSON,
             schema = @Schema(implementation = UserUpdateDTO.class),
             examples = {

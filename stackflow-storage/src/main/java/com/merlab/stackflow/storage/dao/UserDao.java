@@ -17,6 +17,7 @@ package com.merlab.stackflow.storage.dao;
 
 import com.merlab.stackflow.storage.entity.Users;
 import java.util.List;
+import java.util.Map;
 
 /** Data access of {@link Users} (C2.1, translated from v1 {@code UserDaoLocal}). */
 public interface UserDao {
@@ -35,6 +36,9 @@ public interface UserDao {
 
     /** Deletes the user and its rows in {@code user_roles}. */
     void delete(Users user);
+
+    /** User name -> {@link Users#getSessionsFrom()}, without those that never changed it (FS6). */
+    Map<String, Long> sessionsFrom();
 
     /** The user with this name, or {@code null}. */
     Users findByUsername(String username);

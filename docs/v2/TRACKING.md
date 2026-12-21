@@ -9,7 +9,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | Campo                | Valor      |
 | -------------------- | ---------- |
 | Siguiente micropaso  | **H4.1**   |
-| Último terminado     | FS5        |
+| Último terminado     | FS6        |
 | Última actualización | 21.12.2026 |
 
 ## Resumen por milestone
@@ -1362,3 +1362,4 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 | FS3 | Pregunta de ejemplo de cada caso de Pegasus. | 🤖 | Terminado | 21.12.2026 | [FS3] | `UseCaseDTO.exampleQuestion` |
 | FS4 | Borradores de Pegasus con la ruta de cada archivo. | 🤖 | Terminado | 21.12.2026 | [FS4] | `FactoryDraftRequestDTO.files`; los enlaces entre carpetas fallan en Pegasus con Windows |
 | FS5 | Versión base: datos ajenos para ADMIN, aviso de conexión sin contraseña y ejemplos en inglés. | 👤 | Terminado | 21.12.2026 | [FS5] | `DataManagerService.load(username, ref)`, `SETUP.md` |
+| FS6 | Contraseña propia, sesión renovable (24 h) y fin de las sesiones al cambiar la contraseña. | 👤 | Terminado | 21.12.2026 | [FS6] | `V028`, `SessionGate`, `SessionsTest` |

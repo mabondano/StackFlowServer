@@ -33,7 +33,7 @@ No son fallos del código. Son límites conocidos, aceptables en una red de casa
 
 1. **HTTP sin cifrar.** Las contraseñas viajan en claro por la red local. La solución es un certificado en Quarkus o un proxy con HTTPS delante.
 2. **No hay límite de intentos de login.** Se puede probar contraseñas sin pausa; BCrypt lo hace lento, no imposible. Es una función nueva y la decide el usuario.
-3. **Un token vale 8 horas**, aunque entre tanto se borre al usuario o se le quite un rol. Para acortarlo: `stackflow.jwt.expiry`. Cambiar `stackflow.jwt.secret` acaba con todos a la vez.
+3. **Un token vale 8 horas**, aunque entre tanto se borre al usuario o se le quite un rol. Desde FS6, una contraseña nueva acaba con los tokens anteriores de esa persona (no con sus claves API ni con un WebSocket ya abierto), y un token se puede renovar hasta 24 horas después de entrar (`stackflow.jwt.maxSession`). Para acortarlo: `stackflow.jwt.expiry`. Cambiar `stackflow.jwt.secret` acaba con todos a la vez.
 4. **Un plugin puede hacer todo lo que puede el servidor.** Registra solo los de confianza (DA-026).
 5. **Swagger y OpenAPI se ven sin login.** Muestran qué endpoints hay, no datos.
 6. Un ANALYST puede crear conexiones a cualquier base de datos que el servidor alcance, con la contraseña que él ponga.

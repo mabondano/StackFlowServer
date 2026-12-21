@@ -24,8 +24,9 @@ import java.util.List;
  * @param username  user name (claim {@code sub})
  * @param roles     roles of the user when the token was issued (claim {@code roles})
  * @param expiresAt end of validity (claim {@code exp})
+ * @param session   the login it comes from
  */
-public record TokenClaims(String username, List<String> roles, Instant expiresAt) {
+public record TokenClaims(String username, List<String> roles, Instant expiresAt, LoginSession session) {
 
     public TokenClaims {
         roles = List.copyOf(roles);

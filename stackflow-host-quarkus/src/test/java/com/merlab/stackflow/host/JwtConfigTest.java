@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.merlab.stackflow.security.IssuedToken;
 import com.merlab.stackflow.security.JwtService;
+import com.merlab.stackflow.security.LoginSession;
 import io.quarkus.test.junit.QuarkusTest;
 import jakarta.inject.Inject;
 import java.time.Duration;
@@ -36,7 +37,8 @@ class JwtConfigTest {
 
     @Test
     void theConfiguredServiceIssuesEightHourTokens() {
-        IssuedToken issued = jwt.issue("grace", List.of("ANALYST"));
+        IssuedToken issued = jwt.issue("grace", List.of("ANALYST"),
+                new LoginSession(Instant.now(), Long.MAX_VALUE));
         Duration left = Duration.between(Instant.now(), issued.expiresAt());
         assertTrue(left.compareTo(Duration.ofHours(8)) <= 0 && left.compareTo(Duration.ofMinutes(479)) > 0,
                 left::toString);

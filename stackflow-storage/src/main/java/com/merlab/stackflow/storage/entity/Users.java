@@ -84,6 +84,10 @@ public class Users implements Serializable {
     @Column(name = "password_hash")
     private String passwordHash;
 
+    /** Tokens from before are no longer valid; milliseconds since 1970 (FS6). */
+    @Column(name = "sessions_from")
+    private long sessionsFrom;
+
     @Column(name = "created_at", insertable = false, updatable = false)
     private Instant createdAt;
 
@@ -105,6 +109,14 @@ public class Users implements Serializable {
         this.username = username;
         this.email = email;
         this.passwordHash = passwordHash;
+    }
+
+    public long getSessionsFrom() {
+        return sessionsFrom;
+    }
+
+    public void setSessionsFrom(long sessionsFrom) {
+        this.sessionsFrom = sessionsFrom;
     }
 
     public Long getId() {

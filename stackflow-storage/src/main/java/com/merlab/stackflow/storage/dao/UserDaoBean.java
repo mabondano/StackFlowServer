@@ -21,6 +21,8 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.transaction.Transactional;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /** {@link UserDao} with JPA (rule R4). {@code @Transactional}: the CDI translation of the v1 {@code @Stateless}. */
 @ApplicationScoped
@@ -56,6 +58,12 @@ public class UserDaoBean implements UserDao {
     @Override
     public void delete(Users user) {
         em.remove(em.contains(user) ? user : em.merge(user));
+    }
+
+    @Override
+    public Map<String, Long> sessionsFrom() {
+        return em.createQuery("SELECT u.username, u.sessionsFrom FROM Users u WHERE u.sessionsFrom > 0", Object[].class)
+                .getResultStream().collect(Collectors.toMap(row -> (String) row[0], row -> (Long) row[1]));
     }
 
     @Override

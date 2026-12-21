@@ -22,6 +22,8 @@ import com.merlab.stackflow.contract.auth.Roles;
 import com.merlab.stackflow.contract.auth.TokenDTO;
 import com.merlab.stackflow.contract.common.ApiPaths;
 import com.merlab.stackflow.contract.common.ErrorDTO;
+import com.merlab.stackflow.contract.user.UserExamples;
+import com.merlab.stackflow.domain.error.ForbiddenException;
 import com.merlab.stackflow.security.AuthService;
 import jakarta.annotation.security.PermitAll;
 import jakarta.annotation.security.RolesAllowed;
@@ -34,6 +36,7 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.HttpHeaders;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.SecurityContext;
 import org.eclipse.microprofile.openapi.annotations.Operation;
@@ -117,6 +120,40 @@ public class AuthResource {
                             value = AuthExamples.ERROR_LOGIN_FAILED)))
     public TokenDTO login(@Valid @NotNull LoginDTO body) {
         return AuthMapper.toToken(auth.login(body.username(), body.password()));
+    }
+
+    @POST
+    @Path(ApiPaths.Auth.REFRESH)
+    @RolesAllowed(Roles.VIEWER)
+    @Operation(summary = "Stay logged in", description = "Gives a new token for the one of the Authorization header, without "
+            + "the password and with the roles of today. It works until 24 hours after the login (stackflow.jwt.maxSession); "
+            + "near that time expiresAt is earlier than usual. The old token stays valid until it expires.")
+    @SecurityRequirement(name = BEARER_AUTH)
+    @APIResponse(responseCode = "200", description = "The new token, as after a login",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = TokenDTO.class),
+                    examples = @ExampleObject(name = "token", summary = "Token of an analyst",
+                            value = AuthExamples.TOKEN)))
+    @APIResponse(responseCode = "401", description = "No valid token, or the login is too old: log in again",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "tokenInvalid", summary = "Missing or invalid token",
+                            value = AuthExamples.ERROR_TOKEN_INVALID)))
+    @APIResponse(responseCode = "403", description = "An API key cannot be renewed",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "key", summary = "With an API key",
+                            value = UserExamples.ERROR_NEEDS_LOGIN)))
+    public TokenDTO refresh(@Context SecurityContext security, @Context HttpHeaders headers) {
+        requireLogin(security);
+        return AuthMapper.toToken(auth.refresh(AuthMapper.bearerToken(headers.getHeaderString(HttpHeaders.AUTHORIZATION))));
+    }
+
+    /** Somebody who wrote the password, and not a program with a key. */
+    public static void requireLogin(SecurityContext security) {
+        if (!TokenSecurityContext.BEARER.equals(security.getAuthenticationScheme())) {
+            throw new ForbiddenException("This needs a login; an API key is not enough");
+        }
     }
 
     @GET

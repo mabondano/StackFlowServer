@@ -54,8 +54,27 @@ class JwtCodecTest {
         IssuedToken issued = codec(SECRET, NOW).issue("grace", List.of("ANALYST", "AUDITOR"));
         assertEquals(Instant.parse("2026-12-08T17:00:00Z"), issued.expiresAt());
         Optional<TokenClaims> claims = codec(SECRET, NOW.plus(Duration.ofHours(7))).verify(issued.token());
-        assertEquals(Optional.of(new TokenClaims("grace", List.of("ANALYST", "AUDITOR"), issued.expiresAt())),
+        assertEquals(Optional.of(new TokenClaims("grace", List.of("ANALYST", "AUDITOR"), issued.expiresAt(),
+                new LoginSession(NOW, 0))),
                 claims);
+    }
+
+    /** FS6: a renewed token still ends 24 hours after the login. */
+    @Test
+    void aRenewedTokenKeepsItsLogin() {
+        LoginSession login = new LoginSession(NOW, 1_700_000_000_123L);
+        Instant later = NOW.plus(Duration.ofHours(20));
+        IssuedToken renewed = longCodec(later).issue("grace", List.of("ANALYST"), login);
+        assertEquals(NOW.plus(Duration.ofHours(24)), renewed.expiresAt());
+        assertEquals(login, longCodec(later).verify(renewed.token()).orElseThrow().session());
+        assertEquals(NOW.plus(Duration.ofHours(9)),
+                longCodec(NOW.plus(Duration.ofHours(1))).issue("grace", List.of(), login).expiresAt());
+        assertThrows(IllegalArgumentException.class,
+                () -> longCodec(NOW.plus(Duration.ofHours(24))).issue("grace", List.of(), login));
+    }
+
+    private static JwtCodec longCodec(Instant now) {
+        return new JwtCodec(SECRET, EIGHT_HOURS, Duration.ofHours(24), Clock.fixed(now, ZoneOffset.UTC));
     }
 
     @Test

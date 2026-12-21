@@ -29,6 +29,21 @@ public interface AuthService {
     LoginResult login(String username, String password);
 
     /**
+     * A new token for a valid one, with the roles of today and without the password (FS6).
+     *
+     * @throws com.merlab.stackflow.domain.error.UnauthorizedException (401) if the token is not valid, the user no longer
+     *         exists, or the login is too old
+     */
+    LoginResult refresh(String token);
+
+    /**
+     * Changes the own password. All tokens of the user end; the result has a new one.
+     *
+     * @throws com.merlab.stackflow.domain.error.ValidationFailedException (400) if {@code current} is wrong
+     */
+    LoginResult changePassword(String username, String current, String replacement);
+
+    /**
      * The logged-in user ({@code GET /auth/me}). Since C3.3 the {@code AuthFilter} has already checked the token;
      * this method reads the user of its name.
      *

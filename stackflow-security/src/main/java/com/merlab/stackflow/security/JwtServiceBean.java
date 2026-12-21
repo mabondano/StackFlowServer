@@ -39,32 +39,40 @@ public class JwtServiceBean implements JwtService {
     /** Lifetime of a token as ISO-8601 duration; {@code application.properties} sets {@code PT8H}. */
     public static final String EXPIRY_KEY = "stackflow.jwt.expiry";
 
+    /** How long after the login a token can still be renewed; {@code application.properties} sets {@code PT24H}. */
+    public static final String LONGEST_KEY = "stackflow.jwt.maxSession";
+
     private final Optional<String> secret;
     private final Duration expiry;
+    private final Duration longest;
+    private final SessionGate gate;
     private volatile JwtCodec codec;
 
     @Inject
     public JwtServiceBean(@ConfigProperty(name = SECRET_KEY) Optional<String> secret,
-            @ConfigProperty(name = EXPIRY_KEY, defaultValue = "PT8H") Duration expiry) {
+            @ConfigProperty(name = EXPIRY_KEY, defaultValue = "PT8H") Duration expiry,
+            @ConfigProperty(name = LONGEST_KEY, defaultValue = "PT24H") Duration longest, SessionGate gate) {
         this.secret = secret;
         this.expiry = expiry;
+        this.longest = longest;
+        this.gate = gate;
     }
 
     @Override
-    public IssuedToken issue(String username, Collection<String> roles) {
-        return codec().issue(username, roles);
+    public IssuedToken issue(String username, Collection<String> roles, LoginSession session) {
+        return codec().issue(username, roles, session);
     }
 
     @Override
     public Optional<TokenClaims> verify(String token) {
-        return codec().verify(token);
+        return codec().verify(token).filter(gate::isOpen);
     }
 
     private JwtCodec codec() {
         JwtCodec current = codec;
         if (current == null) {
             try {
-                current = new JwtCodec(secret.orElse(null), expiry, Clock.systemUTC());
+                current = new JwtCodec(secret.orElse(null), expiry, longest, Clock.systemUTC());
             } catch (IllegalArgumentException e) {
                 throw new IllegalStateException(e.getMessage() + ": set " + SECRET_KEY
                         + " in config/stackflow.local.properties", e);

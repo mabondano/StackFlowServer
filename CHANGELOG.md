@@ -12,6 +12,9 @@
 - `POST /rag/factory/drafts` takes `files` with a path each, so the folders are kept and names may repeat.
 - An ADMIN may calculate with the signals, datasets and files of everybody, also in the stack and in an algorithm.
 - A database connection without a password says so when the database refuses it.
+- `PUT /users/me/password`: everybody changes the own password; the answer has a new token.
+- `POST /auth/refresh`: a new token without the password, until 24 hours after the login (`stackflow.jwt.maxSession`).
+- A new password ends the earlier tokens of that user. API keys stay valid.
 
 ## 2.1.0 (2026-12)
 

@@ -39,6 +39,21 @@ public final class UserExamples {
     public static final String UPDATE_PASSWORD = """
             {"password":"Nanosecond-Wire-30cm"}""";
 
+    /** {@code PUT /users/me/password}. */
+    public static final String CHANGE_PASSWORD = """
+            {"currentPassword":"C0bol-Compiler-1959","newPassword":"Nanosecond-Wire-30cm"}""";
+
+    /** 400: the password of now is wrong. */
+    public static final String ERROR_CURRENT_PASSWORD = """
+            {"code":"VALIDATION_FAILED","status":400,"message":"Request is invalid",
+             "correlationId":"5e8d2a6f-1b7c-4c09-9e3a-7f4b0d1c6e82",
+             "details":[{"field":"currentPassword","message":"is not your password"}]}""";
+
+    /** 403: with an API key instead of a login. */
+    public static final String ERROR_NEEDS_LOGIN = """
+            {"code":"FORBIDDEN","status":403,"message":"This needs a login; an API key is not enough",
+             "correlationId":"5e8d2a6f-1b7c-4c09-9e3a-7f4b0d1c6e82","details":[]}""";
+
     /** {@code PUT /users/{id}/roles}: all roles of the user, replacing the old ones. */
     public static final String ROLES = """
             {"roles":["ANALYST","AUDITOR"]}""";

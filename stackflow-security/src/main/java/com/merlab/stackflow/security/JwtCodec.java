@@ -19,6 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -40,7 +41,7 @@ import org.jose4j.lang.JoseException;
  * behind {@link JwtServiceBean}.
  *
  * <p>Claims: {@code iss} = {@value #ISSUER}, {@code sub} = user name, {@code roles}, {@code iat}, {@code exp} and a
- * random {@code jti}. A token is accepted only with algorithm HS256, the right signature, this issuer, a subject and
+ * random {@code jti}; {@code auth_time} and {@code ses} are the {@link LoginSession}. A token is accepted only with algorithm HS256, the right signature, this issuer, a subject and
  * an expiry in the future: so {@code alg: none} or a token signed with another key is rejected.</p>
  */
 public final class JwtCodec {
@@ -54,8 +55,12 @@ public final class JwtCodec {
     /** Name of the claim with the roles. */
     public static final String ROLES_CLAIM = "roles";
 
+    private static final String LOGIN_CLAIM = "auth_time";
+    private static final String SESSION_CLAIM = "ses";
+
     private final HmacKey key;
     private final Duration expiry;
+    private final Duration longest;
     private final Clock clock;
 
     /**
@@ -65,6 +70,11 @@ public final class JwtCodec {
      * @throws IllegalArgumentException if the secret is too short or the expiry is not positive
      */
     public JwtCodec(String secret, Duration expiry, Clock clock) {
+        this(secret, expiry, expiry, clock);
+    }
+
+    /** @param longest how long after the login a token can still be valid, however often it is renewed */
+    public JwtCodec(String secret, Duration expiry, Duration longest, Clock clock) {
         byte[] bytes = secret == null ? new byte[0] : secret.getBytes(StandardCharsets.UTF_8);
         if (bytes.length < MIN_SECRET_LENGTH) {
             throw new IllegalArgumentException("The JWT secret needs at least " + MIN_SECRET_LENGTH + " characters");
@@ -74,19 +84,36 @@ public final class JwtCodec {
         }
         this.key = new HmacKey(bytes);
         this.expiry = expiry;
+        this.longest = longest == null || longest.compareTo(expiry) < 0 ? expiry : longest;
         this.clock = clock;
     }
 
     /** A new token for this user, valid for the configured lifetime from now. */
     public IssuedToken issue(String username, Collection<String> roles) {
+        return issue(username, roles, new LoginSession(clock.instant(), 0));
+    }
+
+    /**
+     * A token of this login. It ends after the configured lifetime, or earlier at the longest time after the login.
+     *
+     * @throws IllegalArgumentException if that time is over
+     */
+    public IssuedToken issue(String username, Collection<String> roles, LoginSession session) {
         Instant now = clock.instant();
-        Instant expiresAt = now.plus(expiry).truncatedTo(java.time.temporal.ChronoUnit.SECONDS);
+        Instant last = session.loginAt().plus(longest);
+        if (!last.isAfter(now)) {
+            throw new IllegalArgumentException("The login is too old");
+        }
+        Instant end = now.plus(expiry);
+        Instant expiresAt = (end.isAfter(last) ? last : end).truncatedTo(ChronoUnit.SECONDS);
         JwtClaims claims = new JwtClaims();
         claims.setIssuer(ISSUER);
         claims.setSubject(username);
         claims.setStringListClaim(ROLES_CLAIM, List.copyOf(roles));
         claims.setIssuedAt(NumericDate.fromSeconds(now.getEpochSecond()));
         claims.setExpirationTime(NumericDate.fromSeconds(expiresAt.getEpochSecond()));
+        claims.setNumericDateClaim(LOGIN_CLAIM, NumericDate.fromSeconds(session.loginAt().getEpochSecond()));
+        claims.setClaim(SESSION_CLAIM, session.sessionsFrom());
         claims.setJwtId(UUID.randomUUID().toString());
         JsonWebSignature jws = new JsonWebSignature();
         jws.setPayload(claims.toJson());
@@ -117,9 +144,20 @@ public final class JwtCodec {
             JwtClaims claims = consumer.processToClaims(token);
             List<String> roles = claims.hasClaim(ROLES_CLAIM) ? claims.getStringListClaimValue(ROLES_CLAIM) : List.of();
             return Optional.of(new TokenClaims(claims.getSubject(), roles,
-                    Instant.ofEpochSecond(claims.getExpirationTime().getValue())));
+                    Instant.ofEpochSecond(claims.getExpirationTime().getValue()), session(claims)));
         } catch (InvalidJwtException | MalformedClaimException e) {
             return Optional.empty();
         }
+    }
+
+    /** Of a token from before FS6: its own beginning. */
+    private static LoginSession session(JwtClaims claims) throws MalformedClaimException {
+        NumericDate login = claims.getNumericDateClaimValue(LOGIN_CLAIM);
+        if (login == null) {
+            login = claims.getIssuedAt();
+        }
+        Number from = claims.getClaimValue(SESSION_CLAIM, Number.class);
+        return new LoginSession(Instant.ofEpochSecond(login == null ? 0 : login.getValue()),
+                from == null ? 0 : from.longValue());
     }
 }

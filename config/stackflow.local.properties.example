@@ -13,6 +13,8 @@ stackflow.db.password=CHANGE_ME
 stackflow.jwt.secret=CHANGE_ME
 # How long a login token is valid (ISO-8601 duration). Default: 8 hours.
 #stackflow.jwt.expiry=PT8H
+# How long after the login a token can be renewed without the password. Default: 24 hours.
+#stackflow.jwt.maxSession=PT24H
 
 # Web pages (origins) that may call the API from a browser (C5.1), separated by commas. Default: FlowScope in development.
 #stackflow.cors.origins=http://localhost:5173

@@ -788,6 +788,61 @@
       "description": "The user behind the token of the Authorization header. In Swagger UI: log in with the box on top of the page."
      },
      "response": []
+    },
+    {
+     "name": "POST /auth/refresh",
+     "request": {
+      "method": "POST",
+      "header": [],
+      "url": {
+       "raw": "{{baseUrl}}/auth/refresh",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "auth",
+        "refresh"
+       ],
+       "variable": []
+      },
+      "description": "Gives a new token for the one of the Authorization header, without the password and with the roles of today. It works until 24 hours after the login (stackflow.jwt.maxSession); near that time expiresAt is earlier than usual. The old token stays valid until it expires."
+     },
+     "response": []
+    },
+    {
+     "name": "PUT /users/me/password",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/users/me/password",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "users",
+        "me",
+        "password"
+       ],
+       "variable": []
+      },
+      "description": "All tokens of the user from before stop working at once; continue with the token of the answer. API keys stay valid, and a WebSocket that is open stays open.",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"currentPassword\": \"C0bol-Compiler-1959\",\n  \"newPassword\": \"Nanosecond-Wire-30cm\"\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": []
     }
    ]
   },
@@ -29630,7 +29685,7 @@
         }
        ]
       },
-      "description": "A field left out is not changed. The name never changes; roles change with PUT /users/{id}/roles.",
+      "description": "A field left out is not changed. The name never changes; roles change with PUT /users/{id}/roles. A new password ends all sessions of this user, also your own; for yours there is PUT /users/me/password.",
       "body": {
        "mode": "raw",
        "raw": "{\n  \"email\": \"grace@navy.merlab.local\"\n}",
@@ -29669,7 +29724,7 @@
         }
        ]
       },
-      "description": "A field left out is not changed. The name never changes; roles change with PUT /users/{id}/roles.",
+      "description": "A field left out is not changed. The name never changes; roles change with PUT /users/{id}/roles. A new password ends all sessions of this user, also your own; for yours there is PUT /users/me/password.",
       "body": {
        "mode": "raw",
        "raw": "{\n  \"password\": \"Nanosecond-Wire-30cm\"\n}",

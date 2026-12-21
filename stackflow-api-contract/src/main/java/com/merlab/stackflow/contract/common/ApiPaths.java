@@ -85,6 +85,7 @@ public final class ApiPaths {
         public static final String RESOURCE = "/auth";
         public static final String LOGIN = "/login";
         public static final String ME = "/me";
+        public static final String REFRESH = "/refresh";
 
         private Auth() {
         }
@@ -105,6 +106,7 @@ public final class ApiPaths {
         public static final String BY_ID = "/{id}";
         public static final String ROLES = "/{id}/roles";
         public static final String MY_SETTINGS = "/me/settings";
+        public static final String MY_PASSWORD = "/me/password";
 
         private Users() {
         }
