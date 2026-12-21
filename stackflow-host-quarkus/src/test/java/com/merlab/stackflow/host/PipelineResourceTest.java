@@ -17,10 +17,13 @@ package com.merlab.stackflow.host;
 
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.notNullValue;
+import static org.hamcrest.Matchers.nullValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
@@ -275,6 +278,23 @@ class PipelineResourceTest {
     }
 
     /** DISENO_GSM §8: lent to run, not to read; and {@code /jobs} is no way around it. */
+    @Test
+    void stepsAreTriedWithoutSavingThem() {
+        String path = pipeline + "/trace";
+        as(owner).body(PipelineExamples.TRACE).post(path).then().statusCode(200).body("start.size()", equalTo(1))
+                .body("steps.stack.size()", equalTo(3)).body("steps[0].stack.size()", equalTo(2))
+                .body("steps[2].stack[0].type", equalTo("SCALAR")).body("steps.message", everyItem(nullValue()));
+        as(owner).body("""
+                {"steps":[{"kind":"RPN","operation":"abs"},{"kind":"SAVE","operation":"signal:traced"},
+                          {"kind":"RPN","operation":"drop drop"},{"kind":"RPN","operation":"abs"}],
+                 "stackSnapshot":[{"type":"SIGNAL","value":[1,-2,3]}]}""").post(path).then().statusCode(200)
+                .body("steps.size()", equalTo(3)).body("steps[1].stack[0].value[1]", equalTo(2.0f))
+                .body("steps[2].message", notNullValue()).body("steps[2].stack", nullValue());
+        as(owner).get("/api/v1/signals").then().body("items.name", not(hasItem("traced")));
+        as(owner).body("""
+                {"steps":[{"kind":"RPN","operation":"low-pass"}]}""").post(path).then().statusCode(400);
+    }
+
     @Test
     void theOwnerLendsTheDataOfThePipeline() {
         String lent = as(owner).body("""

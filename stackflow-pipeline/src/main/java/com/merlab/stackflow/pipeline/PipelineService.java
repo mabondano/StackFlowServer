@@ -66,4 +66,11 @@ public interface PipelineService {
      * @return {@code null} if there is no such version
      */
     ProgramToRun find(long projectId, Integer version);
+
+    /**
+     * Steps that are not saved, checked as for {@link #save}, to run them in this project.
+     *
+     * @throws com.merlab.stackflow.domain.error.ValidationFailedException if a step is wrong; one detail for each
+     */
+    ProgramToRun toTry(String username, boolean admin, long projectId, PipelineDefinition given);
 }

@@ -37,7 +37,7 @@ import java.util.Map;
  *       204, before authentication, because the browser sends no token with it. The CORS headers are
  *       added only for an allowed origin; without them the browser blocks the call.</li>
  *   <li>Every other response to an allowed origin gets {@code Access-Control-Allow-Origin} and exposes
- *       {@code X-Correlation-Id}.</li>
+ *       {@code X-Correlation-Id} and {@code Location}.</li>
  * </ul>
  *
  * <p>Order: after {@link CorrelationIdFilter} and {@link RequestLoggingFilter}, so a preflight also has

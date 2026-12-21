@@ -157,6 +157,20 @@ public final class PipelineExamples {
              "details":[{"field":"config.cutoff","message":"the program uses this name"},
                         {"field":"data","message":"the first operation needs more on the stack"}]}""";
 
+    /** {@code POST …/trace}: two means of prices and their difference. */
+    public static final String TRACE = """
+            {"steps":[{"kind":"RPN","operation":"dup 2 movavg"},
+                      {"kind":"RPN","operation":"swap window movavg"},
+                      {"kind":"RPN","operation":"- last"}],
+             "config":{"window":3},
+             "stackSnapshot":[{"type":"SIGNAL","value":[1,2,3,4,5,9]}]}""";
+
+    /** The answer to a trace whose second step cannot be done. */
+    public static final String TRACE_RESULT = """
+            {"start":[{"type":"SIGNAL","value":[1,-2,3]}],
+             "steps":[{"index":0,"kind":"RPN","operation":"abs","stack":[{"type":"SIGNAL","value":[1,2,3]}]},
+                      {"index":1,"kind":"RPN","operation":"drop drop","message":"drop needs something on the stack"}]}""";
+
     private PipelineExamples() {
     }
 }

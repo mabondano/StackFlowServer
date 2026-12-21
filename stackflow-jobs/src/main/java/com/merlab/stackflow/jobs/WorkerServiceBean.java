@@ -41,6 +41,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
 import org.eclipse.microprofile.context.ManagedExecutor;
 import org.eclipse.microprofile.context.ThreadContext;
 import org.slf4j.MDC;
@@ -277,7 +278,7 @@ public class WorkerServiceBean implements WorkerService {
             return Objects.requireNonNull(handler(job.type()).execute(job.payload(), context),
                     "The handler returned no result");
         } catch (StackflowException e) {
-            return JobResult.failure(e.code().name(), e.getMessage());
+            return JobResult.failure(e.code().name(), reason(e));
         } catch (Throwable e) {
             return context.cancellationSeen() ? null : unexpected(job, e);
         }
@@ -298,5 +299,15 @@ public class WorkerServiceBean implements WorkerService {
     private static JobResult unexpected(Job job, Throwable error) {
         LOG.log(Level.SEVERE, "Unexpected error in " + job + " (correlationId=" + job.correlationId() + ")", error);
         return JobResult.failure(ErrorCode.INTERNAL_ERROR.name(), INTERNAL_ERROR_MESSAGE);
+    }
+
+    /** A job keeps only a message, and "Request is invalid" alone does not say what is wrong. */
+    static String reason(StackflowException error) {
+        if (error.code() != ErrorCode.VALIDATION_FAILED || error.details().isEmpty()
+                || error.getMessage().contains(error.details().get(0).message())) {
+            return error.getMessage();
+        }
+        return error.getMessage() + ": " + error.details().stream()
+                .map(detail -> detail.field() + " " + detail.message()).collect(Collectors.joining("; "));
     }
 }

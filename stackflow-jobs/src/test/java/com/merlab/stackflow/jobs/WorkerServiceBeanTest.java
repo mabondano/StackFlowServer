@@ -30,8 +30,10 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.merlab.stackflow.domain.error.ConflictException;
+import com.merlab.stackflow.domain.error.ErrorDetail;
 import com.merlab.stackflow.domain.error.NotFoundException;
 import com.merlab.stackflow.domain.error.UpstreamTimeoutException;
+import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.job.Job;
 import com.merlab.stackflow.domain.job.JobContext;
 import com.merlab.stackflow.domain.job.JobEvent;
@@ -387,5 +389,16 @@ class WorkerServiceBeanTest {
 
     private void cancel() {
         job = job.transitionTo(JobStatus.CANCELLING, NOW);
+    }
+
+    @Test
+    void aWrongRequestSaysWhatIsWrong() {
+        assertEquals("Request is invalid: params.k must be a number; data is too short", WorkerServiceBean.reason(
+                new ValidationFailedException("Request is invalid", List.of(
+                        new ErrorDetail("params.k", "must be a number"),
+                        new ErrorDetail("data", "is too short")))));
+        assertEquals("steps[0] fft: too short", WorkerServiceBean.reason(
+                new ValidationFailedException("steps[0] fft: too short",
+                        List.of(new ErrorDetail("data", "too short")))));
     }
 }

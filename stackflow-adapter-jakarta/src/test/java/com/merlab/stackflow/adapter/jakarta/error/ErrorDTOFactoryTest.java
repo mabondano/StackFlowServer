@@ -98,11 +98,10 @@ class ErrorDTOFactoryTest {
     }
 
     @Test
-    void developmentAddsTheClassAfterTheRealDetails() {
+    void ourOwnErrorsHaveOnlyTheRealDetails() {
         ErrorDTO dto = dev.from(new EngineNotInstalledException("pegasus"), CORRELATION_ID);
 
-        assertEquals(List.of(new ErrorDetailDTO("engine", "pegasus"),
-                new ErrorDetailDTO("exception", EngineNotInstalledException.class.getName())), dto.details());
+        assertEquals(List.of(new ErrorDetailDTO("engine", "pegasus")), dto.details());
     }
 
     @Test

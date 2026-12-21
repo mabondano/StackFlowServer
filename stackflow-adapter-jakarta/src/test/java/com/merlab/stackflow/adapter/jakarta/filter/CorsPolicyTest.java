@@ -51,7 +51,7 @@ class CorsPolicyTest {
     void preflightHeadersForAllowedOrigin() {
         assertEquals(Map.of(
                 "Access-Control-Allow-Origin", "http://localhost:5173",
-                "Access-Control-Expose-Headers", "X-Correlation-Id",
+                "Access-Control-Expose-Headers", "X-Correlation-Id, Location",
                 "Vary", "Origin",
                 "Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS",
                 "Access-Control-Allow-Headers", "Authorization, Content-Type, X-API-Key, X-Correlation-Id",

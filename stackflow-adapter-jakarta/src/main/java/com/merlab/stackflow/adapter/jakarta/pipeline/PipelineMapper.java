@@ -15,15 +15,19 @@
  */
 package com.merlab.stackflow.adapter.jakarta.pipeline;
 
+import com.merlab.stackflow.adapter.jakarta.stack.StackMapper;
 import com.merlab.stackflow.contract.pipeline.BatchConfigDTO;
 import com.merlab.stackflow.contract.pipeline.PipelineDTO;
 import com.merlab.stackflow.contract.pipeline.PipelineRunRequestDTO;
 import com.merlab.stackflow.contract.pipeline.PipelineStepDTO;
+import com.merlab.stackflow.contract.pipeline.PipelineTraceDTO;
+import com.merlab.stackflow.contract.pipeline.PipelineTraceRequestDTO;
 import com.merlab.stackflow.contract.stack.StackElementDTO;
 import com.merlab.stackflow.domain.pipeline.PipelineDefinition;
 import com.merlab.stackflow.domain.pipeline.PipelineStep;
 import com.merlab.stackflow.domain.pipeline.StepKind;
 import com.merlab.stackflow.pipeline.PipelineRunRequest;
+import com.merlab.stackflow.pipeline.PipelineTrace;
 import com.merlab.stackflow.pipeline.SavedPipeline;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -38,6 +42,22 @@ public final class PipelineMapper {
         return new PipelineDefinition(body.steps().stream()
                 .map(step -> new PipelineStep(StepKind.valueOf(step.kind()), step.operation().trim(), step.params()))
                 .toList());
+    }
+
+    /** The steps of a trace. */
+    public static PipelineDefinition toProgram(PipelineTraceRequestDTO body) {
+        return toProgram(PipelineDTO.request(body.steps()));
+    }
+
+    /** What the steps of a trace need. */
+    public static PipelineRunRequest toTraceRequest(long projectId, PipelineTraceRequestDTO body) {
+        return toRequest(projectId, new PipelineRunRequestDTO(null, body.data(), body.config(), body.stackSnapshot(), null));
+    }
+
+    public static PipelineTraceDTO toDTO(PipelineTrace trace) {
+        return new PipelineTraceDTO(StackMapper.toDTOs(trace.start()), trace.steps().stream()
+                .map(done -> new PipelineTraceDTO.StepDTO(done.index(), done.step().kind().name(), done.step().operation(),
+                        done.stack() == null ? null : StackMapper.toDTOs(done.stack()), done.message())).toList());
     }
 
     /** A project without a saved pipeline has neither version nor {@code current}. */

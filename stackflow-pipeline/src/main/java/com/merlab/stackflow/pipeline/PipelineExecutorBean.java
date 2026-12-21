@@ -149,6 +149,33 @@ public class PipelineExecutorBean implements PipelineExecutor {
         return calculate(username, admin, toRun, request, new ArrayList<>(), listener);
     }
 
+    @Override
+    public PipelineTrace trace(String username, boolean admin, PipelineDefinition steps, PipelineRunRequest request) {
+        ProgramToRun toRun = pipelines.toTry(username, admin, request.projectId(), steps);
+        validate(request);
+        nothingMissing("These steps", missing(username, admin, toRun, request));
+        StepStorage storage = new Storage(username, admin, toRun, new ArrayList<>()) {
+            @Override
+            public String save(StackElement element, String target) {
+                return "not-saved";
+            }
+
+            @Override
+            public <T> T together(Supplier<T> work) {
+                return work.get();
+            }
+        };
+        StackSession stack = stack(request, storage);
+        List<StackElement> start = stack.snapshot();
+        TraceListener listener = new TraceListener(MerLabCorePort.MAX_VALUES, TraceListener.LONGEST);
+        try {
+            runner.run(toRun.pipeline().program(), stack, request.config(), storage, listener);
+        } catch (StepFailedException e) {
+            // the last step of the answer says it
+        }
+        return new PipelineTrace(start, listener.steps(toRun.pipeline().program().steps().size()));
+    }
+
     /** With the roles of today. */
     private boolean isAdmin(String username) {
         Users user = username == null ? null : users.findByUsername(username);
@@ -169,16 +196,20 @@ public class PipelineExecutorBean implements PipelineExecutor {
             request.data().forEach(ref -> all.add(storage.load(ref)));
             return batch.run(toRun.pipeline().program(), all, request.config(), request.batch(), storage, listener);
         }
+        return runner.run(toRun.pipeline().program(), stack(request, storage), request.config(), storage, listener);
+    }
+
+    private StackSession stack(PipelineRunRequest request, StepStorage storage) {
         StackSession stack = new StackSession(UUID.randomUUID().toString(), limits.maxDepth(), MerLabCorePort.MAX_VALUES);
         stack.push(request.stackSnapshot());
         for (String ref : request.data()) {
             stack.push(List.of(storage.load(ref)));
         }
-        return runner.run(toRun.pipeline().program(), stack, request.config(), storage, listener);
+        return stack;
     }
 
     /** The data of one run. */
-    private final class Storage implements StepStorage {
+    private class Storage implements StepStorage {
 
         private final String username;
         private final boolean admin;

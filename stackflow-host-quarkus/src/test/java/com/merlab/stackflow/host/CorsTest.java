@@ -62,7 +62,7 @@ class CorsTest {
                 .then()
                 .statusCode(404)
                 .header("Access-Control-Allow-Origin", FLOWSCOPE)
-                .header("Access-Control-Expose-Headers", "X-Correlation-Id")
+                .header("Access-Control-Expose-Headers", "X-Correlation-Id, Location")
                 .body("code", equalTo("NOT_FOUND"));
     }
 

@@ -31,8 +31,8 @@ import com.merlab.stackflow.contract.job.JobResultDTO;
 import com.merlab.stackflow.contract.job.JobStatuses;
 import com.merlab.stackflow.contract.job.JobTypes;
 import com.merlab.stackflow.domain.error.ConflictException;
-import com.merlab.stackflow.domain.job.Job;
 import com.merlab.stackflow.domain.error.ForbiddenException;
+import com.merlab.stackflow.domain.job.Job;
 import com.merlab.stackflow.domain.job.JobId;
 import com.merlab.stackflow.domain.job.JobQuery;
 import com.merlab.stackflow.domain.job.JobResult;
@@ -46,6 +46,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.DefaultValue;
@@ -151,7 +152,7 @@ public class JobResource {
     }
 
     @GET
-    @Operation(summary = "List my jobs", description = "The newest first; an ADMIN gets the jobs of everybody. Both filters "
+    @Operation(summary = "List my jobs", description = "The newest first; an ADMIN gets the jobs of everybody. All filters "
             + "apply together.")
     @APIResponse(responseCode = "200", description = "One page of the jobs",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
@@ -177,12 +178,14 @@ public class JobResource {
                     JobStatuses.PENDING, JobStatuses.RUNNING, JobStatuses.CANCELLING, JobStatuses.COMPLETED,
                     JobStatuses.FAILED, JobStatuses.CANCELLED}))
             @QueryParam("status") String status,
+            @Parameter(description = "Only with this correlationId; those of a schedule have schedule-<id of the schedule>")
+            @QueryParam("correlationId") @Size(max = 128) String correlationId,
             @Parameter(description = "Position of the first job, starting at 0")
             @QueryParam("offset") @DefaultValue("" + PageRequestParams.DEFAULT_OFFSET) @PositiveOrZero int offset,
             @Parameter(description = "Jobs per page, 1 to " + PageRequestParams.MAX_LIMIT)
             @QueryParam("limit") @DefaultValue("" + PageRequestParams.DEFAULT_LIMIT)
             @Min(1) @Max(PageRequestParams.MAX_LIMIT) int limit, @Context SecurityContext security) {
-        JobQuery query = JobMapper.toQuery(type, status, offset, limit);
+        JobQuery query = JobMapper.toQuery(type, status, correlationId, offset, limit);
         return new PageDTO<>(JobMapper.toDTOs(jobs.list(name(security), admin(security), query)),
                 jobs.count(name(security), admin(security), query), offset, limit);
     }

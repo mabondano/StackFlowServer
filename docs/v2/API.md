@@ -1,6 +1,6 @@
 # API
 
-Los 198 endpoints, generados desde OpenAPI por `tools/api_docs.py`. No se edita a mano. En Swagger (`http://localhost:8090/stackflow/q/swagger-ui`) se pueden probar todos, con ejemplos listos.
+Los 199 endpoints, generados desde OpenAPI por `tools/api_docs.py`. No se edita a mano. En Swagger (`http://localhost:8090/stackflow/q/swagger-ui`) se pueden probar todos, con ejemplos listos.
 
 Todas las rutas empiezan por `http://localhost:8090/stackflow/api/v1`. Salvo `/health` y `/auth/login`, piden `Authorization: Bearer <token>` (de `POST /auth/login`) o `X-API-Key: <clave>` (de `POST /api-keys`).
 
@@ -24,7 +24,7 @@ Todas las rutas empiezan por `http://localhost:8090/stackflow/api/v1`. Salvo `/h
 - [Monitor](#monitor) (2)
 - [My settings](#my-settings) (2)
 - [Operations](#operations) (3)
-- [Pipeline](#pipeline) (5)
+- [Pipeline](#pipeline) (6)
 - [Plugins](#plugins) (5)
 - [Projects](#projects) (8)
 - [RAG](#rag) (28)
@@ -331,9 +331,9 @@ Work that runs in the background: create a job, follow it, read its result. You 
 
 ### `GET /jobs`
 
-The newest first; an ADMIN gets the jobs of everybody. Both filters apply together.
+The newest first; an ADMIN gets the jobs of everybody. All filters apply together.
 
-Parámetros: `limit`, `offset`, `status`, `type`
+Parámetros: `correlationId`, `limit`, `offset`, `status`, `type`
 
 ### `POST /jobs`
 
@@ -390,7 +390,7 @@ Parámetros: `category`, `limit`, `offset`, `q`, `status`
 
 ### `POST /ml/algorithms/{id}/runs`
 
-Needs the role ANALYST. First it is created with params, then it does the actions in this order. GET /ml/algorithms/{id} lists the names and how to write each value. Choosing an example below also puts its id into the field above. With mode=sync you get the numbers; with async, or if it takes longer than 30 seconds, you get a job to follow under /jobs.
+Needs the role ANALYST. First it is created with params, then it does the actions in this order. GET /ml/algorithms/{id} lists the names and how to write each value. Where it says signal or list of numbers, "signal:12" takes a stored signal of yours. Choosing an example below also puts its id into the field above. With mode=sync you get the numbers; with async, or if it takes longer than 30 seconds, you get a job to follow under /jobs.
 
 Parámetros: `mode`
 
@@ -741,6 +741,7 @@ The program of a project: steps that run one after the other on the stack. Who s
 | `PUT /projects/{id}/pipeline` | Save the pipeline |
 | `PUT /projects/{id}/pipeline/current-version` | Use another version |
 | `POST /projects/{id}/pipeline/runs` | Run the pipeline |
+| `POST /projects/{id}/pipeline/trace` | Try steps and see the stack after each one |
 | `GET /projects/{id}/pipeline/versions` | List the versions |
 
 ### `PUT /projects/{id}/pipeline`
@@ -801,6 +802,45 @@ Runs what is saved, in the background. Every field is optional: version is the o
       "meta": {
         "sampleRate": 8000
       }
+    }
+  ]
+}
+```
+
+### `POST /projects/{id}/pipeline/trace`
+
+Needs the role ANALYST. The steps come from the body and are not saved, and a SAVE step or save stores nothing. If a step fails, the answer ends with it and its message. At most 60 seconds and as many values as one stack may hold; for more, save the pipeline and run it.
+
+```json
+{
+  "steps": [
+    {
+      "kind": "RPN",
+      "operation": "dup 2 movavg"
+    },
+    {
+      "kind": "RPN",
+      "operation": "swap window movavg"
+    },
+    {
+      "kind": "RPN",
+      "operation": "- last"
+    }
+  ],
+  "config": {
+    "window": 3
+  },
+  "stackSnapshot": [
+    {
+      "type": "SIGNAL",
+      "value": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        9
+      ]
     }
   ]
 }

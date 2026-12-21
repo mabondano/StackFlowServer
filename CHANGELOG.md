@@ -3,6 +3,11 @@
 ## Next
 
 - The web page **FlowScope** at `/stackflow/flowscope/`, from the folder in `stackflow.flowscope.dir`. Without that folder nothing changes.
+- `POST /projects/{id}/pipeline/trace` tries steps that are not saved and gives the stack after each one. It stores nothing.
+- An algorithm takes a stored signal: `"signal:12"` in the place of a list of numbers.
+- `GET /jobs?correlationId=schedule-3` lists the jobs of one schedule.
+- A job that fails because of a wrong value says which one.
+- A web page may read the header `Location`; errors no longer name a Java class.
 
 ## 2.1.0 (2026-12)
 

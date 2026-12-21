@@ -28,6 +28,7 @@ import com.merlab.stackflow.domain.ml.AlgorithmRun;
 import com.merlab.stackflow.jobs.ExecutionLane;
 import com.merlab.stackflow.jobs.JobHandler;
 import com.merlab.stackflow.ports.SignalStore;
+import com.merlab.stackflow.ports.StoredData;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import java.time.Instant;
@@ -36,6 +37,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.regex.Pattern;
 
 /**
  * {@code ML_ALGORITHM} (E4.9, DA-012): runs an algorithm of MerLabCore with the data of the user. Several run at the same
@@ -44,7 +47,8 @@ import java.util.Set;
  * <p>Payload: the id and the fields of {@code AlgorithmRunDTO} without {@code mode}, such as {@code {"algorithm":
  * "com.merlab.signals.ml.KMeansProcessor2","params":{…},"actions":[{"name":"fit","data":{…}}]}}. Result, with the fields
  * of {@code AlgorithmResultDTO}: {@code {"success":true,"results":[…],"state":{…}}}, and {@code saved} with
- * the references of the signals that it was asked to store.</p>
+ * the references of the signals that it was asked to store. Instead of a list of numbers, {@code "signal:12"} takes a stored
+ * signal of the user.</p>
  *
  * <p>With {@code modelId} it trains a model instead (H2.2, DA-022): {@code {"modelId":2,"datasetRef":"dataset:3",
  * "params":{…}}}, as in {@link LocalModelService.Order}. Result: {@code {"modelId":2,"modelVersion":1,"fileId":"12",
@@ -65,15 +69,20 @@ public class AlgorithmJobHandler implements JobHandler {
     public static final String MODEL_ID = "modelId";
     public static final String DATASET_REF = "datasetRef";
 
+    private static final Pattern SIGNAL = Pattern.compile("signal:[1-9][0-9]{0,17}");
+
     private final MLCoreService mlCore;
     private final SignalStore signals;
     private final LocalModelService models;
+    private final StoredData data;
 
     @Inject
-    public AlgorithmJobHandler(MLCoreService mlCore, SignalStore signals, LocalModelService models) {
+    public AlgorithmJobHandler(MLCoreService mlCore, SignalStore signals, LocalModelService models,
+            StoredData data) {
         this.mlCore = mlCore;
         this.signals = signals;
         this.models = models;
+        this.data = data;
     }
 
     @Override
@@ -92,7 +101,7 @@ public class AlgorithmJobHandler implements JobHandler {
             modelId(payload);
             toOrder(payload);
         } else {
-            mlCore.checkAlgorithm(toRun(payload));
+            mlCore.checkAlgorithm(withSignals(toRun(payload), ref -> List.of(0.0))); // nobody has asked for the values yet
         }
     }
 
@@ -137,7 +146,7 @@ public class AlgorithmJobHandler implements JobHandler {
         if (payload.containsKey(MODEL_ID)) {
             return train(payload, context);
         }
-        AlgorithmRun run = toRun(payload);
+        AlgorithmRun run = withSignals(toRun(payload), ref -> data.load(context.username(), ref).value());
         context.emit(JobEvent.of(Instant.now(), run.algorithm(), "STARTED", null));
         AlgorithmOutcome outcome = mlCore.runAlgorithm(run);
         context.emit(JobEvent.of(Instant.now(), run.algorithm(), "COMPLETED", null));
@@ -159,6 +168,24 @@ public class AlgorithmJobHandler implements JobHandler {
                     .map(signal -> signals.save(context.username(), signal)).toList()));
         }
         return JobResult.success(result);
+    }
+
+    /** A value {@code "signal:12"} becomes the numbers of that stored signal. */
+    private static AlgorithmRun withSignals(AlgorithmRun run, Function<String, Object> values) {
+        return new AlgorithmRun(run.algorithm(), run.create(), withSignals(run.params(), values),
+                run.actions().stream().map(action -> new AlgorithmRun.Action(action.name(),
+                        withSignals(action.data(), values), action.trainer(), action.trainerParams(),
+                        action.errorEvery())).toList());
+    }
+
+    private static Map<String, Object> withSignals(Map<String, Object> given, Function<String, Object> values) {
+        if (given == null) {
+            return null;
+        }
+        Map<String, Object> result = new LinkedHashMap<>(given);
+        result.replaceAll((name, value) -> value instanceof String text && SIGNAL.matcher(text).matches()
+                ? values.apply(text) : value);
+        return result;
     }
 
     private static void putIfThere(Map<String, Object> map, String name, Object value) {

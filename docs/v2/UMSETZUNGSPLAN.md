@@ -6271,3 +6271,15 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Verificado: 36 tests (`FlowScopePageTest`, `CorsTest`, `ArchitectureTest`), también con rutas que intentan salir de la carpeta. Con el jar y la página real: archivos, login y WebSocket con el mismo origen. Sin la regresión completa. En el navegador lo prueba la sesión de FlowScope.
 - **Commit:** `[FS1] …`, con push de `v2`
 - **Siguiente:** H4.1
+
+### [FS2] Seis peticiones de FlowScope · 21.12.2026
+- **Agente:** Claude. Elegidas por el usuario (1 a 4, 6 y 8 de su lista).
+- **Errores sin clase de Java:** solo salía en desarrollo. Los errores propios ya no la llevan; los inesperados sí, en desarrollo.
+- **`Location`** se puede leer desde el navegador (`CorsPolicy`).
+- **Trabajo fallido:** el mensaje dice qué valor está mal (`WorkerServiceBean.reason`). Va en `message`; la base de datos solo guarda el mensaje, y `details` sigue vacío.
+- **`GET /jobs?correlationId=`**: filtro exacto, `schedule-<id>` para un horario.
+- **`"signal:12"` en un algoritmo**, en `params` y en `data` de una acción. Solo señales propias, como en el stack. Si no existe, 404.
+- **`POST /projects/{id}/pipeline/trace`**: pasos sin guardar, y la pila después de cada uno. No guarda nada. Si un paso falla, la respuesta acaba en él, con su mensaje. Como mucho 60 segundos y los valores de una pila.
+- Verificado: 924 tests de los módulos cambiados y 123 `@QuarkusTest` elegidos; las seis peticiones en vivo, con la MerLabCore real. Sin la regresión completa.
+- **Commit:** `[FS2] …`, con push de `v2`
+- **Siguiente:** H4.1

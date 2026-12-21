@@ -159,6 +159,15 @@ public class PipelineServiceBean implements PipelineService {
     }
 
     @Override
+    public ProgramToRun toTry(String username, boolean admin, long projectId, PipelineDefinition given) {
+        Projects project = projects.get(username, admin, projectId);
+        PipelineDefinition program = merlynix.fill(given);
+        validator.check(program);
+        return new ProgramToRun(new SavedPipeline(projectId, null, false, program, null, null),
+                project.getOwner().getUsername(), loads(current(projectId).program()));
+    }
+
+    @Override
     public ProgramToRun find(long projectId, Integer number) {
         return find(projectDao.findById(projectId), number);
     }

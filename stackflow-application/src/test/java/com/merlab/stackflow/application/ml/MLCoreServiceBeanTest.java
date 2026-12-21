@@ -33,13 +33,14 @@ import com.merlab.stackflow.domain.job.JobResult;
 import com.merlab.stackflow.domain.ml.AlgorithmOutcome;
 import com.merlab.stackflow.domain.ml.AlgorithmRun;
 import com.merlab.stackflow.domain.ml.AlgorithmShape;
-import com.merlab.stackflow.domain.ml.CatalogEntry;
 import com.merlab.stackflow.domain.ml.CatalogEntry.Kind;
+import com.merlab.stackflow.domain.ml.CatalogEntry;
 import com.merlab.stackflow.domain.ml.CatalogQuery;
 import com.merlab.stackflow.domain.ml.ExampleRun;
 import com.merlab.stackflow.domain.stack.StackElement;
 import com.merlab.stackflow.ports.MerLabCorePort;
 import com.merlab.stackflow.ports.SignalStore;
+import com.merlab.stackflow.ports.StoredData;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -53,9 +54,10 @@ class MLCoreServiceBeanTest {
     private final MerLabCorePort merLabCore = mock(MerLabCorePort.class);
     private final MLCoreServiceBean service = new MLCoreServiceBean(merLabCore);
     private final SignalStore signals = mock(SignalStore.class);
+    private final StoredData data = mock(StoredData.class);
     private final ExampleJobHandler handler = new ExampleJobHandler(service);
     private final AlgorithmJobHandler algorithms = new AlgorithmJobHandler(service, signals,
-            mock(LocalModelService.class));
+            mock(LocalModelService.class), data);
 
     private static CatalogEntry entry(String id, Kind kind, boolean executable) {
         return new CatalogEntry(id, kind, List.of(), id, "c", "d", "IMPLEMENTED", List.of(), executable);
@@ -127,6 +129,23 @@ class MLCoreServiceBeanTest {
     }
 
     /** What the algorithm wants to save belongs to who created the job. */
+    @Test
+    void aStoredSignalGivesItsNumbers() {
+        when(data.load("ana", "signal:12")).thenReturn(StackElement.vector(List.of(1.0, 2.0)));
+        JobContext context = mock(JobContext.class);
+        when(context.username()).thenReturn("ana");
+        AlgorithmRun expected = new AlgorithmRun("a.KMeans", null, null,
+                List.of(AlgorithmRun.Action.of("fit", Map.of("input", List.of(1.0, 2.0), "name", "signal: 12"))));
+        when(merLabCore.runAlgorithm(expected)).thenReturn(new AlgorithmOutcome(List.of(), Map.of(), List.of()));
+        Map<String, Object> payload = Map.of("algorithm", "a.KMeans", "actions",
+                List.of(Map.of("name", "fit", "data", Map.of("input", "signal:12", "name", "signal: 12"))));
+
+        algorithms.validate(payload);
+        algorithms.execute(payload, context);
+
+        verify(merLabCore).runAlgorithm(expected);
+    }
+
     @Test
     void theJobStoresTheSignals() {
         StackElement signal = StackElement.signal(List.of(1.0, 2.0));

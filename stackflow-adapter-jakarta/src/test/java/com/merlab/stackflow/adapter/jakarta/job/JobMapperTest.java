@@ -55,11 +55,13 @@ class JobMapperTest {
 
     @Test
     void emptyFiltersDoNotFilter() {
-        assertEquals(new JobQuery(null, null, null, 0, 50), JobMapper.toQuery(null, "", 0, 50));
+        assertEquals(new JobQuery(null, null, null, 0, 50), JobMapper.toQuery(null, "", " ", 0, 50));
         assertEquals(new JobQuery(JobType.TEST_ECHO, JobStatus.FAILED, null, 10, 5),
-                JobMapper.toQuery("TEST_ECHO", "FAILED", 10, 5));
+                JobMapper.toQuery("TEST_ECHO", "FAILED", null, 10, 5));
+        assertEquals(new JobQuery(null, null, null, "schedule-3", 0, 50),
+                JobMapper.toQuery(null, null, "schedule-3", 0, 50));
         assertEquals("must be one of PENDING, RUNNING, CANCELLING, COMPLETED, FAILED, CANCELLED",
-                assertThrows(ValidationFailedException.class, () -> JobMapper.toQuery(null, "failed", 0, 50))
+                assertThrows(ValidationFailedException.class, () -> JobMapper.toQuery(null, "failed", null, 0, 50))
                         .details().get(0).message());
     }
 

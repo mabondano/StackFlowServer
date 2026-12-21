@@ -121,6 +121,7 @@ public final class ApiPaths {
         public static final String PIPELINE_VERSIONS = "/{id}/pipeline/versions";
         public static final String PIPELINE_CURRENT_VERSION = "/{id}/pipeline/current-version";
         public static final String PIPELINE_RUNS = "/{id}/pipeline/runs";
+        public static final String PIPELINE_TRACE = "/{id}/pipeline/trace";
 
         private Projects() {
         }

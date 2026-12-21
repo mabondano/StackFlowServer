@@ -22,10 +22,16 @@ package com.merlab.stackflow.domain.job;
  * @param type      only this kind of work
  * @param status    only this state
  * @param createdBy only the jobs of this user name
+ * @param correlationId only the jobs with it, such as {@code schedule-3}
  * @param offset    position of the first job, starting at 0
  * @param limit     jobs per page, at least 1
  */
-public record JobQuery(JobType type, JobStatus status, String createdBy, int offset, int limit) {
+public record JobQuery(JobType type, JobStatus status, String createdBy, String correlationId, int offset, int limit) {
+
+    /** Of every correlation id. */
+    public JobQuery(JobType type, JobStatus status, String createdBy, int offset, int limit) {
+        this(type, status, createdBy, null, offset, limit);
+    }
 
     public JobQuery {
         if (offset < 0) {

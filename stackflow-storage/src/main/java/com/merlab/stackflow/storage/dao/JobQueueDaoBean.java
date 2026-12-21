@@ -184,6 +184,10 @@ public class JobQueueDaoBean implements JobQueueDao {
             conditions.add("u.username = :createdBy");
             values.put("createdBy", query.createdBy());
         }
+        if (query.correlationId() != null) {
+            conditions.add("j.correlationId = :correlationId");
+            values.put("correlationId", query.correlationId());
+        }
         String where = conditions.isEmpty() ? "" : " WHERE " + String.join(" AND ", conditions);
         TypedQuery<T> typed = em.createQuery(select + where + order, type);
         values.forEach(typed::setParameter);

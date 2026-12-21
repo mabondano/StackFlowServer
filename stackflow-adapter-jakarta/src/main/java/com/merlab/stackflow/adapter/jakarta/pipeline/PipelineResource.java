@@ -29,6 +29,8 @@ import com.merlab.stackflow.contract.pipeline.CurrentVersionDTO;
 import com.merlab.stackflow.contract.pipeline.PipelineDTO;
 import com.merlab.stackflow.contract.pipeline.PipelineExamples;
 import com.merlab.stackflow.contract.pipeline.PipelineRunRequestDTO;
+import com.merlab.stackflow.contract.pipeline.PipelineTraceDTO;
+import com.merlab.stackflow.contract.pipeline.PipelineTraceRequestDTO;
 import com.merlab.stackflow.contract.project.ProjectExamples;
 import com.merlab.stackflow.domain.job.JobId;
 import com.merlab.stackflow.domain.job.JobType;
@@ -221,6 +223,37 @@ public class PipelineResource {
             @Valid @NotNull CurrentVersionDTO body, @Context SecurityContext security) {
         return new CurrentVersionDTO(id,
                 pipelines.use(name(security), admin(security), id, body.version()).version());
+    }
+
+    @POST
+    @Path(ApiPaths.Projects.PIPELINE_TRACE)
+    @Operation(summary = "Try steps and see the stack after each one", description = "Needs the role ANALYST. The steps come "
+            + "from the body and are not saved, and a SAVE step or save stores nothing. If a step fails, the answer ends with "
+            + "it and its message. At most 60 seconds and as many values as one stack may hold; for more, save the pipeline "
+            + "and run it.")
+    @RequestBody(required = true, content = @Content(mediaType = MediaType.APPLICATION_JSON,
+            schema = @Schema(implementation = PipelineTraceRequestDTO.class),
+            examples = @ExampleObject(name = "means", summary = "The difference of two means, step by step",
+                    value = PipelineExamples.TRACE)))
+    @APIResponse(responseCode = "200", description = "The stack before the first step and after each one",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = PipelineTraceDTO.class),
+                    examples = @ExampleObject(name = "failed", summary = "The second step fails",
+                            value = PipelineExamples.TRACE_RESULT)))
+    @APIResponse(responseCode = "400", description = "A step is wrong; one detail for each",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "steps", summary = "Unknown operation",
+                            value = PipelineExamples.ERROR_STEPS)))
+    @APIResponse(responseCode = "409", description = "Something is missing, or it is too long or too much",
+            content = @Content(mediaType = MediaType.APPLICATION_JSON,
+                    schema = @Schema(implementation = ErrorDTO.class),
+                    examples = @ExampleObject(name = "missing", summary = "A name and the data",
+                            value = PipelineExamples.ERROR_MISSING)))
+    public PipelineTraceDTO trace(@Parameter(description = ID) @PathParam(ApiPaths.Params.ID) long id,
+            @Valid @NotNull PipelineTraceRequestDTO body, @Context SecurityContext security) {
+        return PipelineMapper.toDTO(executor.trace(name(security), admin(security), PipelineMapper.toProgram(body),
+                PipelineMapper.toTraceRequest(id, body)));
     }
 
     @POST

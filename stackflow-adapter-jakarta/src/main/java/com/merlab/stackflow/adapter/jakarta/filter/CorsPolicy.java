@@ -63,7 +63,7 @@ public final class CorsPolicy {
         Map<String, String> headers = new LinkedHashMap<>();
         if (allows(origin)) {
             headers.put("Access-Control-Allow-Origin", origin);
-            headers.put("Access-Control-Expose-Headers", CorrelationIds.HEADER);
+            headers.put("Access-Control-Expose-Headers", CorrelationIds.HEADER + ", Location"); // Location: a new job
             headers.put("Vary", "Origin");
         }
         return headers;

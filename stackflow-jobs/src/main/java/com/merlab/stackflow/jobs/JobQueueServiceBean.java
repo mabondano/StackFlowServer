@@ -80,6 +80,7 @@ public class JobQueueServiceBean implements JobQueueService {
         if (username == null) {
             throw new UnauthorizedException("Missing, invalid or expired token");
         }
-        return new JobQuery(query.type(), query.status(), username, query.offset(), query.limit());
+        return new JobQuery(query.type(), query.status(), username, query.correlationId(), query.offset(),
+                query.limit());
     }
 }

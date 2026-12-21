@@ -71,10 +71,10 @@ public final class ErrorDetailPolicy {
 
     /**
      * Internal details for development: the exception class and up to five causes.
-     * Empty in production.
+     * Empty in production, and for our own errors, such as a wrong password.
      */
     public List<ErrorDetail> internalDetails(Throwable error) {
-        if (!dev) {
+        if (!dev || error instanceof StackflowException) { // its own message and details say it all
             return List.of();
         }
         List<ErrorDetail> details = new ArrayList<>();

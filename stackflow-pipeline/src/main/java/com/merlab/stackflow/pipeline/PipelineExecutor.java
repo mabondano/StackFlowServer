@@ -73,4 +73,15 @@ public interface PipelineExecutor {
      */
     PipelineOutcome runSteps(String username, PipelineDefinition steps, List<StackElement> stack,
             Map<String, Object> config, StepListener listener);
+
+    /**
+     * Tries steps of a project that are not saved, and gives the stack after each one. Nothing is stored: a step that saves
+     * leaves the stack as it is.
+     *
+     * @param request what the steps need; its version and its parts do not count
+     * @throws com.merlab.stackflow.domain.error.ValidationFailedException if a step is wrong; one detail for each
+     * @throws com.merlab.stackflow.domain.error.ConflictException if something is missing, or it takes too long or gives
+     *         too much
+     */
+    PipelineTrace trace(String username, boolean admin, PipelineDefinition steps, PipelineRunRequest request);
 }

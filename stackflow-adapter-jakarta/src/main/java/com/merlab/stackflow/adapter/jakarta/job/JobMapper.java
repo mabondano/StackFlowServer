@@ -61,8 +61,9 @@ public final class JobMapper {
      *
      * @throws ValidationFailedException (400) if {@code type} or {@code status} is unknown
      */
-    public static JobQuery toQuery(String type, String status, int offset, int limit) {
-        return new JobQuery(value(JobType.class, "type", type), value(JobStatus.class, "status", status), null, offset,
+    public static JobQuery toQuery(String type, String status, String correlationId, int offset, int limit) {
+        return new JobQuery(value(JobType.class, "type", type), value(JobStatus.class, "status", status), null,
+                correlationId == null || correlationId.isBlank() ? null : correlationId.trim(), offset,
                 limit);
     }
 
