@@ -125,11 +125,15 @@ public class UseCaseFactoryResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @RolesAllowed(Roles.ADMIN)
     @Operation(summary = "Analyze documents before you publish them", description = "PegasusRAG reads files of GET /files "
-            + "(txt, md, html or pdf) and says what is in them: sections, links and warnings. Nothing is published. Keep "
-            + "the draftId: PegasusRAG has no list of drafts.")
+            + "(txt, md, html or pdf) and says what is in them: sections, links and warnings. Nothing is published. "
+            + "Give fileIds, or files with a path each to keep their folders. Keep the draftId: "
+            + "PegasusRAG has no list of drafts.")
     @RequestBody(required = true, content = @Content(mediaType = MediaType.APPLICATION_JSON,
             schema = @Schema(implementation = FactoryDraftRequestDTO.class),
-            examples = @ExampleObject(name = "manuals", summary = "Two files", value = RagExamples.DRAFT)))
+            examples = {
+                @ExampleObject(name = "manuals", summary = "Two files", value = RagExamples.DRAFT),
+                @ExampleObject(name = "folders", summary = "Two files of the same name in two folders",
+                        value = RagExamples.DRAFT_FOLDERS)}))
     @APIResponse(responseCode = "201", description = "The draft",
             content = @Content(mediaType = MediaType.APPLICATION_JSON,
                     schema = @Schema(implementation = FactoryDraftDTO.class),
@@ -140,7 +144,7 @@ public class UseCaseFactoryResource {
     public Response draft(@Valid @NotNull FactoryDraftRequestDTO body) {
         service.requireInstalled();
         return Response.status(Response.Status.CREATED)
-                .entity(PegasusRagMapper.toDTO(factory.draft(service.checkFiles(body.fileIds())))).build();
+                .entity(PegasusRagMapper.toDTO(factory.draft(service.checkUploads(PegasusRagMapper.toUploads(body))))).build();
     }
 
     @POST

@@ -19,6 +19,7 @@ import com.merlab.stackflow.domain.job.JobId;
 import com.merlab.stackflow.domain.rag.RagDocument;
 import com.merlab.stackflow.domain.rag.RagIndexing;
 import com.merlab.stackflow.domain.rag.RagSource;
+import com.merlab.stackflow.domain.rag.RagUpload;
 import java.util.List;
 
 /**
@@ -44,7 +45,12 @@ public interface PegasusRagService {
      * @throws com.merlab.stackflow.domain.error.ValidationFailedException if an id is no stored file, or PegasusRAG does
      *                                                                     not take such a file
      */
-    List<RagDocument> checkFiles(List<String> fileIds);
+    default List<RagDocument> checkFiles(List<String> fileIds) {
+        return checkUploads(fileIds.stream().map(id -> new RagUpload(id, null)).toList());
+    }
+
+    /** As {@link #checkFiles}, for files with folders: two may have the same name in different ones. */
+    List<RagDocument> checkUploads(List<RagUpload> uploads);
 
     /**
      * Checks that PegasusRAG can index these files under this id.

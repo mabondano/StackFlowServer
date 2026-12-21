@@ -6290,3 +6290,12 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Verificado con el Pegasus real: 87 casos, los 87 con pregunta, también los publicados (`example-pump-manuals`). 592 tests de los módulos cambiados y 16 `@QuarkusTest`. Sin la regresión completa ni los ITs.
 - **Commit:** `[FS3] …`, con push de `v2`
 - **Siguiente:** H4.1
+
+### [FS4] Borradores con carpetas · 21.12.2026
+- **Agente:** Claude. Aprobada por el usuario en la sesión de FlowScope.
+- `POST /rag/factory/drafts` acepta `files` (`fileId` y `path` opcional) en lugar de `fileIds`; una de las dos, no ambas. Los nombres repetidos se miran por la ruta completa. Rutas rechazadas: más de 1024 caracteres, `\`, `:`, caracteres de control y partes vacías, `.` o `..`.
+- Verificado con el Pegasus real: dos `manual.md` en carpetas distintas y las rutas en `documents[].path`.
+- **No se cumple en Windows, por Pegasus:** los enlaces entre archivos con carpeta salen `OUTSIDE_FOLDER`. `DocumentCorpusAnalyzer.resolve` normaliza con `Path`, que en Windows escribe `\`. Pegasus no se cambia desde aquí.
+- 502 tests de los módulos cambiados y 17 `@QuarkusTest`. Sin la regresión completa ni los ITs.
+- **Commit:** `[FS4] …`, con push de `v2`
+- **Siguiente:** H4.1

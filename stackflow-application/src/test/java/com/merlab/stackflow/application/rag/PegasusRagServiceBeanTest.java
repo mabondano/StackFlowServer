@@ -38,6 +38,7 @@ import com.merlab.stackflow.domain.job.JobResult;
 import com.merlab.stackflow.domain.job.JobType;
 import com.merlab.stackflow.domain.rag.RagDocument;
 import com.merlab.stackflow.domain.rag.RagIndexing;
+import com.merlab.stackflow.domain.rag.RagUpload;
 import com.merlab.stackflow.domain.rag.RagUseCase;
 import com.merlab.stackflow.domain.stack.StackElement;
 import com.merlab.stackflow.jobs.JobQueueService;
@@ -95,6 +96,21 @@ class PegasusRagServiceBeanTest {
         for (String wrong : List.of("8", "seven", "0", "99999999999999999999")) {
             assertThrows(ValidationFailedException.class,
                     () -> service.checkIndexing(new RagIndexing("notes", List.of("7", wrong), false, null)));
+        }
+    }
+
+    @Test
+    void filesInFoldersMayHaveTheSameName() {
+        PegasusRagService service = new PegasusRagServiceBean(mock(PegasusRagPort.class), files, data, jobs);
+        when(files.exists(anyLong())).thenReturn(true);
+        when(files.find(anyLong())).thenReturn(file("7", "manual.md", 10));
+        RagUpload a = new RagUpload("7", "a/manual.md");
+
+        assertEquals(List.of("a/manual.md", "b/manual.md", "manual.md"), service.checkUploads(List.of(a,
+                new RagUpload("8", "b/manual.md"), new RagUpload("9", null))).stream().map(RagDocument::name).toList());
+        for (String wrong : List.of("a/manual.md", "b/manual.wav")) {
+            assertThrows(ValidationFailedException.class,
+                    () -> service.checkUploads(List.of(a, new RagUpload("8", wrong))), wrong);
         }
     }
 

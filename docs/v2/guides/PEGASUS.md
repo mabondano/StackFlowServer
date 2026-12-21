@@ -128,6 +128,8 @@ Un dataset solo tiene números. Para un texto, usa `FILE`: en el pipeline entra 
 
 1. `POST /files` con cada archivo; apunta el `id`.
 2. `POST /rag/factory/drafts` (ADMIN) con `{"fileIds":["7","8"]}`. Contesta enseguida, sin job, porque no usa ningún modelo.
+   - Para conservar las carpetas, en lugar de `fileIds`: `{"files":[{"fileId":"7","path":"bombas/a/manual.md"},{"fileId":"8","path":"bombas/b/manual.md"}]}`. Dos archivos pueden llamarse igual en carpetas distintas.
+   - **Límite de Pegasus en Windows:** con carpetas, los enlaces entre archivos salen como `OUTSIDE_FOLDER`, aunque el otro archivo esté (`DocumentCorpusAnalyzer.resolve` escribe la ruta con `\`). Sin carpetas se encuentran.
 3. Mira la respuesta:
 
 | Campo | Qué dice |

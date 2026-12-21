@@ -21,6 +21,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.startsWith;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -282,6 +283,11 @@ class PegasusRagResourceTest {
         Mockito.when(factory.changeScript(Mockito.eq("notes"), Mockito.any(), Mockito.any())).thenReturn(script);
         String all = RAG + "/factory/publications";
         TestUser.with("rag-factory", List.of("ADMIN", "ANALYST", "VIEWER"), token -> {
+            for (String wrong : List.of("{}", "{\"fileIds\":[]}", "{\"files\":[{\"fileId\":\"7\",\"path\":\"../a.md\"}]}",
+                    "{\"fileIds\":[\"7\"],\"files\":[{\"fileId\":\"8\"}]}")) {
+                as(token).contentType("application/json").body(wrong).when().post(RAG + "/factory/drafts").then()
+                        .statusCode(400).body("details[0].message", startsWith("must"));
+            }
             as(token).when().get(all).then().statusCode(200).body("publications[0].mode", equalTo("Compose"));
             String job = as(token).contentType("application/json").body(RagExamples.PUBLISH_RECIPE).when().post(all).then()
                     .statusCode(202).body("type", equalTo("RAG_INDEXING")).extract().header("Location");

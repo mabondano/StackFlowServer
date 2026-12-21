@@ -9,6 +9,7 @@
 - A job that fails because of a wrong value says which one.
 - A web page may read the header `Location`; errors no longer name a Java class.
 - `GET /rag/usecases` gives the example question of each use case of PegasusRAG.
+- `POST /rag/factory/drafts` takes `files` with a path each, so the folders are kept and names may repeat.
 
 ## 2.1.0 (2026-12)
 

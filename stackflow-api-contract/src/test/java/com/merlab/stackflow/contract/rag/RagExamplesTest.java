@@ -17,11 +17,14 @@ package com.merlab.stackflow.contract.rag;
 
 import static com.merlab.stackflow.contract.support.JsonTestSupport.fromJson;
 import static com.merlab.stackflow.contract.support.ValidationTestSupport.assertValid;
+import static com.merlab.stackflow.contract.support.ValidationTestSupport.violatedFields;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.merlab.stackflow.contract.common.ComponentHealthDTO;
 import com.merlab.stackflow.contract.common.ErrorDTO;
 import com.merlab.stackflow.contract.job.JobDTO;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /** The examples of {@link RagExamples} fit their classes. */
@@ -41,6 +44,14 @@ class RagExamplesTest {
         assertValid(fromJson(RagExamples.INDEXING, RagIndexingDTO.class));
         assertValid(fromJson(RagExamples.CATALOG, FactoryCatalogDTO.class));
         assertValid(fromJson(RagExamples.DRAFT, FactoryDraftRequestDTO.class));
+        assertValid(fromJson(RagExamples.DRAFT_FOLDERS, FactoryDraftRequestDTO.class));
+        for (String path : List.of("a..b/.c/d e.md", "a.md")) {
+            assertValid(draftOf(path));
+        }
+        for (String path : List.of("", "/a.md", "a//b.md", "a/", "./a.md", "a/../b.md", "..", "a\\b.md", "C:/a.md", "a\nb.md",
+                "x".repeat(1025))) {
+            assertEquals(Set.of("files[0].path"), violatedFields(draftOf(path)), path);
+        }
         assertValid(fromJson(RagExamples.DRAFTED, FactoryDraftDTO.class));
         assertValid(fromJson(RagExamples.PUBLISH, FactoryPublicationRequestDTO.class));
         assertValid(fromJson(RagExamples.PUBLISH_RECIPE, FactoryPublicationRequestDTO.class));
@@ -74,5 +85,9 @@ class RagExamplesTest {
                 RagExamples.ERROR_NO_MEMORY)) {
             assertValid(fromJson(json, ErrorDTO.class));
         }
+    }
+
+    private static FactoryDraftRequestDTO draftOf(String path) {
+        return new FactoryDraftRequestDTO(null, List.of(new FactoryDraftRequestDTO.FileDTO("7", path)));
     }
 }

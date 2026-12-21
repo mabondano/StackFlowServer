@@ -28,6 +28,7 @@ import com.merlab.stackflow.domain.job.JobType;
 import com.merlab.stackflow.domain.rag.RagDocument;
 import com.merlab.stackflow.domain.rag.RagIndexing;
 import com.merlab.stackflow.domain.rag.RagSource;
+import com.merlab.stackflow.domain.rag.RagUpload;
 import com.merlab.stackflow.domain.stack.StackElement;
 import com.merlab.stackflow.jobs.JobQueueService;
 import com.merlab.stackflow.ports.PegasusRagPort;
@@ -123,21 +124,22 @@ public class PegasusRagServiceBean implements PegasusRagService {
     }
 
     @Override
-    public List<RagDocument> checkFiles(List<String> fileIds) {
+    public List<RagDocument> checkUploads(List<RagUpload> uploads) {
         List<RagDocument> documents = new ArrayList<>();
         Set<String> names = new HashSet<>();
         long all = 0;
-        for (String id : fileIds) {
+        for (RagUpload upload : uploads) {
+            String id = upload.fileId();
             if (!ID.matcher(id).matches() || !files.exists(Long.parseLong(id))) {
                 throw wrongFile("there is no file " + id);
             }
             StoredFile file = files.find(Long.parseLong(id));
-            String name = file.fileName();
+            String name = upload.path() == null ? file.fileName() : upload.path();
             if (!DOCUMENT.matcher(name).matches()) {
                 throw wrongFile("PegasusRAG reads txt, md, html and pdf, not " + name);
             }
             if (!names.add(name)) {
-                throw wrongFile("two files have the name " + name);
+                throw wrongFile("two files are " + name);
             }
             all += file.sizeBytes();
             if (file.sizeBytes() == 0 || file.sizeBytes() > MAX_FILE || all > MAX_ALL) {

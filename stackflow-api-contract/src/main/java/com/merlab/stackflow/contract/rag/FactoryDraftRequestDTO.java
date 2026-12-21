@@ -15,16 +15,32 @@
  */
 package com.merlab.stackflow.contract.rag;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 
 /**
- * Body of {@code POST /rag/factory/drafts} (ADMIN, J7.2).
+ * Body of {@code POST /rag/factory/drafts} (ADMIN, J7.2): {@code fileIds}, or {@code files} to keep the folders.
  *
  * @param fileIds files of {@code POST /files}: txt, md, html or pdf, at most 20 MB each and 100 MB together
+ * @param files   the same files, each with its path
  */
 public record FactoryDraftRequestDTO(
-        @NotEmpty @Size(max = RagIndexingDTO.MAX_FILES) List<@NotBlank @Size(max = 64) String> fileIds) {
+        @Size(max = RagIndexingDTO.MAX_FILES) List<@NotBlank @Size(max = 64) String> fileIds,
+        @Size(max = RagIndexingDTO.MAX_FILES) List<@NotNull @Valid FileDTO> files) {
+
+    /**
+     * One file.
+     *
+     * @param fileId id of {@code POST /files}
+     * @param path   its folders and its name, such as {@code pumps/a.md}; without it, the name of the file
+     */
+    public record FileDTO(
+            @NotBlank @Size(max = 64) String fileId,
+            @Size(max = 1024) @Pattern(regexp = "(?!(.*/)?\\.{0,2}(/|$))[^\\\\:\\p{Cntrl}]*",
+                    message = "must be a relative path such as pumps/a.md") String path) {
+    }
 }

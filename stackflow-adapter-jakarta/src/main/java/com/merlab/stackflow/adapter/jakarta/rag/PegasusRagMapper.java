@@ -27,6 +27,7 @@ import com.merlab.stackflow.contract.rag.FactoryCleanupDTO;
 import com.merlab.stackflow.contract.rag.FactoryDeletionDTO;
 import com.merlab.stackflow.contract.rag.FactoryDocumentDTO;
 import com.merlab.stackflow.contract.rag.FactoryDraftDTO;
+import com.merlab.stackflow.contract.rag.FactoryDraftRequestDTO;
 import com.merlab.stackflow.contract.rag.FactoryLanguageDTO;
 import com.merlab.stackflow.contract.rag.FactoryOperationDTO;
 import com.merlab.stackflow.contract.rag.FactoryPublicationDTO;
@@ -47,12 +48,15 @@ import com.merlab.stackflow.contract.rag.RunLogEntryDTO;
 import com.merlab.stackflow.contract.rag.RunLogListDTO;
 import com.merlab.stackflow.contract.rag.UseCaseDTO;
 import com.merlab.stackflow.contract.rag.UseCaseListDTO;
+import com.merlab.stackflow.domain.error.ErrorDetail;
+import com.merlab.stackflow.domain.error.ValidationFailedException;
 import com.merlab.stackflow.domain.rag.Conversation;
 import com.merlab.stackflow.domain.rag.FactoryCatalog;
 import com.merlab.stackflow.domain.rag.FactoryDraft;
 import com.merlab.stackflow.domain.rag.FactoryPublication;
 import com.merlab.stackflow.domain.rag.FactoryPublished;
 import com.merlab.stackflow.domain.rag.RagTool;
+import com.merlab.stackflow.domain.rag.RagUpload;
 import com.merlab.stackflow.domain.rag.RagUseCase;
 import com.merlab.stackflow.domain.rag.RunLog;
 import java.util.LinkedHashMap;
@@ -116,6 +120,18 @@ final class PegasusRagMapper {
         return new UseCaseListDTO(useCases.stream().map(useCase -> new UseCaseDTO(useCase.id(), useCase.title(),
                 useCase.description(), useCase.type(), useCase.defaultFlow(), useCase.tags(),
                 useCase.exampleQuestion())).toList());
+    }
+
+    /** The files of a draft: only one of the two lists may be there. */
+    static List<RagUpload> toUploads(FactoryDraftRequestDTO body) {
+        boolean ids = body.fileIds() != null && !body.fileIds().isEmpty();
+        boolean files = body.files() != null && !body.files().isEmpty();
+        if (ids == files) {
+            throw new ValidationFailedException("Request is invalid", List.of(new ErrorDetail(ids ? "files" : "fileIds",
+                    ids ? "must be empty if there are fileIds" : "must not be empty, or give files")));
+        }
+        return ids ? body.fileIds().stream().map(id -> new RagUpload(id, null)).toList()
+                : body.files().stream().map(file -> new RagUpload(file.fileId(), file.path())).toList();
     }
 
     static ConversationDTO toDTO(Conversation conversation) {

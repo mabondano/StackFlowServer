@@ -75,6 +75,10 @@ public final class RagExamples {
     public static final String DRAFT = """
             {"fileIds":["7","8"]}""";
 
+    /** The same with their folders. */
+    public static final String DRAFT_FOLDERS = """
+            {"files":[{"fileId":"7","path":"pump-a/manual.md"},{"fileId":"8","path":"pump-b/manual.md"}]}""";
+
     /** What PegasusRAG read in them. */
     public static final String DRAFTED = """
             {"draftId":"b47110c9-5a0e-4f0c-9f0e-2d1c6a7b8e90","publishable":true,

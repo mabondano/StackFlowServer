@@ -966,7 +966,7 @@ Parámetros: `limit`
 
 ### `POST /rag/factory/drafts`
 
-PegasusRAG reads files of GET /files (txt, md, html or pdf) and says what is in them: sections, links and warnings. Nothing is published. Keep the draftId: PegasusRAG has no list of drafts.
+PegasusRAG reads files of GET /files (txt, md, html or pdf) and says what is in them: sections, links and warnings. Nothing is published. Give fileIds, or files with a path each to keep their folders. Keep the draftId: PegasusRAG has no list of drafts.
 
 ```json
 {

@@ -159,6 +159,10 @@ class PegasusIT extends AbstractExampleIT {
         assertEquals(2, draft.get("documents").size(), draft.toString());
         assertTrue(draft.at("/documents/0/sections").asInt() > 0, draft.toString());
         assertEquals(before, read(200, get(RAG + "/usecases")).get("useCases").size());
+        JsonNode folders = read(201, sendJson("POST", RAG + "/factory/drafts", "{\"files\":[{\"fileId\":\"" + a
+                + "\",\"path\":\"a/manual.md\"},{\"fileId\":\"" + b + "\",\"path\":\"b/manual.md\"}]}"));
+        assertEquals(java.util.List.of("a/manual.md", "b/manual.md"),
+                folders.get("documents").findValuesAsText("path").stream().sorted().toList(), folders.toString());
         assertEquals(400, sendJson("POST", RAG + "/factory/drafts", "{\"fileIds\":[\"999999999\"]}").statusCode());
         delete(ApiPaths.API_BASE + "/files", a);
         delete(ApiPaths.API_BASE + "/files", b);

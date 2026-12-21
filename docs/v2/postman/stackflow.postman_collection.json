@@ -25781,7 +25781,7 @@
      "response": []
     },
     {
-     "name": "POST /rag/factory/drafts",
+     "name": "POST /rag/factory/drafts (manuals)",
      "request": {
       "method": "POST",
       "header": [
@@ -25802,10 +25802,45 @@
        ],
        "variable": []
       },
-      "description": "PegasusRAG reads files of GET /files (txt, md, html or pdf) and says what is in them: sections, links and warnings. Nothing is published. Keep the draftId: PegasusRAG has no list of drafts.",
+      "description": "PegasusRAG reads files of GET /files (txt, md, html or pdf) and says what is in them: sections, links and warnings. Nothing is published. Give fileIds, or files with a path each to keep their folders. Keep the draftId: PegasusRAG has no list of drafts.",
       "body": {
        "mode": "raw",
        "raw": "{\n  \"fileIds\": [\n    \"7\",\n    \"8\"\n  ]\n}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      }
+     },
+     "response": []
+    },
+    {
+     "name": "POST /rag/factory/drafts (folders)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/rag/factory/drafts",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "rag",
+        "factory",
+        "drafts"
+       ],
+       "variable": []
+      },
+      "description": "PegasusRAG reads files of GET /files (txt, md, html or pdf) and says what is in them: sections, links and warnings. Nothing is published. Give fileIds, or files with a path each to keep their folders. Keep the draftId: PegasusRAG has no list of drafts.",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"files\": [\n    {\n      \"fileId\": \"7\",\n      \"path\": \"pump-a/manual.md\"\n    },\n    {\n      \"fileId\": \"8\",\n      \"path\": \"pump-b/manual.md\"\n    }\n  ]\n}",
        "options": {
         "raw": {
          "language": "json"
