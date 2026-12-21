@@ -6283,3 +6283,10 @@ Para un **Spike**, "Qué se hizo" se sustituye por **Pregunta**, **Opciones** y 
 - Verificado: 924 tests de los módulos cambiados y 123 `@QuarkusTest` elegidos; las seis peticiones en vivo, con la MerLabCore real. Sin la regresión completa.
 - **Commit:** `[FS2] …`, con push de `v2`
 - **Siguiente:** H4.1
+
+### [FS3] Pregunta de ejemplo de cada caso de Pegasus · 21.12.2026
+- **Agente:** Claude. Elegida por el usuario en la sesión de FlowScope.
+- Campo opcional `exampleQuestion` en `GET /rag/usecases`. Pegasus ya lo daba; el REST solo lo pasa. Sin pregunta, el campo no sale.
+- Verificado con el Pegasus real: 87 casos, los 87 con pregunta, también los publicados (`example-pump-manuals`). 592 tests de los módulos cambiados y 16 `@QuarkusTest`. Sin la regresión completa ni los ITs.
+- **Commit:** `[FS3] …`, con push de `v2`
+- **Siguiente:** H4.1

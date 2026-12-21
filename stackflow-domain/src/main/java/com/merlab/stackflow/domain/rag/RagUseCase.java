@@ -27,9 +27,10 @@ import java.util.Objects;
  * @param type        family, for example {@code DOCUMENT}; may be {@code null}
  * @param defaultFlow flow that runs without a mode; may be {@code null}
  * @param tags        free labels
+ * @param exampleQuestion a question to try it with; may be {@code null}
  */
 public record RagUseCase(String id, String title, String description, String type, String defaultFlow,
-        List<String> tags) {
+        List<String> tags, String exampleQuestion) {
 
     public RagUseCase {
         Objects.requireNonNull(id, "id");

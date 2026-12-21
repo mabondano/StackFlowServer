@@ -67,7 +67,9 @@ class PegasusIT extends AbstractExampleIT {
         assertEquals("UP", read(200, sendJson("POST", ApiPaths.API_BASE + "/admin/pegasus/reload", "{}"))
                 .get("status").asText());
         assertEquals("UP", read(200, get(ApiPaths.API_BASE + "/info")).at("/engines/pegasus").asText());
-        assertTrue(read(200, get(RAG + "/usecases")).get("useCases").size() > 60);
+        JsonNode useCases = read(200, get(RAG + "/usecases")).get("useCases");
+        assertTrue(useCases.size() > 60);
+        assertTrue(useCases.toString().contains("\"exampleQuestion\":\"What is MerLabRAG?\""), useCases.toString());
         assertEquals(3, read(200, get(RAG + "/flows")).get("flows").size());
         String question = "{\"useCaseId\":\"simple-qa\",\"sessionId\":\"it\",\"userInput\":\"What is RAG?\"}";
         assertTrue(read(200, sendJson("POST", RAG + "/query", question)).get("valid").asBoolean());

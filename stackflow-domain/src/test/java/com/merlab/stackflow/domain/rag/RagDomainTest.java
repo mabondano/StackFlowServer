@@ -45,7 +45,7 @@ class RagDomainTest {
     @Test
     void missingListsAreEmpty() {
         assertEquals(List.of(), new RunLog("run", null, null, "OK", null, 0, null).entries());
-        assertEquals(List.of(), new RagUseCase("id", "Title", null, null, null, null).tags());
+        assertEquals(List.of(), new RagUseCase("id", "Title", null, null, null, null, null).tags());
         assertEquals(List.of(), new RagTrace("t", "flow", null, null).events());
     }
 }

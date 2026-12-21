@@ -193,7 +193,8 @@ public class PegasusRagAdapter implements PegasusRagPort, AutoCloseable {
             String family = PegasusAnswers.text(useCase, "family");
             useCases.add(new RagUseCase(useCase.path("id").asText(), useCase.path("title").asText(),
                     PegasusAnswers.text(useCase, "description"), PegasusAnswers.text(useCase, "type"),
-                    PegasusAnswers.text(useCase, "flow"), family == null ? List.of() : List.of(family)));
+                    PegasusAnswers.text(useCase, "flow"), family == null ? List.of() : List.of(family),
+                    PegasusAnswers.text(useCase, "exampleQuestion")));
         }
         return useCases;
     }

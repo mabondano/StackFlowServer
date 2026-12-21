@@ -33,12 +33,14 @@ import org.junit.jupiter.api.Test;
 class UseCaseDTOTest {
 
     private static final UseCaseDTO SUMMARY = new UseCaseDTO("document-summary", "Document summary",
-            "Answers from one document", "DOCUMENT", "full-rag", List.of("document", "summary"));
+            "Answers from one document", "DOCUMENT", "full-rag", List.of("document", "summary"),
+            "What is this document about?");
 
     @Test
     void useCaseReadsTheReferenceShape() {
         String json = "{\"id\":\"document-summary\",\"title\":\"Document summary\",\"description\":\"Answers from one "
-                + "document\",\"type\":\"DOCUMENT\",\"defaultFlow\":\"full-rag\",\"tags\":[\"document\",\"summary\"]}";
+                + "document\",\"type\":\"DOCUMENT\",\"defaultFlow\":\"full-rag\",\"tags\":[\"document\",\"summary\"],"
+                + "\"exampleQuestion\":\"What is this document about?\"}";
         assertEquals(SUMMARY, fromJson(json, UseCaseDTO.class));
         assertEquals(json, toJson(SUMMARY));
         assertValid(SUMMARY);
@@ -46,7 +48,7 @@ class UseCaseDTOTest {
 
     @Test
     void listIsWrappedLikeTheReference() {
-        UseCaseDTO minimal = new UseCaseDTO("music-rag", "Music", null, null, null, List.of());
+        UseCaseDTO minimal = new UseCaseDTO("music-rag", "Music", null, null, null, List.of(), null);
         UseCaseListDTO list = new UseCaseListDTO(List.of(SUMMARY, minimal));
         assertEquals(list, roundTrip(list, UseCaseListDTO.class));
         assertTrue(toJson(list).startsWith("{\"useCases\":[{\"id\":\"document-summary\""));
@@ -59,9 +61,9 @@ class UseCaseDTOTest {
 
     @Test
     void useCaseFieldsAreChecked() {
-        assertEquals(Set.of("id", "title", "tags"), violatedFields(new UseCaseDTO("", " ", null, null, null, null)));
+        assertEquals(Set.of("id", "title", "tags"), violatedFields(new UseCaseDTO("", " ", null, null, null, null, null)));
         assertEquals(Set.of("useCases[0].id", "useCases[0].tags[0].<list element>"), violatedFields(new UseCaseListDTO(
-                List.of(new UseCaseDTO("x".repeat(101), "t", null, null, null, List.of(""))))));
+                List.of(new UseCaseDTO("x".repeat(101), "t", null, null, null, List.of(""), null)))));
         assertEquals(Set.of("useCases"), violatedFields(new UseCaseListDTO(null)));
     }
 

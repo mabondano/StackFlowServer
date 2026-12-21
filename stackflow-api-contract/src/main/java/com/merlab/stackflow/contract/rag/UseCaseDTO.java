@@ -29,7 +29,8 @@ import java.util.List;
  * here.</p>
  *
  * <p>Example: {@code {"id":"document-summary","title":"Document summary","description":"Answers from one
- * document","type":"DOCUMENT","defaultFlow":"full-rag","tags":["document","summary"]}}</p>
+ * document","type":"DOCUMENT","defaultFlow":"full-rag","tags":["document","summary"],
+ * "exampleQuestion":"What is this document about?"}}</p>
  *
  * @param id          use case id, at most 100 characters
  * @param title       short title
@@ -37,6 +38,7 @@ import java.util.List;
  * @param type        family, e.g. {@code DOCUMENT} or {@code MUSIC}; optional
  * @param defaultFlow flow that runs when the request gives no mode; optional
  * @param tags        free labels; empty when none
+ * @param exampleQuestion a question to try it with; optional
  */
 public record UseCaseDTO(
         @NotBlank @Size(max = 100) String id,
@@ -44,5 +46,6 @@ public record UseCaseDTO(
         String description,
         String type,
         String defaultFlow,
-        @NotNull List<@NotBlank String> tags) {
+        @NotNull List<@NotBlank String> tags,
+        String exampleQuestion) {
 }

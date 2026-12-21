@@ -78,7 +78,8 @@ class PegasusRagResourceTest {
 
         @Override
         public List<RagUseCase> useCases() {
-            return List.of(new RagUseCase("doc-summary", "Document summary", null, "DOCUMENT", null, List.of("short")));
+            return List.of(new RagUseCase("doc-summary", "Document summary", null, "DOCUMENT", null, List.of("short"),
+                    "What is it about?"));
         }
 
         @Override
@@ -209,7 +210,8 @@ class PegasusRagResourceTest {
     @Test
     void listsWhatTheEngineHas() {
         given().when().get(RAG + "/usecases").then().statusCode(200)
-                .body("useCases[0].id", equalTo("doc-summary")).body("useCases[0].tags[0]", equalTo("short"));
+                .body("useCases[0].id", equalTo("doc-summary")).body("useCases[0].tags[0]", equalTo("short"))
+                .body("useCases[0].exampleQuestion", equalTo("What is it about?"));
         given().when().get(RAG + "/flows").then().statusCode(200).body("flows[0]", equalTo("simple-qa"));
     }
 

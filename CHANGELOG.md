@@ -8,6 +8,7 @@
 - `GET /jobs?correlationId=schedule-3` lists the jobs of one schedule.
 - A job that fails because of a wrong value says which one.
 - A web page may read the header `Location`; errors no longer name a Java class.
+- `GET /rag/usecases` gives the example question of each use case of PegasusRAG.
 
 ## 2.1.0 (2026-12)
 

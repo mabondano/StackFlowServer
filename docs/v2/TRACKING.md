@@ -9,7 +9,7 @@ Estado de todos los milestones y micropasos del [ROADMAP.md](ROADMAP.md). Lo act
 | Campo                | Valor      |
 | -------------------- | ---------- |
 | Siguiente micropaso  | **H4.1**   |
-| Último terminado     | FS2        |
+| Último terminado     | FS3        |
 | Última actualización | 21.12.2026 |
 
 ## Resumen por milestone
@@ -1359,3 +1359,4 @@ G1, G2 y G4 se hacen en el grupo GSM (DA-015).
 |---|---|---|---|---|---|---|
 | FS1 | Servir la página FlowScope en `/stackflow/flowscope/`, desde una carpeta de fuera. | 👤 | Terminado | 18.12.2026 | [FS1] | `FlowScopePage`, `stackflow.flowscope.dir` |
 | FS2 | Seis peticiones de FlowScope: errores, `Location`, motivo de un fallo, `correlationId`, señales en algoritmos y la pila paso a paso. | 👤 | Terminado | 21.12.2026 | [FS2] | `PipelineTrace`, `POST /projects/{id}/pipeline/trace` |
+| FS3 | Pregunta de ejemplo de cada caso de Pegasus. | 🤖 | Terminado | 21.12.2026 | [FS3] | `UseCaseDTO.exampleQuestion` |

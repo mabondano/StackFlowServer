@@ -63,6 +63,8 @@ class PegasusRagAdapterTest {
         List<String> ids = pegasus.useCases().stream().map(RagUseCase::id).toList();
         assertTrue(ids.size() > 60, ids.toString());
         assertTrue(ids.containsAll(List.of("simple-qa", "doc-summary", "bible-qa", "midi-progression")), ids.toString());
+        assertEquals("What is MerLabRAG?", pegasus.useCases().stream().filter(one -> one.id().equals("simple-qa"))
+                .findFirst().orElseThrow().exampleQuestion());
         assertEquals(List.of("simple-qa", "simple-qa-live", "technical-validation-fail"),
                 pegasus.flows().stream().sorted().toList());
         String profile = Files.readString(folder.resolve("config/runtimes/local-ollama.yaml"));

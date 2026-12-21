@@ -78,7 +78,7 @@ class PegasusRagServiceBeanTest {
     void checksTheUseCaseAndTheFiles() throws Exception {
         PegasusRagPort pegasus = mock(PegasusRagPort.class);
         when(pegasus.installed()).thenReturn(true);
-        when(pegasus.useCases()).thenReturn(List.of(new RagUseCase("doc-summary", "Summary", null, null, null, null)));
+        when(pegasus.useCases()).thenReturn(List.of(new RagUseCase("doc-summary", "Summary", null, null, null, null, null)));
         when(files.exists(7)).thenReturn(true);
         PegasusRagService service = new PegasusRagServiceBean(pegasus, files, data, jobs);
 

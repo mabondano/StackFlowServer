@@ -55,7 +55,8 @@ public final class RagExamples {
 
     /** Two use cases. */
     public static final String USE_CASES = """
-            {"useCases":[{"id":"doc-summary","title":"Document summary","type":"DOCUMENT","tags":[]},
+            {"useCases":[{"id":"doc-summary","title":"Document summary","type":"DOCUMENT","tags":[],
+               "exampleQuestion":"What is this document about?"},
               {"id":"bible-qa","title":"Bible QA","type":"EXEGESIS","tags":[]}]}""";
 
     /** The flows. */

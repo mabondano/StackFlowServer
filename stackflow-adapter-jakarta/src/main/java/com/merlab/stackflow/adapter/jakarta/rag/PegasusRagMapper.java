@@ -114,7 +114,8 @@ final class PegasusRagMapper {
 
     static UseCaseListDTO toUseCases(List<RagUseCase> useCases) {
         return new UseCaseListDTO(useCases.stream().map(useCase -> new UseCaseDTO(useCase.id(), useCase.title(),
-                useCase.description(), useCase.type(), useCase.defaultFlow(), useCase.tags())).toList());
+                useCase.description(), useCase.type(), useCase.defaultFlow(), useCase.tags(),
+                useCase.exampleQuestion())).toList());
     }
 
     static ConversationDTO toDTO(Conversation conversation) {
